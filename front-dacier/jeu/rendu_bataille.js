@@ -350,9 +350,9 @@ FDA.RB = (function () {
     sol.shadow.mapSize.set(leger ? 1024 : 2048, leger ? 1024 : 2048); var sc = sol.shadow.camera; sc.left = sc.bottom = -320; sc.right = sc.top = 320; sc.near = 10; sc.far = 1600; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.6;
     scene.add(sol); scene.add(sol.target);
     // ciel dégradé (dôme)
-    var dome = new THREE.Mesh(new THREE.SphereGeometry(5000, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+    var dome = new THREE.Mesh(new THREE.SphereGeometry(5000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { tCiel: { value: D.res.texture('ciel') } },
       vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vP; void main(){ float h=normalize(vP).y; vec3 c=mix(vec3(.74,.78,.80), vec3(.36,.52,.70), smoothstep(0.,.5,h)); c=mix(c, vec3(.62,.6,.55), smoothstep(0.,-.2,h)); gl_FragColor=vec4(c,1.); }' }));
+      fragmentShader: 'uniform sampler2D tCiel; varying vec3 vP; void main(){ vec3 d=normalize(vP); float h=d.y; vec2 uv=vec2(atan(d.z,d.x)/6.2832+0.5, asin(clamp(h,-1.,1.))/3.1416+0.5); vec3 c=texture2D(tCiel,uv).rgb; vec3 g=mix(vec3(.74,.78,.80), vec3(.36,.52,.70), smoothstep(0.,.5,h)); c = h<0.02 ? mix(vec3(.72,.76,.78), vec3(.6,.6,.55), smoothstep(0.02,-.2,h)) : mix(g, c, smoothstep(0.0,0.08,h)); if(h<0.02) c=pow(c,vec3(2.2)); else c=mix(pow(g,vec3(2.2)),c,smoothstep(0.0,0.08,h)); gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }));
     scene.add(dome);
     var ter = terrain(B); scene.add(ter);
     var hmin = 1e9; for (var q = 0; q < B.haut.length; q++) hmin = Math.min(hmin, B.haut[q]);

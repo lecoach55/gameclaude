@@ -106,6 +106,10 @@ svg.i{width:17px;height:17px;flex:0 0 auto;display:block}
 #tuto .tb{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 #tuto button{border:0;background:none;color:#8a5a10;font-weight:700;font-size:12px;padding:0;font-family:inherit}
 #tuto .td{font-size:11px;font-weight:800;opacity:.5}
+/* cibles au doigt ≥ 44 px (29/11, bug-hameau-1) : seulement sur écran tactile, l'ordinateur garde son apparence */
+@media (pointer:coarse){#tuto button#tSkip{min-height:44px;padding:0 14px 0 0}#tuto .tb{margin-top:2px}
+  .bar{min-height:46px}.row2 .pill{min-height:44px;box-sizing:border-box}
+  #pause .opt button,#bTest,.card .opt button{min-height:44px}}
 .tuto-hl{position:relative;box-shadow:0 0 0 3px #f3cf6b,0 0 18px 4px rgba(243,207,107,.7)!important;animation:hl 1.2s ease-in-out infinite}
 @keyframes hl{50%{box-shadow:0 0 0 3px #f3cf6b,0 0 26px 8px rgba(243,207,107,.9)}}
 /* menu pause */
@@ -198,6 +202,7 @@ svg.i{width:17px;height:17px;flex:0 0 auto;display:block}
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.5-2.5h6L16.5 7h3A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z" fill="currentColor"/><circle cx="12" cy="13.3" r="3.8" fill="#000" fill-opacity=".35"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#000" fill-opacity=".35"/></symbol>
 <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5.9 1.2.9 2V17h5.8v-.7c0-.8.3-1.5.9-2A6.5 6.5 0 0 0 12 2.5z" fill="currentColor"/><rect x="9.3" y="18.3" width="5.4" height="1.6" rx=".8" fill="currentColor"/><rect x="10.3" y="20.6" width="3.4" height="1.4" rx=".7" fill="currentColor"/></symbol>
+<symbol id="i-candle" viewBox="0 0 24 24"><path d="M12 2.2c1.9 2.3 2.6 3.9 2.6 5.1a2.6 2.6 0 0 1-5.2 0c0-1.2.7-2.8 2.6-5.1z" fill="currentColor"/><rect x="11.4" y="9.6" width="1.2" height="1.6" rx=".4" fill="currentColor" opacity=".7"/><rect x="8.6" y="11" width="6.8" height="10" rx="1.4" fill="currentColor" opacity=".85"/><rect x="6.5" y="20.2" width="11" height="1.8" rx=".9" fill="currentColor"/></symbol>
 <symbol id="i-sheep" viewBox="0 0 24 24"><path d="M6.5 9.2a3 3 0 0 1 4.6-2.4 3.2 3.2 0 0 1 5 .6 3 3 0 0 1 3.2 4.4 3 3 0 0 1-2.4 4.4 3.2 3.2 0 0 1-5 .8 3.2 3.2 0 0 1-5-1A3 3 0 0 1 6.5 9.2z" fill="currentColor"/><ellipse cx="4.6" cy="11.4" rx="2.4" ry="1.9" fill="currentColor" opacity=".7"/><path d="M9 17.5v3.5M15 17.5v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></symbol>
 <symbol id="i-wool" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor"/><path d="M5.5 9.5c4 1 9 1 13-1M4.5 13.5c5 1.5 10 1.2 15-.5M7 17.5c3.5.8 7 .6 10-.6M9 4.5c2.5 4 3 10 1.5 15" stroke="#000" stroke-opacity=".28" stroke-width="1.1" fill="none"/></symbol>
 <symbol id="i-cloth" viewBox="0 0 24 24"><path d="M8.5 3.5L12 5l3.5-1.5L21 7l-2.5 4-2-1V20.5H7.5V10l-2 1L3 7z" fill="currentColor"/><path d="M10 5l2 3 2-3" stroke="#000" stroke-opacity=".3" stroke-width="1.2" fill="none"/></symbol>
@@ -616,6 +621,27 @@ function smoothLayer(key,pred,fill,line,opts={}){
   cx.putImageData(im,0,0);
   if(opts.furrows){cx.globalCompositeOperation='source-atop';cx.drawImage(curvyFurrows(),0,0);cx.globalCompositeOperation='source-over';}
   return c;}
+// maisons ancrées (29/11, art-hameau-3) : sous chaque bâtiment, ombre de contact au pied des murs + anneau de terre battue
+// aux bords irréguliers, peints dans la texture du sol (aucun objet 3D ni shader en plus). Empreinte = boîte du modèle.
+const FOOT={},RINGS={};
+function footOf(b){if(b.built){const n=modelName(b);if(FOOT[n])return FOOT[n];const M=modelGeo(n);
+    if(M){const bb=new THREE.Box3();for(const p of M.parts){p.g.computeBoundingBox();bb.union(p.g.boundingBox);}return FOOT[n]=[Math.min(bb.max.x-bb.min.x,b.w)*0.9,Math.min(bb.max.z-bb.min.z,b.h)*0.9,(bb.max.x+bb.min.x)/2,(bb.max.z+bb.min.z)/2];}}
+  return [b.w*0.72,b.h*0.72,0,0];}
+function ringSprite(w,d,snow){const key=w.toFixed(2)+'|'+d.toFixed(2)+'|'+snow;if(RINGS[key])return RINGS[key];
+  const m=0.55,tp=TP,cw=Math.ceil((w+2*m)*tp),ch=Math.ceil((d+2*m)*tp),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const g=cv.getContext('2d'),im=g.createImageData(cw,ch),D=im.data,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
+  const E=snow?[132,120,104]:[116,90,58],K=[26,19,11];
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const lx=(i+0.5)/tp-(w/2+m),ly=(j+0.5)/tp-(d/2+m);
+    const dx=Math.max(Math.abs(lx)-w/2,0),dy=Math.max(Math.abs(ly)-d/2,0);
+    const n=Math.sin(lx*7.3+ly*2.1)*0.5+Math.sin(ly*9.1-lx*3.7)*0.35+Math.sin((lx+ly)*13.7)*0.15,dist=Math.hypot(dx,dy)+n*0.07;
+    const ac=0.66*(1-ss(0.0,0.2,dist)),ae=(snow?0.52:0.64)*(1-ss(0.1,m-0.02,dist))*(0.82+0.36*hash2(i,j,611));
+    const A=1-(1-ae)*(1-ac);if(A<=0.004)continue;const o=(j*cw+i)*4;
+    for(let k=0;k<3;k++)D[o+k]=(E[k]*ae*(1-ac)+K[k]*ac)/A;D[o+3]=A*255;}
+  g.putImageData(im,0,0);return RINGS[key]=cv;}
+function drawFootRings(c,t){const snow=seaV===3;
+  for(const b of S.buildings){const f=footOf(b),o=b.built&&b.type!=='hall'?orientOf(b):{r:0,dx:0,dz:0};
+    const cv=ringSprite(f[0],f[1],snow),cs=Math.cos(o.r),sn=Math.sin(o.r),cx=b.x+b.w/2+o.dx+f[2]*cs+f[3]*sn,cz=b.y+b.h/2+o.dz-f[2]*sn+f[3]*cs;
+    c.save();c.translate(cx*t,cz*t);c.rotate(-o.r);c.drawImage(cv,-cv.width/2,-cv.height/2);c.restore();}}
 window.__dg=0;
 function drawGround(){window.__dg++;
   const c=g2,t=TP;
@@ -639,6 +665,7 @@ function drawGround(){window.__dg++;
       c.fillStyle=hh<0.4?'rgba(215,205,190,.75)':hh<0.7?'rgba(110,98,80,.7)':'rgba(90,72,46,.35)';c.beginPath();c.arc((x+0.5)*t+Math.cos(a)*r,(y+0.5)*t+Math.sin(a)*r,hh<0.7?0.7+hh*1.1:2.2,0,7);c.fill();}}
   }
   c.drawImage(pcv,0,0);
+  drawFootRings(c,t);
   const edit=tool!=='pan'&&tool!=='demolish';
   for(let zt=1;zt<=9;zt++){const rgb=hexRGB(ZCOL[zt]);
     if(edit)c.drawImage(smoothLayer('z'+zt,i=>S.zone[i]===zt,[...rgb,46],[...rgb,200],{blur:5}),0,0,W*t,H*t);}
@@ -1073,7 +1100,7 @@ const TM=(map,c=0xffffff,o={})=>new THREE.MeshStandardMaterial(Object.assign({ma
 // bâtiments
 const MAT={wallL:TM(plasterTex()),wallS:TM(stoneWallTex()),roofR:TM(roofTileTex('roofR','#a85e3e','#6e3a2a')),roofB:TM(roofTileTex('roofB','#5c636b','#3e444b')),roofD:TM(thatchTex()),wood:TM(plankTex('plank','#8a5e33')),dark:LM(0x4a3020),
   hallRoof:TM(roofTileTex('roofH','#56636e','#333c45')),stone:TM(stoneWallTex(),0xbbbbbb),awnR:LM(0xd9443f),awnW:LM(0xf5eee0),slab:TM(cobbleTex()),barn:TM(plankTex('barn','#9b5a34')),
-  win:LM(0xffd97a,{emissive:0xffb84a,emissiveIntensity:0.4}),glass:LM(0x6a8fd8,{emissive:0xd08a3a,emissiveIntensity:0.3,side:THREE.DoubleSide}),
+  win:LM(0x23262a,{emissive:0xffb84a,emissiveIntensity:0,roughness:0.32}),glass:LM(0x262a2e,{emissive:0xd08a3a,emissiveIntensity:0,roughness:0.3,side:THREE.DoubleSide}),
   wallL2:TM(plasterTex(),0xf2d9c4),wallL3:TM(plasterTex(),0xe9dcc0),roofR2:TM(roofTileTex('roofR2','#9a6a52','#5e3a2c')),roofS:TM(roofTileTex('roofS','#7b7f86','#44484e')),shutG:LM(0x4f7a4a),shutB:LM(0x4a6a8a),shutR:LM(0x8a3f35),logEnd:LM(0xa07448),bell:LM(0xc9a24a,{metalness:0.7,roughness:0.3}),waterDark:LM(0x24486a),hay:TM(thatchTex(),0xe8d08a),door:TM(plankTex('door','#6a4325')),flowers:TM(flowerTex()),flag:LM(0xe04a3a,{side:THREE.DoubleSide}),smoke:new THREE.MeshStandardMaterial({color:0xdddddd,transparent:true,opacity:0.55,roughness:1}),
   fruitA:LM(0xe74c3c),fruitB:LM(0xf39c12),fruitC:LM(0x7cb342),metal:LM(0x555b63)};
 function mesh(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o;}
@@ -1217,6 +1244,10 @@ const plainPlaster=(key,base)=>canvasTex(key,256,(g,s)=>{g.fillStyle=base;g.fill
 const wicker=()=>canvasTex('wicker',64,(g,s)=>{g.fillStyle='#a07a40';g.fillRect(0,0,s,s);g.strokeStyle='rgba(60,40,15,.5)';for(let y=0;y<s;y+=6){g.beginPath();for(let x=0;x<=s;x+=8)g.lineTo(x,y+((x/8)%2?2:-2));g.stroke();}},1);
 const MM={plas:[TM(plainPlaster('pl1','#eadbb6')),TM(plainPlaster('pl2','#f0d6c0')),TM(plainPlaster('pl3','#dcc6a0'))],
   stoneL:TM(stoneWallTex(),0xe8e2d4),trim:TM(plankTex('trim','#5a3a22')),cloth:LM(0xb03a2e),basket:TM(wicker()),barnDoor:TM(plankTex('bdoor','#7a4a2a'))};
+// moellons irréguliers (29/11, art-hameau-3) : photo Poly Haven rustic_stone_wall_02 (CC0) à la place des briques dessinées, pour les soubassements, cheminées et murs de pierre
+const MOELLONS_SRC='/*MOELLONS*/';
+if(MOELLONS_SRC.startsWith('data:'))new THREE.TextureLoader().load(MOELLONS_SRC,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAXANI;t.repeat.set(0.85,0.85);
+  for(const m of [MAT.stone,MAT.wallS,MM.stoneL])m.map=t;MAT.stone.color.setHex(0xcfc9bf);MAT.wallS.color.setHex(0xf2ede4);dirty=true;});
 const b64buf=str=>{const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;};
 const MGEO={};
 function modelGeo(name){if(MGEO[name])return MGEO[name];const M=MODELS[name];if(!M)return null;
@@ -1570,8 +1601,8 @@ $('rL').onclick=()=>{cam.tYaw+=Math.PI/4;};$('rR').onclick=()=>{cam.tYaw-=Math.P
 // ---------- UI ----------
 const IC=(n,c)=>`<svg class="i"${c?` style="color:${c}"`:''}><use href="#i-${n}"/></svg>`;
 const RCOL={food:'#f2c26b',wood:'#c98b55',stone:'#b9c0c8',tools:'#9fb4c9',fish:'#7fc7e8',wool:'#f1ead8',clothes:'#e39a7a'};
-const EMO=[['🍞','food','#e0a440'],['🪵','wood','#b5763f'],['🪨','stone','#8f969e'],['🔧','tools','#7f94aa'],['🐟','fish','#4ea8cf'],['🌾','field','#c9a33a'],['🌲','forest','#3f8a4a'],['🏠','house','#b5763f'],['⛏️','quarry','#8f969e'],['🏪','market','#c0563f'],['⛪','chapel','#8a7ab0'],['😄','happy','#6fae4a'],['🐑','sheep','#9a8f78'],['🧶','wool','#c9b48a'],['🧥','cloth','#c0704f'],['🧳','trade','#8a5a3a'],['❄️','winter','#6aaed6'],['🥶','winter','#6aaed6']];
-function emo2ic(t){t=t.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF][\uFE0F]?\s*/u,'');for(const [e,n,c] of EMO)t=t.split(e).join(IC(n,c).replace('class="i"','class="i" style="display:inline-block;vertical-align:-3px;width:15px;height:15px;color:'+c+'"'));return t;}
+const EMO=[['🍞','food','#e0a440'],['🪵','wood','#b5763f'],['🪨','stone','#8f969e'],['🔧','tools','#7f94aa'],['🐟','fish','#4ea8cf'],['🌾','field','#c9a33a'],['🌲','forest','#3f8a4a'],['🏠','house','#b5763f'],['⛏️','quarry','#8f969e'],['🏪','market','#c0563f'],['⛪','chapel','#8a7ab0'],['😄','happy','#6fae4a'],['🐑','sheep','#9a8f78'],['🧶','wool','#c9b48a'],['🧥','cloth','#c0704f'],['🧳','trade','#8a5a3a'],['❄️','winter','#6aaed6'],['🥶','winter','#6aaed6'],['🕯️','candle','#d9a441'],['🕯','candle','#d9a441']];
+function emo2ic(t){if(!/^\u{1F56F}/u.test(t))t=t.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF][\uFE0F]?\s*/u,'');for(const [e,n,c] of EMO)t=t.split(e+' ').join(e).split(e).join(IC(n,c).replace('class="i"','class="i" style="display:inline-block;vertical-align:-3px;width:15px;height:15px;margin:0 3px 0 1px;color:'+c+'"'));return t.replace(/ {2,}/g,' ').replace(/\( /g,'(');}
 const TI={pan:'pan',house:'house',field:'field',forest:'forest',quarry:'quarry',market:'market',workshop:'workshop',fishing:'fish',chapel:'chapel',pasture:'sheep',erase:'erase',demolish:'demolish',brush:'brush'};
 const TOOLS=[
   ['pan','✋','Déplacer','Glisse pour te déplacer · 2 doigts : zoom et rotation'],
@@ -1975,7 +2006,7 @@ function loop(now){
     foamMat.opacity=((sea===3?0.2:0.45)+Math.sin(tt*1.3)*0.12)*(0.25+0.75*day);foamTex.offset.set(Math.sin(tt*0.4)*0.002,Math.cos(tt*0.35)*0.002);}
   waterMat.color.setHex(seaV===3?0xb8d6e8:0x4a9ad4).multiplyScalar(0.22+0.78*day);waterMat.envMapIntensity=(0.35+0.75*day);
   skyMat.uniforms.sunDir.value.copy(sunOff).normalize();skyMat.uniforms.sunCol.value.copy(sun.color).multiplyScalar(day*0.9+0.05);sky.position.copy(camera.position);
-  MAT.win.emissiveIntensity=0.15+(1-day)*2.4;MAT.glass.emissiveIntensity=0.25+(1-day)*2.6;lampHeadMat.emissiveIntensity=0.1+(1-day)*3.2;poolMat.opacity=Math.max(0,0.8-day*1.4);if(poolI.count!==lamps.length)updatePools();updateWinPools();winPoolI.visible=day<0.6;
+  {const nl=Math.max(0,1-day*1.6);MAT.win.emissiveIntensity=nl*2.7;MAT.glass.emissiveIntensity=nl*2.85;}lampHeadMat.emissiveIntensity=0.1+(1-day)*3.2;poolMat.opacity=Math.max(0,0.8-day*1.4);if(poolI.count!==lamps.length)updatePools();updateWinPools();winPoolI.visible=day<0.6;
   isNight=day<0.35;dayF=day;
   emitters(rdt,isNight,sea);stepPoints(PS,rdt);
   stepPoints(PG,rdt,isNight?(put)=>{for(const l of lamps)put(l[0],l[1],l[2],0.9,1,0.75,0.4,0.55*(1-day));}:null);

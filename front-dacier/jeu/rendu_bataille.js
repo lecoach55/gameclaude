@@ -372,7 +372,7 @@ FDA.RB = (function () {
     bord.rotation.x = -Math.PI / 2; bord.position.set(B.W / 2, hmin - 1.2, B.H / 2); if (B.terrain !== 'cote') scene.add(bord);
     var puff = texPuff();
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
-      cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 620, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.95,
+      cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 620 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.95,
       fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true };
     R.arbres = arbres(B, scene); R.maisons = village(B, scene);
     R.U = preparerUnites(B, scene);
@@ -422,6 +422,7 @@ FDA.RB = (function () {
   }
 
   function camera(dt) {
+    if (R.intro) { R.intro.t += dt / 3.2; var k = Math.min(1, R.intro.t), e = 1 - Math.pow(1 - k, 3); R.dist = R.intro.d0 + (R.intro.d1 - R.intro.d0) * e; R.yaw0 = R.yaw0 == null ? R.yaw : R.yaw0; R.yaw = R.yaw0 + (1 - e) * 0.6; if (k >= 1) { R.intro = null; } }
     var c = R.cles, v = R.dist * 0.9 * dt, f = new THREE.Vector3(Math.sin(R.yaw), 0, -Math.cos(R.yaw)), d = new THREE.Vector3(Math.cos(R.yaw), 0, Math.sin(R.yaw));
     if (c.ArrowUp || c.KeyW || c.KeyZ) R.cible.addScaledVector(f, v);
     if (c.ArrowDown || c.KeyS) R.cible.addScaledVector(f, -v);
@@ -613,7 +614,7 @@ FDA.RB = (function () {
       } else if (!U) selectionner([], false);
       else if (U) { R.survol = U; if (R.opts.info) R.opts.info(U); }
     };
-    cv.onwheel = function (e) { e.preventDefault(); R.dist = Math.max(90, Math.min(1800, R.dist * (1 + Math.sign(e.deltaY) * 0.12))); };
+    cv.onwheel = function (e) { e.preventDefault(); R.intro = null; R.dist = Math.max(90, Math.min(1800, R.dist * (1 + Math.sign(e.deltaY) * 0.12))); };
     cv.onpointerleave = function () { R.bord = null; };
     R.clavier = function (e, down) { R.cles[e.code] = down; };
   }

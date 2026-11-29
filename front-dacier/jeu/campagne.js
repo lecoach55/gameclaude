@@ -49,7 +49,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       G.budget[f] = f === G.joueur ? 600 : (G.diff === 'difficile' ? 750 : G.diff === 'facile' ? 450 : 600);
       var u = ['inf', 'inf', 'at', 'vbci', 'char', 'reco', 'art'];
       if (f === 'esk') u[5] = 'helico'; if (f === 'kor') u.push('art');
-      G.armees.push({ id: G.nId++, fac: f, prov: best.id, nom: D.NOMS_ARMEES[i * 3], unites: u.map(function (t) { return { t: t, ef: 1, xp: 0 }; }), bouge: 0 });
+      G.armees.push({ id: G.nId++, fac: f, prov: best.id, nom: D.NOMS_ARMEES[i * 3], gen: D.nouveauGeneral(r), unites: u.map(function (t) { return { t: t, ef: 1, xp: 0 }; }), bouge: 0 });
     });
     // milices des provinces neutres
     G.provinces.forEach(function (P) { if (P.prop === 'neu') { P.garnison = []; var n3 = 2 + Math.floor(r() * 3); for (var k2 = 0; k2 < n3; k2++) P.garnison.push({ t: r() < 0.75 ? 'inf' : r() < 0.5 ? 'at' : 'vbci', ef: 0.7 + r() * 0.3, xp: 0 }); } });
@@ -66,7 +66,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     G.provinces.forEach(function (P) { if (P.prop !== f) return; s += 14 + P.niv * 9 + (P.capitale === f ? 25 : 0); if (P.bat.usine) s += D.BATIMENTS.usine.revenu; if (P.bat.raffinerie) s += D.BATIMENTS.raffinerie.revenu; if (P.terrain === 'cote') s += 6; });
     return s;
   };
-  D.entretien = function (G, f) { var s = 0; G.armees.forEach(function (A) { if (A.fac === f) A.unites.forEach(function (u) { s += D.stats(u.t, f).entr; }); }); return s; };
+  D.entretien = function (G, f) { var s = 0; G.armees.forEach(function (A) { if (A.fac === f) { var e = 0; A.unites.forEach(function (u) { e += D.stats(u.t, f).entr; }); s += A.gen && A.gen.trait === 'logisticien' ? e * 0.8 : e; } }); return Math.round(s); };
   D.force = function (G, liste, f) { var s = 0; liste.forEach(function (u) { s += D.stats(u.t, f).cout * (u.ef == null ? 1 : u.ef) * (1 + (u.xp || 0) * 0.1); }); return s; };
 
   // cessez-le-feu entre deux factions (jusqu'au tour indiqué)
@@ -94,7 +94,8 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     D.armeesEn(G, P.id).forEach(function (A) { if (A.fac === P.prop || !fac) { fac = A.fac; A.unites.forEach(function (u) { L.push(u); }); } });
     if (P.garnison) P.garnison.forEach(function (u) { L.push(u); });
     else if (P.prop !== 'neu') { var n = P.niv; for (var i = 0; i < n; i++) L.push({ t: 'inf', ef: 0.8, xp: 0, garde: 1 }); }
-    return { fac: P.prop, unites: L.slice(0, 14) };
+    var gA = D.armeesEn(G, P.id).filter(function (A) { return A.fac === P.prop && A.gen; })[0];
+    return { fac: P.prop, unites: L.slice(0, 14), gen: gA ? gA.gen : null };
   };
 
   D.peutRecruter = function (G, P, t, f) {
@@ -110,7 +111,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     var e = D.peutRecruter(G, P, t, f); if (e) return e;
     var s = D.stats(t, f); G.budget[f] -= s.cout;
     var A = D.armeesEn(G, P.id).filter(function (x) { return x.fac === f; })[0];
-    if (!A) { A = { id: G.nId++, fac: f, prov: P.id, nom: D.NOMS_ARMEES[(G.nId * 5) % D.NOMS_ARMEES.length], unites: [], bouge: 1 }; G.armees.push(A); }
+    if (!A) { A = { id: G.nId++, fac: f, prov: P.id, nom: D.NOMS_ARMEES[(G.nId * 5) % D.NOMS_ARMEES.length], gen: D.nouveauGeneral(D.rng(G.graine + G.nId * 31)), unites: [], bouge: 1 }; G.armees.push(A); }
     A.unites.push({ t: t, ef: 0.6, xp: 0, neuve: 1 });
     return null;
   };
@@ -171,13 +172,24 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
         if (rep) { B.prov = rep.id; B.bouge = 1; fusionner(G, B); } else B.unites = [];
       });
       G.armees = G.armees.filter(function (B) { return B.unites.length; });
-      journal(G, 'Victoire de ' + nomA + ' contre ' + nomD + ' à ' + Q.nom + '.', A.fac);
+      journal(G, 'Victoire de ' + nomA + ' contre ' + nomD + ' à ' + Q.nom + '.', A.fac); promouvoir(G, A.gen, A.fac);
       if (A.unites.length) prendre(G, Q, A);
     } else {
-      journal(G, nomD + ' repousse l\'assaut de ' + nomA + ' sur ' + Q.nom + '.', bt.def.fac);
+      journal(G, nomD + ' repousse l\'assaut de ' + nomA + ' sur ' + Q.nom + '.', bt.def.fac); promouvoir(G, bt.def.gen, bt.def.fac);
       G.armees = G.armees.filter(function (B) { return B.unites.length; });
     }
     finCampagne(G);
+  };
+
+  function promouvoir(G, gen, f) {
+    if (!gen) return; gen.vic = (gen.vic || 0) + 1;
+    if (gen.grade < 5 && gen.vic >= gen.grade * 2) { gen.grade++; if (f === G.joueur) journal(G, 'Le général ' + gen.nom + ' est promu (' + '★'.repeat(gen.grade) + ').', f); }
+  }
+  // anciennes campagnes : champs ajoutés depuis la v1
+  D.completer = function (G) {
+    G.armees.forEach(function (A) { if (!A.gen) A.gen = D.nouveauGeneral(D.rng(G.graine + A.id * 31)); });
+    G.paix = G.paix || {}; G.refus = G.refus || {};
+    return G;
   };
 
   function finCampagne(G) {

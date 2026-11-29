@@ -24,7 +24,7 @@
   }
   var NUAGE = null;
   try { NUAGE = SauvegardeEnLigne({ etat: function () { return JSON.stringify(G); }, meta: function () { return { tour: G.tour, fac: G.joueur }; }, coupe: function () { return TEST || !G; } }); } catch (e) {}
-  function charger() { try { var s = localStorage.getItem(CLE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function charger() { try { var s = localStorage.getItem(CLE); return s ? D.completer(JSON.parse(s)) : null; } catch (e) { return null; } }
 
   // ---------- accueil ----------
   function accueil() {
@@ -36,7 +36,7 @@
     [['char', 'Chars de combat'], ['helico', "Hélicoptères d'attaque"], ['vbci', 'Infanterie mécanisée'], ['artillerie', 'Artillerie'], ['dca', 'Défense antiaérienne'], ['reco', 'Reconnaissance']].forEach(function (m) {
       var f = document.createElement('figure'); f.innerHTML = '<img src="' + img(m[0]) + '" alt=""><figcaption>' + m[1] + '</figcaption>'; v.appendChild(f);
     });
-    if (NUAGE) NUAGE.get().then(function (m) { var l = s ? 0 : 0; if (m && (!s || m.t > (s.sauveLe || 0)) && m.tour) { $('nuageInfo').innerHTML = 'Partie en ligne trouvée (tour ' + m.tour + ') : <a href="#" id="lienNuage" style="color:#d9b45a">la reprendre</a>'; $('lienNuage').onclick = function (e) { e.preventDefault(); NUAGE.full(m).then(function (t) { if (t) { G = JSON.parse(t); campagne(); } }); }; } });
+    if (NUAGE) NUAGE.get().then(function (m) { var l = s ? 0 : 0; if (m && (!s || m.t > (s.sauveLe || 0)) && m.tour) { $('nuageInfo').innerHTML = 'Partie en ligne trouvée (tour ' + m.tour + ') : <a href="#" id="lienNuage" style="color:#d9b45a">la reprendre</a>'; $('lienNuage').onclick = function (e) { e.preventDefault(); NUAGE.full(m).then(function (t) { if (t) { G = D.completer(JSON.parse(t)); campagne(); } }); }; } });
   }
   $('bContinuer').onclick = function () { G = charger(); if (G) campagne(); };
   $('bNouvelle').onclick = function () { nouvelle(); };
@@ -129,7 +129,7 @@
   }
   function panneauArmee(A) {
     var p = $('panArmee'), mien = A.fac === G.joueur;
-    p.innerHTML = '<div class="tete"><span class="drap" style="' + drap(A.fac) + '"></span><b>' + A.nom + '</b><span style="color:var(--doux)">' + D.FACTIONS[A.fac].court + ' · ' + A.unites.length + ' unités · force ' + Math.round(D.force(G, A.unites, A.fac)) + (mien ? (A.bouge ? ' · a déjà bougé' : ' · prête à bouger : cliquez une province voisine') : '') + '</span></div><div class="ucartes">' + A.unites.map(function (u) { return carteUnite(u, A.fac); }).join('') + '</div>';
+    p.innerHTML = '<div class="tete"><span class="drap" style="' + drap(A.fac) + '"></span><b>' + A.nom + '</b><span style="color:var(--doux)">' + D.FACTIONS[A.fac].court + ' · ' + A.unites.length + ' unités · force ' + Math.round(D.force(G, A.unites, A.fac)) + (mien ? (A.bouge ? ' · a déjà bougé' : ' · prête à bouger : cliquez une province voisine') : '') + '</span>' + (A.gen ? '<span class="gen" title="' + D.TRAITS[A.gen.trait].desc + '">Général ' + A.gen.nom + ' <b style="color:var(--or)">' + '★'.repeat(A.gen.grade) + '</b> · ' + D.TRAITS[A.gen.trait].nom + '</span>' : '') + '</div><div class="ucartes">' + A.unites.map(function (u) { return carteUnite(u, A.fac); }).join('') + '</div>';
     p.style.display = 'block';
   }
   $('bJournal').onclick = function () { var j = $('panJournal'); if (j.style.display === 'none') { j.innerHTML = '<h3>Journal de guerre</h3>' + G.journal.map(function (e) { return '<p><i>Tour ' + e.tour + '</i>' + e.t + '</p>'; }).join(''); j.style.display = 'block'; } else j.style.display = 'none'; };
@@ -157,7 +157,7 @@
     }
     setTimeout(suivante, 30);
   };
-  function optsBataille(bt) { return { graine: G.graine + G.tour * 131 + bt.prov.id * 7 + Math.floor(Math.random() * 1000), terrain: bt.prov.terrain, fort: !!bt.prov.bat.defenses, att: { fac: bt.att.fac, unites: bt.att.unites }, def: { fac: bt.def.fac, unites: bt.def.unites } }; }
+  function optsBataille(bt) { return { graine: G.graine + G.tour * 131 + bt.prov.id * 7 + Math.floor(Math.random() * 1000), terrain: bt.prov.terrain, fort: !!bt.prov.bat.defenses, att: { fac: bt.att.fac, unites: bt.att.unites, gen: bt.att.gen }, def: { fac: bt.def.fac, unites: bt.def.unites, gen: bt.def.gen } }; }
   function lancerBataille(A, P, auto) {
     var res = D.deplacer(G, A, P.id);
     if (res.err) { toast(res.err); return; }

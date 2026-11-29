@@ -75,6 +75,30 @@ var FDA = typeof FDA !== 'undefined' ? FDA : {};
   D.NOMS_ARMEES = ['1re Division blindée', '2e Brigade mécanisée', '3e Corps', '4e Brigade aéromobile', '5e Division', '6e Brigade légère',
     '7e Division blindée', '8e Brigade', '9e Groupement', '10e Division', '11e Brigade', '12e Corps'];
 
+  D.TRAITS = {
+    tacticien: { nom: 'Tacticien', desc: 'Précision de toutes les unités +10 %.' },
+    meneur: { nom: "Meneur d'hommes", desc: 'Moral +15 %, ralliement plus rapide.' },
+    logisticien: { nom: 'Logisticien', desc: "Entretien de l'armée −20 %." },
+    blinde: { nom: 'Cavalier blindé', desc: 'Chars et blindés : vitesse +15 %.' },
+    artilleur: { nom: 'Artilleur', desc: 'Artillerie : précision et cadence +20 %.' }
+  };
+  D.PRENOMS = ['Armand', 'Viktor', 'Lena', 'Hugo', 'Mira', 'Pavel', 'Claire', 'Anton', 'Elsa', 'Marek', 'Sofia', 'Jonas', 'Irène', 'Bastien', 'Katya', 'Oskar'];
+  D.NOMS = ['Delcourt', 'Varga', 'Moreau', 'Kessler', 'Novak', 'Laurent', 'Strand', 'Orlov', 'Brunner', 'Valois', 'Hartmann', 'Sorel', 'Dragan', 'Lindqvist'];
+  D.nouveauGeneral = function (r) {
+    var t = Object.keys(D.TRAITS);
+    return { nom: D.PRENOMS[Math.floor(r() * D.PRENOMS.length)] + ' ' + D.NOMS[Math.floor(r() * D.NOMS.length)], grade: 1, vic: 0, trait: t[Math.floor(r() * t.length)] };
+  };
+  // effet du général sur les statistiques d'une unité en bataille
+  D.effetGeneral = function (u, gen) {
+    if (!gen) return u;
+    u.moral *= 1 + (gen.grade - 1) * 0.05;
+    if (gen.trait === 'tacticien') u.armes.forEach(function (a) { a.prec = Math.min(0.95, a.prec * 1.1); });
+    if (gen.trait === 'meneur') u.moral *= 1.15;
+    if (gen.trait === 'blinde' && u.classe === 'veh') u.vit *= 1.15;
+    if (gen.trait === 'artilleur') u.armes.forEach(function (a) { if (a.ind) { a.prec *= 1.2; a.cad /= 1.2; } });
+    return u;
+  };
+
   // statistiques d'une unité pour une faction (bonus appliqués)
   D.stats = function (type, fac) {
     var u = JSON.parse(JSON.stringify(D.UNITES[type]));

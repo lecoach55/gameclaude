@@ -30,8 +30,9 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     var B = { W: W, H: H, nx: nx, nz: nz, haut: haut, couv: couv, obj: obj, terrain: o.terrain || 'plaine', t: 0, fin: null, duree: o.duree || 1200,
       unites: [], evts: [], obus: [], r: r, cpt: 0, ctrl: 0, ctrlCamp: null, fort: !!o.fort, camps: { att: o.att.fac, def: o.def.fac },
       ia: o.ia || { att: true, def: true }, graine: o.graine || 1, routeX: routeX };
-    deployer(B, 'att', o.att.unites, o.att.fac);
-    deployer(B, 'def', o.def.unites, o.def.fac);
+    deployer(B, 'att', o.att.unites, o.att.fac, o.att.gen);
+    deployer(B, 'def', o.def.unites, o.def.fac, o.def.gen);
+    B.gen = { att: o.att.gen || null, def: o.def.gen || null };
     return B;
   };
 
@@ -49,10 +50,10 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
   }
   D.couvert = couvert;
 
-  function deployer(B, camp, liste, fac) {
+  function deployer(B, camp, liste, fac, gen) {
     var att = camp === 'att', rangs = { front: [], milieu: [], fond: [] };
     liste.forEach(function (u, idx) {
-      var s = D.stats(u.t, fac), n = Math.max(1, Math.round(s.nb * (u.ef == null ? 1 : u.ef)));
+      var s = D.effetGeneral(D.stats(u.t, fac), gen), n = Math.max(1, Math.round(s.nb * (u.ef == null ? 1 : u.ef)));
       var U = { id: B.unites.length, camp: camp, fac: fac, t: u.t, s: s, src: idx, xp: u.xp || 0, el: [], moral: s.moral, moralMax: s.moral, sup: 0,
         deroute: false, fui: false, ordre: { k: 'tenir' }, cible: null, cIa: B.r() * 2, revele: 0, dir: att ? -Math.PI / 2 : Math.PI / 2, nb0: n };
       for (var e = 0; e < n; e++) U.el.push({ x: 0, z: 0, y: 0, hp: s.pv, dir: U.dir, tour: 0, cd: s.armes.map(function () { return B.r() * 3; }), mun: s.armes.map(function (a) { return a.n ? a.n * 3 : 1e9; }), vivant: true, bouge: false, cible: null, tc: 0 });
@@ -307,7 +308,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     B.unites.forEach(function (U) {
       if (!actif(U)) return;
       U.revele = Math.max(0, U.revele - dt); U.sup = Math.max(0, U.sup - dt * 0.12);
-      if (U.sup < 0.25) U.moral = Math.min(U.moralMax, U.moral + dt * (U.deroute ? 2.4 : 0.9));
+      if (U.sup < 0.25) U.moral = Math.min(U.moralMax, U.moral + dt * (U.deroute ? 2.4 : 0.9) * (B.gen && B.gen[U.camp] && B.gen[U.camp].trait === 'meneur' ? 1.5 : 1));
       if (!U.deroute && U.moral < 22) { U.deroute = true; B.evts.push({ k: 'deroute', u: U.id }); }
       else if (U.deroute && U.moral > 58) { U.deroute = false; U.ordre = { k: 'tenir' }; B.evts.push({ k: 'ralliement', u: U.id }); }
       if (B.ia[U.camp]) { U.cIa -= dt; if (U.cIa <= 0) { U.cIa = 2 + B.r(); ia(B, U); } }

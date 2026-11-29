@@ -88,6 +88,7 @@ function startScreen() {
  </div>
  ${hof().length ? `<div class="st-hof"><h2>Les plus glorieuses lignées</h2>${hof().slice(0, 5).map((h, i) => `<div><b>${i + 1}.</b> ${fmt(h.g)} points · ${SCEN[h.s] ? SCEN[h.s].tag : h.s} → ${h.y} · ${h.p} papes · ${h.a} hauts faits${h.r === 'ruine' ? ' · <i>effondrement</i>' : ''}</div>`).join('')}</div>` : ''}
  <div class="st-go"><button class="big" id="stStart">Coiffer la tiare</button>${hasSave() ? '<button class="big ghost" id="stLoad">Reprendre la partie</button>' : ''}<span id="stCloud"></span><button class="ghost" id="stImport">Importer un code</button><button class="ghost" data-guide="1">Comment jouer</button><button class="ghost" id="stTest" title="Partie séparée : mesure la fluidité sur cet appareil, sans toucher à vos sauvegardes">🧪 Mode test</button></div>
+ <p class="st-cred">Polices : Cinzel, Cinzel Decorative, EB Garamond (SIL OFL), intégrées pour jouer hors ligne.</p>
  </div>`;
 }
 function cloudOffer() {
@@ -483,8 +484,8 @@ function showReprise() {
 function showGameOver() {
  sfx(S.over.reason === 'fin' ? 'gold' : 'bad'); localStorageSafeRemove(); if (!S.hofDone) { S.hofDone = 1; hofAdd(); }
  const lineage = S.popes.map(x => `<div class="lin"><div>${portraitSVG({ seed: x.seed, kind: 'pope', age: 65, w: 34, bg: '#4a1010' })}</div><div><b>${x.name}${x.sum ? ' ' + x.sum.ep : ''}</b><small>${x.from}–${x.to}</small></div></div>`).join('');
- const achs = Object.keys(S.ach).map(k => `<span class="tr">${ACH[k].n}</span>`).join('') || '<span class="mut">Aucun</span>';
- modal(`<div class="rep go"><div class="ev-art">${sceneSVG(S.over.reason === 'fin' ? 'book' : 'fire')}</div><h2>${S.over.t}</h2><p class="ev-t">${S.over.d}</p><div class="glory"><b>${fmt(glory())}</b><span>points de gloire</span></div><p><b>${S.popes.length + 1}</b> papes ont régné sous votre conduite, de ${SCEN[S.scen].year} à ${S.year}.</p><div class="traits">${achs}</div><h3 class="go-h">Les pontificats</h3>${frise()}<h3 class="go-h">La lignée</h3><div class="go-lin">${lineage}</div><button class="big" data-new="1">Nouvelle partie</button></div>`, 'repm');
+ const achs = Object.keys(S.ach).map(k => `<span class="tr">${ACH[k].n}</span>`).join('') || '<span class="mut">Aucun haut fait accompli sous votre lignée.</span>';
+ modal(`<div class="rep go"><div class="ev-art">${sceneSVG(S.over.reason === 'fin' ? 'book' : 'fire')}</div><h2>${S.over.t}</h2><p class="ev-t">${S.over.d}</p><div class="glory"><b>${fmt(glory())}</b><span>points de gloire</span></div><p><b>${S.popes.length + 1}</b> ${S.popes.length ? 'papes ont régné' : 'pape a régné'} sous votre conduite, de ${SCEN[S.scen].year} à ${S.year}.</p><div class="traits">${achs}</div><h3 class="go-h">Les pontificats</h3>${frise()}<h3 class="go-h">La lignée</h3><div class="go-lin">${lineage}</div><button class="big" data-new="1">Nouvelle partie</button></div>`, 'repm');
 }
 function localStorageSafeRemove() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
 function showGuide() {

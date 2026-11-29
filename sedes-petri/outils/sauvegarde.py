@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        base = serveur(os.environ.get('JEU','/home/claude/gameclaude/sedes-petri/jeu'),8771); pg = await b.new_page(viewport={'width':1400,'height':860})
+        base = serveur(os.environ.get('JEU',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../jeu')),int(os.environ.get('PORT','8771'))); pg = await b.new_page(viewport={'width':1400,'height':860})
         errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(base+'index.html'); await pg.wait_for_timeout(2500)
         await pg.evaluate("localStorage.setItem('sp_welcome','1')")

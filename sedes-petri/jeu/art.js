@@ -129,7 +129,9 @@ function portraitSVG0(o) {
  const gold = kind === 'pope' || kind === 'cardinal' || o.gold;
  // --- panneau : cadre de la couleur d'origine, arc brisé doré, poinçons ---
  const arch = 'M9 112V44Q9 14 50 5Q91 14 91 44V112Z';
- let s = `<svg viewBox="0 0 100 110" width="${w}" height="${w * 1.1}" aria-hidden="true"><defs><clipPath id="${id}"><rect x="2" y="2" width="96" height="106" rx="7"/></clipPath>`
+ /* Sous 80 px (v19) : cadrage resserré sur le visage (×1,28) pour que l'âge reste lisible ; cadre redessiné au bord du recadrage. */
+ const serre = w < 80, VB = serre ? [11, 8, 78, 85.8] : [0, 0, 100, 110];
+ let s = `<svg viewBox="${VB.join(' ')}" width="${w}" height="${w * 1.1}" aria-hidden="true"><defs><clipPath id="${id}"><rect x="2" y="2" width="96" height="106" rx="7"/></clipPath>`
   + `<linearGradient id="${id}o" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#f3d98a"/><stop offset=".35" stop-color="#d6a845"/><stop offset=".7" stop-color="#b8862c"/><stop offset="1" stop-color="#8d6420"/></linearGradient>`
   + `<radialGradient id="${id}b" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${shade(bg, 0.25)}"/><stop offset="1" stop-color="${shade(bg, -0.45)}"/></radialGradient>`
   + `<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#3a1a08" stop-opacity=".12"/><stop offset="1" stop-color="#2a1004" stop-opacity=".5"/></linearGradient>`
@@ -170,6 +172,12 @@ function portraitSVG0(o) {
   else h += `<path d="M${f(NT[0] - 2)} ${f(browY - 3)}Q${f(NT[0] + 5)} ${f(browY)} ${f(NT[0] + 3)} ${f(cheekY + 4)}L${f(NT[0] - 4)} ${f(cheekY)}Z" fill="${hair}"/>`;
  }
  if (female) h += `<path d="M${f(ax - fwF - 6)} ${f(cy - 6)}C${f(ax - fwF - 8)} ${f(top - 10)} ${f(ax + fwN + 8)} ${f(top - 10)} ${f(ax + fwN + 6)} ${f(cy - 6)}L${f(ax + fwN + 10)} 92L${f(ax - fwF - 10)} 92Z" fill="${kind === 'queen' ? '#f4f0e6' : hair}" stroke="#1a0f08" stroke-width=".5"/>`;
+ // tempes grises (v19) : dès 40 ans, avant que toute la chevelure grisonne — lisible même en petit
+ if (!female && !bald && kind !== 'sultan' && age >= 40 && age < 62) {
+  const tg = mixHex(hair0, '#dedad2', age >= 50 ? .9 : .75);
+  h += `<path d="M${f(NT[0] - 3.5)} ${f(browY - 6)}Q${f(NT[0] + 4.5)} ${f(browY - 3)} ${f(NT[0] + 3.4)} ${f(eyeY + 5)}L${f(NT[0] - 1.6)} ${f(eyeY + 3)}Q${f(NT[0] - 1)} ${f(browY - 1)} ${f(NT[0] - 3.5)} ${f(browY - 6)}Z" fill="${tg}" opacity=".92"/>`;
+  if (!clergy) h += `<path d="M${f(FT[0] + 0.5)} ${f(browY - 5)}Q${f(FT[0] - 2.6)} ${f(browY)} ${f(FT[0] - 0.8)} ${f(eyeY + 3)}L${f(FT[0] + 1.2)} ${f(browY - 1)}Z" fill="${tg}" opacity=".9"/>`;
+ }
  // oreille (côté proche)
  const er = age >= 58 ? 6.6 : 5.6;
  h += `<ellipse cx="${f(NT[0] - 2.5)}" cy="${f(eyeY + 3.5)}" rx="3.3" ry="${er}" fill="${skin}" stroke="#3a2210" stroke-width=".6"/><path d="M${f(NT[0] - 2)} ${f(eyeY)}q1.6 3 0 6.5" stroke="${skinD}" stroke-width=".8" fill="none"/>`;
@@ -247,7 +255,8 @@ function portraitSVG0(o) {
   h += `<path d="M${f(ax - fwF - 3)} ${f(top + 12)}C${f(ax - fwF - 4)} ${f(top - 3)} ${f(ax + fwN + 5)} ${f(top - 3)} ${f(ax + fwN + 4)} ${f(top + 12)}L${f(ax + fwN + 6)} ${f(jawY + 6)}L${f(NT[0] - 2)} ${f(cheekY)}L${f(NT[0] - 3)} ${f(browY - 4)}L${f(ax - fwF + 1)} ${f(browY - 4)}Z" fill="#8a8c90" stroke="#2a2a2a" stroke-width=".6"/><path d="M${f(ax - fwF - 3)} ${f(top + 12)}C${f(ax - fwF - 4)} ${f(top - 3)} ${f(ax + fwN + 5)} ${f(top - 3)} ${f(ax + fwN + 4)} ${f(top + 12)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1" stroke-dasharray="1 1"/>`;
  }
  s += flip ? `<g transform="matrix(-1 0 0 1 100 0)">${h}</g>` : h;
- s += `</g><rect x="2" y="2" width="96" height="106" rx="7" fill="none" stroke="${gold ? '#b8892e' : OR}" stroke-width="2.5"/><rect x="5" y="5" width="90" height="100" rx="5" fill="none" stroke="#2a1a0c" stroke-width=".8" opacity=".6"/></svg>`;
+ if (serre) s += `</g><rect x="${VB[0] + 1}" y="${VB[1] + 1}" width="${VB[2] - 2}" height="${VB[3] - 2}" rx="5" fill="none" stroke="${gold ? '#b8892e' : OR}" stroke-width="2.2"/><rect x="${VB[0] + 3.4}" y="${VB[1] + 3.4}" width="${VB[2] - 6.8}" height="${VB[3] - 6.8}" rx="4" fill="none" stroke="#2a1a0c" stroke-width=".7" opacity=".6"/></svg>`;
+ else s += `</g><rect x="2" y="2" width="96" height="106" rx="7" fill="none" stroke="${gold ? '#b8892e' : OR}" stroke-width="2.5"/><rect x="5" y="5" width="90" height="100" rx="5" fill="none" stroke="#2a1a0c" stroke-width=".8" opacity=".6"/></svg>`;
  return s;
 }
 function mixHex(a, b, t) {
@@ -281,7 +290,7 @@ function popePortrait(p, w) { return portraitSVG({ seed: p.seed || 7, kind: 'pop
 function cardinalPortrait(c, w) { return portraitSVG({ seed: c.seed || c.id * 7919, kind: 'cardinal', age: c.age, w, bg: { italien: '#6a4a1a', francais: '#23365e', allemand: '#3a3a3a', espagnol: '#6a3a1a', anglais: '#5a1a1a' }[c.nat] || '#444' }); }
 
 /* ---------- Scènes d’événements ---------- */
-function sceneSVG(k, seed) {
+function sceneSVG0(k, seed) {
  const id = 'sc' + (++_uid);
  const moods = { plague: ['#3b3a32', '#8a7f5c'], fire: ['#3a120a', '#d0642a'], miracle: ['#2c3f6e', '#f4d58a'], snow: ['#6f7f94', '#e8ecef'], star: ['#0d1430', '#3b3f74'], swords: ['#4a1a12', '#c9894a'] };
  Object.assign(moods, { harvest: ['#7a6a4a', '#e8c07a'], forest: ['#26303a', '#8a9a72'], ruins: ['#5a4a3a', '#d8b88a'], tomb: ['#2a2018', '#7a5a34'] });
@@ -289,10 +298,10 @@ function sceneSVG(k, seed) {
  const SKIES = [['#4b6a8a', '#f0d9a0'], ['#4b6a8a', '#f0d9a0'], ['#6d5a8a', '#f2b48a'], ['#3a5478', '#eab48a'], ['#1b2340', '#5a5f8a'], ['#5d7e9a', '#e9e2c4']];
  const sd = seed === undefined ? 0 : seed >>> 0, night = !moods[k] && sd % 6 === 4, flip = sd % 2 && k !== 'keys' && k !== 'bishop';
  const [sk1, sk2] = moods[k] || SKIES[sd % 6];
- let s = `<svg viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk1}"/><stop offset="1" stop-color="${sk2}"/></linearGradient><radialGradient id="${id}r" cx=".5" cy=".9" r=".7"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs><rect width="600" height="200" fill="url(#${id})"/>`;
+ let s = `<svg viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk1}"/><stop offset="1" stop-color="${sk2}"/></linearGradient><radialGradient id="${id}r" cx=".5" cy=".9" r=".7"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient><linearGradient id="${id}k" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#5a4632"/><stop offset=".55" stop-color="#2e2218"/><stop offset="1" stop-color="#1a120a"/></linearGradient></defs><rect width="600" height="200" fill="url(#${id})"/>`;
  const hill = (y, c) => `<path d="M0 ${y}C100 ${y - 30} 200 ${y + 10} 300 ${y - 15}C400 ${y - 40} 500 ${y} 600 ${y - 20}V200H0Z" fill="${c}"/>`;
  const ink = '#1d140c';
- const sil = (d) => `<path d="${d}" fill="${ink}"/>`;
+ const sil = (d) => `<path d="${d}" fill="url(#${id}k)" stroke="#c9a46a" stroke-opacity=".35" stroke-width="1"/>`;
  if (k === 'star') s += [...Array(40)].map((_, i) => `<circle cx="${(i * 137) % 600}" cy="${(i * 53) % 140}" r="${i % 5 ? 0.8 : 1.6}" fill="#fff" opacity=".8"/>`).join('') + `<path d="M420 40L180 120" stroke="#fff6d0" stroke-width="2" opacity=".5"/><path d="M420 40L200 112L210 124Z" fill="#fff6d0" opacity=".35"/><circle cx="424" cy="38" r="7" fill="#fffbe8"/>`;
  else if (night) s += [...Array(30)].map((_, i) => `<circle cx="${(i * 137 + sd) % 600}" cy="${(i * 53) % 120}" r="${i % 6 ? 0.7 : 1.4}" fill="#fff" opacity=".75"/>`).join('') + `<circle cx="${520 + sd % 30}" cy="40" r="14" fill="#f4f0dc" opacity=".85"/>`;
  else if (k !== 'fire' && k !== 'plague' && k !== 'tomb' && k !== 'forest') s += `<circle cx="${flip ? 130 : 470}" cy="${seed === undefined ? 60 : 50 + sd % 25}" r="28" fill="#fff3c4" opacity=".55"/>`;

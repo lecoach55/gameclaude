@@ -44,12 +44,14 @@ const T={
  ctrl:['{A} contrôle au sol.','{A} passe la garde.','{A} prend la position montée !','{A} prend le dos de {D} !','{A} écrase {D} de tout son poids.'],
  esc:['{D} se relève !','{D} se dégage et revient debout !','{D} retrouve ses appuis contre la cage.'],
  sweep:['Renversement de {D} ! Il passe dessus !','Sweep magnifique de {D} !'],
- subA:['{A} tente un(e) {s} !','{A} cherche le/la {s} !','{A} enroule {D} : {s} !'],
+ subA:['{A} tente {u} {s} !','{A} cherche {l}{s} !','{A} enroule {D} : {s} !'],
  subE:['{D} s\'échappe de la soumission.','{D} résiste et se libère !','Belle défense de {D} !'],
  subW:['{D} TAPE ! Victoire par {s} de {A} !','Il abandonne ! {s} de {A} !','{A} serre la soumission, {D} tape !'],
  gard:['{A} attaque depuis le dos : {s} !']
 };
-function txt(r,arr,o){let s=arr[Math.floor(r()*arr.length)];return s.replace(/\{(\w)\}/g,(m,k)=>o[k]??'');}
+/* article accordé au genre de la prise (« une guillotine », « un triangle ») ; aucun tirage en plus */
+const SOUM_FEM=/^(guillotine|clé|kimura)/;
+function txt(r,arr,o){let s=arr[Math.floor(r()*arr.length)];if(o.s){const f=SOUM_FEM.test(o.s);o={...o,u:f?'une':'un',l:/^[aeéiou]/i.test(o.s)?'l\'':f?'la ':'le '};}return s.replace(/\{(\w)\}/g,(m,k)=>o[k]??'');}
 function cf(a){return 1-((a.cardio??a.e.cardio)-65)/150;}
 function eff(f,plan,j){const a=f.at,fo=cl((f.forme??100)/100,.4,1);const m=-(1-fo)*18+(j||0)+(f.bonusCamp||0);
  const o=f.bonusAt||{};return {frappe:a.frappe+m+(o.frappe||0),puiss:a.puiss+m+(o.puiss||0),def:a.def+(PLANS[plan].def||0)+m,lutte:a.lutte+m+(o.lutte||0),sol:a.sol+m+(o.sol||0),cardio:a.cardio+m+(o.cardio||0),menton:a.menton};}

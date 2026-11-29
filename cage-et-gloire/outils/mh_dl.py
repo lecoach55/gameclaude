@@ -12,7 +12,7 @@ FICHIERS = ['LICENSE.md', 'makehuman/data/3dobjs/base.obj', 'makehuman/data/rigs
         'universal-male-young-maxmuscle-minweight.target',
         'universal-female-young-averagemuscle-averageweight.target',
         'universal-female-young-maxmuscle-averageweight.target',
-        'universal-male-young-averagemuscle-minweight.target',
+        'universal-male-young-averagemuscle-minweight.target', 'universal-male-young-maxmuscle-maxweight.target',
         'caucasian-male-young.target', 'caucasian-female-young.target', 'african-male-young.target', 'asian-male-young.target')]
 d = sys.argv[1]
 os.makedirs(d, exist_ok=True)

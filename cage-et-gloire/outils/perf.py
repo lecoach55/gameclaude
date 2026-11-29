@@ -15,7 +15,7 @@ async def main():
     PX=os.environ.get('PX')
     if PX: await pg.add_init_script(f'window.PX={PX}')
     if Q: await pg.add_init_script(f"localStorage.setItem('cg-qual','{Q}')")
-    await pg.goto('file://'+html);await pg.wait_for_timeout(5000)
+    await pg.goto('file://'+html+os.environ.get('URLQ',''));await pg.wait_for_timeout(5000)  # URLQ='?perso=mh' : corps MakeHuman
     await pg.evaluate("""()=>{document.getElementById('accueil').classList.add('cache');Math.random=(()=>{let s=1;return()=>(s=(s*16807)%2147483647)/2147483647;})();
       const O=ORGS[4];const mk=i=>({id:'p'+i,sexe:'H',div:'mm',app:{peau:[1,4][i],chev:[2,0][i],cc:0,short:['#c1121f','#1d4ed8'][i],gant:'#111'}});Arene.preparer(O,[mk(0),mk(1)]);Arene.demarrer();if(window.PX&&Arene.fixer)Arene.fixer(window.PX);}""")
     res={}

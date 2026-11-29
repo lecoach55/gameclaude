@@ -97,3 +97,11 @@ Construction : `npm i` à la racine du dossier (three 0.160, esbuild, @fontsourc
 - Ressource : MakeHuman 1.x, assets **CC0 1.0** (LICENSE.md section C du dépôt makehumancommunity/makehuman, en-tête CC0 de chaque cible). Lisible depuis l'atelier par raw.githubusercontent.com.
 - `python3 -I outils/mh_dl.py /tmp/mh` (base.obj, default.mhskel, default_weights.mhw, cibles homme/femme/muscle) puis `python3 -I outils/prep_mh.py /tmp/mh /tmp/mh_brut.glb homme 1.0` et `node outils/prep_perso.mjs /tmp/mh_brut.glb 11000 jeu/perso_mh.glb` (158 Kio, 11 000 sommets, 27 os mixamorig, pose en T, cou/tête alignés sur Xbot, bassin à x = z = 0, 1,80 m).
 - `build.py` l'intègre s'il existe (+212 Kio de page) ; il ne remplace Xbot qu'avec `?perso=mh` ou `localStorage cg-perso=mh`. Pour ce corps (`PERSO_MH`, define `CG_MH`), visage et muscles ne sont plus peints (sculptés dans le maillage) ; le « ballon » du bassin n'est pas aplati.
+
+## Corps MakeHuman peaufiné (passe du 29/11, demandes dec1119-cage, art-mh1, art-mh2 — toujours à l'essai, pas le défaut)
+- `prep_mh.py` (homme) : corps de base « léger » (cible maxmuscle-minweight) + **cible de forme glTF « lourd »** (maxmuscle-maxweight, téléchargée par `mh_dl.py`) ; `carrure(h,v)` dans arene.js règle l'influence selon la catégorie (pl 0,15 → lo 1 ; arbitre 0,3 ; femmes 0). `MORPH=0` pour l'ancien corps unique.
+- **Poings fermés** : doigts 2-5 enroulés autour de l'axe des phalanges (`poing()`, `POING=0` pour l'ancien) ; main gonflée par le rembourrage du gant. Shader (define `CG_MH`, toutes qualités) : bandages au poignet, sangle claire, gant en cuir brillant sur tout le poing (seuils `GA/GB/GC`).
+- **Yeux** : deux globes (attribut `_EYE` = avant du globe, région 9 dans `regions()`) : blanc, iris brun, pupille, reflet (rugosité 0,05).
+- **Garde serrée** : `GARDE_MH` (coudes rentrés, poings devant le menton) remplace les bras de `garde()` pour ce corps seulement.
+- Fichier : `jeu/perso_mh.glb` 206 Kio (11 028 sommets). Captures de comparaison : outils/studio.py accepte `Q='?perso=mh'`.
+- Reste : version femme (mêmes os, cibles femme), coupes de cheveux variées (le cuir chevelu est encore peint), peau (relief, sueur) ; mesure 🧪 sur le Mac avant d'en faire le défaut.

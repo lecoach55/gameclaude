@@ -11,6 +11,9 @@ import numpy as np
 src, out = sys.argv[1], sys.argv[2]
 sexe = sys.argv[3] if len(sys.argv) > 3 else 'homme'
 muscle = float(sys.argv[4]) if len(sys.argv) > 4 else .75
+# 29/11 (demandes mh1/mh2) : homme = corps « léger » (sec et musclé) + cible de forme « lourd » (glTF morph target, réglée par catégorie
+# dans arene.js), poings fermés dans des gants rembourrés, globes oculaires. MORPH=0 pour l'ancien corps unique.
+MORPH = os.environ.get('MORPH', '1') == '1' and sexe == 'homme'
 P = lambda f: os.path.join(src, f)
 
 # ---- maillage de base
@@ -25,8 +28,9 @@ for l in open(P('base.obj')):
 V = np.array(V, dtype=np.float64)
 
 # ---- cibles (forme du corps)
-def cible(nom, w):
+def cible(nom, w, V=V):
     if w == 0 or not os.path.exists(P(nom)):
+        if w: print('cible absente', nom)
         return
     for l in open(P(nom)):
         if l[:1].isdigit():
@@ -34,8 +38,14 @@ def cible(nom, w):
 g = 'male' if sexe == 'homme' else 'female'
 for eth in ('caucasian', 'african', 'asian'):
     cible(f'{eth}-{g}-young.target', 1 / 3)
-# muscle : 0,5 = moyen, 1 = maximum (cible maxmuscle pondérée par (m-0,5)/0,5)
-cible(f'universal-{g}-young-maxmuscle-averageweight.target', max(0, (muscle - .5) / .5))
+VL = None
+if MORPH:
+    VL = V.copy()
+    cible('universal-male-young-maxmuscle-maxweight.target', 1.0, VL)   # lourd (mi-lourds, lourds)
+    cible('universal-male-young-maxmuscle-minweight.target', 1.0)       # léger (base : mouches, coqs)
+else:
+    # muscle : 0,5 = moyen, 1 = maximum (cible maxmuscle pondérée par (m-0,5)/0,5)
+    cible(f'universal-{g}-young-maxmuscle-averageweight.target', max(0, (muscle - .5) / .5))
 
 # ---- squelette MakeHuman
 sk = json.load(open(P('default.mhskel')))
@@ -90,6 +100,18 @@ for b, L in W.items():
         if vi < nv:
             acc[vi][m] = acc[vi].get(m, 0) + w
 
+# poids des doigts 2-5 (poing fermé) et de toute la main (gant), par côté, dans les poids MakeHuman d'origine
+FW = {c: np.zeros(nv) for c in 'LR'}; HWm = {c: np.zeros(nv) for c in 'LR'}
+for b, L in W.items():
+    c = b[-1] if b[-2:] in ('.L', '.R') else ''
+    if not c: continue
+    doigt = b.startswith(('finger2', 'finger3', 'finger4', 'finger5'))
+    main = b.startswith(('finger', 'metacarpal', 'wrist'))
+    for vi, w in L:
+        if vi < nv:
+            if doigt: FW[c][vi] += w
+            if main: HWm[c][vi] += w
+
 # ---- sommets utilisés par le corps, triangulation
 used = sorted({i for f in faces for i in f}); remap = {o: n for n, o in enumerate(used)}
 tris = []
@@ -104,8 +126,12 @@ pos = V[used].copy()
 H = pos[:, 1].max() - pos[:, 1].min(); ymin = pos[:, 1].min()
 k = (1.80 if sexe == 'homme' else 1.70) / H
 pos[:, 1] -= ymin; pos *= k
+KS = k  # (k est réutilisé plus bas comme indice de boucle)
+posL = None
+if VL is not None:
+    posL = VL[used].copy(); posL[:, 1] -= ymin; posL *= k
 def tw(p):
-    p = np.array(p, dtype=np.float64).copy(); p[1] -= ymin; return p * k
+    p = np.array(p, dtype=np.float64).copy(); p[1] -= ymin; return p * KS
 if pos[:, 2].mean() < -10:  # sécurité
     pass
 
@@ -154,14 +180,51 @@ for c, sx in (('Left', 1), ('Right', -1)):
         M = autour(rot(pb - pa, np.array([sx, 0, 0])), pa) @ Ma
         for n in ch[k:]: MB[n] = M
     for n in ch: pass
-pos4 = np.c_[pos, np.ones(len(pos))]
-newp = np.zeros_like(pos)
-for j in range(4):
-    for bi in np.unique(jn[:, j]):
-        m = jn[:, j] == bi
-        newp[m] += wt[m, j:j + 1] * (pos4[m] @ MB[NOMS[bi]].T)[:, :3]
-pos = newp
+def tpose(pos):
+    pos4 = np.c_[pos, np.ones(len(pos))]
+    newp = np.zeros_like(pos)
+    for j in range(4):
+        for bi in np.unique(jn[:, j]):
+            m = jn[:, j] == bi
+            newp[m] += wt[m, j:j + 1] * (pos4[m] @ MB[NOMS[bi]].T)[:, :3]
+    return newp
+pos = tpose(pos)
+if posL is not None: posL = tpose(posL)
+JT = {}  # articulations de la main en pose en T
+for c, s_ in (('Left', 'L'), ('Right', 'R')):
+    for a in ('finger3-1', 'finger3-3', 'finger2-1', 'finger5-1'):
+        JT[c + a] = ap(MB[c + 'Hand'], tw(jp(f'{a}.{s_}____head')))
+    JT[c + 'bout'] = ap(MB[c + 'Hand'], tw(jp(f'finger3-3.{s_}____tail')))
+    JT[c + 'eye'] = None
 for n in NOMS: HW[n] = ap(MB[n], HW[n])
+POING = float(os.environ.get('POING', '1'))
+def poing(p):
+    # doigts 2-5 enroulés autour de l'axe des phalanges (courbure constante, ≈ 250°), côté paume = -y (paumes vers le bas)
+    # puis gant : main (hors poignet) gonflée autour de son centre, surtout le dessus et les phalanges (rembourrage MMA)
+    p = p.copy()
+    for c, s_, sx in (('Left', 'L', 1), ('Right', 'R', -1)):
+        kn = JT[c + 'finger3-1']; L = np.linalg.norm(JT[c + 'bout'] - kn); R = L / 4.4
+        fw = np.clip(FW[s_][used], 0, 1) * POING
+        m = fw > 1e-3
+        q = p[m]; s_al = np.maximum(0, sx * (q[:, 0] - kn[0])); d = q[:, 1] - kn[1]
+        th = s_al / R; rho = np.maximum(R + d, R * .25)
+        nx = kn[0] + sx * rho * np.sin(th); ny = kn[1] - R + rho * np.cos(th)
+        w_ = fw[m]
+        q[:, 0] = q[:, 0] * (1 - w_) + nx * w_; q[:, 1] = q[:, 1] * (1 - w_) + ny * w_
+        p[m] = q
+        hw = np.clip(HWm[s_][used], 0, 1)
+        mh = hw > .05
+        poignet = HW[c + 'Hand'][0]
+        a_ = sx * (p[mh, 0] - poignet)                       # distance au poignet le long du bras
+        g_ = np.clip((a_ - .012) / .025, 0, 1) * hw[mh]       # pas de gant sur les bandages du poignet
+        cen = np.array([kn[0] - sx * .035, kn[1] - .005, kn[2]])
+        off = p[mh] - cen
+        sc = 1 + g_ * (.16 + .14 * np.clip(off[:, 1] / .02, 0, 1))  # dessus de la main et phalanges plus épais
+        off[:, 1:] *= sc[:, None]; off[:, 0] *= 1 + g_ * .06
+        p[mh] = cen + off
+    return p
+pos = poing(pos)
+if posL is not None: posL = poing(posL)
 # cou et tête : mêmes directions de repos que Xbot (les poses visent Spine2→Neck→Head)
 def dirx(v): v = np.array(v, float); return v / np.linalg.norm(v)
 Lh = np.linalg.norm(HW['Head'] - HW['Neck'])
@@ -177,9 +240,44 @@ for x, y in (('Spine2', 'Neck'), ('Neck', 'Head'), ('LeftArm', 'LeftForeArm'), (
 print('os', len(NOMS), 'sommets', len(used), 'triangles', len(tris), 'sans poids', sans, 'hauteur', round(pos[:, 1].max(), 3),
       'Z moyen', round(pos[:, 2].mean(), 3), 'tête', np.round(HW['Head'], 3), 'main G', np.round(HW['LeftHand'], 3))
 
+# globes oculaires (le maillage « body » n'a que les orbites) : sphères attachées à la tête ; _EYE = 0,05 + avant du globe (0-1)
+EYE = np.zeros(len(pos), np.float32)
+def normales(p):
+    n_ = np.zeros_like(p); a, b, c = p[tris[:, 0]], p[tris[:, 1]], p[tris[:, 2]]; f_ = np.cross(b - a, c - a)
+    for i in range(3): np.add.at(n_, tris[:, i], f_)
+    return n_ / np.maximum(np.linalg.norm(n_, axis=1, keepdims=True), 1e-9)
+if os.environ.get('YEUX', '1') == '1':
+    sp_v = []; sp_t = []; NU, NV = 14, 10
+    for i in range(NV + 1):
+        for j in range(NU):
+            t_ = math.pi * i / NV; f_ = 2 * math.pi * j / NU
+            sp_v.append([math.sin(t_) * math.sin(f_), math.cos(t_), math.sin(t_) * math.cos(f_)])
+    for i in range(NV):
+        for j in range(NU):
+            a = i * NU + j; b = i * NU + (j + 1) % NU; c = a + NU; d = b + NU
+            sp_t += [(a, c, b), (b, c, d)]
+    sp_v = np.array(sp_v); sp_t = np.array(sp_t, np.uint32)
+    hd = IDX['Head']; ajout = []
+    for s_ in 'LR':
+        ce = ap(MB['Head'], tw(jp(f'eye.{s_}____head'))); r_ = .0118
+        ce = ce + np.array([0, 0, -.002])
+        ajout.append((ce, r_))
+    for ce, r_ in ajout:
+        o = len(pos); pv = ce + sp_v * r_
+        pos = np.r_[pos, pv]
+        if posL is not None: posL = np.r_[posL, pv]
+        tris = np.r_[tris, sp_t + o]
+        jn = np.r_[jn, np.tile(np.array([hd, 0, 0, 0], np.uint16), (len(pv), 1))]
+        wt = np.r_[wt, np.tile(np.array([1, 0, 0, 0], np.float32), (len(pv), 1))]
+        EYE = np.r_[EYE, (.05 + .95 * np.clip(sp_v[:, 2], 0, 1)).astype(np.float32)]
+    print('yeux', [np.round(a, 3) for a, _ in ajout])
+nrm = normales(pos)
+nrmL = normales(posL) if posL is not None else None
+
 # centrage : bassin en x = z = 0 (comme xbot)
 c0 = HW['Hips'].copy(); c0[1] = 0
 pos -= c0
+if posL is not None: posL -= c0
 for n in HW: HW[n] = HW[n] - c0
 
 # ---- GLB
@@ -197,6 +295,11 @@ def add(arr, target=None, comp=5126, typ='VEC3', mn=False):
 iP = add(pos.astype(np.float32), 34962, mn=True); iN = add(nrm.astype(np.float32), 34962)
 iJ = add(jn, 34962, 5123, 'VEC4'); iW = add(wt, 34962, 5126, 'VEC4')
 iI = add(tris.reshape(-1).astype(np.uint32), 34963, 5125, 'SCALAR')
+iE = add(EYE.reshape(-1, 1), 34962, 5126, 'SCALAR')
+tg = []
+if posL is not None:
+    tg = [{'POSITION': add((posL - pos).astype(np.float32), 34962, mn=True), 'NORMAL': add((nrmL - nrm).astype(np.float32), 34962)}]
+    print('cible « lourd » : déplacement max', round(float(np.linalg.norm(posL - pos, axis=1).max()), 3), 'm')
 ibm = np.zeros((len(NOMS), 16), np.float32)
 for i, n in enumerate(NOMS):
     m = np.eye(4); m[:3, 3] = -HW[n]; ibm[i] = m.T.reshape(-1)
@@ -213,7 +316,8 @@ nodes.append({'name': 'Corps', 'mesh': 0, 'skin': 0})
 nodes.append({'name': 'Armature', 'children': [len(nodes) - 1, 0]})
 gl = {'asset': {'version': '2.0', 'generator': 'prep_mh.py (MakeHuman CC0)'}, 'scene': 0,
       'scenes': [{'nodes': [len(nodes) - 1]}], 'nodes': nodes,
-      'meshes': [{'name': 'Corps', 'primitives': [{'attributes': {'POSITION': iP, 'NORMAL': iN, 'JOINTS_0': iJ, 'WEIGHTS_0': iW}, 'indices': iI}]}],
+      'meshes': [dict({'name': 'Corps', 'primitives': [dict({'attributes': {'POSITION': iP, 'NORMAL': iN, 'JOINTS_0': iJ, 'WEIGHTS_0': iW, '_EYE': iE}, 'indices': iI}, **({'targets': tg} if tg else {}))]},
+                 **({'weights': [0.0], 'extras': {'targetNames': ['lourd']}} if tg else {}))],
       'skins': [{'joints': list(range(len(NOMS))), 'inverseBindMatrices': iB, 'skeleton': 0}],
       'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}
 while len(buf) % 4: buf += b'\0'

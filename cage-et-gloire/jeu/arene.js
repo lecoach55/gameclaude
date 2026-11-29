@@ -171,8 +171,9 @@ let PERSO_MH=false; // corps CC0 MakeHuman (outils/prep_mh.py) chargé à la pla
 function regions(src){src.updateMatrixWorld(true);const BB=new THREE.Box3(),_p=new THREE.Vector3();const WP=new Map();src.traverse(o=>{if(o.isSkinnedMesh){const p=o.geometry.attributes.position,a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){_p.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);a[i*3]=_p.x;a[i*3+1]=_p.y;a[i*3+2]=_p.z;BB.expandByPoint(_p);}WP.set(o,a);}});
  src.traverse(o=>{if(!o.isSkinnedMesh||o.geometry.userData.reg)return;const g=o.geometry;const p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,nm=g.attributes.normal;
  const bones=o.skeleton.bones.map(b=>b.name.replace(/^mixamorig:?/,''));const bb=BB;const hgt=bb.max.y-bb.min.y;
- const JNT=/Joint/i.test(o.name+' '+(o.material&&o.material.name||''));const MH=o.name==='Corps';if(MH)PERSO_MH=true;const reg=new Float32Array(p.count);let hz0=1e9,hz1=-1e9;const hi=[];
+ const JNT=/Joint/i.test(o.name+' '+(o.material&&o.material.name||''));const MH=o.name==='Corps';const EYE=g.attributes._eye;if(MH)PERSO_MH=true;const reg=new Float32Array(p.count);let hz0=1e9,hz1=-1e9;const hi=[];
  for(let i=0;i<p.count;i++){let bw=0,bi=0;for(let k=0;k<4;k++){const w=sw.getComponent(i,k);if(w>bw){bw=w;bi=si.getComponent(i,k);}}const n=bones[bi]||'';const W3=WP.get(o);const yn=(W3[i*3+1]-bb.min.y)/hgt;
+  if(EYE&&EYE.getX(i)>0){reg[i]=9;continue;}
   if(JNT&&yn>.55&&yn<.70&&(n==='Hips'||n==='Spine'||/UpLeg/.test(n)))reg[i]=1;else if(/Hand/.test(n))reg[i]=2;else if((n==='Hips'||/UpLeg/.test(n)||n==='Spine')&&yn>.405&&yn<(n==='Spine'||n==='Hips'?.675:.625))reg[i]=1;else if(n==='Head'||n==='HeadTop_End'){hi.push(i);const z=WP.get(o)[i*3+2];if(z<hz0)hz0=z;if(z>hz1)hz1=z;}
   else if(/Foot|Toe/.test(n))reg[i]=4;
   else if((/Spine|Shoulder/.test(n)||n==='LeftArm'||n==='RightArm')&&yn>=.6&&yn<.84)reg[i]=5;
@@ -183,7 +184,7 @@ function regions(src){src.updateMatrixWorld(true);const BB=new THREE.Box3(),_p=n
  // le bassin du mannequin (coque + rotule) faisait un « ballon » rouge sous le short : on l'aplatit vers l'axe du corps (pas pour le corps MakeHuman)
  if(!MH){const inv=o.matrixWorld.clone().invert(),q=new THREE.Vector3();for(let i=0;i<p.count;i++)if(reg[i]===1){const dx=(W5[i*3]-cx)/hgt,c=Math.exp(-dx*dx/.005)*Math.exp(-Math.pow((W5[i*3+1]-bb.min.y)/hgt-.555,2)/.005),k=1-.65*c,fz=(JNT?.72:.82)*k,y0=bb.min.y+.56*hgt;q.set(cx+(W5[i*3]-cx)*(JNT?.86:.95)*k,y0+(W5[i*3+1]-y0)*(1-.2*c),cz+(W5[i*3+2]-cz)*fz).applyMatrix4(inv);p.setXYZ(i,q.x,q.y,q.z);}p.needsUpdate=true;}
  // bruits basse fréquence (grain de peau, plis du tissu) calculés une fois par sommet sur le processeur
- const nzv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const x=bp[i*3],y=bp[i*3+1],z=bp[i*3+2];nzv[i*2]=vnz(x*30,y*30,z*30);nzv[i*2+1]=vnz(x*70,y*16,z*70);}g.setAttribute('nzv',new THREE.BufferAttribute(nzv,2));
+ const nzv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const x=bp[i*3],y=bp[i*3+1],z=bp[i*3+2];nzv[i*2]=vnz(x*30,y*30,z*30);nzv[i*2+1]=vnz(x*70,y*16,z*70);if(reg[i]===9)nzv[i*2]=EYE.getX(i);}g.setAttribute('nzv',new THREE.BufferAttribute(nzv,2));
  g.setAttribute('reg',new THREE.BufferAttribute(reg,1));g.setAttribute('bp',new THREE.BufferAttribute(bp,3));g.userData.reg=1;});}
 // matière des personnages : peau (relief des muscles, grain, visage), short MMA (plis, ceinture, bandes), gants ouverts et bandages,
 // cheveux par coupe (chev 0-7), barbe en poils courts. Tout est calculé dans le shader à partir de la position de repos commune (attribut bp).
@@ -192,6 +193,15 @@ float hh(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p
 float nz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
 const GLSL_PERSO=`
+#ifdef CG_MH
+#define GA .416
+#define GB .431
+#define GC 9.
+#else
+#define GA .404
+#define GB .426
+#define GC .458
+#endif
 uniform vec3 uSkin,uShort,uGlove,uHair,uTop,uLeg,uAcc;uniform float uHairOn,uTopOn,uLegOn,uDmg,uSweat,uBarbe,uChev,uArb,uMus,uFem;uniform vec3 uRim;flat varying float vReg;varying vec3 vBP;varying vec2 vNz;
 float g1(float x,float s){return exp(-x*x/(s*s));}
 vec3 pnArb(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=normalize(dFdx(sp)),sy=normalize(dFdy(sp));vec3 r1=cross(sy,sn),r2=cross(sn,sx);float det=dot(sx,r1)*fd;vec3 gr=sign(det)*(dH.x*r1+dH.y*r2);return normalize(abs(det)*sn-gr);}
@@ -215,11 +225,18 @@ if(rr==1.&&uArb<.5){ // short MMA : plis, ceinture élastique, bande latérale, 
  cc=s;gR=.86;}
 else if(rr==1.)cc=uShort;
 else if(rr==2.&&uArb<.5){ // gant MMA ouvert : bandages au poignet, sangle à scratch, coussin des phalanges, doigts nus
- if(ax<.404){cc=vec3(.80,.76,.68)*(.9+.12*nH);gR=.9;}
+ if(ax<GA){cc=vec3(.80,.76,.68)*(.9+.12*nH);gR=.9;}
+#ifdef CG_MH
+ // corps MakeHuman : poing fermé dans le gant (sculpté par prep_mh.py) ; sangle claire bien lisible, cuir brillant
+ else if(ax<GB){cc=mix(uGlove,vec3(.84,.82,.78),.72);float v=step(GA+.004,ax)*(1.-step(GB-.004,ax));cc=mix(cc,cc*.72,v*(.5+.5*step(.5,fract(P.z*900.))));gR=.55;}
+ else {cc=uGlove*(1.1+.12*nH)+.035;gR=.26;gH+=nH*.6;}}
+#else
  else if(ax<.426){cc=uGlove;float v=step(.411,ax)*(1.-step(.419,ax));cc=mix(cc,uGlove*1.8+.06,v*.8);gR=.5;}
  else if(ax<.458){cc=uGlove*(1.08+.1*nH);gR=.32;gH+=sin((ax-.426)/.032*3.1416)*2.2;}
  else {cc=sk*vec3(1.04,.97,.95);gR=.6;}}
+#endif
 else if(rr==2.)cc=sk;
+else if(rr==9.)cc=vec3(.2,.12,.08); // yeux (détail plus bas)
 else if(rr==3.){ // cuir chevelu : coupe selon uChev (0 rasé, 1 tondeuse, 3 crête, sinon court/épais)
  float st=nH,dn=hh(floor(P*1400.));vec3 hc=uHair*(.85+.2*st);
  float cov=uChev<.5?0.:uChev<1.5?.55*smoothstep(.2,.7,dn+.2):uChev>2.5&&uChev<3.5?mix(.38*dn,1.,1.-smoothstep(.011,.016,ax)):1.;
@@ -231,7 +248,12 @@ else if(rr==8.)cc=mix(sk,uHair,uBarbe*.7);
 #else
 // de loin : mêmes couleurs, sans le détail (deuxième variante du shader : le chemin détaillé n'existe pas)
  if(rr==1.){cc=uShort*(.84+.26*nF);gR=.86;if(uArb<.5){float wb=step(.59,P.y);cc=mix(cc,uShort*.35,wb);cc=mix(cc,uAcc*.92,step(abs(ax-.1),.004)*(1.-wb)*step(P.y,.56)*step(abs(P.z),.018)*.85);}}
- else if(rr==2.){cc=uArb>.5?sk:ax<.404?vec3(.80,.76,.68):ax<.458?uGlove:sk;gR=uArb<.5&&ax>=.404&&ax<.458?.35:-1.;}
+ else if(rr==2.){cc=uArb>.5?sk:ax<GA?vec3(.80,.76,.68):ax<GC?uGlove:sk;gR=uArb<.5&&ax>=GA&&ax<GC?.35:-1.;
+#ifdef CG_MH
+  if(uArb<.5&&ax>=GA&&ax<GB)cc=mix(uGlove,vec3(.84,.82,.78),.72);else if(uArb<.5&&ax>=GB)cc=uGlove+.035;
+#endif
+ }
+ else if(rr==9.)cc=vec3(.2,.12,.08);
  else if(rr==3.)cc=(uHairOn>.5&&uChev>.5)?mix(sk,uHair,uChev<1.5?.55:1.):sk;
  else if(rr==4.)cc=sk*.92;
  else if(rr==5.&&uTopOn>.5&&P.y<.832)cc=uTop;
@@ -274,13 +296,14 @@ if((rr==0.||rr==5.)&&uTopOn<.5&&uFem<.5){float m=uMus;
  cc=mix(cc,cc*.6,fr*(1.-smoothstep(.002,.0035,length(vec2(P.x,P.y-.628)))));}
 
 #endif
+if(rr==9.){float fe=vNz.x;cc=mix(vec3(.70,.66,.60),vec3(.17,.10,.06),smoothstep(.85,.88,fe));cc=mix(cc,vec3(.012),smoothstep(.965,.975,fe));cc*=mix(.45,1.,smoothstep(.3,.8,fe));gR=.05;}
 if((rr==7.||rr==8.)&&uDmg>.02){float k=smoothstep(.55,.8,fract(n1*3.7)+uDmg*.22);cc=mix(cc,vec3(.5,.09,.08),k*min(.8,uDmg*1.1));cc=mix(cc,vec3(.35,.18,.32),smoothstep(.6,.9,nF)*uDmg*.5);}
 if((rr==5.||rr==0.)&&uDmg>.4)cc=mix(cc,vec3(.75,.25,.22),(uDmg-.4)*.35*nF);
 vec4 diffuseColor=vec4(diffuse*cc,opacity);`;
 // trois variantes compilées : « gros plan » (+ visage), « proche » (muscles, relief, détails du short et des gants) et « loin » (couleurs seules) ;
 // chaque personnage passe de l'une à l'autre selon sa distance à la caméra (proches()), les deux partagent les mêmes uniformes
 function matPerso(u0,niv){const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.62,metalness:0});
- if(niv&&A.qual>=1&&!window.NODET){m.defines=niv>1?{CG_PROCHE:1,CG_GROS:1}:{CG_PROCHE:1};if(PERSO_MH)m.defines.CG_MH=1;}
+ if(niv&&A.qual>=1&&!window.NODET){m.defines=niv>1?{CG_PROCHE:1,CG_GROS:1}:{CG_PROCHE:1};}if(PERSO_MH)m.defines=Object.assign(m.defines||{},{CG_MH:1});
  m.userData.u=u0||{uSkin:{value:new THREE.Color('#e3b08c')},uShort:{value:new THREE.Color('#c22')},uGlove:{value:new THREE.Color('#111')},uHair:{value:new THREE.Color('#222')},uHairOn:{value:1},uTop:{value:new THREE.Color('#111')},uTopOn:{value:0},uLeg:{value:new THREE.Color('#111')},uLegOn:{value:0},uDmg:{value:0},uSweat:{value:0},uBarbe:{value:0},uRim:{value:RIM},
   uAcc:{value:new THREE.Color('#eee')},uChev:{value:2},uArb:{value:0},uMus:{value:1},uFem:{value:0}};
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.u);
@@ -300,11 +323,14 @@ function perso(arbitre){const root=SkeletonUtils.clone(base.scene);const mat=mat
  root.updateMatrixWorld(true);const hip=new THREE.Vector3();B.Hips.getWorldPosition(hip);rest.Hips.h=hip.y;
  const g=new THREE.Group();g.add(root);
  const h={root:g,m:root,B,rest,mat,mats3:[matL,matP,mat],niv:2,pose:null,pos:new THREE.Vector3(),yaw:0,tilt:0,act:null,t:0,etat:'debout',arb:!!arbitre};
- if(arbitre){const u=mat.userData.u;u.uArb.value=1;u.uChev.value=2;u.uSkin.value.set('#c99372');u.uShort.value.set('#15151a');u.uGlove.value.set('#c99372');u.uHair.value.set('#2a2a2a');u.uTop.value.set('#1b1c22');u.uTopOn.value=1;u.uLeg.value.set('#141418');u.uLegOn.value=1;g.scale.setScalar(.97);}
+ if(arbitre){const u=mat.userData.u;u.uArb.value=1;u.uChev.value=2;u.uSkin.value.set('#c99372');u.uShort.value.set('#15151a');u.uGlove.value.set('#c99372');u.uHair.value.set('#2a2a2a');u.uTop.value.set('#1b1c22');u.uTopOn.value=1;u.uLeg.value.set('#141418');u.uLegOn.value=1;g.scale.setScalar(.97);carrure(h,.3);}
  return h;}
+// corps MakeHuman : carrure de 0 (sec, catégories légères) à 1 (lourds), cible de forme glTF préparée par outils/prep_mh.py
+function carrure(h,v){h.m.traverse(o=>{if(o.morphTargetInfluences&&o.morphTargetInfluences.length)o.morphTargetInfluences[0]=v;});}
 function habiller(h,f,coinRouge){const u=h.mat.userData.u,a=f.app||{};u.uSkin.value.set(PEAUX[a.peau??1]);u.uShort.value.set(a.short||(coinRouge?'#c1121f':'#1d4ed8'));{const hs={};u.uShort.value.getHSL(hs);u.uShort.value.setHSL(hs.h,hs.s*.7,hs.l);}u.uGlove.value.set(a.gant||'#111');
  u.uHair.value.set(CHEV[a.cc??0]);u.uHairOn.value=(a.chev??1)===0?0:1;u.uChev.value=a.chev??2;u.uFem.value=f.sexe==='F'?1:0;u.uMus.value=({lo:.75,ml:.9})[f.div]??1;
  const sc=new THREE.Color(a.short||(coinRouge?'#c1121f':'#1d4ed8'));u.uAcc.value.set(sc.r*.3+sc.g*.55+sc.b*.15>.5?'#141414':'#f1efe9');u.uBarbe.value=f.sexe==='F'?0:[0,.35,.55,.92,.3,.7][a.barbe||0];const t=(f.sexe==='F')?.93:1;h.root.scale.setScalar(t*(({pl:.97,le:.98,mm:1,mo:1.01,ml:1.03,lo:1.05,fp:.95,fc:.97})[f.div]||1));
+ carrure(h,f.sexe==='F'?0:(({pl:.15,le:.25,mm:.4,mo:.55,ml:.75,lo:1})[f.div]??.4));
  if(f.sexe==='F'){if(a.short)u.uTop.value.copy(u.uShort.value);else u.uTop.value.set('#111');u.uTopOn.value=1;}else u.uTopOn.value=0;}
 
 /* ---------- poses ---------- */
@@ -329,7 +355,10 @@ function lerpP(a,b,t){const o={};for(const k of new Set([...Object.keys(a),...Ob
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const FT=V(0,-.3,1);
 // garde orthodoxe
+// corps MakeHuman (poings fermés) : garde plus serrée, coudes rentrés, poings devant le menton
+const GARDE_MH={la:V(.3,-.56,.72),lf:V(-.34,.95,.42),ra:V(-.3,-.64,.62),rf:V(.44,.95,.3)};
 function garde(b,o={}){const s=Math.sin(b),c=Math.cos(b*.5);
+ if(PERSO_MH)o=Object.assign({},GARDE_MH,o);
  return Object.assign({hips:[0,-.075+s*.008,0],hr:[0,.42,0],sp:[.2+s*.02,-.3,0],hd:[-.12,-.1,0],
   la:V(.42,-.5,.75),lf:V(-.25,.95,.55),ra:V(-.42,-.62,.55),rf:V(.38,.95,.42),
   lu:V(.2,-1,.38),ll:V(.12,-1,-.12),ru:V(-.2,-1,-.3),rl:V(-.14,-1,-.6),lft:V(.05,-.3,1),rft:V(-.25,-.3,1)},o);}

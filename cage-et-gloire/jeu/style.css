@@ -223,3 +223,6 @@ h1,h2,h3,.t{font-family:var(--t);font-weight:400;letter-spacing:.04em;margin:0}
 .ori button small{font-size:11px;opacity:.75;line-height:1.25}
 .ori button.on{border-color:#e9c46a;background:#3a2c08}
 .ori button[disabled]:not(.on){opacity:.4}
+
+/* cibles tactiles d'au moins 44 px au doigt (demande bug-cage-et-gloire-2) ; rien ne change à la souris */
+@media (pointer:coarse){.btn.petit{min-height:44px;min-width:44px}.fermer{width:44px;height:44px}.h-menu{width:44px;height:44px}#ctrl .btn.petit{min-height:44px}}

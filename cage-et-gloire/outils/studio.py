@@ -21,7 +21,7 @@ async def main():
     # horloge figée + hasard à graine (outils-communs/horloge.js) : captures identiques d'une série à l'autre
     await pg.add_init_script(path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','outils-communs','horloge.js'))
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    await pg.goto('file://'+html);await pg.evaluate('__horloge.auto(true)');await pg.wait_for_timeout(5000);await pg.evaluate('__horloge.auto(false)')
+    await pg.goto('file://'+html+os.environ.get('Q',''));await pg.evaluate('__horloge.auto(true)');await pg.wait_for_timeout(5000);await pg.evaluate('__horloge.auto(false)')
     await pg.evaluate("document.getElementById('accueil').classList.add('cache')")
     for n in P:
       await pg.evaluate(JS,n);await pg.evaluate('__horloge.avancer(60,45)');await pg.screenshot(path=f'{out}/{n}.png')

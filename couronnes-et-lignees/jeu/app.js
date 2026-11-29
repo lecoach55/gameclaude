@@ -174,7 +174,7 @@ function p3url(k, d) { if (P3URL[k]) return P3URL[k]; try { const b = atob(d.sli
 function credits() {
   sheet(`<h2 class="frak">Crédits</h2><p class="sc">Ressources libres utilisées pour les images en 3D :</p>
    <ul style="text-align:left;line-height:1.5"><li>Tête scannée « Lee Perry-Smith » : Infinite-Realities, licence CC BY 3.0 (portraits, modifiée : traits, yeux, coiffures, vêtements).</li>
-   <li>Textures de terrain, pierre, tuiles, ardoise, chaume, enduit et bois : Poly Haven, CC0.</li><li>Moteur 3D : three.js (licence MIT).</li></ul>
+   <li>Textures de terrain, pierre, tuiles, ardoise, chaume, enduit et bois, arbres de la carte : Poly Haven, CC0.</li><li>Moteur 3D : three.js (licence MIT).</li></ul>
    <div class="center"><button class="btn" onclick="closeM()">Fermer</button></div>`);
 }
 function portrait3d(o, size) {
@@ -1027,6 +1027,24 @@ const P2 = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
 const pathPoly = poly => 'M' + poly.map(P2).join(' L') + ' Z';
 function ownerArms(o) { return o === 'me' ? S.house : o === 'rival' ? S.rival : o; }
 function nestedShield(house, x, y, w) { return A.shieldSVG(house, w).replace('<svg ', `<svg x="${x - w / 2}" y="${y - w * 0.6}" `); }
+// carte 3D : la couleur des Maisons est dans le terrain (rendu3d.js) ; ici seulement des frontières fines,
+// liseré clair + trait à la couleur de la Maison autour du royaume et du rival, pointillé discret entre seigneurs
+function borders3d(g, own, robe) {
+  const near = (p, q) => Math.abs(p[0] - q[0]) < 0.6 && Math.abs(p[1] - q[1]) < 0.6;
+  let inner = '', realm = '', riv = '';
+  g.cells.forEach((c, i) => c.poly.forEach((p, k) => {
+    const q = c.poly[(k + 1) % c.poly.length];
+    const j = g.adj[i].find(j => g.cells[j].poly.some(u => near(u, p)) && g.cells[j].poly.some(u => near(u, q)));
+    if (j == null) return; // côte : déjà dessinée
+    const d = MAP2.wpath([p, q]), oi = own(i), oj = own(j);
+    if (oi === 'me' && oj !== 'me') realm += d;
+    else if (oi === 'rival' && oj !== 'rival') riv += d;
+    else if (j > i && oi !== 'me' && oj !== 'me' && !(oi === 'rival' && oj === 'rival')) inner += d;
+  }));
+  return `<g pointer-events="none" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${inner}" stroke="#2b2216" stroke-width=".7" stroke-dasharray="2.4 2" opacity=".55"/>`
+    + `<path d="${riv}" stroke="#f3e6c6" stroke-width="2.2" opacity=".35"/><path d="${riv}" stroke="#5a140b" stroke-width="1" opacity=".9"/>`
+    + `<path d="${realm}" stroke="#f6ecd2" stroke-width="2.6" opacity=".55"/><path d="${realm}" stroke="${robe}" stroke-width="1.2"/></g>`;
+}
 function boardSVG() {
   const g = D.mapGeom(S.seed), me = A.arms(S.house);
   const targets = new Set(D.borderTargets(S).map(r => r.i));
@@ -1054,7 +1072,7 @@ function boardSVG() {
   g.cells.forEach((c, i) => {
     const o = own(i), d = MAP2.wpath(c.poly);
     const fill = o === 'me' ? me.robe : o === 'rival' ? 'url(#rh)' : A.arms(o).robe;
-    const op = V3 ? (o === 'me' ? 0.26 : o === 'rival' ? 0.45 : 0.001) : o === 'me' ? 0.42 : o === 'rival' ? 1 : 0.1;
+    const op = V3 ? (o === 'rival' ? 0.3 : 0.001) : o === 'me' ? 0.42 : o === 'rival' ? 1 : 0.1;
     const R = S.regions[i];
     const isT = targetMode && targets.has(i) && (targetMode !== 'vassal' || o !== 'rival');
     const cls = ['rg', o === 'me' ? 'own' : o === 'rival' ? 'riv' : 'neu', selRegion === i ? 'sel' : '', isT ? (targetMode === 'vassal' ? 'tgt vas' : 'tgt') : '', R.flip === S.year && holdOwner[i] == null ? 'flipped' : '', R.won && S.year - R.won <= 3 && holdOwner[i] == null ? 'fresh' : '', R.lost && S.year - R.lost <= 3 && holdOwner[i] == null ? 'lostr' : ''].join(' ');
@@ -1062,8 +1080,9 @@ function boardSVG() {
   });
   s += V3 ? '</g>' : `</g><g filter="url(#paper)" pointer-events="none"><path d="${coastD}" fill="#fff" fill-opacity=".01"/></g><g pointer-events="none">${dec.under}</g>`;
   // frontières : fines entre seigneurs, épaisses autour du royaume
-  g.cells.forEach((c, i) => { s += `<path d="${MAP2.wpath(c.poly)}" fill="none" stroke="#6b5230" stroke-width=".9" stroke-dasharray="${own(i) === 'me' ? '' : '2.5 2'}" opacity=".75" pointer-events="none"/>`; });
-  g.cells.forEach((c, i) => { if (own(i) === 'me') s += `<path d="${MAP2.wpath(c.poly)}" fill="none" stroke="${me.robe}" stroke-width="3" opacity=".55" pointer-events="none" clip-path="url(#landClip)"/>`; });
+  if (V3) s += borders3d(g, own, me.robe);
+  else g.cells.forEach((c, i) => { s += `<path d="${MAP2.wpath(c.poly)}" fill="none" stroke="#6b5230" stroke-width=".9" stroke-dasharray="${own(i) === 'me' ? '' : '2.5 2'}" opacity=".75" pointer-events="none"/>`; });
+  if (!V3) g.cells.forEach((c, i) => { if (own(i) === 'me') s += `<path d="${MAP2.wpath(c.poly)}" fill="none" stroke="${me.robe}" stroke-width="3" opacity=".55" pointer-events="none" clip-path="url(#landClip)"/>`; });
   // routes entre vos châteaux
   g.cells.forEach((c, i) => { if (own(i) !== 'me') return; for (const j of g.adj[i]) if (j > i && own(j) === 'me') { const a = c.c, b = g.cells[j].c, mx = (a[0] + b[0]) / 2 + (a[1] - b[1]) * 0.12, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * 0.12; s += `<path d="M${a[0]} ${a[1] + 6} Q${mx} ${my} ${b[0]} ${b[1] + 6}" fill="none" stroke="#8a6a3c" stroke-width="1.3" stroke-dasharray="3 2.2" opacity=".8" pointer-events="none"/>`; } });
   if (!V3) s += `<g pointer-events="none">${dec.over}</g>`;
@@ -1101,7 +1120,7 @@ function boardSVG() {
   s = s.replace('</defs>', '<radialGradient id="tokG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3a58a0"/><stop offset="1" stop-color="#132246"/></radialGradient><radialGradient id="tokR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c0402a"/><stop offset="1" stop-color="#5a1208"/></radialGradient></defs>');
   if (!S.rivalDown) {
     const front = S.regions.filter(r => own(r.i) === 'rival').map(r => [r, Math.min(...D.myRegions(S).map(m => Math.hypot(g.cells[m.i].c[0] - g.cells[r.i].c[0], g.cells[m.i].c[1] - g.cells[r.i].c[1])))]).sort((a, b) => a[1] - b[1])[0];
-    if (front) { const [x, y] = g.cells[front[0].i].c; s += `<g class="token foe ${S.menace > 60 ? 'hot' : ''}" id="tokFoe" transform="translate(${x - 24} ${y - 18})" onclick="rivalSheet()" style="cursor:pointer"><circle r="12.5" fill="url(#tokR)" stroke="#f0a33a" stroke-width="2"/><g transform="translate(-8 -9) scale(.34)" stroke="#ffd9b0" stroke-width="3.4" fill="none">${A_IC('epees')}</g><rect x="-13" y="11" width="26" height="12" rx="6" fill="#f6e3d6" stroke="#7a1e12"/><text y="20.5" text-anchor="middle" class="tokn r">${S.menace}</text></g>`; }
+    if (front) { const [x, y] = g.cells[front[0].i].c; s += `<g class="token foe ${S.menace > 60 ? 'hot' : ''}" id="tokFoe" transform="translate(${x - 24} ${y - 18})" onclick="rivalSheet()" style="cursor:pointer"><circle r="21" cy="3" fill="#000" fill-opacity="0"/><circle r="12.5" fill="url(#tokR)" stroke="#f0a33a" stroke-width="2"/><g transform="translate(-8 -9) scale(.34)" stroke="#ffd9b0" stroke-width="3.4" fill="none">${A_IC('epees')}</g><rect x="-13" y="11" width="26" height="12" rx="6" fill="#f6e3d6" stroke="#7a1e12"/><text y="20.5" text-anchor="middle" class="tokn r">${S.menace}</text></g>`; }
   }
   return `<svg viewBox="0 0 ${g.W} ${g.H}" class="board${V3 ? ' b3d' : ''}" id="board" role="img" aria-label="Carte du royaume">${s}</svg>`;
 }
@@ -1495,6 +1514,7 @@ const JOURNAL = [
   ['Portraits et blasons', '0 %', '75 %', 'Les portraits vieillissent davantage (plis, poches sous les yeux, taches de l\'âge) et s\'habillent selon l\'époque de leur jeunesse : maille pour les braves de l\'âge des barons, surcot à bordure à l\'âge des cathédrales, col montant à l\'âge des fléaux. Les traits se voient : croix pectorale et tonsure du pieux, regard cerné du cruel, sourcils inquiets du couard, sourire du charismatique, bouche bée du simplet. Après un mariage d\'alliance, les armes du couple sont parties : moitié de votre blason, moitié de celui de l\'épouse ou de l\'époux, dans la Cour et l\'arbre.'],
   ['Le monde bouge sans vous', '0 %', '77 %', 'Les maisons voisines se font de vraies guerres, qui durent plusieurs années et font changer les terres de main (épées croisées sur la carte, le long du front). On vous demande d\'y prendre parti : soutenir un camp lui donne l\'avantage, arbitrer la paix demande du prestige, profiter de leurs querelles affaiblit leurs garnisons. Avec une maison bienveillante, on peut sceller un traité de commerce (+2 or par tour) ; avec une maison neutre, un pacte de non-agression (moins de menace, plus de pillage) : au plus trois traités, signalés par un sceau sur la carte, et les rompre en l\'attaquant fait de vous un parjure. Épouser quelqu\'un d\'une maison voisine la rapproche de vous, et une maison amie se montre moins exigeante sur votre prestige.'],
   ['Scènes et lumière', '0 %', '77 %', 'Sept nouvelles scènes dessinées à la main illustrent les événements : le tournoi (lices, tribune, chevaliers lance couchée), le chantier de cathédrale (échafaudages, grue à roue), la foire (étals à auvents, foule), les noces (portail d\'église, pluie de pétales), le couronnement (salle du trône, couronne dans la lumière), le siège (remparts, trébuchet, fumées) et le port (quai, entrepôts, phare, cogues). Toute une trentaine d\'événements y gagnent une image qui leur ressemble. La lumière change avec l\'âge : dorée à l\'âge des cathédrales, plombée à l\'âge des fléaux.'],
+  ['Carte 3D : terres peintes, arbres, côtes', '0 %', '77 %', 'Sur la carte en relief, la couleur des Maisons est désormais mêlée au terrain lui-même (plus forte près des frontières du royaume, comme sur les grandes cartes de campagne) au lieu d\'un voile posé par-dessus : châteaux, villages et édifices gardent leurs vraies couleurs. Frontières fines avec un liseré clair autour de votre royaume et du rival. Les arbres sont des arbres photographiques (feuillus, sapins, jeunes arbres et buissons, Poly Haven), les côtes ont une plage de sable et des hauts-fonds, et la mer n\'a plus de bord visible. Le dessin de la carte est même un peu plus rapide (moins de triangles). Boutons du guide, de l\'écran titre et des traités agrandis à 44 pixels.'],
   ['Plan 3D, phase 5 : finitions et prise en main', '0 %', '76 %', 'La carte 3D règle seule sa qualité : sur un appareil modeste, moins d\'arbres et une résolution plus basse ; si les premières images sont lentes, elle coupe les ombres puis baisse la résolution, et s\'en souvient. Des conseils apparaissent au bon moment, une seule fois chacun (carte en relief, stabilité basse, menace, régence, guerre entre voisins, chantier de la cathédrale, éducation de l\'héritier). Les ressources et jauges ont des infobulles, et tous les boutons font au moins 44 pixels pour le doigt.'],
   ['Plan 3D, phase 4 : les portraits en 3D', '0 %', '76 %', 'Les portraits de la lignée, de la cour et des voisins sont désormais des bustes en 3D : une tête scannée (Lee Perry-Smith, Infinite-Realities, CC BY 3.0) dont les traits sont modelés autrement pour chaque visage, avec yeux, chevelure, barbe, voile et guimpe pour les dames, couronne ou diadème pour le souverain. Une banque de 190 bustes : 5 visages par sexe, de l\'enfance à la vieillesse, en tenue de l\'époque de naissance. Chaque personne garde le même visage toute sa vie, et ses habits prennent les couleurs de sa maison. Les portraits dessinés restent avec la carte dessinée (menu ☰).'],
   ['Plan 3D, phase 3 : les scènes en 3D', '0 %', '76 %', 'Les quinze illustrations d\'événements (château, église, village, bataille, cour, mer, nuit, peste, tournoi, chantier, foire, noces, couronnement, siège, port) et l\'écran titre sont désormais des scènes 3D modelées et éclairées dans un atelier, avec ciel nuageux, ombres, fumées et brume. Chacune existe en trois lumières selon l\'âge du royaume : douce au temps des barons, dorée au temps des cathédrales, grise et brumeuse au temps des fléaux. Les drapeaux prennent les couleurs de votre maison et de l\'adversaire. Les dessins d\'origine restent avec la carte dessinée (menu ☰).'],

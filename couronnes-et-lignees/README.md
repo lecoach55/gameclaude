@@ -25,7 +25,8 @@ Artefact publié : slug `c14b9bc8-e782-45aa-b06c-06126bd542d0` (https://claude.a
 - `tests/bulles.py index.html [sortie]` (`V3D=1` pour la 3D) : le conseil `.tipx` s'efface sous les fenêtres et onglets puis revient, la pastille d'alerte reste dans l'écran sans être couverte et ouvre les alertes (téléphone + ordinateur).
 
 ## Carte 3D (plan en cours, voir `PLAN_3D.md`)
-`jeu/rendu3d.js` (Three.js r160 en vue cavalière sous la couche SVG), `jeu/tex3d.js` (textures Poly Haven). `V3D=1` devant `captures.py`, `explore.py`, `geste.py` pour tester en 3D ; références dans `references/3d/`.
+`jeu/rendu3d.js` (Three.js r160 en vue cavalière sous la couche SVG), `jeu/tex3d.js` (textures Poly Haven).
+- 29/11 : couleur des Maisons mêlée au terrain dans le shader (attribut `tint`, `paint()` refait à chaque changement de seigneur, `holdOwner` respecté), frontières SVG fines (`borders3d` dans app.js), arbres en imposteurs Poly Haven repris de `bannieres/jeu/imp` (`outils/ressources/arbres_atlas.py` → `jeu/tex3d/arbres.webp` + `.json`), côte sableuse, mer opaque au large (masque de distance à la côte). `outils/ressources/pack_tex3d.py` régénère `jeu/tex3d.js` depuis `jeu/tex3d/` (jpg, webp, json → `TEX3D_META`). `V3D=1` devant `captures.py`, `explore.py`, `geste.py` pour tester en 3D ; références dans `references/3d/`.
 
 ## Mesures (`mesures/`)
 Référence 15/11/2026 : bot attentif 74,5 % de victoires sur 1000 parties, hasard 0,3 % ; banc navigateur et explorateur sans erreur.

@@ -74,7 +74,7 @@ FDA.RB = (function () {
           'else if(ch<0.8) sol = vec3(.50,.42,.22)*det*(0.85+0.15*sillons);',
           'else sol = terre*vec3(.85,.78,.7)*(0.62+0.4*sillons);',
           'sol *= 1.6; float macro = texture2D(tTerre, uvM*7.0).g*0.5+0.75;',
-          'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = texture2D(tForet, uvT*1.3).rgb*0.75; sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
+          'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
           'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
           'float rx = vMonde.z < route.z ? mix(route.x, route.y, vMonde.z/route.z) : mix(route.y, route.w, (vMonde.z-route.z)/(taille.y-route.z));',
           'float dr = abs(vMonde.x - rx); vec3 rt = texture2D(tRoute, uvT*2.0).rgb*0.85;',
@@ -93,7 +93,7 @@ FDA.RB = (function () {
     for (var j = 0; j < B.nz; j++) for (var i = 0; i < B.nx; i++) {
       var c = B.couv[j * B.nx + i];
       var hv = 0; if (R_haies && c === 0) { var hx = Math.floor(i * 20 / B.W * R_haies.n), hz = Math.floor(j * 20 / B.H * R_haies.n); hv = R_haies.d[(Math.min(R_haies.n - 1, hz) * R_haies.n + Math.min(R_haies.n - 1, hx)) * 4 + 1]; }
-      var n = c === 1 ? 3 : (c === 0 && hv > 150 && r() < 0.55) ? 2 : (c === 0 && r() < 0.012) ? 1 : (c === 2 && r() < 0.15) ? 1 : 0;
+      var n = c === 1 ? 4 : (c === 0 && hv > 150 && r() < 0.55) ? 2 : (c === 0 && r() < 0.012) ? 1 : (c === 2 && r() < 0.15) ? 1 : 0;
       for (var k = 0; k < n; k++) {
         var x = i * 20 + (r() - 0.5) * 20, z = j * 20 + (r() - 0.5) * 20;
         if (Math.abs(x - B.routeX(z)) < 14) continue;
@@ -355,6 +355,11 @@ FDA.RB = (function () {
       fragmentShader: 'varying vec3 vP; void main(){ float h=normalize(vP).y; vec3 c=mix(vec3(.74,.78,.80), vec3(.36,.52,.70), smoothstep(0.,.5,h)); c=mix(c, vec3(.62,.6,.55), smoothstep(0.,-.2,h)); gl_FragColor=vec4(c,1.); }' }));
     scene.add(dome);
     var ter = terrain(B); scene.add(ter);
+    var hmin = 1e9; for (var q = 0; q < B.haut.length; q++) hmin = Math.min(hmin, B.haut[q]);
+    var jupe = new THREE.Mesh(new THREE.RingGeometry(1500, 9000, 48, 1), new THREE.MeshStandardMaterial({ color: '#56653a', roughness: 1 }));
+    jupe.rotation.x = -Math.PI / 2; jupe.position.set(B.W / 2, hmin - 1, B.H / 2); scene.add(jupe);
+    var bord = new THREE.Mesh(new THREE.PlaneGeometry(3200, 3200), new THREE.MeshStandardMaterial({ color: '#56653a', roughness: 1 }));
+    bord.rotation.x = -Math.PI / 2; bord.position.set(B.W / 2, hmin - 1.2, B.H / 2); scene.add(bord);
     var puff = texPuff();
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 620, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.95,

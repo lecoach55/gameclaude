@@ -31,6 +31,7 @@
     ecran('accueil');
     var s = charger(); $('bContinuer').style.display = s && !s.fini ? '' : 'none';
     if (s) $('bContinuer').textContent = 'Continuer — ' + D.FACTIONS[s.joueur].court + ', tour ' + s.tour;
+    D.res.image('img/accueil.jpg').then(function (im) { if (im) document.querySelector('.fond-acc').style.backgroundImage = 'linear-gradient(90deg,rgba(10,12,14,.92) 0%,rgba(10,12,14,.55) 45%,rgba(10,12,14,.1) 75%),url(' + im.src + ')'; $('vitrine').style.display = 'none'; });
     var v = $('vitrine'); v.innerHTML = '';
     [['char', 'Chars de combat'], ['helico', "Hélicoptères d'attaque"], ['vbci', 'Infanterie mécanisée'], ['artillerie', 'Artillerie'], ['dca', 'Défense antiaérienne'], ['reco', 'Reconnaissance']].forEach(function (m) {
       var f = document.createElement('figure'); f.innerHTML = '<img src="' + img(m[0]) + '" alt=""><figcaption>' + m[1] + '</figcaption>'; v.appendChild(f);
@@ -115,8 +116,10 @@
     } else {
       var def = D.defenseurs(G, P);
       h += '<h4>Défenseurs connus</h4><div>' + resume(def.unites) + '</div>' + (P.bat.defenses ? '<p style="margin-top:6px;color:var(--or)">Ligne fortifiée</p>' : '');
+      if (P.prop !== 'neu') h += '<h4>Diplomatie</h4><div style="color:var(--doux);font-size:13px">' + D.FACTIONS[P.prop].nom + ' · force ' + Math.round(D.forceTotale(G, P.prop)) + ' (vous : ' + Math.round(D.forceTotale(G, G.joueur)) + ')' + (D.enPaix(G, G.joueur, P.prop) ? '<br><b style="color:var(--vert)">Cessez-le-feu jusqu\'au tour ' + G.paix[[G.joueur, P.prop].sort().join('-')] + '</b>' : '') + '</div>' + (D.enPaix(G, G.joueur, P.prop) ? '' : '<button class="btn mini" id="bPaix" style="margin-top:6px">Proposer un cessez-le-feu</button>');
     }
     p.innerHTML = h; p.style.display = 'block';
+    if ($('bPaix')) $('bPaix').onclick = function () { var r = D.proposerPaix(G, P.prop); toast(r.texte, 4000); sauver(); panneauProvince(P); };
     p.querySelectorAll('[data-b]').forEach(function (b) { b.onclick = function () { var e = D.construire(G, P, b.dataset.b, G.joueur); if (e) toast(e); else { toast(D.BATIMENTS[b.dataset.b].nom + ' en chantier'); sauver(); } barre(); panneauProvince(P); D.RC.peindre(); }; });
     p.querySelectorAll('.recrue:not(.non)').forEach(function (r) { r.onclick = function () { var e = D.recruter(G, P, r.dataset.t, G.joueur); if (e) toast(e); else { toast(D.UNITES[r.dataset.t].nom + ' recrutée'); sauver(); } barre(); panneauProvince(P); var A = D.armeesEn(G, P.id).filter(function (x) { return x.fac === G.joueur; })[0]; if (A) panneauArmee(A); D.RC.peindre(); }; });
   }
@@ -140,7 +143,7 @@
     var file = G.ordre.filter(function (f) { return f !== G.joueur; }).slice();
     var nb = 0;
     function suivante() {
-      if (!file.length) { G.tour++; $('bFinTour').disabled = false; armSel = null; D.RC.selection(null, null); barre(); sauver(); toast('Tour ' + G.tour + ' — budget ' + meur(G.budget[G.joueur])); if (G.fini) finCampagne(); return; }
+      if (!file.length) { var nouv = G.journal.filter(function (e) { return e.tour === G.tour; }).slice(0, 8); G.tour++; $('bFinTour').disabled = false; if (nouv.length) modal('<h2>Rapport du tour ' + (G.tour - 1) + '</h2>' + nouv.map(function (e) { return '<p>' + e.t + '</p>'; }).join(''), [{ t: 'Tour suivant', c: 'or' }]); armSel = null; D.RC.selection(null, null); barre(); sauver(); toast('Tour ' + G.tour + ' — budget ' + meur(G.budget[G.joueur])); if (G.fini) finCampagne(); return; }
       var f = file.shift(), bs = D.tourIA(G, f);
       (function bataille() {
         if (!bs.length) { D.finTourFaction(G, f); D.RC.peindre(); setTimeout(suivante, 60); return; }
@@ -206,7 +209,7 @@
       selection: function () { majCartes(); },
       info: function (U) { infoUnite(U); },
       image: function (R) { hud(B, R, v0); },
-      fin: function (B2) { finBataille(B2, camp, fin); }
+      fin: function (B2) { finBataille(B2, camp, fin); }, finCb: fin
     });
     var R = D.RB.etat();
     R.U.pret.then(function () { D.RB.selectionner(B.unites.filter(function (U) { return U.camp === camp; }), false); });
@@ -214,6 +217,10 @@
   $('bGo').onclick = function () { var R = D.RB.etat(); if (!R) return; R.deploiement = false; $('deploiement').style.display = 'none'; annonce('La bataille commence !', 'bien'); D.sons.jouer('ordre'); };
   $('bPause').onclick = function () { var R = D.RB.etat(); if (R) { R.pause = !R.pause; $('bPause').textContent = R.pause ? '▶' : '⏸'; } };
   ['bV1', 'bV2', 'bV4'].forEach(function (id, i) { $(id).onclick = function () { var R = D.RB.etat(); if (R) { R.vitesse = [1, 2, 4][i]; R.pause = false; $('bPause').textContent = '⏸'; } }; });
+  $('bRetraite').onclick = function () {
+    var R = D.RB.etat(); if (!R || R.B.fin) return;
+    modal('<h2>Ordonner la retraite ?</h2><p>La bataille est perdue, mais les unités encore debout se replient.</p>', [{ t: 'Continuer le combat' }, { t: 'Retraite', c: 'or', f: function () { var B = R.B; B.fin = { vainqueur: R.camp === 'att' ? 'def' : 'att', raison: 'Vous avez ordonné la retraite.', t: B.t }; R.fini = true; finBataille(B, R.camp, R.opts.finCb); } }]);
+  };
   $('bSon').onclick = function () { $('bSon').textContent = D.sons.basculer() ? '🔊' : '🔇'; };
   function annonce(t, cl) { var d = document.createElement('div'); d.className = cl || ''; d.textContent = t; $('annonces').prepend(d); setTimeout(function () { d.remove(); }, 6100); while ($('annonces').children.length > 5) $('annonces').lastChild.remove(); }
   function cartesBataille(B, camp) {
@@ -284,6 +291,6 @@
     TK = Testkit({ jeu: 'front-dacier', canvas: function () { return ECRAN === 'bataille' ? $('cvBataille') : $('cvCarte'); },
       etat: function () { var R = D.RB.etat(); return { ecran: ECRAN, test: TEST, tour: G && G.tour, joueur: G && G.joueur, bataille: R ? { t: R.B.t, unites: R.B.unites.length, fin: R.B.fin } : null, taille: innerWidth + 'x' + innerHeight }; } });
   } catch (e) {}
-  window.FDA_UI = { etat: function () { return { ecran: ECRAN, G: G }; }, batailleRapide: batailleRapide, campagne: function (g) { G = g; campagne(); } };
+  window.FDA_UI = { etat: function () { return { ecran: ECRAN, G: G }; }, envoyer: function (A, P) { envoyer(A, P); }, clicArmee: function (A) { clicArmee(A); }, batailleRapide: batailleRapide, campagne: function (g) { G = g; campagne(); } };
   accueil();
 })();

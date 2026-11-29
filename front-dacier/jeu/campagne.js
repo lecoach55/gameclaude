@@ -69,6 +69,24 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
   D.entretien = function (G, f) { var s = 0; G.armees.forEach(function (A) { if (A.fac === f) A.unites.forEach(function (u) { s += D.stats(u.t, f).entr; }); }); return s; };
   D.force = function (G, liste, f) { var s = 0; liste.forEach(function (u) { s += D.stats(u.t, f).cout * (u.ef == null ? 1 : u.ef) * (1 + (u.xp || 0) * 0.1); }); return s; };
 
+  // cessez-le-feu entre deux factions (jusqu'au tour indiqué)
+  function clePaix(a, b) { return a < b ? a + '-' + b : b + '-' + a; }
+  D.enPaix = function (G, a, b) { return !!(G.paix && G.paix[clePaix(a, b)] >= G.tour); };
+  D.forceTotale = function (G, f) { var s = 0; G.armees.forEach(function (A) { if (A.fac === f) s += D.force(G, A.unites, f); }); return s; };
+  // l'IA accepte si elle est plus faible, ou menacée ailleurs ; jamais deux fois de suite sans pause
+  D.proposerPaix = function (G, f) {
+    G.paix = G.paix || {}; G.refus = G.refus || {};
+    if (f === 'neu') return { ok: false, texte: 'Les milices locales ne négocient pas.' };
+    if (D.enPaix(G, G.joueur, f)) return { ok: false, texte: 'Un cessez-le-feu est déjà en vigueur.' };
+    if (G.refus[f] && G.refus[f] > G.tour - 3) return { ok: false, texte: D.FACTIONS[f].court + ' refuse de vous recevoir avant le tour ' + (G.refus[f] + 3) + '.' };
+    var moi = D.forceTotale(G, G.joueur), lui = D.forceTotale(G, f), prov = G.provinces.filter(function (P) { return P.prop === f; }).length;
+    var ok = lui < moi * 0.85 || prov <= 2 || (lui < moi * 1.15 && D.rng(G.graine + G.tour)() < 0.5);
+    if (!ok) { G.refus[f] = G.tour; return { ok: false, texte: D.FACTIONS[f].court + ' rejette votre proposition : ses généraux se croient plus forts.' }; }
+    G.paix[clePaix(G.joueur, f)] = G.tour + 10;
+    journal(G, 'Cessez-le-feu signé avec ' + D.FACTIONS[f].nom + ' jusqu\'au tour ' + (G.tour + 10) + '.', G.joueur);
+    return { ok: true, texte: D.FACTIONS[f].court + ' accepte un cessez-le-feu de 10 tours.' };
+  };
+
   D.armeesEn = function (G, pid) { return G.armees.filter(function (A) { return A.prov === pid && A.unites.length; }); };
   // défenseurs d'une province : armées présentes + garnison (milice locale ou garde de ville)
   D.defenseurs = function (G, P) {
@@ -109,6 +127,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
   D.deplacer = function (G, A, pid) {
     var P = G.provinces[A.prov], Q = G.provinces[pid];
     if (A.bouge) return { err: 'Cette armée a déjà bougé ce tour-ci.' };
+    if (Q.prop !== A.fac && D.enPaix(G, A.fac, Q.prop)) return { err: 'Un cessez-le-feu vous lie à ' + D.FACTIONS[Q.prop].court + '.' };
     if (P.voisins.indexOf(pid) < 0) return { err: 'Province non voisine.' };
     var ennemis = D.armeesEn(G, pid).filter(function (x) { return x.fac !== A.fac; });
     A.bouge = 1;
@@ -198,6 +217,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       var P = G.provinces[A.prov], fA = D.force(G, A.unites, f) * bonus, best = null, bs = 0;
       P.voisins.forEach(function (v) {
         var Q = G.provinces[v]; if (Q.prop === f && !D.armeesEn(G, v).some(function (x) { return x.fac !== f; })) return;
+        if (Q.prop !== f && D.enPaix(G, f, Q.prop)) return;
         var def = D.defenseurs(G, Q), fD = D.force(G, def.unites, def.fac) * (Q.bat.defenses ? 1.3 : 1);
         var s = (Q.capitale ? 3 : 1) * (Q.niv + (Q.bat.usine ? 1 : 0)) * (fA / (fD + 1)) * (def.fac === G.joueur ? 1.1 : 1) * (0.8 + r() * 0.4);
         if (fA > fD * 1.35 && s > bs) { bs = s; best = Q; }

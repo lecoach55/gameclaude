@@ -11,7 +11,7 @@ def inl(m):
     return '<script>\n/* ' + m.group(1) + ' */\n' + code + '\n</script>'
 html = re.sub(r'<script src="([^"]+)"></script>', inl, html)
 blocs = []
-for motif in ('tex/*.jpg', 'mod/*.json', 'mod/*.webp', 'imp/*.webp', 'imp/*.json'):
+for motif in ('img/*.jpg', 'tex/*.jpg', 'mod/*.json', 'mod/*.webp', 'imp/*.webp', 'imp/*.json'):
     for f in sorted(glob.glob(os.path.join(d, motif))):
         rel = os.path.relpath(f, d).replace(os.sep, '/')
         ident = 'r-' + re.sub(r'[/.]', '_', rel)

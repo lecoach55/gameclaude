@@ -16,7 +16,7 @@ h1,h2,h3,.btn,.barre-haut b,.temps{font-family:'Barlow Condensed','Barlow',sans-
 .btn:disabled{opacity:.45;filter:grayscale(1);cursor:default}
 /* accueil */
 #accueil{background:#0e1114}
-.fond-acc{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 60%,rgba(201,162,77,.16),transparent 55%),linear-gradient(160deg,#1b2228 0%,#0d1013 70%)}
+.fond-acc{position:absolute;inset:0;background-size:cover!important;background-position:center!important;background:radial-gradient(ellipse at 70% 60%,rgba(201,162,77,.16),transparent 55%),linear-gradient(160deg,#1b2228 0%,#0d1013 70%)}
 .fond-acc::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 80px),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 80px)}
 .titre-bloc{position:absolute;left:7vw;top:12vh;max-width:560px;z-index:2}
 .titre-bloc .sur{color:var(--or);text-transform:uppercase;letter-spacing:.25em;font-size:13px;margin-bottom:10px}

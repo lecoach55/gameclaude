@@ -343,23 +343,33 @@ FDA.RB = (function () {
     rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap;
     rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.05; rd.outputColorSpace = THREE.SRGBColorSpace;
     var scene = new THREE.Scene();
-    var ciel = new THREE.Color('#b9c6cf'); scene.background = ciel; scene.fog = new THREE.Fog(ciel, 900, 3600);
+    var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#b9c6cf', f0: 900, f1: 3600, teinte: [1, 1, 1] },
+      aube: { sol: [-0.75, 0.2, 0.62], cs: '#ffc48e', is: 2.4, ih: 0.85, brume: '#d4bfa6', f0: 600, f1: 3000, teinte: [1.05, 0.9, 0.78] },
+      couvert: { sol: [-0.4, 0.8, 0.3], cs: '#d8dde0', is: 1.1, ih: 1.55, brume: '#a7aeb1', f0: 450, f1: 2600, teinte: [0.8, 0.84, 0.88] },
+      soir: { sol: [0.7, 0.18, -0.55], cs: '#ff9e63', is: 2.2, ih: 0.75, brume: '#c49a80', f0: 600, f1: 3000, teinte: [1.08, 0.82, 0.68] } };
+    var amb = AMB[opts.ambiance] || AMB[['jour', 'jour', 'aube', 'couvert', 'soir'][B.graine % 5]];
+    SOLEIL = new THREE.Vector3().fromArray(amb.sol).normalize();
+    var ciel = new THREE.Color(amb.brume); scene.background = ciel; scene.fog = new THREE.Fog(ciel, amb.f0, amb.f1);
     var cam = new THREE.PerspectiveCamera(45, 1, 2, 6000);
-    var hemi = new THREE.HemisphereLight('#cfdbe6', '#5b5340', 1.1); scene.add(hemi);
-    var sol = new THREE.DirectionalLight('#fff1dc', 2.6); sol.castShadow = true;
+    var hemi = new THREE.HemisphereLight('#cfdbe6', '#5b5340', amb.ih); scene.add(hemi);
+    var sol = new THREE.DirectionalLight(amb.cs, amb.is); sol.castShadow = true;
     sol.shadow.mapSize.set(leger ? 1024 : 2048, leger ? 1024 : 2048); var sc = sol.shadow.camera; sc.left = sc.bottom = -320; sc.right = sc.top = 320; sc.near = 10; sc.far = 1600; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.6;
     scene.add(sol); scene.add(sol.target);
     // ciel dégradé (dôme)
-    var dome = new THREE.Mesh(new THREE.SphereGeometry(5000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { tCiel: { value: D.res.texture('ciel') } },
+    var dome = new THREE.Mesh(new THREE.SphereGeometry(5000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { tCiel: { value: D.res.texture('ciel') }, teinte: { value: new THREE.Vector3().fromArray(amb.teinte) } },
       vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-      fragmentShader: 'uniform sampler2D tCiel; varying vec3 vP; void main(){ vec3 d=normalize(vP); float h=d.y; vec2 uv=vec2(atan(d.z,d.x)/6.2832+0.5, asin(clamp(h,-1.,1.))/3.1416+0.5); vec3 c=texture2D(tCiel,uv).rgb; vec3 g=mix(vec3(.74,.78,.80), vec3(.36,.52,.70), smoothstep(0.,.5,h)); c = h<0.02 ? mix(vec3(.72,.76,.78), vec3(.6,.6,.55), smoothstep(0.02,-.2,h)) : mix(g, c, smoothstep(0.0,0.08,h)); if(h<0.02) c=pow(c,vec3(2.2)); else c=mix(pow(g,vec3(2.2)),c,smoothstep(0.0,0.08,h)); gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }));
+      fragmentShader: 'uniform sampler2D tCiel; uniform vec3 teinte; varying vec3 vP; void main(){ vec3 d=normalize(vP); float h=d.y; vec2 uv=vec2(atan(d.z,d.x)/6.2832+0.5, asin(clamp(h,-1.,1.))/3.1416+0.5); vec3 c=texture2D(tCiel,uv).rgb; vec3 g=mix(vec3(.74,.78,.80), vec3(.36,.52,.70), smoothstep(0.,.5,h)); c = h<0.02 ? mix(vec3(.72,.76,.78), vec3(.6,.6,.55), smoothstep(0.02,-.2,h)) : mix(g, c, smoothstep(0.0,0.08,h)); if(h<0.02) c=pow(c,vec3(2.2)); else c=mix(pow(g,vec3(2.2)),c,smoothstep(0.0,0.08,h)); c*=teinte; gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }));
     scene.add(dome);
     var ter = terrain(B); scene.add(ter);
-    var hmin = 1e9; for (var q = 0; q < B.haut.length; q++) hmin = Math.min(hmin, B.haut[q]);
+    if (B.terrain === 'cote') {
+      var eau = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: '#2b5160', roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.92 }));
+      eau.rotation.x = -Math.PI / 2; eau.position.set(B.W / 2 - 3500, -8, B.H / 2); scene.add(eau);
+    }
+    var hmin = 1e9; for (var q = 0; q < B.haut.length; q++) hmin = Math.min(hmin, B.haut[q]); if (B.terrain === 'cote') hmin = 0;
     var jupe = new THREE.Mesh(new THREE.RingGeometry(1500, 9000, 48, 1), new THREE.MeshStandardMaterial({ color: '#56653a', roughness: 1 }));
-    jupe.rotation.x = -Math.PI / 2; jupe.position.set(B.W / 2, hmin - 1, B.H / 2); scene.add(jupe);
+    jupe.rotation.x = -Math.PI / 2; jupe.position.set(B.W / 2, hmin - 1, B.H / 2); if (B.terrain !== 'cote') scene.add(jupe);
     var bord = new THREE.Mesh(new THREE.PlaneGeometry(3200, 3200), new THREE.MeshStandardMaterial({ color: '#56653a', roughness: 1 }));
-    bord.rotation.x = -Math.PI / 2; bord.position.set(B.W / 2, hmin - 1.2, B.H / 2); scene.add(bord);
+    bord.rotation.x = -Math.PI / 2; bord.position.set(B.W / 2, hmin - 1.2, B.H / 2); if (B.terrain !== 'cote') scene.add(bord);
     var puff = texPuff();
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 620, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.95,
@@ -466,8 +476,35 @@ FDA.RB = (function () {
     majAnneaux();
     if (R.drapeau) { R.drapeau.material.color.set(B.ctrl > 45 ? D.FACTIONS[B.camps.att].coul : D.FACTIONS[B.camps.def].coul); R.drapeau.rotation.y = Math.sin(R.horloge * 2) * 0.2; }
     R.zone.visible = R.deploiement;
+    if (!(R.nImg = (R.nImg || 0) + 1) || R.nImg % 8 === 0) miniCarte();
     R.rd.render(R.scene, R.cam);
     if (R.opts.image) R.opts.image(R);
+  }
+
+  function miniCarte() {
+    var cv = document.getElementById('miniCarte'); if (!cv) return;
+    var g = cv.getContext('2d'), B = R.B, w = cv.width, h = cv.height, sx = w / B.W, sz = h / B.H;
+    if (!R.fondMini) {
+      var c = document.createElement('canvas'); c.width = w; c.height = h; var gc = c.getContext('2d'), im = gc.createImageData(w, h);
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+        var wx = x / sx, wz = y / sz, cv2 = D.couvert(B, wx, wz), hh = D.hauteur(B, wx, wz), o = (y * w + x) * 4, l = 1 + hh / 220;
+        var col = cv2 === 4 ? [44, 82, 98] : cv2 === 1 ? [40, 62, 30] : cv2 === 2 ? [150, 140, 125] : cv2 === 3 ? [70, 70, 70] : [96, 112, 62];
+        if (Math.abs(wx - B.routeX(wz)) < 6) col = [60, 60, 60];
+        im.data[o] = col[0] * l; im.data[o + 1] = col[1] * l; im.data[o + 2] = col[2] * l; im.data[o + 3] = 255;
+      }
+      gc.putImageData(im, 0, 0); R.fondMini = c;
+      cv.onclick = function (e) { var r = cv.getBoundingClientRect(); R.cible.x = (e.clientX - r.left) / r.width * B.W; R.cible.z = (e.clientY - r.top) / r.height * B.H; };
+    }
+    g.drawImage(R.fondMini, 0, 0);
+    g.strokeStyle = '#f3d27a'; g.beginPath(); g.arc(B.obj.x * sx, B.obj.z * sz, 150 * sx, 0, 7); g.stroke();
+    B.unites.forEach(function (U) {
+      if (U.fui) return; var mien = U.camp === R.camp; if (!mien && !D.estVu(B, R.camp, U)) return;
+      g.fillStyle = mien ? (R.sel.indexOf(U) >= 0 ? '#ffe9a8' : '#7fb0e8') : '#ff6b5b';
+      U.el.forEach(function (e) { if (e.vivant) g.fillRect(e.x * sx - 1.5, e.z * sz - 1.5, 3, 3); });
+    });
+    // champ de vision de la caméra
+    var p = [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (q) { var r = R.rd.domElement.getBoundingClientRect(), s2 = solSous(r.left + q[0] * r.width, r.top + q[1] * r.height); return s2; });
+    if (p.every(function (q) { return q; })) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.beginPath(); p.forEach(function (q, i) { (i ? g.lineTo : g.moveTo).call(g, q.x * sx, q.z * sz); }); g.closePath(); g.stroke(); }
   }
 
   function majAnneaux() {

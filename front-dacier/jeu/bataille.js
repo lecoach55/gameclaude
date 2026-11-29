@@ -10,7 +10,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     var r = D.rng(o.graine || 1), W = 2400, H = 1800, T = D.TERRAINS[o.terrain] || D.TERRAINS.plaine;
     var nx = W / CEL + 1, nz = H / CEL + 1, haut = new Float32Array(nx * nz), couv = new Uint8Array(nx * nz);
     var bh = D.bruit((o.graine || 1) * 7 + 3), bf = D.bruit((o.graine || 1) * 13 + 5);
-    var obj = { x: W / 2 + (r() - 0.5) * 300, z: H * 0.36 + (r() - 0.5) * 120 };
+    var obj = { x: W / 2 + (r() - 0.5) * 300 + (o.terrain === 'cote' ? 250 : 0), z: H * 0.36 + (r() - 0.5) * 120 };
     var route = { x0: r() * W * 0.3 + W * 0.35, x1: r() * W * 0.3 + W * 0.35 }; // route nord-sud passant par l'objectif
     var routeX = function (z) { var t = z / H; return z < obj.z ? route.x0 + (obj.x - route.x0) * (z / obj.z) : obj.x + (route.x1 - obj.x) * ((z - obj.z) / (H - obj.z)); };
     for (var j = 0; j < nz; j++) for (var i = 0; i < nx; i++) {
@@ -18,12 +18,14 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       var h = (bh(x / 700, z / 700, 5) - 0.5) * 2 * T.relief + (bh(x / 180 + 9, z / 180, 3) - 0.5) * T.relief * 0.25;
       // l'objectif est sur un replat
       var dO = Math.hypot(x - obj.x, z - obj.z); h *= Math.min(1, 0.35 + dO / 600);
+      if (o.terrain === 'cote') { var cx = 520 + (bh(z / 400 + 30, 3, 3) - 0.5) * 500; if (x < cx) h = Math.min(h, -9 - (cx - x) * 0.09); else h = Math.max(h, -6 + (x - cx) * 0.05); }
       haut[k] = h;
       var f = bf(x / 260, z / 260, 4);
       var dR = Math.abs(x - routeX(z));
       if (dR < 9) couv[k] = 3;
       else if (dO < 170 * (0.6 + T.ville) && r() < 0.55 * (0.4 + T.ville) && dR > 18) couv[k] = 2;      // maisons du village
-      else if (f > 1 - T.foret * 0.95 && dO > 140) couv[k] = 1;                                       // bois
+      else if (f > 1 - T.foret * 0.95 && dO > 140) couv[k] = 1;
+      if (h < -8) couv[k] = 4;                                                                        // eau                                       // bois
     }
     var B = { W: W, H: H, nx: nx, nz: nz, haut: haut, couv: couv, obj: obj, terrain: o.terrain || 'plaine', t: 0, fin: null, duree: o.duree || 1200,
       unites: [], evts: [], obus: [], r: r, cpt: 0, ctrl: 0, ctrlCamp: null, fort: !!o.fort, camps: { att: o.att.fac, def: o.def.fac },
@@ -62,7 +64,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       var L = rangs[rg], esp = rg === 'front' ? 170 : 220;
       L.forEach(function (U, i) {
         var x = cx + (i - (L.length - 1) / 2) * esp, z = prof[rg] + (B.r() - 0.5) * 40;
-        x = Math.max(120, Math.min(B.W - 120, x));
+        x = Math.max(B.terrain === 'cote' ? 900 : 120, Math.min(B.W - 120, x));
         placer(B, U, x, z, U.dir);
         U.ordre = { k: 'tenir' };
       });
@@ -231,7 +233,9 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       var cap = Math.atan2(dz, dx), dd2 = Math.atan2(Math.sin(cap - e.dir), Math.cos(cap - e.dir));
       var tr = U.s.classe === 'veh' ? 1.2 : 4; e.dir += clamp(dd2, -tr * dt, tr * dt);
       if (Math.abs(dd2) > 1.2 && U.s.classe === 'veh' && d > 8) pas *= 0.3;
-      e.x += dx / d * pas; e.z += dz / d * pas; e.bouge = true;
+      var nx2 = e.x + dx / d * pas, nz2 = e.z + dz / d * pas;
+      if (U.s.classe !== 'air' && couvert(B, nx2, nz2) === 4) { if (!U.deroute) return; }
+      e.x = nx2; e.z = nz2; e.bouge = true;
       if (!U.deroute) { e.x = clamp(e.x, 5, B.W - 5); e.z = clamp(e.z, 5, B.H - 5); }
     });
     if (tous && !U.deroute) U.ordre = { k: 'tenir' };

@@ -279,7 +279,7 @@
 
   // ---------- clavier ----------
   addEventListener('keydown', function (e) {
-    if (ECRAN === 'bataille') { D.RB.clavier(e, true); if (e.code === 'Space') { e.preventDefault(); $('bPause').click(); } }
+    if (ECRAN === 'bataille') { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyA') { e.preventDefault(); var R = D.RB.etat(); if (R) D.RB.selectionner(R.B.unites.filter(function (U) { return U.camp === R.camp && !U.fui && D.vivants(U); }), false); return; } D.RB.clavier(e, true); if (e.code === 'Space') { e.preventDefault(); $('bPause').click(); } }
     else if (ECRAN === 'campagne') D.RC.clavier(e, true);
   });
   addEventListener('keyup', function (e) { D.RB.clavier(e, false); D.RC.clavier(e, false); });

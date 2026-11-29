@@ -79,11 +79,36 @@ FDA.RC = (function () {
     }
     var M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), C = new THREE.Color();
     function inst(geo, mat, L, f) { if (!L.length) return; var im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach(function (o, i) { f(o, i, im); im.setMatrixAt(i, M); }); im.castShadow = im.receiveShadow = true; scene.add(im); return im; }
-    var boite = new THREE.BoxGeometry(1, 1, 1); boite.translate(0, 0.5, 0);
-    inst(boite, new THREE.MeshStandardMaterial({ color: '#d9cdb6', roughness: 0.9 }), maisons, function (o, i, im) { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), o[3] * 3); M.compose(V.set(o[0], o[1] - 0.5, o[2]), Q, S.set(3 + o[3] * 2, 2 + o[3] * 2, 3 + o[3] * 1.5)); C.setHSL(0.07, 0.25, 0.6 + o[3] * 0.25); im.setColorAt(i, C); });
-    inst(boite, new THREE.MeshStandardMaterial({ color: '#a7aab0', roughness: 0.7, metalness: 0.1 }), tours, function (o, i, im) { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), o[3]); M.compose(V.set(o[0], o[1] - 0.5, o[2]), Q, S.set(4, 7 + o[3] * 12, 4)); C.setHSL(0.58, 0.05, 0.55 + o[3] * 0.25); im.setColorAt(i, C); });
-    var cone = new THREE.ConeGeometry(1, 2.6, 6); cone.translate(0, 1.6, 0);
-    inst(cone, new THREE.MeshStandardMaterial({ color: '#3f5a33', roughness: 0.95, flatShading: true }), arbres, function (o, i, im) { var s = 2.4 + o[3] * 1.8; M.compose(V.set(o[0], o[1], o[2]), Q.identity(), S.set(s, s * (1 + o[3] * 0.4), s)); C.setHSL(0.24 + o[3] * 0.05, 0.3, 0.32 + o[3] * 0.12); im.setColorAt(i, C); });
+    // maisons et immeubles sculptés dans Blender, à l'échelle de la carte
+    var matB = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+    [['maison', maisons, 0.42], ['immeuble', tours, 0.32]].forEach(function (d) {
+      if (!d[1].length) return;
+      D.res.modele(d[0]).then(function (md) {
+        md.parts.forEach(function (p) {
+          var im = new THREE.InstancedMesh(p.geo, matB, d[1].length);
+          d[1].forEach(function (o, i) { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), o[3] * 6.28); var s = d[2] * (0.85 + o[3] * 0.3); M.compose(V.set(o[0], o[1] - 0.3, o[2]), Q, S.set(s, s * (d[0] === 'immeuble' ? 1 + o[3] : 1), s)); im.setMatrixAt(i, M); C.setHSL(0.08, 0.12, 0.78 + o[3] * 0.2); im.setColorAt(i, C); });
+          im.castShadow = im.receiveShadow = true; scene.add(im);
+        });
+      });
+    });
+    // arbres : imposteurs Poly Haven face à la caméra (comme sur le champ de bataille)
+    D.res.json('imp/imp.json').then(function (info) {
+      ['feuillu_a_h', 'sapin_a_h', 'feuillu_b_h'].forEach(function (ty, ti) {
+        var L = arbres.filter(function (o, i) { return i % 3 === ti; }); if (!L.length) return;
+        var I = info[ty], hm = 9, lm = hm * I.w / I.h;
+        var geo = new THREE.PlaneGeometry(lm, hm); geo.translate((0.5 - I.px / I.w) * lm, hm / 2 - hm * (1 - I.py / I.h), 0);
+        var nrm = geo.attributes.normal; for (var q = 0; q < nrm.count; q++) nrm.setXYZ(q, 0, 1, 0);
+        var tex = new THREE.Texture(); tex.colorSpace = THREE.SRGBColorSpace;
+        D.res.image('imp/' + ty + '.webp').then(function (imj) { if (imj) { tex.image = imj; tex.needsUpdate = true; } });
+        var mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide });
+        mat.onBeforeCompile = function (sh) {
+          sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', ['vec3 cI = (instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float sI = length(instanceMatrix[0].xyz);', 'vec3 camR = normalize(vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]));', 'vec3 wp = cI + camR*position.x*sI + vec3(0.,1.,0.)*position.y*sI;', 'vec4 mvPosition = viewMatrix*vec4(wp,1.0); gl_Position = projectionMatrix*mvPosition;'].join('\n'));
+        };
+        var im = new THREE.InstancedMesh(geo, mat, L.length);
+        L.forEach(function (o, i) { var s = 0.8 + o[3] * 0.6; M.makeScale(s, s, s); M.setPosition(o[0], o[1] - 0.3, o[2]); im.setMatrixAt(i, M); C.setHSL(0.25, 0.1, 0.7 + o[3] * 0.3); im.setColorAt(i, C); });
+        im.frustumCulled = false; scene.add(im);
+      });
+    });
   }
 
   // calque des provinces (couleur du propriétaire, frontières, sélection, cibles possibles)

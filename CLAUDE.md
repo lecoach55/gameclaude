@@ -115,3 +115,10 @@ Management de combattants de MMA : 5 organisations (CFR → HEX → ECC → GLAD
 - Équilibre : `outils/calib_combat.js`, `outils/sim_monde.js` (repères dans le README) ; ne pas changer sans accord.
 - Avant publication : `outils/evtest.js`, `outils/parcours.py`, `outils/vues.py`, `outils/combat3d.py`, `outils/sauvegarde.py`, `outils/studio.py` (poses), `outils/perf.py` (fluidité, référence `mesures/perf_v9.json`), `outils/audit.js` (invariants sur longues parties), `outils/monkey.py` (clics au hasard). Sauvegardes `cage-gloire-v1z` (gzip) / `cage-gloire-v1` + `partie` : ne jamais les modifier ; tout nouveau champ se complète dans `completer()` (ui.js).
 - Le mannequin Xbot regarde +Z ; les régions (short, gants, cheveux, barbe, visage) sont calculées en coordonnées communes à ses deux maillages (`regions()` dans arene.js).
+
+## Front d'Acier (`front-dacier/`)
+Grande stratégie moderne façon Total War (créé le 29/11/2026) : campagne au tour par tour sur une carte générée + batailles en temps réel en 3D (Three.js r160), 4 nations fictives. Artefact : slug `71165c8b-8f5a-4e1a-bd8a-8e0c6cd60749` (sans capacité déclarée : sauvegarde locale seulement pour l'instant).
+- Construire : `python3 front-dacier/jeu/build.py`, publier `front-dacier/build/front-dacier.html` en `index.html` (publish_files).
+- Logique sous Node : `outils/sim_bataille.js` (batailles IA/IA), `outils/sim_campagne.js` (campagnes IA, 0 erreur) ; essai navigateur `outils/essai.py`.
+- Unités sculptées dans Blender cloud : `outils/blender/vehicules.py` → `jeu/mod/`. Voir `front-dacier/README.md`.
+- Sauvegarde locale `fda-v1` : tout nouveau champ doit être complété au chargement pour les anciennes campagnes.

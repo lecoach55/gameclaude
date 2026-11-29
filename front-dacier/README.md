@@ -1,0 +1,33 @@
+# Front d'Acier — grande stratégie moderne (façon Total War)
+
+Créé le 29/11/2026 à la demande de Victor : « un jeu du type Total War mais à l'époque moderne ».
+Une page HTML hors ligne, Three.js r160. Quatre nations fictives (Valmont, Korvane, Sarnie, Eskar) + milices.
+
+- **Campagne** au tour par tour (`jeu/campagne.js`) : carte générée à chaque partie (≈ 30 provinces, mer, reliefs),
+  budget, entretien, 5 bâtiments, 8 types d'unités, armées de 12 unités au plus, IA qui construit, recrute et attaque.
+- **Batailles en temps réel** (`jeu/bataille.js`, logique pure) : vue, couvert (bois, maisons), ligne de vue sur le relief,
+  blindage de face/flanc, moral et déroute, artillerie indirecte, hélicoptères, objectif à tenir 90 s, 20 min max.
+  La même simulation sert à la résolution automatique (IA contre IA).
+- **Rendu** : `rendu_bataille.js` (terrain peint en shader : champs, haies, bois, route, village ; arbres Poly Haven
+  en imposteurs ; unités en InstancedMesh avec camouflage procédural ; fumées, traçantes, missiles, cratères, épaves),
+  `rendu_carte.js` (carte 3D de campagne, provinces peintes, villes, forêts, armées).
+- **Unités sculptées dans Blender** (cloud) par `outils/blender/vehicules.py` : char, VBCI, artillerie automotrice,
+  DCA, véhicule de reco, hélicoptère d'attaque, soldat ; occlusion cuite dans les couleurs de sommets, export compact
+  (positions int16, normales int8, couleurs + masque de peinture) dans `jeu/mod/*.json`, vignettes `jeu/mod/*.webp`.
+  `/home/claude/bpyenv/bin/python outils/blender/vehicules.py /tmp/fda [noms]` puis copier dans `jeu/mod/`
+  (vignettes PNG → WebP).
+
+## Construire, tester
+- `python3 jeu/build.py` → `build/front-dacier.html` (polices Barlow intégrées, ressources en base64).
+- `node outils/sim_bataille.js 4` : batailles IA contre IA par composition d'armée (durées, vainqueurs).
+- `node outils/sim_campagne.js 3 40` : campagnes jouées entièrement par l'IA (0 erreur attendu).
+- `python3 outils/essai.py [jeu|build/front-dacier.html] 25` : accueil, bataille rapide, campagne, fin de tour dans
+  Chromium ; captures dans /tmp/fda_essai, erreurs JS listées (lancer via `outils-communs/verrou.py robot --`).
+
+## Sauvegarde
+Locale `fda-v1` (JSON de la campagne) ; sauvegarde en ligne (`nuage.js`, document `partie`) prête mais l'artefact ne
+déclare pas encore les capacités db + user (à demander à Victor). Mode test : partie d'essai jamais sauvegardée.
+
+## Crédits
+Véhicules et soldats sculptés pour le jeu (Blender) · textures et arbres Poly Haven (CC0) · polices Barlow (SIL OFL) ·
+bruitages synthétisés · pays, villes et armées fictifs.

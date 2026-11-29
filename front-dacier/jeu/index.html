@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Front d'Acier</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- accueil -->
+<section id="accueil" class="ecran on">
+ <div class="fond-acc"></div>
+ <div class="titre-bloc">
+  <div class="sur">Grande stratégie · batailles en temps réel</div>
+  <h1>FRONT <span>D'ACIER</span></h1>
+  <div class="sous">Quatre puissances, trente provinces, une guerre moderne. Gouvernez au tour par tour, commandez vos chars, vos fantassins et vos hélicoptères sur le champ de bataille.</div>
+  <div class="menu-acc">
+   <button class="btn or" id="bContinuer" style="display:none">Continuer la campagne</button>
+   <button class="btn" id="bNouvelle">Nouvelle campagne</button>
+   <button class="btn" id="bRapide">Bataille rapide</button>
+   <button class="btn ghost" id="bAide">Comment jouer</button>
+   <button class="btn ghost petit" id="bTest">🧪 Mode test</button>
+  </div>
+  <div id="nuageInfo" class="nuage-info"></div>
+ </div>
+ <div class="vitrine" id="vitrine"></div>
+ <div class="credits">Un jeu créé pour Victor · véhicules et soldats sculptés dans Blender pour ce jeu · textures et arbres Poly Haven (CC0) · polices Barlow (SIL OFL) · bruitages synthétisés · pays, villes et armées fictifs · aucune connexion nécessaire</div>
+</section>
+
+<!-- nouvelle campagne -->
+<section id="nouvelle" class="ecran">
+ <div class="cadre">
+  <h2>Choisissez votre nation</h2>
+  <div id="choixFac" class="choix-fac"></div>
+  <div class="ligne-diff">Difficulté :
+   <button class="btn mini" data-diff="facile">Facile</button><button class="btn mini sel" data-diff="normal">Normale</button><button class="btn mini" data-diff="difficile">Difficile</button>
+  </div>
+  <div class="actions"><button class="btn ghost" id="bRetourN">Retour</button><button class="btn or" id="bLancer">Déclarer la guerre</button></div>
+ </div>
+</section>
+
+<!-- campagne -->
+<section id="campagne" class="ecran">
+ <canvas id="cvCarte"></canvas>
+ <div id="etiquettes"></div>
+ <header class="barre-haut">
+  <div class="drap" id="cDrap"></div>
+  <div class="bloc"><b id="cNom"></b><span id="cTour"></span></div>
+  <div class="bloc res"><span class="lab">Budget</span><b id="cBudget"></b><span id="cRev" class="delta"></span></div>
+  <div class="bloc res"><span class="lab">Provinces</span><b id="cProv"></b></div>
+  <div class="esp"></div>
+  <button class="btn mini ghost" id="bJournal">Journal</button>
+  <button class="btn mini ghost" id="bMenuC">☰</button>
+  <button class="btn or" id="bFinTour">Fin du tour ▸</button>
+ </header>
+ <aside id="panProv" class="panneau"></aside>
+ <aside id="panJournal" class="panneau journal" style="display:none"></aside>
+ <footer id="panArmee" class="barre-bas"></footer>
+ <div id="aideCarte" class="aide-carte">Cliquez une armée, puis une province voisine pour l'y envoyer. Cliquez une province pour la gérer.</div>
+</section>
+
+<!-- bataille -->
+<section id="bataille" class="ecran">
+ <canvas id="cvBataille"></canvas>
+ <div id="boiteSel" class="boite-sel"></div>
+ <div id="drapeaux"></div>
+ <header class="barre-bat">
+  <div class="camp att"><span class="drap" id="bDrapA"></span><b id="bNomA"></b><div class="jauge"><i id="bForceA"></i></div></div>
+  <div class="centre">
+   <div id="bTemps" class="temps">00:00</div>
+   <div class="objectif"><span>Objectif</span><div class="jauge obj"><i id="bCtrl"></i></div></div>
+  </div>
+  <div class="camp def"><div class="jauge"><i id="bForceD"></i></div><b id="bNomD"></b><span class="drap" id="bDrapD"></span></div>
+ </header>
+ <div class="cmd-bat">
+  <button class="btn mini" id="bPause">⏸</button>
+  <button class="btn mini" id="bV1">×1</button><button class="btn mini" id="bV2">×2</button><button class="btn mini" id="bV4">×4</button>
+  <button class="btn mini ghost" id="bSon">🔊</button>
+ </div>
+ <div id="annonces" class="annonces"></div>
+ <div id="deploiement" class="deploiement">
+  <div><b>Déploiement.</b> Sélectionnez vos unités (clic, ou cadre à la souris) puis clic droit dans la zone bleue pour les placer. Glisser le clic droit oriente la ligne.</div>
+  <button class="btn or" id="bGo">Lancer la bataille</button>
+ </div>
+ <footer id="cartesUnites" class="cartes-unites"></footer>
+ <div id="infoUnite" class="info-unite"></div>
+ <div class="aide-bat">Clic : choisir · cadre : plusieurs · clic droit : avancer / attaquer · Maj : au pas de course · molette : zoom · ZQSD/flèches : vue · A/E : pivoter · Espace : pause</div>
+</section>
+
+<div id="modal" class="modal"><div class="boite" id="modalBoite"></div></div>
+<div id="toast" class="toast"></div>
+
+<script src="lib/three.js"></script>
+<script src="donnees.js"></script>
+<script src="bataille.js"></script>
+<script src="campagne.js"></script>
+<script src="ressources.js"></script>
+<script src="sons.js"></script>
+<script src="rendu_bataille.js"></script>
+<script src="rendu_carte.js"></script>
+<script src="testkit.js"></script>
+<script src="nuage.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

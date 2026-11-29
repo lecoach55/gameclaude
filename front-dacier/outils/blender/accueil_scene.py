@@ -71,6 +71,22 @@ mf = bpy.data.materials.new('fumee'); mf.use_nodes = True; nf = mf.node_tree; nf
 vol = nf.nodes.new('ShaderNodeVolumePrincipled'); vol.inputs['Density'].default_value = 0.02; vol.inputs['Color'].default_value = (0.7, 0.65, 0.6, 1)
 nf.links.new(vol.outputs['Volume'], nf.nodes['Material Output'].inputs['Volume']); fu.data.materials.append(mf)
 
+# herbes hautes au premier plan (Poly Haven grass_medium_01, CC0), en copies liées
+gm = '/home/claude/phmod/grass_medium_01/grass_medium_01.gltf'
+if os.path.exists(gm):
+    avant = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=gm)
+    srcs = [o for o in bpy.data.objects if o not in avant and o.type == 'MESH']
+    for k in range(260):
+        src = random.choice(srcs); o = src.copy(); sc.collection.objects.link(o)
+        o.location = (random.uniform(-40, 25), random.uniform(-44, -5), 0.1); o.rotation_euler = (0, 0, random.uniform(0, 6.28))
+        sz = random.uniform(1.5, 3.0); o.scale = (sz, sz, sz)
+    for o in srcs: o.hide_render = True
+# poussière soulevée par la colonne
+for (x, y) in [(-2, 0), (14, 24), (-18, 38)]:
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=6, location=(x + 2, y + 6, 2)); pu = bpy.context.active_object; pu.scale = (1.6, 2.2, 0.6)
+    mp = bpy.data.materials.new('poussiere'); mp.use_nodes = True; np_ = mp.node_tree; np_.nodes.remove(np_.nodes['Principled BSDF'])
+    vp = np_.nodes.new('ShaderNodeVolumePrincipled'); vp.inputs['Density'].default_value = 0.06; vp.inputs['Color'].default_value = (0.75, 0.66, 0.5, 1)
+    np_.links.new(vp.outputs['Volume'], np_.nodes['Material Output'].inputs['Volume']); pu.data.materials.append(mp)
 # lumière d'aube, ciel HDRI
 sc.world = bpy.data.worlds.new('monde'); sc.world.use_nodes = True; wn = sc.world.node_tree
 bg = wn.nodes['Background']; env = wn.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load('/home/claude/peint/ciel.hdr')
@@ -78,7 +94,8 @@ wn.links.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].de
 s = bpy.data.objects.new('soleil', bpy.data.lights.new('soleil', 'SUN')); sc.collection.objects.link(s)
 s.data.energy = 3.6; s.data.color = (1, 0.82, 0.6); s.data.angle = math.radians(2); s.rotation_euler = (math.radians(76), 0, math.radians(-140))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-cam.data.lens = 32; cam.location = (-17, -34, 3.2)
+cam.data.lens = 30; cam.location = (-15, -30, 2.2)
+cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 26; cam.data.dof.aperture_fstop = 5.6
 cam.rotation_euler = (Vv((4, 8, 3.5)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = ECH; sc.cycles.use_denoising = True
 sc.render.resolution_x = W; sc.render.resolution_y = H

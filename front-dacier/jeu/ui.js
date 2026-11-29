@@ -71,6 +71,13 @@
     if (cap) D.RC.centrer(cap);
     barre(); $('panProv').style.display = 'none'; $('panArmee').style.display = 'none';
     if (G.fini) finCampagne();
+    else if (G.tour === 1 && !G.guideVu) {
+      G.guideVu = 1;
+      var A0 = G.armees.filter(function (a) { return a.fac === G.joueur; })[0], P0 = A0 && G.provinces[A0.prov];
+      modal('<h2>' + D.FACTIONS[G.joueur].nom + '</h2><p>La guerre commence. Votre armée, la <b>' + (A0 ? A0.nom : '') + '</b> du général ' + (A0 && A0.gen ? A0.gen.nom : '') + ', stationne à <b>' + (P0 ? P0.nom : '') + '</b>.</p>' +
+        '<p><b>Pour bien commencer :</b> cliquez le fanion de votre armée, puis une province voisine tenue par les milices (en gris) : elles sont faibles, prenez-les pour augmenter vos revenus. Cliquez une de vos provinces pour construire une <b>raffinerie</b> ou une <b>usine</b>, et recruter.</p>' +
+        '<p><b>Pour gagner :</b> prenez les capitales ennemies (★) ou les trois quarts des provinces. Bonus de votre nation : ' + D.FACTIONS[G.joueur].bonus + '</p>', [{ t: 'Aux armes', c: 'or' }]);
+    }
   }
   function barre() {
     var f = G.joueur, rev = D.revenu(G, f) - D.entretien(G, f);

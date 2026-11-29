@@ -5,11 +5,12 @@ Une page HTML hors ligne, Three.js r160. Quatre nations fictives (Valmont, Korva
 
 - **Campagne** au tour par tour (`jeu/campagne.js`) : carte générée à chaque partie (≈ 30 provinces, mer, reliefs),
   budget, entretien, 5 bâtiments, 8 types d'unités, armées de 12 unités au plus, IA qui construit, recrute et attaque.
+- **Généraux** (`D.nouveauGeneral`, `D.effetGeneral`) : 5 traits (tacticien, meneur, logisticien, cavalier blindé, artilleur), grade 1-5 gagné par les victoires. **Cessez-le-feu** de 10 tours (`D.proposerPaix`). Anciennes campagnes complétées par `D.completer(G)` au chargement.
 - **Batailles en temps réel** (`jeu/bataille.js`, logique pure) : vue, couvert (bois, maisons), ligne de vue sur le relief,
   blindage de face/flanc, moral et déroute, artillerie indirecte, hélicoptères, objectif à tenir 90 s, 20 min max.
   La même simulation sert à la résolution automatique (IA contre IA).
 - **Rendu** : `rendu_bataille.js` (terrain peint en shader : champs, haies, bois, route, village ; arbres Poly Haven
-  en imposteurs ; unités en InstancedMesh avec camouflage procédural ; fumées, traçantes, missiles, cratères, épaves),
+  en imposteurs ; unités en InstancedMesh avec camouflage procédural ; fumées, traçantes, missiles, cratères, épaves ; 4 ambiances : jour, aube, couvert, soir ; côte avec mer ; mini-carte ; arrivée de caméra),
   `rendu_carte.js` (carte 3D de campagne, provinces peintes, villes, forêts, armées).
 - **Unités sculptées dans Blender** (cloud) par `outils/blender/vehicules.py` : char, VBCI, artillerie automotrice,
   DCA, véhicule de reco, hélicoptère d'attaque, soldat ; occlusion cuite dans les couleurs de sommets, export compact

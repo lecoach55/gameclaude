@@ -1,0 +1,23 @@
+{
+ "_note": "Singe commun (outils-communs/robots/singe.py) pour Front d'Acier, sur la VERSION CONSTRUITE (python3 front-dacier/jeu/build.py avant). Entre en « Mode test » (jamais sauvegardé) ; la bataille est visitée par une attaque. Lancer : python3 outils-communs/verrou.py robot -- python3 outils-communs/robots/singe.py front-dacier/outils/singe.json --actions 120",
+ "jeu": "front-dacier",
+ "fichier": "../build/front-dacier.html",
+ "ordinateur": "1280x800",
+ "images": 2,
+ "pas": 100,
+ "entree": ["#bTest"],
+ "pret": "window.FDA_UI && FDA_UI.etat().ecran==='campagne'",
+ "eviter": ["Signaler", "Mesurer", "Banc", "Mode test", "Nouvelle campagne", "Déclarer la guerre"],
+ "selecteur": ".btn,.ucarte,.recrue,.fac-carte,.arm,[data-b]",
+ "priorites": [{"motif": "Fin du tour|Tour suivant|Continuer|Résolution automatique|Lancer la bataille", "poids": 0.2}],
+ "etat": "(()=>{const u=FDA_UI.etat();return u.ecran+' · tour '+(u.G&&u.G.tour)})()",
+ "ecran": "(()=>{const m=document.querySelector('#modal.on h2');return m?'fenêtre '+m.textContent.slice(0,24):FDA_UI.etat().ecran})()",
+ "invariants": "(()=>{const b=[];const G=FDA_UI.etat().G;if(!G)return b;for(const f in G.budget)if(!isFinite(G.budget[f])||G.budget[f]<0)b.push('budget '+f+' = '+G.budget[f]);for(const A of G.armees){if(A.unites.length>12)b.push('armée de '+A.unites.length+' unités');if(!A.unites.length)b.push('armée vide');}return b;})()",
+ "relance": {"si": "FDA_UI.etat().ecran==='accueil'", "entree": ["#bTest"]},
+ "visiter": [{"nom": "bataille", "si": "FDA_UI.etat().ecran==='bataille'", "aller": [{"js": "(()=>{const G=FDA_UI.etat().G;const A=G.armees.find(a=>a.fac===G.joueur&&!a.bouge);if(!A)return;const P=G.provinces[A.prov];const Q=P.voisins.map(i=>G.provinces[i]).find(q=>q.prop!==G.joueur);if(Q)FDA_UI.envoyer(A,Q);})()"}, {"attendre": 500}, "Commander la bataille"], "apres": 25, "obligatoire": false}],
+ "touches": ["Escape", " ", "KeyW", "KeyA"],
+ "hasard": 0.2,
+ "glisser": 0.05,
+ "pause": [40, 200],
+ "blocage": 60
+}

@@ -251,19 +251,31 @@ def helico():
     return {'rotor_pivot': (0, 0.6, 3.35), 'anticouple_pivot': (0.12, 7.6, 2.7), 'vol': 1}
 
 def soldat():
-    # silhouette en position de marche, fusil tenu
-    boite(0.36, 0.22, 0.62, (0, 0, 1.15), haut=1.1, chanfrein=0.03)                       # torse (gilet)
-    boite(0.38, 0.26, 0.22, (0, 0, 0.8), FONCE())                                          # ceinture
+    # fantassin en marche, fusil d'assaut tenu en travers (proportions adultes, ≈ 1,80 m)
+    def membre(p0, p1, r, m):
+        p0, p1 = V(p0), V(p1); d = p1 - p0; L = d.length
+        o = cyl(r, L, (0, 0, 0), 'Z', m, 'corps', 8, r * 0.85)
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); o.location = (p0 + p1) / 2
+        bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = M.Identity(4)
+        return o
     for s in (-1, 1):
-        boite(0.15, 0.16, 0.8, (s * 0.1, 0, 0.42), FONCE(), haut=0.8)                      # jambes
-        boite(0.15, 0.26, 0.1, (s * 0.1, -0.04, 0.05), CAOUT())                            # rangers
-        boite(0.1, 0.11, 0.3, (s * 0.21, -0.03, 1.25), rot=('X', -20))                       # bras
-        boite(0.09, 0.28, 0.09, (s * 0.15, -0.22, 1.08), rot=('Z', s * 25))                   # avant-bras
-    sphere(0.12, (0, -0.01, 1.58), PEAU(), n=8)
-    sphere(0.15, (0, 0.01, 1.66), P(), sz=0.65, n=10)                                       # casque
-    boite(0.05, 0.85, 0.07, (0.05, -0.35, 1.12), FONCE(), rot=('X', -6))                     # fusil
-    boite(0.04, 0.1, 0.16, (0.05, -0.3, 1.03), FONCE())                                    # chargeur
-    boite(0.3, 0.16, 0.36, (0, 0.18, 1.2))                                                 # sac
+        membre((s * 0.11, 0.0, 0.95), (s * 0.12, -0.08 * s, 0.5), 0.085, P())          # cuisses
+        membre((s * 0.12, -0.08 * s, 0.5), (s * 0.12, 0.02 * s, 0.1), 0.07, P())        # jambes
+        boite(0.12, 0.27, 0.11, (s * 0.12, -0.04 + 0.02 * s, 0.055), CAOUT(), chanfrein=0.02)  # rangers
+        membre((s * 0.21, 0.0, 1.42), (s * 0.24, -0.08, 1.15), 0.06, P())              # bras
+    membre((0.24, -0.08, 1.15), (0.08, -0.32, 1.12), 0.05, P())                       # avant-bras droit
+    membre((-0.24, -0.08, 1.15), (-0.02, -0.42, 1.2), 0.05, P())                      # avant-bras gauche
+    boite(0.38, 0.24, 0.5, (0, 0, 1.22), P(), haut=0.92, chanfrein=0.05)               # torse
+    boite(0.42, 0.3, 0.32, (0, -0.01, 1.28), FONCE(), chanfrein=0.04)                  # gilet pare-balles
+    boite(0.36, 0.22, 0.14, (0, 0, 0.95), FONCE(), chanfrein=0.03)                     # ceinturon
+    for k in (-1, 0, 1): boite(0.08, 0.05, 0.12, (k * 0.1, -0.17, 1.22), P(), chanfrein=0.01)  # porte-chargeurs
+    cyl(0.05, 0.1, (0, 0, 1.52), 'Z', PEAU(), 'corps', 8)                              # cou
+    sphere(0.1, (0, -0.01, 1.64), PEAU(), sz=1.15, n=10)                                # tête
+    sphere(0.13, (0, 0.0, 1.69), P(), sz=0.72, n=12)                                    # casque
+    boite(0.1, 0.05, 0.03, (0, -0.1, 1.64), FONCE(), chanfrein=0)                      # lunettes
+    boite(0.32, 0.18, 0.4, (0, 0.2, 1.25), P(), chanfrein=0.04)                        # sac
+    boite(0.045, 0.78, 0.07, (0.03, -0.34, 1.16), FONCE(), rot=('Z', 12), chanfrein=0)  # fusil
+    boite(0.04, 0.08, 0.16, (0.06, -0.3, 1.07), FONCE(), chanfrein=0)                  # chargeur
     return {}
 
 UNITES = {'char': char, 'vbci': vbci, 'artillerie': artillerie, 'dca': dca, 'reco': reco, 'helico': helico, 'soldat': soldat}
@@ -338,7 +350,7 @@ def vignette(nom, objs, peinture=(0.30, 0.33, 0.22)):
     c = (mn + mx) / 2; r = (mx - mn).length / 2
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens = 70
-    d = V((-0.75, -1.0, 0.55)).normalized() * r * 4.7
+    d = V((-0.75, -1.0, 0.55)).normalized() * r * (5.6 if nom == 'soldat' else 4.7)
     cam.location = c + d
     cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
     for (rot, en, cl) in [((50, 0, -30), 4.0, (1, .93, .82)), ((60, 0, 150), 1.2, (.7, .8, 1))]:

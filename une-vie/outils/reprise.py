@@ -1,5 +1,5 @@
 # Reprise d'une vie en cours : jouer, recharger la page, reprendre, finir la vie. python3 reprise.py
-import asyncio, random, sys
+import os,asyncio, random, sys
 from playwright.async_api import async_playwright
 from scenes import serveur,navigateur,page,BUILD
 # Le bouton peut avoir disparu entre la lecture et le clic (écran qui change) : on ne clique que s'il existe encore.
@@ -16,7 +16,7 @@ async def jouer(pg,n):
 async def main():
     random.seed(11);ok=True
     async with async_playwright() as p:
-        base=serveur(BUILD,8790);nav=await navigateur(p)
+        base=serveur(BUILD,int(os.environ.get("PORT","8790")));nav=await navigateur(p)
         pg=await page(nav,base+'index.html',390,844);await pg.evaluate("()=>{localStorage.clear();localStorage.setItem('vie8m_q','sd')}")
         await pg.goto(base+'index.html');await pg.wait_for_timeout(500)
         # Une vie peut mourir jeune ou ne pas encore avoir atteint un point de reprise au bout de 40 clics :

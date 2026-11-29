@@ -165,7 +165,12 @@ body.night:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:
 .scene3d.has3d .chip{white-space:nowrap}
 .scene3d.has3d .fam{max-height:120px;overflow:auto}
 .scene3d.has3d.off{height:auto;min-height:0;background:none;box-shadow:none;border:0;margin:0 -14px;padding:6px 6px 0}
-.scene3d.has3d.off #w3,.scene3d.has3d.off .tools,.scene3d.has3d.off .hint{display:none}
+.scene3d.has3d.off #w3,.scene3d.has3d.off .hint,.scene3d.has3d.off .tools button:not(:last-child){display:none}
+/* 3D masquée : 🎥 reste visible (retour à la 3D) et la carte fixée en haut est opaque (le récit ne se voit plus au travers) */
+.scene3d.has3d.off{background:var(--bg)}
+.scene3d.has3d.off .tools{position:static;justify-content:flex-end;margin:0 0 6px}
+.scene3d.has3d.off .tools button{width:44px;height:44px}
+.scene3d.has3d.off .id{background:var(--card)}
 .scene3d.has3d.off .id{position:relative;left:auto;right:auto;bottom:auto}
 .scene3d.has3d.off .id .avw{display:block}
 .tools{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:2}
@@ -425,7 +430,18 @@ const has=t=>S.traits.includes(t);
 const T=()=>S.ab?Math.max(S.c.t,S.ab[3]-1):S.c.t;
 const where=()=>S.ab?S.ab[2]:S.c.loc;
 const LE=()=>S.ab?Math.max(S.c.le,[62,72,77,82][S.ab[3]-1]-2):S.c.le;
-const nm=sex=>pick(NAMES[S.c.r][sex=="m"?0:1]);
+/* prénoms par pays quand la région mêle des cultures différentes (plus d'« Elif » turque née au Yémen ni de « Priya » à Lahore) ; un seul tirage, comme avant */
+const NAMES_P={
+ "Inde":[["Arjun","Rahul","Rohan","Vikram","Sanjay","Amit","Imran","Karan"],["Priya","Ananya","Sita","Kavya","Pooja","Divya","Ayesha","Meera"]],
+ "Pakistan":[["Bilal","Imran","Usman","Hamza","Ali","Asif","Zain","Fahad"],["Ayesha","Fatima","Sana","Hira","Zainab","Mahnoor","Nadia","Amna"]],
+ "Bangladesh":[["Rahim","Karim","Sakib","Tanvir","Arif","Imran","Rafiq","Nayeem"],["Fatima","Nusrat","Ayesha","Sumaiya","Tania","Rina","Nadia","Shirin"]],
+ "Afghanistan":[["Ahmad","Mohammad","Bilal","Karim","Farid","Wahid","Omid","Najib"],["Fatima","Mariam","Zahra","Laila","Parwana","Nadia","Shabnam","Freshta"]],
+ "Turquie":[["Mehmet","Mustafa","Emre","Burak","Can","Yusuf","Ahmet"],["Zeynep","Elif","Ayşe","Merve","Defne","Esra","Emine"]],
+ "Iran":[["Ali","Reza","Mohammad","Amir","Hossein","Mehdi","Dariush"],["Fatemeh","Zahra","Maryam","Leila","Shirin","Niloufar","Sara"]],
+ "Égypte":[["Omar","Youssef","Ahmed","Mahmoud","Hassan","Karim","Tarek"],["Mariam","Nour","Salma","Yasmine","Hoda","Mona","Leïla"]],
+ "Soudan":[["Omar","Mohamed","Ahmed","Osman","Hassan","Abdallah","Tarek"],["Mariam","Amna","Fatima","Salma","Nour","Hawa","Leïla"]],
+ "Yémen":[["Ali","Omar","Saleh","Abdullah","Hassan","Youssef","Tarek"],["Fatima","Mariam","Amal","Salma","Nour","Arwa","Leïla"]]};
+const nm=sex=>pick((NAMES_P[S.c.n]||NAMES[S.c.r])[sex=="m"?0:1]);
 const alive=()=>S.kids.filter(k=>k.alive);
 const kage=k=>S.age-k.at;
 const minors=()=>alive().filter(k=>kage(k)<18);
@@ -1081,16 +1097,18 @@ function afterEvent(RS){
   const box=document.createElement("div");box.className="act";
   const list=()=>{box.innerHTML=`<div class="q">Ta priorité pour les ${stepFor(S.age)} prochaines années</div>`;
     opts.forEach(k=>{const b=document.createElement("button");b.className=k==S.focus?"":"ghost";b.innerHTML=`${FOCUS[k].i} ${FOCUS[k].l}${k==S.focus?" ✓":""}${S.asp&&!S.f.aspDone&&ASP[S.asp].f.includes(k)?" · 🎯":""}<small>${FOCUS[k].d}</small>`;
-      b.onclick=()=>go(k);box.appendChild(b)})};
+      b.onclick=()=>go(k);box.appendChild(b)});if(box.isConnected)showTop(box)};
   const go=k=>{S.focus=k;box.remove();const d=document.createElement("div");d.className="focus";d.textContent="→ "+FOCUS[k].i+" "+FOCUS[k].l;cur.appendChild(d);turn()};
   if(S.focus){
     const b=document.createElement("button");b.className="c";b.innerHTML=`Continuer · ${FOCUS[S.focus].i} ${FOCUS[S.focus].l}`;const fk=S.focus;b.onclick=()=>go(fk);
     const c=document.createElement("button");c.className="link";c.textContent="Changer de priorité";c.onclick=list;
     box.appendChild(b);box.appendChild(c);
   }else list();
-  cur.appendChild(box);scrollTo(box);
+  cur.appendChild(box);if(S.focus)scrollTo(box);else showTop(box);
 }
 function single(l,fn){const b=document.createElement("button");b.className="c";b.textContent=l;b.onclick=()=>{b.remove();fn()};cur.appendChild(b);scrollTo(b)}
+/* fait défiler pour montrer le HAUT d'un bloc (liste des priorités) juste sous la scène 3D fixée en haut (téléphone) ; en deux colonnes, la scène est à côté */
+function showTop(el){setTimeout(()=>{try{const st=document.getElementById("stage"),r=el.getBoundingClientRect();let off=8;if(st&&getComputedStyle(st).position=="sticky"){const q=st.getBoundingClientRect();if(q.right>r.left+4&&q.left<r.right-4)off+=q.height}const y=window.scrollY+r.top-off;window.scroll({top:Math.max(0,y),behavior:"smooth"})}catch(e){}},60)}
 function scrollTo(el){setTimeout(()=>{try{el.scrollIntoView({behavior:"smooth",block:"end"})}catch(e){}},60)}
 
 function hdr(delta){
@@ -1507,7 +1525,7 @@ function buildHome(){
   gHome.add(BX(RW,.1,RD,tmat(fk,fk=="wood"||fk=="tiles"?[3.5,3]:[3,3]),0,0,0,{cast:false}));
   const H=tier==0?2.1:2.7;
   const wk=tier==0?(cold?"logs":"mud"):tier==1?(cold?"logs":"plaster"):tier==2?(bio=="temperate"||cold?"brick":"plaster"):tier==3?"paint":"lux";
-  const wm=tmat(wk,[2,1.2]),wout=tmat(wk,[2,1.2],"#d8d0c4");
+  const wr=wk=="brick"?[3.5,1.6]:[2,1.2],wm=tmat(wk,wr),wout=tmat(wk,wr,"#d8d0c4");/* briques : motif resserré (elles paraissaient trop longues) */
   const curtain=tier>=1?["#c96a5a","#5e8ab4","#e2b04a","#7a9a6a","#b07ab0"][r()*5|0]:null;
   const mk=(w,x,z,ry,n)=>{const g=new V.Group();g.add(BX(w,H,.16,wm,0,0,0));g.add(BX(w,.08,.2,tier==0?"#4a3b2e":"#5d4f44",0,H-.04,0));
     if(tier>=1)g.add(BX(w-.2,.12,.03,tier>=3?"#f4f1ea":"#8a7a6a",0,.0,.095));
@@ -1678,7 +1696,7 @@ function figure(o){
   if(ex.includes("stripe")){torso.add(BX(.42,.05,.36,"#f4f4f4",0,.3,0))}
   if(ex.includes("scarf")){const sc=new V.Mesh(new V.TorusGeometry(.13,.05,6,14),mat("#c0392b"));sc.rotation.x=Math.PI/2;sc.position.y=.62;torso.add(sc)}
   /* tête */
-  const head=new V.Group();head.position.y=.68;torso.add(head);
+  const head=new V.Group();head.position.y=a>=16?.66:.68;torso.add(head);
   head.add(CY(.06,.06,.1,skin,0,-.04,0,8));
   const hs=SP(.2,skin,0,.2,0,18);hs.scale.set(1,1.04,.98);head.add(hs);
   head.add(SP(.045,skin,-.198,.19,0,8));head.add(SP(.045,skin,.198,.19,0,8));
@@ -1706,8 +1724,9 @@ function figure(o){
   if(ex.includes("beanie")&&!ex.includes("hardhat")){head.add(msh(new V.SphereGeometry(.225,14,8,0,Math.PI*2,0,Math.PI*.42),"#3b6aa0",0,.22,0));head.add(SP(.05,"#f4f4f4",0,.45,0,8))}
   if(ex.includes("phones")){const t=new V.Mesh(new V.TorusGeometry(.22,.02,5,14,Math.PI),mat("#222"));t.position.set(0,.22,0);head.add(t);head.add(SP(.06,"#222",-.21,.2,0,8));head.add(SP(.06,"#222",.21,.2,0,8))}
   let cane=null;if(a>=72&&!o.dead){cane=CY(.015,.015,.85,"#5c3b22",0,-.95,.06,5);aR.add(cane)}
-  const sc=a<1?.36:a<3?.44:a<12?.52+a*.035:a<18?.92+(a-12)*.013:1;
-  const hsc=a<3?1.55:a<12?1.35-a*.02:a<18?1.08:1;
+  /* proportions adultes (≈ 6 têtes au lieu de 4,8) : tête réduite dès l'adolescence, silhouette un peu plus grande ; hanches inchangées (chaises, lits) */
+  const sc=a<1?.36:a<3?.44:a<12?.52+a*.035:a<18?.92+(a-12)*.023:1.06;
+  const hsc=a<3?1.55:a<12?1.35-a*.02:a<18?1.11-(a-12)*.05:.8;
   head.scale.setScalar(hsc);root.scale.setScalar(sc*(o.sex=="f"&&a>=16?.95:1));
   if(a>=70)torso.rotation.x=.12;
   /* fusion par articulation */
@@ -1881,6 +1900,8 @@ const SEAS=new Set(),SEASG=new Set();function regS(o,gr){o.traverse(m=>{if(m.isM
 const LEAF=["#4f8f3f","#5a9c46","#447f37","#8fb34f","#9fc35f","#8a9a6a","#7f9060","#6f8f3c","#7a9a44","#4f8a3f","#5c9a4a","#3f8a3a","#5aa040","#7fb04a","#a8c45a"];
 const AUT=["#d9822b","#c4532d","#e0a83a","#b8452a","#e6b84a"];
 let kSeason="",seasonFx=null;
+/* neige : blanc légèrement bleuté, que le ton chaud de l'étalonnage (×1,025 / 1 / ×0,965) ramène à un blanc neutre au lieu d'un crème */
+const SNOW=new V.Color("#e9f1fb");
 function seasonIdx(){return S.dead?3:(S.turnNo||0)%4}
 function applySeason(){
   const bio=biome(),si=seasonIdx(),k=bio+si+homeTier();if(k===kSeason)return;kSeason=k;
@@ -1890,10 +1911,10 @@ function applySeason(){
     else if(si==2)m.color.copy(base).lerp(new V.Color(AUT[i%AUT.length]),.8);
     else m.color.copy(base).lerp(new V.Color(bio=="cold"||bio=="temperate"?"#eef2f4":"#8a7a66"),bio=="cold"?.8:bio=="temperate"?.6:.5)});
   Object.keys(MC).filter(x=>x.startsWith("T|grass")).forEach(x=>{const m=MC[x];if(!m.userData.base)m.userData.base=m.color.clone();const bs=m.userData.base;
-    m.color.copy(bs);if(four&&si==3)m.color.lerp(new V.Color("#f1f4f6"),bio=="cold"?.88:.75);else if(four&&si==2)m.color.lerp(new V.Color("#b8a55a"),.3);else if(si==1)m.color.lerp(new V.Color("#c8b86a"),bio=="tropical"?.05:.15);else if(!four&&si==3)m.color.lerp(new V.Color("#c8b070"),.2)});
-  [...SEASG].forEach(m=>{if(!m.userData.base)m.userData.base=m.color.clone();m.color.copy(m.userData.base);if(four&&si==3)m.color.lerp(new V.Color("#f1f4f6"),.7);else if(four&&si==2)m.color.lerp(new V.Color("#b8a55a"),.3)});
+    m.color.copy(bs);if(four&&si==3)m.color.lerp(SNOW,bio=="cold"?.88:.75);else if(four&&si==2)m.color.lerp(new V.Color("#b8a55a"),.3);else if(si==1)m.color.lerp(new V.Color("#c8b86a"),bio=="tropical"?.05:.15);else if(!four&&si==3)m.color.lerp(new V.Color("#c8b070"),.2)});
+  [...SEASG].forEach(m=>{if(!m.userData.base)m.userData.base=m.color.clone();m.color.copy(m.userData.base);if(four&&si==3)m.color.lerp(SNOW,.7);else if(four&&si==2)m.color.lerp(new V.Color("#b8a55a"),.3)});
   if(seasonFx){gFx.remove(seasonFx);seasonFx=null}
-  if(four&&si==3&&!(S.b<25)){seasonFx=new V.Group();seasonFx.userData.k="snow";seasonFx.userData.im=nuee(new V.BoxGeometry(.05,.05,.05),new V.MeshBasicMaterial({color:"#ffffff"}),150,9);seasonFx.add(seasonFx.userData.im);gFx.add(seasonFx)}
+  if(four&&si==3&&!(S.b<25)){seasonFx=new V.Group();seasonFx.userData.k="snow";seasonFx.userData.im=nuee(new V.BoxGeometry(.05,.05,.05),new V.MeshBasicMaterial({color:"#f2f7ff"}),150,9);seasonFx.add(seasonFx.userData.im);gFx.add(seasonFx)}
   else if(four&&si==2){seasonFx=new V.Group();seasonFx.userData.k="leaves";const im=nuee(new V.PlaneGeometry(.12,.08),new V.MeshBasicMaterial({color:"#ffffff",side:V.DoubleSide}),30,5,true);const cc=new V.Color();for(let i=0;i<30;i++)im.setColorAt(i,cc.set(AUT[i%5]));im.instanceColor.needsUpdate=true;seasonFx.userData.im=im;seasonFx.add(im);gFx.add(seasonFx)}
 }
 function stepSeason(dt,t){if(!seasonFx)return;const sn=seasonFx.userData.k=="snow";stepNuee(seasonFx.userData.im,d=>{d.ph+=dt;d.y-=dt*(sn?1.1:.7);d.x+=Math.sin(d.ph*1.3)*dt*(sn?.3:.8);if(!sn){d.rx+=dt*3;d.rz+=dt*2}if(d.y<0)d.y=sn?9:5})}
@@ -1958,8 +1979,13 @@ function camUpdate(dt=0){
   camT.lerp(goal,Math.min(1,dt*2.2));
   const zz=(zoom*(focusT>0&&!userTouched?zgoal:1))*(1-ie*.45);
   CAM.userData.z=(CAM.userData.z||zz)+(zz-(CAM.userData.z||zz))*Math.min(1,dt*2.2);
-  const f=(asp<1?6.0:5.8)*(BASE.x>0?1.14:1)/CAM.userData.z;
-  CAM.left=-f*asp;CAM.right=f*asp;CAM.top=f*.72;CAM.bottom=-f*1.28;CAM.updateProjectionMatrix();
+  let f=(asp<1?6.0:5.8)*(BASE.x>0?1.14:1);
+  /* grande scène en portrait (ordinateur, deux colonnes) : demi-largeur minimale, sinon maison coupée et voiture énorme ; le téléphone (< 520 px) ne change pas */
+  const big=asp<1&&w>=520;
+  if(big)f=Math.max(f,5.9*(BASE.x>0?1.14:1)/asp);
+  f/=CAM.userData.z;
+  /* en grand portrait, maison un peu plus bas (la carte d'identité couvre le bas de la scène) */
+  CAM.left=-f*asp;CAM.right=f*asp;CAM.top=f*(big?.84:.72);CAM.bottom=-f*(big?1.16:1.28);CAM.updateProjectionMatrix();
   const th=theta+ie*1.3;
   CAM.position.set(camT.x+Math.cos(th)*20,15.5+ie*6,camT.z+Math.sin(th)*20);CAM.lookAt(camT);
   const cx=Math.cos(th),cz=Math.sin(th);
@@ -2008,7 +2034,7 @@ function sync(){
 function pkey(){return peopleList().map(p=>p.id+":"+ageBand(p.age)+":"+(p.job||"")+(p.school?"s":"")+(p.retired?"r":"")).join(",")+(S.dead?"D":"")}
 function death(){if(!R)return;grave=at(graveMesh(),4.6,3.4,-.3,0);gHome.add(grave);kPeople="";sync();chars.forEach(c=>{if(c.state=="act")endAct(c);c.state="idle";c.wait=Math.random()*1.5});theta=Math.PI/4+.35;focus=null;focusT=0}
 function toggle(on){paused=!on}
-return{ok:true,quality(set){if(set){Q=Q=="hd"?"sd":"hd";try{localStorage.setItem("vie8m_q",Q)}catch(e){}if(R){const el=host;mount(el)}}return Q},_dbg:()=>({SC,chars,gHome,gPeople,R}),info:()=>R&&{calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,progs:(R.info.programs||[]).length,tex:R.info.memory.textures,chars:chars.map(c=>c.state+":"+(c.act?c.act.k:""))},mount,sync,think,emote,death,unmount,toggle,reset(){theta=Math.PI/4;zoom=1;userTouched=false},_cam(z,th,x,zz){zoom=z;if(th!==undefined)theta=th;userTouched=true;intro=0;if(x!==undefined){BASE.x=x;BASE.z=zz}}};
+return{ok:true,render(){try{if(R&&SC&&CAM)R.render(SC,CAM)}catch(e){}},quality(set){if(set){Q=Q=="hd"?"sd":"hd";try{localStorage.setItem("vie8m_q",Q)}catch(e){}if(R){const el=host;mount(el)}}return Q},_dbg:()=>({SC,chars,gHome,gPeople,R}),info:()=>R&&{calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,progs:(R.info.programs||[]).length,tex:R.info.memory.textures,chars:chars.map(c=>c.state+":"+(c.act?c.act.k:""))},mount,sync,think,emote,death,unmount,toggle,reset(){theta=Math.PI/4;zoom=1;userTouched=false},_cam(z,th,x,zz){zoom=z;if(th!==undefined)theta=th;userTouched=true;intro=0;if(x!==undefined){BASE.x=x;BASE.z=zz}}};
 })();
 
 /* ================= ÉCRANS ================= */
@@ -2204,6 +2230,7 @@ if(typeof window!=="undefined"){window.Testkit=Testkit;window.svgCapture=svgCapt
 /*TESTKIT-FIN*/
 
 const TK=Testkit({jeu:"une-vie",canvas:()=>document.querySelector("#w3 canvas")||document.createElement("canvas"),
+  rendu:()=>{if(typeof W3!="undefined"&&W3.render)W3.render()},/* redessine juste avant la copie : sans cela la capture 🐞 était noire (tampon WebGL vidé après affichage) */
   etat:()=>S?{age:S.age,pays:S.c.n,ab:S.ab?S.ab[0]:null,niveau:S.m,sante:S.h,bonheur:S.b,gen:S.gen,tour:S.turnNo,qualite:W3.quality&&W3.quality(),rendu:W3.info&&W3.info()}:null});
 const BANC_SC=[
  ["Campagne pauvre","Niger",8,30,false,"agri",0,""],

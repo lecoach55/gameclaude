@@ -1,5 +1,5 @@
 # Reprise d'un appareil à l'autre avec une base simulée : l'appareil A joue, l'appareil B (stockage vide) reprend. python3 nuage_test.py
-import asyncio, random, json
+import os,asyncio, random, json
 from playwright.async_api import async_playwright
 from scenes import serveur,navigateur,BUILD
 from reprise import jouer
@@ -13,7 +13,7 @@ async def appareil(nav,url):
 async def main():
     random.seed(4);ok=True
     async with async_playwright() as p:
-        url=serveur(BUILD,8790)+'index.html';nav=await navigateur(p)
+        url=serveur(BUILD,int(os.environ.get("PORT","8790")))+'index.html';nav=await navigateur(p)
         ca,a=await appareil(nav,url)
         await a.evaluate("()=>[...document.querySelectorAll('button')].find(b=>/Naître/.test(b.innerText)).click()");await a.wait_for_timeout(3400)
         await a.click("text=Commencer ma vie");await jouer(a,35);await a.wait_for_timeout(300);print('A dbg',await a.evaluate("()=>[S.age,S.dead,Object.keys(localStorage)]"))

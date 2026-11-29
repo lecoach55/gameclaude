@@ -6,7 +6,7 @@ async def main():
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=ARGS)
         pg=await b.new_page(viewport={"width":390,"height":844},device_scale_factor=1)
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file:///home/claude/gameclaude/une-vie/build/index.html");await pg.wait_for_timeout(500)
+        await pg.goto("file://"+__import__("os").path.abspath(__import__("os").path.join(__import__("os").path.dirname(__file__),"../build/index.html")));await pg.wait_for_timeout(500)
         lives=[]
         for life in range(3):
             await pg.evaluate("()=>{const b=[...document.querySelectorAll('button')].find(b=>/Naître|Vivre une autre vie|Une toute nouvelle vie/.test(b.innerText));b.click()}")

@@ -22,7 +22,7 @@ SCENES={
 async def ouvrir(p,graine=7,largeur=390,hauteur=844,qualite="hd",figer=False):
     """figer=True : horloge virtuelle (outils-communs/horloge.js) → captures identiques d'une série à l'autre.
     Ne jamais figer pour mesurer des img/s (perf.py, saccades.py…)."""
-    base=serveur(BUILD,8790)
+    base=serveur(BUILD,int(os.environ.get("PORT","8790")))
     nav=await navigateur(p)
     pg=await page(nav,base+'index.html',largeur,hauteur,stockage={'vie8m_q':qualite},figer=graine if figer else None)
     pg._fige=bool(figer)

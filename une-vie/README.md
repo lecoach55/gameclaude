@@ -68,3 +68,11 @@ Artefact publié : slug `b04fac4d-6c5d-4942-aea6-f931c43137b7` (capacités `db` 
 - **Carte d'identité repliable** : toucher le nom ou l'âge replie/déplie (chevron) ; repliée = nom, âge et jauges (88 px au lieu de 138 sur 390×844). Repliée par défaut sur téléphone, dépliée sur ordinateur ; choix mémorisé dans `vie8m_idmini` (jamais dans la reprise `vie8m_cur`).
 - Boutons texte (`button.link` : « Changer de priorité », « 🧪 Mode test ») ≥ 44 px. Trousse de test v1 → v7 (repères `/*TESTKIT-DEBUT*/ … /*TESTKIT-FIN*/`, `maj_testkit.py une-vie --appliquer`).
 - Banc commun : `outils/banc.json` mesure aussi l'ordinateur (1280×800, dpr 2).
+
+## v23 (29/11/2026, passe « Sims / BitLife »)
+- **Ordinateur en deux colonnes** : la grande scène en portrait (≥ 520 px de large, `camUpdate`) garde une demi-largeur de caméra d'au moins 5,9 (maison entière, voiture à l'échelle) et cadre la maison un peu plus bas (la carte d'identité couvre le bas) ; téléphone inchangé.
+- **Personnages aux proportions adultes** (version économique, même géométrie) : tête ×0,8 dès 18 ans (×1,11 → ×0,81 de 12 à 18 ans), silhouette ×1,06, hanches inchangées (chaises, lits) : ≈ 6 têtes de haut au lieu de 4,8.
+- Briques des murs resserrées (`[3.5,1.6]`), neige blanc bleuté `SNOW` (#e9f1fb) que l'étalonnage chaud ramène au blanc neutre (plus de neige crème).
+- 🎥 reste visible quand la 3D est masquée (retour possible), carte fixée opaque ; capture 🐞 non noire (option `rendu` → `W3.render()` juste avant la copie) ; « Changer de priorité » fait défiler jusqu'au haut de la liste (`showTop`, sous la scène collante) ; prénoms par pays dans les régions mêlées (`NAMES_P` : Inde, Pakistan, Bangladesh, Afghanistan, Turquie, Iran, Égypte, Soudan, Yémen ; un seul tirage comme avant).
+- Équilibre identique (2 × 2 000 vies, graines 1 et 2 : âge 65,0 / 64,7, score 56,3 / 55,8 avant comme après). Outils : `PORT` respecté par `scenes.py`, `reprise.py`, `nuage_test.py`, `banc_test.py` ; `qa.py`, `mob.py`, `heir.py` lisent la page du dossier courant (plus le chemin du dépôt principal en dur).
+- Banc commun (`banc.py --avant HEAD --scenes villa4,hiver --tours 2`, rendu logiciel) : ordinateur −4,4 % / −0,1 % (bruit 16 % / 5 %), téléphone dans le bruit (≈ 87 %) : égal.

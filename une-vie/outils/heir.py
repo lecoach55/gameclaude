@@ -6,7 +6,7 @@ async def main():
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=ARGS)
         pg=await b.new_page(viewport={"width":390,"height":844},device_scale_factor=2)
         errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file:///home/claude/gameclaude/une-vie/build/index.html");await pg.wait_for_timeout(500)
+        await pg.goto("file://"+__import__("os").path.abspath(__import__("os").path.join(__import__("os").path.dirname(__file__),"../build/index.html")));await pg.wait_for_timeout(500)
         await pg.click("text=Naître");await pg.wait_for_timeout(3600)
         await pg.click("text=Commencer ma vie");await pg.wait_for_timeout(1500)
         await pg.evaluate("""()=>{S.age=30;S.partner={name:"Ama",sex:S.sex=="m"?"f":"m",rel:70,off:-2,since:22,married:true,work:true};hdr();S.kids=[{name:"Lina",sex:"f",at:30,alive:true,inv:0,op:"Ama",opOff:-2},{name:"Tom",sex:"m",at:33,alive:true,inv:0,op:"Ama",opOff:-2}];S.age=62;S.deathAge=62;die()}""")

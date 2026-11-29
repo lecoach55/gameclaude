@@ -1,10 +1,10 @@
 # Vérifie le mode test (🧪) et le bouton 🐞 dans le navigateur local (sans base : envoi non fait, c'est normal)
-import asyncio,sys
+import os,asyncio,sys
 from playwright.async_api import async_playwright
 from scenes import serveur,navigateur,page,BUILD
 async def main():
     async with async_playwright() as p:
-        nav=await navigateur(p);pg=await page(nav,serveur(BUILD,8790)+'index.html')
+        nav=await navigateur(p);pg=await page(nav,serveur(BUILD,int(os.environ.get("PORT","8790")))+'index.html')
         await pg.wait_for_timeout(800)
         await pg.click("text=🧪 Mode test");await pg.wait_for_timeout(65000)
         txt=await pg.evaluate("()=>[...document.querySelectorAll('.end .row')].map(r=>r.innerText.replace(/\\n/g,' : '))")

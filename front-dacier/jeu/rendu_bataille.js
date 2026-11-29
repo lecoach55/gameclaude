@@ -1,7 +1,7 @@
 // Front d'Acier — rendu 3D d'une bataille (Three.js r160) et commandes du joueur.
 'use strict';
 FDA.RB = (function () {
-  var D = FDA, R = null, R_haies = null; // état du rendu courant
+  var D = FDA, R = null, R_haies = null, R_champsRT = null; // état du rendu courant
   var SOLEIL = new THREE.Vector3(-0.55, 0.62, 0.42).normalize();
 
   // ---------- textures dessinées ----------
@@ -30,7 +30,7 @@ FDA.RB = (function () {
   }
 
   // ---------- terrain ----------
-  function terrain(B) {
+  function terrain(B, rd) {
     var g = new THREE.PlaneGeometry(B.W, B.H, B.nx - 1, B.nz - 1); g.rotateX(-Math.PI / 2); g.translate(B.W / 2, 0, B.H / 2);
     var p = g.attributes.position;
     for (var i = 0; i < p.count; i++) p.setY(i, D.hauteur(B, p.getX(i), p.getZ(i)));
@@ -48,21 +48,31 @@ FDA.RB = (function () {
     }
     R_haies = { d: dn, n: bn };
     var tb = new THREE.DataTexture(dn, bn, bn); tb.needsUpdate = true;
+    var rt = new THREE.WebGLRenderTarget(2048, 1536, { type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+    var mC = new THREE.ShaderMaterial({ uniforms: { champs: { value: champs }, echC: { value: B.W / bn }, taille: { value: new THREE.Vector2(B.W, B.H) } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+      fragmentShader: ['uniform vec4 champs[46]; uniform float echC; uniform vec2 taille; varying vec2 vUv;',
+        'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
+        'void main(){ vec2 w = vUv*taille; vec2 wp = w + vec2(n(w/60.)-.5, n(w/60.+17.)-.5)*14.;',
+        ' float m1=1e9, m2=1e9, ch=0.; for(int i=0;i<46;i++){ vec2 dd=abs(champs[i].xy-wp)/echC; float d=max(dd.x*champs[i].w, dd.y)+(dd.x+dd.y)*.25; if(d<m1){m2=m1;m1=d;ch=champs[i].z;} else if(d<m2) m2=d; }',
+        ' gl_FragColor = vec4(ch, 1.0 - smoothstep(0.12, 0.42, m2-m1), 0., 1.); }'].join('\n') });
+    var sC = new THREE.Scene(), qC = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mC); qC.frustumCulled = false; sC.add(qC);
+    var avantRT = rd.getRenderTarget(); rd.setRenderTarget(rt); rd.render(sC, new THREE.Camera()); rd.setRenderTarget(avantRT);
+    mC.dispose(); qC.geometry.dispose();
+    R_champsRT = rt;
     var mat = new THREE.MeshStandardMaterial({ map: D.res.texture('pre', 1), roughness: 0.95, metalness: 0 });
     var U = { tCouv: { value: tc }, tChamps: { value: tb }, tTerre: { value: D.res.texture('terre', 1) }, tForet: { value: D.res.texture('foret', 1) },
       tRoute: { value: D.res.texture('route', 1) }, tBeton: { value: D.res.texture('beton', 1) }, tPre: { value: D.res.texture('herbe', 1) }, taille: { value: new THREE.Vector2(B.W, B.H) },
-      ville: { value: B.terrain === 'ville' ? 1 : 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, champs: { value: champs }, echC: { value: B.W / bn } };
+      ville: { value: B.terrain === 'ville' ? 1 : 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture } };
     mat.onBeforeCompile = function (sh) {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm;')
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMonde = (modelMatrix*vec4(transformed,1.0)).xyz; vNorm = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm; uniform sampler2D tCouv,tChamps,tTerre,tForet,tRoute,tBeton,tPre; uniform vec2 taille; uniform float ville; uniform vec4 champs[46]; uniform float echC; uniform vec4 route;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm; uniform sampler2D tCouv,tChamps,tTerre,tForet,tRoute,tBeton,tPre; uniform vec2 taille; uniform float ville; uniform sampler2D tChamps2; uniform vec4 route;')
         .replace('#include <map_fragment>', [
           'vec2 uvM = vMonde.xz/taille; vec2 uvT = vMonde.xz/22.0;',
           'vec4 cv = texture2D(tCouv, uvM);',
-          'vec2 wp = vMonde.xz + vec2(texture2D(tTerre, uvM*9.).r-.5, texture2D(tTerre, uvM*9.+.3).r-.5)*10.;',
-          'float m1=1e9, m2=1e9, ch=0.; for(int i=0;i<46;i++){ vec2 dd=abs(champs[i].xy-wp)/echC; float d=max(dd.x*champs[i].w, dd.y)+(dd.x+dd.y)*.25; if(d<m1){m2=m1;m1=d;ch=champs[i].z;} else if(d<m2) m2=d; }',
-          'float haie = 1.0 - smoothstep(0.35, 0.9, m2-m1);',
+          'vec2 fc = texture2D(tChamps2, uvM).rg; float ch = fc.r; float haie = fc.g;',
           'vec3 herbe = texture2D(map, uvT).rgb; vec3 pre = texture2D(tPre, uvT*0.8).rgb; vec3 terre = texture2D(tTerre, uvT*0.9).rgb;',
           'float bidon = 0.;',
           'float det = dot(herbe, vec3(.3,.59,.11))/0.27; det = mix(1.0, det, 0.7); float det2 = dot(pre, vec3(.3,.59,.11))/0.25;',
@@ -360,7 +370,7 @@ FDA.RB = (function () {
       vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
       fragmentShader: 'uniform sampler2D tCiel; uniform vec3 teinte; varying vec3 vP; void main(){ vec3 d=normalize(vP); float h=d.y; vec2 uv=vec2(atan(d.z,d.x)/6.2832+0.5, asin(clamp(h,-1.,1.))/3.1416+0.5); vec3 c=texture2D(tCiel,uv).rgb; vec3 g=mix(vec3(.74,.78,.80), vec3(.36,.52,.70), smoothstep(0.,.5,h)); c = h<0.02 ? mix(vec3(.72,.76,.78), vec3(.6,.6,.55), smoothstep(0.02,-.2,h)) : mix(g, c, smoothstep(0.0,0.08,h)); if(h<0.02) c=pow(c,vec3(2.2)); else c=mix(pow(g,vec3(2.2)),c,smoothstep(0.0,0.08,h)); c*=teinte; gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }));
     scene.add(dome);
-    var ter = terrain(B); scene.add(ter);
+    var ter = terrain(B, rd); scene.add(ter);
     if (B.terrain === 'cote') {
       var eau = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: '#2b5160', roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.92 }));
       eau.rotation.x = -Math.PI / 2; eau.position.set(B.W / 2 - 3500, -8, B.H / 2); scene.add(eau);
@@ -624,6 +634,7 @@ FDA.RB = (function () {
     if (!R) return;
     cancelAnimationFrame(R.raf); window.removeEventListener('resize', redim);
     R.scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map && !m.map.isTexture === false && m.map.isCanvasTexture) m.map.dispose(); m.dispose(); }); } });
+    if (R_champsRT) { R_champsRT.dispose(); R_champsRT = null; }
     R.rd.dispose(); R = null;
   }
 

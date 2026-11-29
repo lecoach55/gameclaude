@@ -25,7 +25,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       if (dR < 9) couv[k] = 3;
       else if (dO < 170 * (0.6 + T.ville) && r() < 0.55 * (0.4 + T.ville) && dR > 18) couv[k] = 2;      // maisons du village
       else if (f > 1 - T.foret * 0.95 && dO > 140) couv[k] = 1;
-      if (h < -8) couv[k] = 4;                                                                        // eau                                       // bois
+      if (o.terrain === 'cote' && h < -8) couv[k] = 4;                                                  // eau
     }
     var B = { W: W, H: H, nx: nx, nz: nz, haut: haut, couv: couv, obj: obj, terrain: o.terrain || 'plaine', t: 0, fin: null, duree: o.duree || 1200,
       unites: [], evts: [], obus: [], r: r, cpt: 0, ctrl: 0, ctrlCamp: null, fort: !!o.fort, camps: { att: o.att.fac, def: o.def.fac },

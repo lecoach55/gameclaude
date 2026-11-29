@@ -1,0 +1,15 @@
+{
+ "jeu": "front-dacier",
+ "_note": "Banc commun : python3 outils-communs/banc.py front-dacier/outils/banc.json [--avant HEAD] ; profil : outils-communs/profil3d.py front-dacier/outils/banc.json",
+ "dossier": "front-dacier/jeu",
+ "page": "index.html#terrain=foret",
+ "appareils": {"ordinateur": {"largeur": 1280, "hauteur": 800, "cpu": 1}},
+ "pret": "typeof FDA_UI!=='undefined'",
+ "pret_ms": 1000,
+ "preparation": "reelle",
+ "scenes": [
+  {"nom": "bataille", "js": "FDA_UI.batailleRapide();", "attente_ms": 6000},
+  {"nom": "bataille_proche", "js": "const R=FDA.RB.etat();R.intro=null;R.dist=200;R.tang=.6;", "attente_ms": 1500},
+  {"nom": "campagne", "js": "FDA.RB.fermer();FDA_UI.campagne(FDA.nouvelleCampagne({graine:7,joueur:'val'}));", "attente_ms": 5000}
+ ]
+}

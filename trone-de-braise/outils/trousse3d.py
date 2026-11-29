@@ -18,7 +18,7 @@ async def att(pg,js,ms):
         await pg.wait_for_timeout(1000)
     return False
 async def main(mac):
-    base=serveur(B,8783); ok=[]
+    base=serveur(B,int(os.environ.get('PORT',8783))); ok=[]
     async with async_playwright() as p:
         nav=await navigateur(p)
         L,H=(912,755) if mac else (390,780)

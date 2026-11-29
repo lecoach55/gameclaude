@@ -7,6 +7,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {mat,makeHero,makeMonster,makeMerchant,animate} from './models.js';
 import {THEMES,LAPIS,BRAISE,blason} from './theme.js';
 import {construireSalle,decorExplo} from './salles.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {elTex,GRADE,gradePass,groundFog,lightRay,blob,smokeSys,smoke,smokeClear,updSmoke,lavaDecal} from './vfx.js';
 import {grime,aoTexture,CUT} from './grime.js';
 import {K,ready as kitReady,makeChar,animateG,pieceGeo,piece,playG,tintObj} from './kit.js';
@@ -14,6 +15,23 @@ import {K,ready as kitReady,makeChar,animateG,pieceGeo,piece,playG,tintObj} from
 const RC=[0,0,0x7f9cff,0xffd84a,0xff9a3a];
 // éclaircit les textures sombres des modèles réalistes (auto-illumination légère par la texture)
 function mxLift(R,k=.13){R.mats.forEach(m=>{if(m.map&&!m.emissiveMap){m.emissiveMap=m.map;m.emissive=new THREE.Color(k,k*.94,k*.88);m.emissiveIntensity=1;m.userData.e0=m.emissive.clone();m.userData.ei0=1;m.needsUpdate=true;}});}
+/* 29/11 : morts-vivants lisibles (façon Bannières : squelette os blanchis, spectre translucide) et Roi-Liche habillé (robe, mantelet, capuche, couronne).
+   Accessoires en formes simples accrochés aux os Mixamo, tailles en mètres d'un personnage de 1,8 m (ratio échelle du corps / échelle de l'os). */
+function osDe(R,re){let b=null;R.model.traverse(x=>{if(!b&&x.isBone&&re.test(x.name))b=x;});return b;}
+function accroche(R,b,o,p){if(!b)return;R.root.updateMatrixWorld(true);const si=new THREE.Vector3(),sb=new THREE.Vector3();R.inner.getWorldScale(si);b.getWorldScale(sb);const k=si.x/sb.x;o.scale.multiplyScalar(k);if(p)o.position.set(p[0]*k,p[1]*k,p[2]*k);o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false;if(m.material&&!R.mats.includes(m.material)){m.material.userData.e0=(m.material.emissive||new THREE.Color()).clone();m.material.userData.ei0=m.material.emissiveIntensity||0;R.mats.push(m.material);}}});b.add(o);}
+function dechire(g,yb,amp,sd){const p=g.attributes.position;let s=sd||7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};for(let i=0;i<p.count;i++){if(p.getY(i)<yb+.01)p.setY(i,p.getY(i)+(rnd()-.35)*amp);}g.computeVertexNormals();return g;}
+function etoffe(col,r=.92){return new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:0,side:THREE.DoubleSide});}
+function habillerLiche(R){const robe=etoffe(0x262b38),bord=etoffe(0x3b4254,.8),or=new THREE.MeshStandardMaterial({color:0xc9a24a,roughness:.32,metalness:.85,emissive:0x3a2a08,emissiveIntensity:.6});
+ // robe longue déchirée (des hanches au sol)
+ const gr=dechire(new THREE.CylinderGeometry(.2,.52,1.02,18,5,true).translate(0,-.47,0),-.98,.22,11);accroche(R,osDe(R,/Hips$/),new THREE.Mesh(gr,robe),[0,.06,0]);
+ // mantelet sur les épaules (couvre le torse)
+ const gm=dechire(new THREE.CylinderGeometry(.13,.4,.62,18,3,true).translate(0,-.2,0),-.51,.12,5);accroche(R,osDe(R,/Spine2$/),new THREE.Mesh(gm,bord),[0,.16,-.01]);
+ // capuche ouverte devant, couronne d'or par-dessus
+ const hb=osDe(R,/Head$/);const gh=new THREE.SphereGeometry(.155,18,12,Math.PI*5/6,Math.PI*4/3,0,Math.PI*.8);{const ca=new THREE.Mesh(gh,robe);accroche(R,hb,ca,[0,.085,-.015]);ca.castShadow=false;}
+ const gc=[new THREE.CylinderGeometry(.118,.112,.045,20,1,true).toNonIndexed()];// couronne en une seule maille (un appel de dessin)
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2;gc.push(new THREE.ConeGeometry(.022,.085,5).translate(Math.cos(a)*.113,.06,Math.sin(a)*.113).toNonIndexed());}
+ const cr=new THREE.Mesh(mergeGeometries(gc,false),or);cr.rotation.x=-.12;accroche(R,hb,cr,[0,.175,-.01]);cr.castShadow=false;}
+function spectre(R,col,op=.55){R.mats.forEach(m=>{m.transparent=true;m.opacity=op;m.depthWrite=true;m.emissiveMap=null;m.emissive=new THREE.Color(col);m.emissiveIntensity=.42;m.userData.e0=m.emissive.clone();m.userData.ei0=.42;m.needsUpdate=true;});}
 function heroM(cls,eq={}){if(!K.ok)return makeHero(cls,eq);let R;const gl=(eq.wr||0)>=2?RC[Math.min(4,eq.wr)]:null;
  const HX={guerrier:'hx_aldric',mage:'hx_ysolde',rodeuse:'hx_maelle'}[cls];
  if(K.g[HX]){const o={s:.98,set:'mx',kind:'hero',glow:gl,gsat:.92,gdk:1.35,gamt:.08};
@@ -49,18 +67,18 @@ function monM(k,o={}){if(!K.ok||(k==='go'&&!K.g.hx_brute)){const R=makeMonster(k
     R=makeChar('hx_cult',{s:.66,set:'mx',recol:{h:.0,to:[.06,.3,.03,.58][tier],w:.1,s:1.1},gsat:.85,gdk:1.2,gamt:.12});mxLift(R,.14);R.chargeCol=0xff7a2a;
     [R.handR,R.handL].forEach(h=>{if(!h)return;const e=haloS(tier===3?0x8ad0ff:0xff7a2a,.22,.55);e.position.y=.08;h.add(e);});break;}
    if(!K.g.demon)return makeMonster(k,o);R=makeChar('demon',{s:.44,set:'qm',hue:tier===3?2.6:0});break;
-  case'sq':if(K.g.hx_aldric){// revenant : base Paladin, armure rouillée, lueur spectrale
-    R=makeChar('hx_aldric',{s:1.02,set:'mx',style:{sp:[.32,0,.06]},hue:.45,gsat:.3,gdk:.55,gamt:.7,gsc:6,ghc:.3,recol:{h:.75,to:.08,w:.2,s:.4}});mxLift(R,.09);eyeGlow(R,[0x9fffd0,0x9fffd0,0xff7a3a,0x9fd8ff][tier]);R.chargeCol=0x9fffd0;break;}
+  case'sq':if(K.g.hx_aldric){// squelette (traitement de Bannières) : base Paladin blanchie comme de l'os, lueur aux yeux
+    R=makeChar('hx_aldric',{s:.98,set:'mx',style:{sp:[.32,0,.06]},hue:.9,gsat:.12,gdk:1.7,gamt:.6,gsc:6,ghc:.5,recol:{h:.75,to:.3,w:.2,s:.2}});mxLift(R,.17);eyeGlow(R,[0x9fffd0,0x9fffd0,0xff7a3a,0x9fd8ff][tier]);R.chargeCol=0x9fffd0;break;}
    R=makeChar('skwar',{s:.56,set:'sk',gsat:.35,gdk:.82,gamt:.55,wR:['skblade'],wL:['skshield']});break;
-  case'ar':if(K.g.hx_maelle){// archère morte-vivante : base Erika, peau cadavérique
-    R=makeChar('hx_maelle',{s:.97,set:'mx',style:{sp:[.28,0,-.05]},hue:.55,gsat:.2,gdk:.5,gamt:.6,gsc:6});mxLift(R,.09);eyeGlow(R,[0x9fffd0,0x9fffd0,0xff7a3a,0x9fd8ff][tier]);R.set=Object.assign({},R.set,{shoot:'mx_bow',atk:'mx_bow'});R.chargeCol=0x9fffd0;break;}
+  case'ar':if(K.g.hx_maelle){// archère spectrale (spectre de Bannières) : base Erika translucide et luminescente
+    R=makeChar('hx_maelle',{s:.97,set:'mx',style:{sp:[.28,0,-.05]},hue:2.6,gsat:.3,gdk:1.3,gamt:.1,gsc:6});mxLift(R,.09);spectre(R,[0x9fd8ff,0x9fffd0,0xffa060,0xbfe4ff][tier]);eyeGlow(R,[0x9fffd0,0x9fffd0,0xff7a3a,0x9fd8ff][tier]);R.set=Object.assign({},R.set,{shoot:'mx_bow',atk:'mx_bow'});R.chargeCol=0x9fffd0;break;}
    R=makeChar('skrog',{s:.56,set:'sk',gsat:.35,gdk:.82,gamt:.55,wR:['skxbow']});break;
   case'wy':if(K.g.hx_dragon){// dragonnet : jeune dragon réaliste, teinte par biome
     R=makeChar('hx_dragon',{s:.0016,set:'dr',ground:1,hue:[1.7,.9,0,3.2][tier],gsat:.6,gdk:1.05,gamt:.25,gsc:3});R.mats.forEach(m=>{if(/Eye/.test(m.name)){m.emissive=new THREE.Color(0xffc040);m.emissiveIntensity=1.6;m.userData.e0=m.emissive.clone();m.userData.ei0=1.6;}});mxLift(R,.07);break;}
    R=makeChar('drake',{s:.5,set:'fl',hue:[0,1.7,0,3.2][tier],y:-.25,gsat:.45,gdk:.7});break;
   case'boss':if(TH.gardien&&TH.gardien.mdl!=='dragon'){const md=TH.gardien.mdl,ec=ELC[o.el]||0x9fe0ff;
-    if(md==='liche'&&K.g.hx_cult){// le Roi-Liche : cultiste immense, robe délavée, mains et yeux de givre
-     R=makeChar('hx_cult',{s:1.3,set:'mx',recol:{h:.0,to:.55,w:.14,s:.5},hue:2.4,gsat:.35,gdk:.7,gamt:.45,gsc:4,rimCol:0x9fe0ff});mxLift(R,.1);R.mats.forEach(m=>{m.color.multiply(new THREE.Color(.55,.68,.85));});eyeGlow(R,0x9fe0ff,2.2);
+    if(md==='liche'&&K.g.hx_cult){// le Roi-Liche (liche de Bannières) : robe déchirée, mantelet, capuche, couronne d'or, bâton d'os, mains et yeux de givre
+     R=makeChar('hx_cult',{s:1.16,set:'mx',recol:{h:0,to:.75,w:.2,s:.7},hue:.4,gsat:.45,gdk:.75,gamt:.35,gsc:4,rimCol:0x9fe0ff,wR:['skstaff'],wx:{skstaff:{p:[0,.2,.02],s:.42}}});mxLift(R,.1);R.mats.forEach(m=>{m.color.multiply(new THREE.Color(.62,.7,.82));});habillerLiche(R);eyeGlow(R,0x7cf7ff,2.4);
      [R.handR,R.handL].forEach(h=>{if(!h)return;const e=haloS(0x9fe0ff,.35,.7);e.position.y=.08;h.add(e);});}
     else if(md==='ogre'&&K.g.hx_brute){// le Seigneur Ogre : brute colossale, peau vert-de-gris
      R=makeChar('hx_brute',{s:1.05,set:'mx',hue:.5,gsat:.5,gdk:.85,gamt:.35,gsc:3});mxLift(R,.12);eyeGlow(R,0xb8ff6a,1.8);}
@@ -514,7 +532,7 @@ function unitOf(u){let R=BT.units.get(u);if(!R&&u&&u.side==='e'){const B=window.
 const v3=new THREE.Vector3();
 function worldPos(u,h=.9){const R=BT.units.get(u);if(!R)return new THREE.Vector3();const s=R.root.scale.y;return new THREE.Vector3(R.root.position.x,(u.boss?2.2:h)*s,R.root.position.z);}
 function project(p){v3.copy(p).project(cam);return{x:(v3.x*.5+.5)*W,y:(-v3.y*.5+.5)*H,z:v3.z};}
-function screenOf(u){const R=BT.units.get(u);if(!R)return null;const s=R.root.scale.y,foot=R.root.position.clone();foot.y=0;const f=project(foot),top=project(new THREE.Vector3(foot.x,(u.boss?(K.ok?3.9:3.4):1.7)*s,foot.z));const px=Math.abs(f.y-top.y);return{x:f.x,y:f.y,s:px/1.7,top:top.y};}
+function screenOf(u){const R=BT.units.get(u);if(!R)return null;const s=R.root.scale.y,foot=R.root.position.clone();foot.y=0;const f=project(foot),li=u.boss&&K.ok&&TH.gardien&&TH.gardien.mdl==='liche',top=project(new THREE.Vector3(foot.x,(u.boss?(K.ok?(li?2.55:3.9):3.4):1.7)*s,foot.z));const px=Math.abs(f.y-top.y);return{x:f.x,y:f.y,s:px/1.7,top:top.y,haut:li?92:104};}/* Roi-Liche : étiquette au-dessus de la couronne */
 function hitTest(x,y){let best=null,bd=1e9;for(const[u,R]of BT.units){const sc=screenOf(u);if(!sc)continue;const cy=(sc.y+sc.top)/2,r=Math.max(30,(sc.y-sc.top)*.55);const d=Math.hypot(x-sc.x,y-cy);if(d<r&&d<bd){bd=d;best=u;}}return best;}
 /* animations de combat */
 function act(u,kind,tgt,dur=.42){const R=BT.units.get(u);if(!R)return;R.st.act=kind;R.st.p=0;R.actDur=dur;
@@ -546,7 +564,7 @@ function updBattle(VD,dt,t){const B=VD.B;if(!B)return;air(dt,0,-1,6.5,null);sway
  BT.fx=BT.fx.filter(f=>{f.t+=dt;const p=Math.min(1,f.t/f.d);f.upd(p,dt);if(p>=1){if(f.obj){scB.remove(f.obj);purgeObj(f.obj);}if(f.end)f.end();return false;}return true;});
  // caméra de combat
  BT.camT+=dt;const intro=Math.max(0,1-BT.camT/1.2),e=intro*intro,por=W/H<.8?1.3:1;cam.fov=W/H<.8?52:42;
- BT.uiS+=(Math.min(H*.45,BT.uiB||0)-BT.uiS)*Math.min(1,dt*4);const hv=H-BT.uiS*.85,kz=Math.pow(hv/H,.75);cam.aspect=W/hv;cam.setViewOffset(W,hv,0,0,W,H);cam.updateProjectionMatrix();const base=new THREE.Vector3(0,(6.6+e*4)*por*kz,(9.2+e*4)*por*kz),look=new THREE.Vector3(0,.6,-.8);
+ BT.uiS+=(Math.min(H*.45,BT.uiB||0)-BT.uiS)*Math.min(1,dt*4);const hv=H-BT.uiS-(BT.uiS>0?Math.min(64,H*.08):0),kz=Math.pow(hv/H,.75);cam.aspect=W/hv;cam.setViewOffset(W,hv,0,0,W,H);cam.updateProjectionMatrix();const base=new THREE.Vector3(0,(6.6+e*4)*por*kz,(9.2+e*4)*por*kz),look=new THREE.Vector3(0,.6,-.8);
  const zz=BT.zoom||{z:1,x:0,y:1,zz:0};cam.position.copy(base).lerp(new THREE.Vector3(zz.x,zz.y+3.5,zz.zz+6),Math.min(.6,(zz.z-1)*4));const lk=look.clone().lerp(new THREE.Vector3(zz.x,zz.y,zz.zz),Math.min(.6,(zz.z-1)*4));
  cam.position.x+=Math.sin(t*.25)*.35;
  // cinématiques : entrée du dragon, focus sur grosses attaques, victoire

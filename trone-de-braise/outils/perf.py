@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 JEU=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../jeu')
 async def main():
     out=sys.argv[1]; ral=float(sys.argv[2]) if len(sys.argv)>2 else 1
-    base=serveur(JEU,8771); res={}
+    base=serveur(JEU,int(os.environ.get('PORT',8771))); res={}
     async with async_playwright() as p:
         nav=await navigateur(p); pg=await page(nav,base+'index.html?graine=9',1280,800)
         if ral>1:

@@ -148,7 +148,7 @@ function enterBattle(boss){mode='battle';musSetBattle(true);$('toast').innerHTML
  $('explo').classList.add('hide');$('bui').style.display='block';$('blog').innerHTML='';$('bact').innerHTML='<div id="bwait">Le combat commence…</div>';
  if(boss){ui.story=true;const tier=VD.tier();setTimeout(()=>ST.play(VD.F<=16?'pre'+tier:'echo',()=>{ui.story=false;},VD.P.story=VD.P.story||[]),900);}
  sfx(boss?'roar':'battle');banner(boss?VD.B.foes[0].n.split(',')[0]:'Combat !',boss?(VD.expe&&VD.expe.gardien?({liche:'Le froid du tombeau envahit la salle',ogre:'Le sol tremble sous ses pas',reine:'Les toiles frémissent de toutes parts',wyverne:'La cendre se soulève en tourbillons'}[VD.expe.gardien.cle]||'Le gardien des lieux se dresse'):'Le dragon déploie ses ailes'):VD.expe&&VD.expe.combat?'Les hommes de '+((VD.expe.adverse&&VD.expe.adverse.nom)||'l’ennemi')+' vous barrent la route':VD.B.foes.length+' ennemi'+(VD.B.foes.length>1?'s':''));VD.ev.length=0;}
-function layout(){const pos=new Map(),bh=$('bui').offsetHeight||VH*.32;G3.setUiBottom(bh);for(const u of [...VD.B.foes,...VD.P.heroes]){const s=G3.screenOf(u);if(s)pos.set(u,{x:s.x,y:s.y,top:Math.max(s.top,u.boss?104:0),s:Math.max(30,s.s)});}ui.pos=pos;ui.S=Math.min(VW/5.4,90);ui.H=VH-bh;return pos;}
+function layout(){const pos=new Map(),bh=$('bui').offsetHeight||VH*.32;G3.setUiBottom(bh);for(const u of [...VD.B.foes,...VD.P.heroes]){const s=G3.screenOf(u);if(s)pos.set(u,{x:s.x,y:s.y,top:Math.max(s.top,u.boss?(s.haut||104):0),s:Math.max(30,s.s)});}ui.pos=pos;ui.S=Math.min(VW/5.4,90);ui.H=VH-bh;return pos;}
 
 /* tweens & pas d'animation */
 function tw(d,fn,done){ui.tw.push({t:0,d,fn,done});}

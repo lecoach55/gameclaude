@@ -143,6 +143,14 @@ button:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
 @keyframes respire{50%{box-shadow:0 0 0 5px rgba(120,20,10,.35),0 0 0 9px rgba(217,174,79,.55),0 0 40px rgba(255,110,40,.6),0 14px 30px rgba(0,0,0,.6)}}
 .toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-10px);background:linear-gradient(180deg,#1d2636,#141b26);border:1px solid var(--or);color:var(--velin);padding:10px 18px;border-radius:12px;z-index:80;font-size:15.5px;pointer-events:none;transition:opacity .3s,transform .35s var(--courbe);max-width:min(560px,92vw);text-align:center;box-shadow:var(--ombre)}
 .toast.on{transform:translate(-50%,0)}
+/* 29/11 : fenêtre ouverte → le toast passe en bas, il ne cache plus le titre (« Victoire », « L'armurerie »…) */
+body:has(#voile.on) .toast{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,10px);max-width:calc(100vw - 24px)}
+body:has(#voile.on) .toast.on{transform:translate(-50%,0)}
+.toast{max-width:calc(100vw - 24px);text-align:center}
+/* icônes au trait (Lucide, ISC) à la place des emoji : jeu/icones.js */
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:var(--or);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.or .ico,.fenetre .pied .btn.or .ico{stroke:currentColor}
+button:disabled .ico{opacity:.6}
 /* ---------- fenêtres ---------- */
 #voile{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(5,8,12,.55),rgba(5,8,12,.82));z-index:40;display:none;align-items:center;justify-content:center;padding:14px}
 #voile.on{display:flex;animation:entree .2s ease}
@@ -159,7 +167,7 @@ button:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
 .fenetre .pied .btn:hover:not([disabled]){background:rgba(217,174,79,.1);border-color:var(--orf)}
 .fenetre .pied .btn:hover:not([disabled]):before{transform:scaleY(1)}
 .fenetre .pied .btn.or{background:linear-gradient(180deg,#e9c46a,#b8862f);color:#2a1a06;justify-content:center}
-.fermer{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;font-size:24px;line-height:1;color:var(--velin2);z-index:2;transition:background .15s}
+.fermer{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1;color:var(--velin2);z-index:2;transition:background .15s}
 .fermer:hover{background:rgba(255,255,255,.08);color:#fff}
 .illus{height:150px;border-radius:12px;margin:2px 0 12px;border:1px solid rgba(217,174,79,.2);display:flex;align-items:center;justify-content:center;font-size:72px;position:relative;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
 .illus span{filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));animation:flotte 5s ease-in-out infinite}

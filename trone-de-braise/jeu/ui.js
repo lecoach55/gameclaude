@@ -275,7 +275,7 @@ $('#finSaison').onclick = () => {
  const avant = { or: G.maisons.joueur.or, prov: provincesDe(G, 'joueur').length };
  finSaison(G); UI.sel = UI.sel; UI.fleches = UI.fleches.filter(f => (f.t -= 1) > 0);
  for (const e of G.evts) if (e.id === 'attaque_subie') { const q = prov(G, e.prov); const src = voisinsDe(e.prov).map(id => prov(G, id)).find(x => x.o === e.maison) || q; UI.fleches.push({ de: src.id, vers: e.prov, coul: G.maisons[e.maison].c1, t: 2 }); }
- toast(`${SAISONS[G.saison]} de l’an ${G.an} · ${G.maisons.joueur.or - avant.or >= 0 ? '+' : ''}${G.maisons.joueur.or - avant.or} or`);
+ toast(`${SAISONS[G.saison]} de l’an ${G.an} · <span style="white-space:nowrap">${G.maisons.joueur.or - avant.or >= 0 ? '+' : '−'}${Math.abs(G.maisons.joueur.or - avant.or)} or</span>`);
  afficherNouvelles();
  sauver(); panneau(); traiterFile();
 };

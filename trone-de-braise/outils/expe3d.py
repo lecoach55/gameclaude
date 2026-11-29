@@ -16,7 +16,7 @@ async def attendre(pg,js,ms=120000):
         await pg.wait_for_timeout(500); t+=500
     return False
 async def main(L=390,H=780,tag='mobile'):
-    base=serveur(B,8779); ok=[]
+    base=serveur(B,int(os.environ.get('PORT',8779))); ok=[]
     async with async_playwright() as p:
         nav=await navigateur(p); pg=await page(nav,base+'trone-de-braise.html?graine=5',L,H)
         await pg.wait_for_timeout(600)

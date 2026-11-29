@@ -8,7 +8,7 @@ JEU=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../jeu')
 async def main():
     out=sys.argv[1] if len(sys.argv)>1 else '/tmp/tdb'
     W=int(sys.argv[2]) if len(sys.argv)>2 else 1280; H=int(sys.argv[3]) if len(sys.argv)>3 else 800
-    base=serveur(JEU,8771)
+    base=serveur(JEU,int(os.environ.get('PORT',8771)))
     async with async_playwright() as p:
         nav=await navigateur(p); pg=await page(nav,base+'index.html?graine=7',W,H)
         await pg.wait_for_timeout(1200); await capturer(pg,f'{out}/01_titre.png')

@@ -10,7 +10,7 @@ TYPES=(sys.argv[2] if len(sys.argv)>2 else 'crypte,foret,mine,glace,antre,marais
 L,H=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (1280,800)
 MAISON={'c1':'#c8632a','c2':'#f2d7a0','emb':'tour'};ADV={'c1':'#8e1b1b','c2':'#e8b04a','emb':'dragon'}
 async def main():
-    base=serveur(B,8781);os.makedirs(OUT,exist_ok=True)
+    base=serveur(B,int(os.environ.get('PORT',8781)));os.makedirs(OUT,exist_ok=True)
     async with async_playwright() as p:
         nav=await navigateur(p);pg=await page(nav,base+'donjon3d.html',L,H)
         await pg.add_script_tag(path=os.path.join(ICI,'../donjon3d/pont.js'))

@@ -11,7 +11,7 @@ async def gagner(pg):
     await pg.wait_for_timeout(400)
     await pg.evaluate("()=>{const A=JEU.A;A.X.resultat='victoire';A.X.sacOr+=50;A.X.butin.push(genObjet(3,'chevalier',{rarete:'legendaire'}));A.fini=true;finEtage();}"); await pg.wait_for_timeout(1200)
 async def main():
-    base=serveur(JEU,8771); ok=[]
+    base=serveur(JEU,int(os.environ.get('PORT',8771))); ok=[]
     async with async_playwright() as p:
         nav=await navigateur(p); pg=await page(nav,base+'index.html?graine=21',1280,800)
         await pg.wait_for_timeout(600)

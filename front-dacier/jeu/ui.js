@@ -189,7 +189,7 @@
   function batailleRapide() {
     TEST = TEST || false;
     var r = Math.random, terrains = ['plaine', 'foret', 'colline', 'ville'], att = ['inf', 'inf', 'at', 'vbci', 'vbci', 'char', 'char', 'reco', 'art', 'dca', 'helico'], def = ['inf', 'inf', 'inf', 'at', 'vbci', 'char', 'char', 'art', 'dca', 'reco'];
-    var B = D.creerBataille({ graine: Math.floor(r() * 1e6), terrain: terrains[Math.floor(r() * 4)], att: { fac: 'val', unites: att.map(function (t) { return { t: t, ef: 1 }; }) }, def: { fac: 'kor', unites: def.map(function (t) { return { t: t, ef: 1 }; }) }, ia: { att: false, def: true } });
+    var tq = (location.hash.match(/terrain=(\w+)/) || [])[1]; var B = D.creerBataille({ graine: Math.floor(r() * 1e6), terrain: tq || terrains[Math.floor(r() * 4)], att: { fac: 'val', unites: att.map(function (t) { return { t: t, ef: 1 }; }) }, def: { fac: 'kor', unites: def.map(function (t) { return { t: t, ef: 1 }; }) }, ia: { att: false, def: true } });
     bataille(B, 'att', function (B2) { accueil(); });
   }
   function bataille(B, camp, fin) {

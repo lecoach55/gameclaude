@@ -9,6 +9,9 @@ from mathutils import Vector as V, Matrix as M
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/fda'
 NOMS = sys.argv[2:]
 os.makedirs(OUT, exist_ok=True)
+def sortie(d):
+    global OUT
+    OUT = d; os.makedirs(d, exist_ok=True)
 
 def vider():
     bpy.ops.wm.read_homefile(use_empty=True)
@@ -321,12 +324,15 @@ def vignette(nom, objs, peinture=(0.30, 0.33, 0.22)):
     sc.render.filepath = os.path.join(OUT, nom + '.png')
     bpy.ops.render.render(write_still=True)
 
-for nom in (NOMS or list(UNITES)):
+def fabriquer(table, noms, ao_dist=None):
+  for nom in noms:
     t = time.time(); vider(); MATS.clear()
-    meta = UNITES[nom]() or {}
+    meta = table[nom]() or {}
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
-    mn = min(min((o.matrix_world @ v.co).z for v in o.data.vertices) for o in objs)
-    cuire(objs, 1.2 if nom != 'soldat' else 0.3)
+    cuire(objs, ao_dist or (1.2 if nom != 'soldat' else 0.3))
     tri = exporter(nom, objs, meta)
     vignette(nom, objs)
     print(f'✓ {nom} : {tri} triangles, {time.time() - t:.1f} s', flush=True)
+
+if __name__ == '__main__':
+    fabriquer(UNITES, NOMS or list(UNITES))

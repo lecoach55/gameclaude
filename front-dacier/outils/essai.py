@@ -14,13 +14,24 @@ async def main():
     erreurs = []
     async with async_playwright() as p:
         nav = await atelier.navigateur(p)
-        pg = await atelier.page(nav, base + '/' + f, 1280, 800)
+        pg = await atelier.page(nav, base + '/' + f + os.environ.get('HASH',''), 1280, 800)
         pg.on('pageerror', lambda e: erreurs.append('ERREUR ' + str(e)))
         pg.on('console', lambda m: m.type == 'error' and erreurs.append('console ' + m.text[:200]))
         await pg.wait_for_timeout(2500); await pg.screenshot(path=OUT + '/1_accueil.jpg', quality=80)
         await pg.click('#bRapide'); await pg.wait_for_timeout(9000)
         await pg.screenshot(path=OUT + '/2_deploiement.jpg', quality=80)
-        await pg.click('#bGo'); await pg.click('#bV4')
+        # commandes à la souris : clic sur la carte d'unité (chars), clic droit 300 m devant
+        await pg.click('#cartesUnites .ucarte:nth-child(6)')
+        pos = await pg.evaluate("()=>{const R=FDA.RB.etat();const U=R.sel[0];const c=FDA.centre(U);const p=FDA.RB.ecran(c.x,FDA.hauteur(R.B,c.x,c.z-250),c.z-250);return {x:p.x,y:p.y,t:U.t,z0:c.z}}")
+        await pg.mouse.click(pos['x'], pos['y'], button='right'); await pg.wait_for_timeout(300)
+        dep = await pg.evaluate("()=>{const R=FDA.RB.etat();const c=FDA.centre(R.sel[0]);return c.z}")
+        print('déploiement par clic droit :', pos['t'], round(pos['z0']), '→', round(dep), 'OK' if dep < pos['z0'] - 100 else 'ÉCHEC')
+        await pg.click('#bGo'); await pg.wait_for_timeout(300)
+        pos = await pg.evaluate("()=>{const R=FDA.RB.etat();const U=R.sel[0];const c=FDA.centre(U);const p=FDA.RB.ecran(c.x+120,FDA.hauteur(R.B,c.x+120,c.z-200),c.z-200);return {x:p.x,y:p.y}}")
+        await pg.mouse.click(pos['x'], pos['y'], button='right'); await pg.wait_for_timeout(300)
+        o = await pg.evaluate("()=>FDA.RB.etat().sel[0].ordre.k")
+        print('ordre de marche :', o, 'OK' if o == 'aller' else 'ÉCHEC')
+        await pg.click('#bV4')
         await pg.wait_for_timeout(int(SEC * 1000))
         await pg.screenshot(path=OUT + '/3_combat.jpg', quality=80)
         # vue rapprochée sur le front

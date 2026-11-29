@@ -14,7 +14,7 @@ async def main():
     erreurs = []
     async with async_playwright() as p:
         nav = await atelier.navigateur(p)
-        pg = await atelier.page(nav, base + '/' + f + os.environ.get('HASH',''), 1280, 800)
+        pg = await atelier.page(nav, base + '/' + f + os.environ.get('HASH',''), int(os.environ.get('LARG',1280)), int(os.environ.get('HAUT',800)), tactile=bool(os.environ.get('TACTILE')))
         pg.on('pageerror', lambda e: erreurs.append('ERREUR ' + str(e)))
         pg.on('console', lambda m: m.type == 'error' and erreurs.append('console ' + m.text[:200]))
         await pg.wait_for_timeout(2500); await pg.screenshot(path=OUT + '/1_accueil.jpg', quality=80)

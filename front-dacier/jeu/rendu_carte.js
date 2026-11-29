@@ -140,7 +140,8 @@ FDA.RC = (function () {
         m.position.set(p.pivot[0], p.pivot[1], p.pivot[2]); m.castShadow = true; grp.add(m);
       });
       var x = (P.cx + 0.5) * K + (idx - 0.5) * 30 + 14, z = (P.cy + 0.5) * K - 8;
-      grp.scale.setScalar(2.4); grp.position.set(x, haut(R.G, x / K, z / K), z); grp.rotation.y = A.fac === R.G.joueur ? Math.PI : 0;
+      grp.scale.setScalar(2.4); var cib = new THREE.Vector3(x, haut(R.G, x / K, z / K), z); R.anc = R.anc || {}; grp.position.copy(R.anc[A.id] || cib); grp.userData.cible = cib; R.anc[A.id] = cib.clone();
+      if (grp.position.distanceTo(cib) > 1) grp.lookAt(cib.x, grp.position.y, cib.z); grp.rotation.y = A.fac === R.G.joueur ? Math.PI : 0;
       var mat2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshStandardMaterial({ color: f.coul, side: THREE.DoubleSide }));
       mat2.position.set(4.5, 21, 0); grp.add(mat2);
       var mt = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 18, 5), new THREE.MeshStandardMaterial({ color: '#ccc' })); mt.position.set(0, 13, 0); mat2.parent.add(mt);
@@ -160,6 +161,7 @@ FDA.RC = (function () {
     var ang = 0.55 + 0.5 * Math.min(1, R.dist / 1800);
     R.cam.position.set(R.cible.x - Math.sin(R.yaw) * Math.cos(ang) * R.dist, Math.sin(ang) * R.dist, R.cible.z + Math.cos(R.yaw) * Math.cos(ang) * R.dist);
     R.cam.lookAt(R.cible);
+    R.armeesObj.children.forEach(function (g) { var c = g.userData.cible; if (c && g.position.distanceTo(c) > 0.5) { g.position.lerp(c, Math.min(1, dt * 1.6)); g.position.y = haut(R.G, g.position.x / K, g.position.z / K); } });
     R.armeesObj.children.forEach(function (g, i) { var m = g.children[g.children.length - 2]; if (m) m.rotation.y = Math.sin(performance.now() / 500 + i) * 0.25; });
     R.rd.render(R.scene, R.cam);
     var w = R.rd.domElement.clientWidth, h = R.rd.domElement.clientHeight, V = new THREE.Vector3();

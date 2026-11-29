@@ -91,39 +91,76 @@ def roues(pos, r=0.55, l=0.42, g='corps'):
         cyl(r, l, (x, y, r), 'X', CAOUT(), g, 14)
         cyl(r * 0.55, l + 0.03, (x, y, r), 'X', FONCE(), g, 10)
 
+
+def prisme(poly, ep, axe='X', loc=(0,0,0), m=None, g='corps', haut_poly=None, chanfrein=0.03):
+    """Polygone 2D extrudé : axe 'X' = profil (y,z) extrudé en largeur ep ; axe 'Z' = vue de dessus (x,y) extrudé en hauteur ep.
+    haut_poly : polygone du dessus (même nombre de points) pour un toit incliné / rétréci."""
+    bm = bmesh.new(); n = len(poly)
+    if axe == 'X':
+        a = [bm.verts.new((-ep / 2, p[0], p[1])) for p in poly]; b = [bm.verts.new((ep / 2, p[0], p[1])) for p in poly]
+    else:
+        hp = haut_poly or poly
+        a = [bm.verts.new((p[0], p[1], 0)) for p in poly]; b = [bm.verts.new((p[0], p[1], ep)) for p in hp]
+    bm.faces.new(a[::-1]); bm.faces.new(b)
+    for i in range(n):
+        j = (i + 1) % n; bm.faces.new((a[i], a[j], b[j], b[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if chanfrein > 0:
+        try: bmesh.ops.bevel(bm, geom=list(bm.edges), offset=chanfrein, segments=1, affect='EDGES', clamp_overlap=True)
+        except Exception: pass
+    bmesh.ops.translate(bm, verts=bm.verts, vec=V(loc))
+    return obj_from_bm(bm, 'p', m or P(), g)
+
+def train2(L, ecart, n=7, rr=0.38, larg=0.64, g='corps'):
+    """Train de roulement réaliste : barbotin arrière surélevé, poulie avant, galets porteurs, chenille continue."""
+    for s in (-1, 1):
+        x = s * ecart
+        # profil de la chenille (y,z) : contour extérieur
+        prof = [(-L/2 + 0.15, 0.62), (-L/2 + 0.75, 0.05), (L/2 - 0.75, 0.05), (L/2 - 0.05, 0.75), (L/2 - 0.35, 1.0), (-L/2 + 0.45, 0.98)]
+        prisme(prof, larg, 'X', (x, 0, 0), CHENILLE(), g, chanfrein=0.04)
+        for i in range(n):
+            y = -L/2 + 0.95 + i * (L - 1.9) / (n - 1)
+            cyl(rr, larg + 0.06, (x, y, rr + 0.05), 'X', ACIER(), g, 14)
+            cyl(rr * 0.35, larg + 0.1, (x, y, rr + 0.05), 'X', FONCE(), g, 8)
+        cyl(0.33, larg + 0.06, (x, L/2 - 0.38, 0.72), 'X', FONCE(), g, 12)        # barbotin
+        cyl(0.3, larg + 0.06, (x, -L/2 + 0.45, 0.62), 'X', ACIER(), g, 12)        # poulie de tension
+        for k in range(3): cyl(0.1, larg * 0.6, (x, -1.6 + k * 1.7, 0.96), 'X', FONCE(), g, 8)
+
 # ---------- unités ----------
 def char():
-    L, W = 7.2, 3.6
-    train_chenilles(L, 1.35, n=6)
-    boite(2.3, L - 0.2, 0.9, (0, 0, 1.05), haut=0.92, avant=0.9, chanfrein=0.05)       # caisse
-    boite(0.25, L - 1.2, 0.55, (-1.62, 0, 0.82), haut=1.0, avant=0.25)                  # jupes
-    boite(0.25, L - 1.2, 0.55, (1.62, 0, 0.82), haut=1.0, avant=0.25)
-    boite(3.5, 1.3, 0.12, (0, L/2 - 0.75, 1.5))                                          # garde-boue arrière
-    for i in range(5): boite(0.55, 0.14, 0.06, (-0.9 + i * 0.45, L/2 - 0.4, 1.55), FONCE())  # grilles moteur
-    # tourelle
+    L = 7.4
+    train2(L, 1.38)
+    # caisse : profil latéral avec glacis
+    prisme([(-3.75, 0.62), (-3.55, 0.95), (-2.3, 1.42), (3.55, 1.42), (3.75, 1.0), (3.4, 0.6)], 2.4, 'X', (0, 0, 0))
+    # garde-boue et jupes latérales
+    for s in (-1, 1):
+        prisme([(-3.75, 1.3), (-2.2, 1.46), (3.6, 1.46), (3.6, 1.32), (-3.5, 1.18)], 0.75, 'X', (s * 1.4, 0, 0))
+        prisme([(-3.55, 1.32), (3.5, 1.32), (3.5, 0.72), (-3.0, 0.72)], 0.08, 'X', (s * 1.79, 0, 0), chanfrein=0.02)
+        for k in range(6): boite(0.02, 0.06, 0.55, (s * 1.84, -2.8 + k * 1.15, 1.0), FONCE(), chanfrein=0)
+    for i in range(6): boite(0.5, 0.1, 0.04, (-1.0 + (i % 3) * 1.0, 2.3 + (i // 3) * 0.6, 1.44), FONCE(), chanfrein=0)  # grilles
+    boite(0.6, 0.06, 0.4, (-0.7, -2.6, 1.3), FONCE(), rot=('X', -40))          # épiscopes pilote
     T = 'tourelle'
-    boite(2.9, 3.4, 0.75, (0, 0.35, 1.88), haut=0.86, avant=0.9, g=T, chanfrein=0.04)
-    boite(2.6, 1.0, 0.55, (0, 2.3, 1.84), haut=0.9, g=T)                                 # nuque (rangement)
+    # tourelle en flèche (blindage en coin à l'avant)
+    base = [(-1.6, 1.9), (1.6, 1.9), (1.68, -0.6), (0.55, -2.35), (-0.55, -2.35), (-1.68, -0.6)]
+    top = [(-1.45, 1.75), (1.45, 1.75), (1.5, -0.55), (0.48, -2.1), (-0.48, -2.1), (-1.5, -0.55)]
+    prisme(base, 0.82, 'Z', (0, 0.35, 1.46), P(), T, haut_poly=top, chanfrein=0.04)
+    boite(2.8, 1.0, 0.6, (0, 2.6, 1.85), P(), T)                                    # nuque
+    cyl(0.17, 0.9, (0, -1.85, 1.86), 'Y', ACIER(), T, 12)                            # masque
+    cyl(0.085, 5.3, (0, -4.55, 1.86), 'Y', ACIER(), T, 12)                           # canon 120
+    cyl(0.14, 1.1, (0, -3.6, 1.86), 'Y', P(), T, 12)                                 # manchon
+    cyl(0.11, 0.3, (0, -7.1, 1.86), 'Y', ACIER(), T, 10)
+    boite(0.5, 0.55, 0.45, (0.85, -0.2, 2.45), P(), T)                               # viseur chef panoramique
+    boite(0.38, 0.05, 0.28, (0.85, -0.49, 2.48), OPTI(), T, chanfrein=0)
+    boite(0.45, 0.4, 0.3, (-0.75, -1.2, 2.38), P(), T)                               # viseur tireur
+    boite(0.35, 0.05, 0.2, (-0.75, -1.41, 2.4), OPTI(), T, chanfrein=0)
+    cyl(0.36, 0.12, (-0.6, 0.6, 2.34), 'Z', P(), T, 14)                              # tourelleau
+    cyl(0.035, 1.3, (-0.6, -0.1, 2.55), 'Y', FONCE(), T, 6)                          # mitrailleuse
     for s in (-1, 1):
-        boite(0.5, 1.6, 0.45, (s * 1.55, 0.1, 1.86), haut=0.8, avant=0.5, g=T)           # blindage additionnel
-    cyl(0.2, 1.4, (0, -1.5, 1.95), 'Y', ACIER(), T, 12)                                   # masque
-    cyl(0.085, 5.2, (0, -4.3, 1.95), 'Y', ACIER(), T, 10)                                 # canon
-    cyl(0.15, 0.8, (0, -3.8, 1.95), 'Y', P(), T, 12)                                      # manchon thermique
-    cyl(0.12, 0.35, (0, -6.7, 1.95), 'Y', ACIER(), T, 10)                                 # bouche
-    boite(0.45, 0.45, 0.4, (0.75, -0.4, 2.45), g=T)                                       # viseur chef
-    boite(0.35, 0.05, 0.25, (0.75, -0.63, 2.48), OPTI(), T)
-    cyl(0.38, 0.12, (-0.55, 0.5, 2.3), 'Z', P(), T, 14)                                   # tourelleau
-    cyl(0.03, 1.2, (-0.55, -0.2, 2.5), 'Y', FONCE(), T, 6)                                # mitrailleuse
-    for i in range(3):
-        cyl(0.07, 0.4, (1.25, -0.8 + i * 0.17, 2.1), 'Y', FONCE(), T, 6)                 # lance-pots
-        cyl(0.07, 0.4, (-1.25, -0.8 + i * 0.17, 2.1), 'Y', FONCE(), T, 6)
-    cyl(0.015, 2.2, (-1.0, 1.6, 3.3), 'Z', FONCE(), T, 4)                                 # antenne
-    for s in (-1, 1):
-        boite(0.45, 0.7, 0.4, (s * 1.0, 2.3, 2.3), FONCE(), T)                                 # caisses de rangement
-        boite(0.18, 0.4, 0.5, (s * 1.55, 1.1, 1.95), P(), T)                                   # jerricans
-        boite(0.9, 0.25, 0.1, (s * 1.2, -3.35, 1.42), P())                                     # garde-boue avant
-    boite(1.9, 0.1, 0.35, (0, -3.55, 1.15), P(), rot=('X', 35))                                # glacis bas
-    for i in range(4): boite(0.3, 0.08, 0.3, (-0.6 + i * 0.4, -3.5, 1.35), FONCE())              # phares, crochets
+        for i in range(4): cyl(0.07, 0.35, (s * 1.45, 0.9 + i * 0.16, 2.12), 'Y', FONCE(), T, 6)   # lance-pots
+        boite(0.18, 1.3, 0.45, (s * 1.62, 1.2, 1.88), FONCE(), T)                    # paniers latéraux
+        boite(0.2, 0.42, 0.5, (s * 1.62, 1.1, 2.0), P(), T)                          # jerricans
+    cyl(0.015, 2.3, (-1.1, 2.4, 3.3), 'Z', FONCE(), T, 4)
+    cyl(0.015, 1.8, (1.1, 2.4, 3.1), 'Z', FONCE(), T, 4)
     return {'tourelle_pivot': (0, 0.35, 1.9)}
 
 def vbci():
@@ -162,7 +199,7 @@ def artillerie():
 
 def dca():
     L = 6.6
-    train_chenilles(L, 1.25, n=5, rr=0.32, z=0.32, larg=0.55)
+    train2(L, 1.25, n=6, rr=0.34, larg=0.56)
     boite(2.2, L - 0.2, 0.9, (0, 0, 1.0), haut=0.9, avant=0.8, chanfrein=0.05)
     T = 'tourelle'
     boite(2.0, 2.2, 1.0, (0, 0.6, 1.95), haut=0.85, g=T, chanfrein=0.04)
@@ -301,7 +338,7 @@ def vignette(nom, objs, peinture=(0.30, 0.33, 0.22)):
     c = (mn + mx) / 2; r = (mx - mn).length / 2
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens = 70
-    d = V((-0.75, -1.0, 0.55)).normalized() * r * 4.9
+    d = V((-0.75, -1.0, 0.55)).normalized() * r * 4.7
     cam.location = c + d
     cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
     for (rot, en, cl) in [((50, 0, -30), 4.0, (1, .93, .82)), ((60, 0, 150), 1.2, (.7, .8, 1))]:

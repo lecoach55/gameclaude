@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright
 OUT=sys.argv[1] if len(sys.argv)>1 else 'perf.json'; RAL=float(sys.argv[2]) if len(sys.argv)>2 else 4
 JEU=sys.argv[3] if len(sys.argv)>3 else os.path.join(os.path.dirname(__file__),'../jeu')
 async def main():
-    base=serveur(os.path.abspath(JEU),8771)
+    base=serveur(os.path.abspath(JEU),int(os.environ.get('PORT','8771')))
     async with async_playwright() as p:
         nav=await p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-sandbox'])
         res={}

@@ -52,7 +52,7 @@ svg{display:block}
 .st-voc span{font-size:14px;line-height:1.3;color:#4a3420}
 .st-voc.on{background:#fff3cf;box-shadow:0 0 0 2px var(--gold);border-color:var(--gold)}
 .st-go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-.big{font-family:Cinzel;font-weight:700;font-size:18px;padding:12px 26px;border-radius:40px;border:2px solid #f0c060;background:radial-gradient(circle at 30% 30%,#c4302a,#7a1210);color:#fbe9c8;box-shadow:0 4px 0 #4a0a08,0 8px 20px rgba(0,0,0,.4);letter-spacing:.06em}
+.big{font-family:Cinzel;font-weight:700;font-size:18px;padding:12px 26px;border-radius:40px;border:2px solid #f0c060;background:radial-gradient(ellipse at 45% 40%,#a8281f 0,#8c1c16 55%,#6a120e 100%);color:#f4dfb8;box-shadow:inset 0 0 0 3px rgba(60,6,4,.35),inset 0 -3px 6px rgba(40,4,2,.45),inset 0 2px 3px rgba(255,190,160,.12),0 3px 0 #4a0a08,0 8px 18px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(40,4,2,.7);letter-spacing:.06em}
 .big:active{transform:translateY(2px);box-shadow:0 2px 0 #4a0a08}
 .big:disabled{opacity:.5;filter:grayscale(.6)}
 .ghost{font-family:Cinzel;font-size:14px;padding:10px 18px;border-radius:30px;border:1px solid rgba(240,220,174,.5);background:transparent;color:#f0dcae}
@@ -279,13 +279,13 @@ h4{font-size:12px;letter-spacing:.12em;color:var(--ink2);margin:10px 0 6px;text-
 .lg{font-size:14.5px;line-height:1.35;padding:2px 0 2px 10px;border-left:3px solid #c8b280;margin:3px 0}
 .lg.good{border-color:var(--green)}.lg.bad{border-color:var(--red2)}.lg.gold{border-color:var(--gold2);background:rgba(226,181,62,.15)}.lg.war{border-color:#5a6168}
 
-#endTurn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;padding:9px 20px 9px 12px;border-radius:40px;border:2px solid #f0c060;background:radial-gradient(circle at 30% 30%,#c4302a,#6a0e0c);color:#fbe9c8;font-family:Cinzel;font-weight:700;font-size:16px;box-shadow:0 4px 0 #3a0806,0 10px 26px rgba(0,0,0,.5);letter-spacing:.04em}
+#endTurn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;padding:9px 20px 9px 12px;border-radius:40px;border:2px solid #f0c060;background:radial-gradient(ellipse at 45% 40%,#a8281f 0,#8c1c16 55%,#6a120e 100%);color:#f4dfb8;font-family:Cinzel;font-weight:700;font-size:16px;box-shadow:inset 0 0 0 3px rgba(60,6,4,.35),inset 0 -3px 6px rgba(40,4,2,.45),inset 0 2px 3px rgba(255,190,160,.12),0 3px 0 #3a0806,0 8px 18px rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(40,4,2,.7);letter-spacing:.04em}
 #endTurn:disabled{opacity:.6}
 .et-seals{display:flex;gap:2px}.et-seals svg{width:20px;height:20px}
 .et-seals i{display:block;width:20px;height:20px}
 
 /* modales */
-#modal{position:fixed;inset:0;z-index:50;background:rgba(15,8,4,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px}
+#modal{position:fixed;inset:0;z-index:50;background:rgba(15,8,4,.8);display:flex;align-items:center;justify-content:center;padding:12px}
 #modalBox{width:100%;max-width:700px;max-height:94dvh;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,#f8eed6,#e8d4a8 90%);border:3px solid var(--gold);border-radius:14px;box-shadow:0 0 0 2px #3a1a0c,0 20px 60px rgba(0,0,0,.6);animation:pop .3s ease-out}
 @keyframes pop{from{transform:scale(.94) translateY(10px);opacity:0}}
 .ev-art{height:auto;aspect-ratio:3/1;max-height:230px;position:relative;border-bottom:3px solid var(--gold);overflow:hidden}
@@ -540,3 +540,5 @@ h4{font-size:12px;letter-spacing:.12em;color:var(--ink2);margin:10px 0 6px;text-
 /* v18 : les portraits sont des <img class=pimg> depuis la v15 : mêmes règles que les anciens svg */
 .cc .pimg,.pap .pimg{display:block;margin:0 auto}
 @media (max-width:900px){.cc .pimg{grid-row:span 5;width:60px;height:auto}.ev-port .pimg{width:70px;height:auto}}
+
+.st-cred{font-size:11px;opacity:.6;text-align:center;margin:10px 0 0}

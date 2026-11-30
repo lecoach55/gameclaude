@@ -299,6 +299,11 @@
   function hud(B, R, v0) {
     var t = Math.floor(B.t); $('bTemps').textContent = (R.deploiement ? 'Déploiement' : String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0') + ' / ' + Math.floor(B.duree / 60) + ':00');
     $('bCtrl').style.width = (B.ctrl / 90 * 100) + '%';
+    if (!R.deploiement && !B.fin && !B.figeVu && B.t > 60 && B.t - (B.dernierTir || 0) > 75 && B.ctrl < 1) { // front figé : personne ne tire et l'objectif n'est pas pris
+      B.figeVu = true;
+      modal('<h2>Le front est figé</h2><p>Plus un coup de feu depuis plus d\'une minute et personne ne tient l\'objectif. Vous pouvez reprendre l\'initiative, ou laisser votre état-major conclure à vitesse rapide.</p>',
+        [{ t: 'Reprendre la main' }, { t: 'Laisser l\'état-major conclure', c: 'or', f: function () { B.ia = { att: true, def: true }; var b4 = $('bV4'); if (b4) b4.click(); annonce('L\'état-major prend le commandement.'); } }]);
+    }
     $('bForceA').style.width = Math.min(100, D.valeur(B, 'att') / v0.att * 100) + '%'; $('bForceD').style.width = Math.min(100, D.valeur(B, 'def') / v0.def * 100) + '%';
     D.sons.ecouter(R.cible.x, R.cible.z);
     // icônes au-dessus des unités

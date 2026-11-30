@@ -165,7 +165,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
 
   function tirer(B, U, e, wi, T, te, dist) {
     var a = U.s.armes[wi];
-    e.cd[wi] = a.cad * (0.85 + B.r() * 0.3); e.mun[wi]--; U.revele = 4;
+    e.cd[wi] = a.cad * (0.85 + B.r() * 0.3); e.mun[wi]--; U.revele = 4; B.dernierTir = B.t;
     var ya = e.y + (U.s.classe === 'inf' ? 1.4 : 2), yb = te.y + (T.s.classe === 'inf' ? 1 : 1.5);
     if (a.ind) { // obus d'artillerie : vol puis impact dispersé
       var ang = B.r() * 6.283, dd = B.r() * a.disp * (0.5 + dist / a.portee);

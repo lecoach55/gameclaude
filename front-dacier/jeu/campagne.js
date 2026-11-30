@@ -149,6 +149,17 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     G.armees = G.armees.filter(function (B) { return B.unites.length; });
   }
   D.fusionner = fusionner;
+  // une bataille calculée en début de tour IA peut être périmée quand vient son tour : on la remet à jour
+  D.revaliderBataille = function (G, bt) {
+    if (!bt) return null;
+    var A = bt.att, Q = bt.prov;
+    if (!A.unites.length || G.armees.indexOf(A) < 0) return null;
+    if (Q.prop === A.fac && !D.armeesEn(G, Q.id).some(function (x) { return x.fac !== A.fac; })) { A.prov = Q.id; fusionner(G, A); return null; }
+    if (Q.prop !== A.fac && D.enPaix(G, A.fac, Q.prop)) return null;
+    bt.def = D.defenseurs(G, Q);
+    if (!bt.def.unites.length) { prendre(G, Q, A); return null; }
+    return bt;
+  };
   function prendre(G, Q, A) {
     var ancien = Q.prop; Q.prop = A.fac; Q.garnison = null; Q.constr = null; A.prov = Q.id;
     if (Q.capitale && ancien !== A.fac) journal(G, D.FACTIONS[A.fac].court + ' prend ' + Q.nom + ', capitale ' + de(D.FACTIONS[Q.capitale].court) + ' !', A.fac);

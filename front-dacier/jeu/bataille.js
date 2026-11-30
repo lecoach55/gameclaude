@@ -27,7 +27,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       else if (f > 1 - T.foret * 0.95 && dO > 140) couv[k] = 1;
       if (o.terrain === 'cote' && h < -8) couv[k] = 4;                                                  // eau
     }
-    var B = { W: W, H: H, nx: nx, nz: nz, haut: haut, couv: couv, obj: obj, terrain: o.terrain || 'plaine', t: 0, fin: null, duree: o.duree || 1200,
+    var B = { W: W, H: H, nx: nx, nz: nz, haut: haut, couv: couv, obj: obj, terrain: D.TERRAINS[o.terrain] ? o.terrain : 'plaine', t: 0, fin: null, duree: o.duree || 1200,
       unites: [], evts: [], obus: [], r: r, cpt: 0, ctrl: 0, ctrlCamp: null, fort: !!o.fort, camps: { att: o.att.fac, def: o.def.fac },
       ia: o.ia || { att: true, def: true }, graine: o.graine || 1, routeX: routeX };
     deployer(B, 'att', o.att.unites, o.att.fac, o.att.gen);

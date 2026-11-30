@@ -46,5 +46,21 @@ FDA.res = (function () {
       return { nom: nom, parts: parts, boite: d.boite, meta: d.meta || {}, tri: d.triangles };
     }));
   }
-  return { texture: texture, image: image, json: json, modele: modele, url: url };
+  // libère tout ce qu'une scène a envoyé à la carte graphique (géométries, matériaux, TOUTES les textures, ombres)
+  function liberer(scene) {
+    var vus = new Set();
+    function tex(t) { if (t && t.isTexture && !vus.has(t)) { vus.add(t); t.dispose(); } }
+    scene.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.isLight && o.dispose) o.dispose();
+      if (o.dispose && o.isInstancedMesh) o.dispose();
+      [].concat(o.material || []).forEach(function (m) {
+        Object.keys(m).forEach(function (k) { tex(m[k]); });
+        if (m.userData && m.userData.uniforms) Object.keys(m.userData.uniforms).forEach(function (k) { var v = m.userData.uniforms[k] && m.userData.uniforms[k].value; tex(v); });
+        if (m.uniforms) Object.keys(m.uniforms).forEach(function (k) { var v = m.uniforms[k] && m.uniforms[k].value; tex(v); if (Array.isArray(v)) v.forEach(tex); });
+        m.dispose();
+      });
+    });
+  }
+  return { texture: texture, image: image, json: json, modele: modele, url: url, liberer: liberer };
 })();

@@ -64,6 +64,7 @@ FDA.RB = (function () {
     var U = { tCouv: { value: tc }, tChamps: { value: tb }, tTerre: { value: D.res.texture('terre', 1) }, tForet: { value: D.res.texture('foret', 1) },
       tRoute: { value: D.res.texture('route', 1) }, tBeton: { value: D.res.texture('beton', 1) }, tPre: { value: D.res.texture('herbe', 1) }, taille: { value: new THREE.Vector2(B.W, B.H) },
       ville: { value: B.terrain === 'ville' ? 1 : 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture } };
+    mat.userData.uniforms = U;
     mat.onBeforeCompile = function (sh) {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm;')
@@ -213,7 +214,7 @@ FDA.RB = (function () {
     return { MOD: MOD, pret: Promise.all(pr) };
   }
 
-  var _M = new THREE.Matrix4(), _M2 = new THREE.Matrix4(), _Q = new THREE.Quaternion(), _V = new THREE.Vector3(), _S = new THREE.Vector3(1, 1, 1), _Y = new THREE.Vector3(0, 1, 0), _C = new THREE.Color(), _E = new THREE.Euler();
+  var _MR = new THREE.Matrix4(), _M = new THREE.Matrix4(), _M2 = new THREE.Matrix4(), _Q = new THREE.Quaternion(), _V = new THREE.Vector3(), _S = new THREE.Vector3(1, 1, 1), _Y = new THREE.Vector3(0, 1, 0), _C = new THREE.Color(), _E = new THREE.Euler();
   function majUnites(dt) {
     var B = R.B, MOD = R.U.MOD, cpt = {};
     Object.keys(MOD).forEach(function (k) { cpt[k] = 0; });
@@ -247,9 +248,9 @@ FDA.RB = (function () {
         mo.im.forEach(function (o) {
           var p = o.part, piv = p.pivot;
           _M2.makeTranslation(piv[0], piv[1], piv[2]);
-          if (p.nom === 'tourelle' && !mo.md.meta.tourelle_fixe) _M2.multiply(_M.clone().identity().makeRotationY(-e.tour));
-          else if (p.nom === 'rotor') _M2.multiply(mo.md.meta.helice ? new THREE.Matrix4().makeRotationZ(e.vivant ? t * 40 : 0) : new THREE.Matrix4().makeRotationY(e.vivant ? t * 24 : 0));
-          else if (p.nom === 'anticouple') _M2.multiply(new THREE.Matrix4().makeRotationX(e.vivant ? t * 40 : 0));
+          if (p.nom === 'tourelle' && !mo.md.meta.tourelle_fixe) _M2.multiply(_MR.makeRotationY(-e.tour));
+          else if (p.nom === 'rotor') _M2.multiply(mo.md.meta.helice ? _MR.makeRotationZ(e.vivant ? t * 40 : 0) : _MR.makeRotationY(e.vivant ? t * 24 : 0));
+          else if (p.nom === 'anticouple') _M2.multiply(_MR.makeRotationX(e.vivant ? t * 40 : 0));
           _M2.premultiply(_M);
           o.im.setMatrixAt(k, _M2); o.im.setColorAt(k, _C);
         });
@@ -407,6 +408,7 @@ FDA.RB = (function () {
     R.anneaux = new THREE.InstancedMesh(new THREE.RingGeometry(0.8, 1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, depthTest: false }), 400);
     R.anneaux.count = 0; R.anneaux.renderOrder = 5; R.anneaux.frustumCulled = false; scene.add(R.anneaux);
     R.ligne = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#cfe6ff', transparent: true, opacity: 0.7, depthTest: false }));
+    R.ligne.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(400 * 6), 3)); R.ligne.geometry.setDrawRange(0, 0);
     R.ligne.renderOrder = 6; R.ligne.frustumCulled = false; scene.add(R.ligne);
     R.lueur = new THREE.PointLight('#ffb060', 0, 160, 1.6); scene.add(R.lueur);
     R.explosion = function (x, y, z, f, pous) {
@@ -461,7 +463,7 @@ FDA.RB = (function () {
   }
 
   function image(dtr) {
-    var B = R.B;
+    var B = R.B; R.rect = R.rd.domElement.getBoundingClientRect();
     camera(dtr);
     var dt = R.pause || R.deploiement ? 0 : dtr * R.vitesse;
     if (dt > 0 && !B.fin) {
@@ -493,8 +495,7 @@ FDA.RB = (function () {
     // poussière des véhicules en mouvement
     if (dt > 0) B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; if (U.camp !== R.camp && !D.estVu(B, R.camp, U)) return; U.el.forEach(function (e) { if (e.vivant && e.bouge && Math.random() < dt * 5) R.fx.fumee.emettre(e.x - Math.cos(e.dir) * 4, e.y + 0.5, e.z - Math.sin(e.dir) * 4, { vy: 1.2, vie: 2.5, t0: 2, t1: 8, coul: 0.4, a: 0.3, pous: 1 }); }); });
     if (R.lueurT > 0) { R.lueurT = Math.max(0, R.lueurT - dtr * 3.5); R.lueur.intensity = R.lueurT * R.lueurT * 3000 * R.lueurF; }
-    R.crateres.forEach(function (c, i) { if (i < R.cratereIM.count) return; var M4 = new THREE.Matrix4(), s2 = 5 + Math.random() * 3; M4.makeScale(s2, 1, s2); M4.setPosition(c[0], D.hauteur(B, c[0], c[1]) + 0.3, c[1]); R.cratereIM.setMatrixAt(i % 400, M4); });
-    R.cratereIM.count = Math.min(400, R.crateres.length); R.cratereIM.instanceMatrix.needsUpdate = true;
+    while (R.crateres.length) { var c = R.crateres.shift(), M4 = new THREE.Matrix4(), s2 = 5 + Math.random() * 3; M4.makeScale(s2, 1, s2); M4.setPosition(c[0], D.hauteur(B, c[0], c[1]) + 0.3, c[1]); R.nCrat = (R.nCrat || 0) + 1; R.cratereIM.setMatrixAt((R.nCrat - 1) % 400, M4); R.cratereIM.count = Math.min(400, R.nCrat); R.cratereIM.instanceMatrix.needsUpdate = true; }
     R.fx.fumee.maj(dtr * (dt > 0 ? R.vitesse : 0.15)); R.fx.feu.maj(dtr * (dt > 0 ? R.vitesse : 0.15)); R.fx.traits.maj(dt);
     majUnites(dtr);
     majAnneaux();
@@ -544,7 +545,7 @@ FDA.RB = (function () {
       if (sel && mien && U.ordre.k === 'aller') { var c = D.centre(U); if (c) pos.push(c.x, D.hauteur(B, c.x, c.z) + 2, c.z, U.ordre.x, D.hauteur(B, U.ordre.x, U.ordre.z) + 2, U.ordre.z); }
     });
     R.anneaux.count = k; R.anneaux.instanceMatrix.needsUpdate = true; if (R.anneaux.instanceColor) R.anneaux.instanceColor.needsUpdate = true;
-    R.ligne.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    var lp = R.ligne.geometry.attributes.position; lp.array.set(pos.slice(0, lp.array.length)); lp.needsUpdate = true; R.ligne.geometry.setDrawRange(0, Math.min(pos.length, lp.array.length) / 3);
   }
 
   // ---------- souris, clavier, toucher ----------
@@ -554,7 +555,7 @@ FDA.RB = (function () {
     ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.cam);
     var h = ray.intersectObject(R.ter, false)[0]; return h ? h.point : null;
   }
-  function ecran(x, y, z) { var v = new THREE.Vector3(x, y, z).project(R.cam), r = R.rd.domElement.getBoundingClientRect(); return { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top, z: v.z }; }
+  function ecran(x, y, z) { var v = new THREE.Vector3(x, y, z).project(R.cam), r = R.rect || (R.rect = R.rd.domElement.getBoundingClientRect()); return { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top, z: v.z }; }
   function uniteSous(x, y) {
     var best = null, bd = 30;
     R.B.unites.forEach(function (U) {
@@ -646,9 +647,11 @@ FDA.RB = (function () {
   function fermer() {
     if (!R) return;
     cancelAnimationFrame(R.raf); window.removeEventListener('resize', redim);
-    R.scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map && !m.map.isTexture === false && m.map.isCanvasTexture) m.map.dispose(); m.dispose(); }); } });
+    D.res.liberer(R.scene);
     if (R_champsRT) { R_champsRT.dispose(); R_champsRT = null; }
-    R.rd.dispose(); R = null;
+    var cv = R.rd.domElement; ['oncontextmenu', 'onpointerdown', 'onpointermove', 'onpointerup', 'onwheel', 'onpointerleave'].forEach(function (k) { cv[k] = null; });
+    var mc = document.getElementById('miniCarte'); if (mc) mc.onclick = null;
+    R.rd.renderLists.dispose(); R.rd.dispose(); R = null;
   }
 
   return { ouvrir: ouvrir, fermer: fermer, clavier: clavier, etat: function () { return R; }, ecran: function (x, y, z) { return R ? ecran(x, y, z) : null; },

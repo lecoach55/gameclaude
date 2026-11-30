@@ -18,14 +18,14 @@ FDA.RC = (function () {
   function construire(G, cv, opts) {
     var rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
     rd.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); rd.toneMapping = THREE.ACESFilmicToneMapping; rd.outputColorSpace = THREE.SRGBColorSpace;
-    rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap;
+    rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false;
     var scene = new THREE.Scene(), ciel = new THREE.Color('#9fb3c2'); scene.background = ciel; scene.fog = new THREE.Fog(ciel, 1400, 3200);
     var cam = new THREE.PerspectiveCamera(40, 1, 5, 8000);
     scene.add(new THREE.HemisphereLight('#d6e2ea', '#4c4636', 1.15));
     var sol = new THREE.DirectionalLight('#fff0d8', 2.4); sol.position.copy(SOL).multiplyScalar(1500).add(new THREE.Vector3(800, 0, 550)); sol.target.position.set(800, 0, 550);
     sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); var sc = sol.shadow.camera; sc.left = -1000; sc.right = 1000; sc.top = 800; sc.bottom = -800; sc.far = 4000; sol.shadow.bias = -0.0008;
     scene.add(sol, sol.target);
-    R = { G: G, rd: rd, scene: scene, cam: cam, br: D.bruit(G.graine + 99), opts: opts, cible: new THREE.Vector3(800, 0, 550), dist: 1100, yaw: 0, sel: null, armSel: null, etq: [], cles: {} };
+    R = { ombresJusqua: performance.now() + 6000, G: G, rd: rd, scene: scene, cam: cam, br: D.bruit(G.graine + 99), opts: opts, cible: new THREE.Vector3(800, 0, 550), dist: 1100, yaw: 0, sel: null, armSel: null, etq: [], cles: {} };
     // relief
     var g = new THREE.PlaneGeometry(CW * K, CH * K, CW * 2, CH * 2); g.rotateX(-Math.PI / 2); g.translate(CW * K / 2, 0, CH * K / 2);
     var p = g.attributes.position;
@@ -35,6 +35,7 @@ FDA.RC = (function () {
     R.texCalque = new THREE.CanvasTexture(R.calque); R.texCalque.colorSpace = THREE.SRGBColorSpace; R.texCalque.flipY = false;
     var mat = new THREE.MeshStandardMaterial({ map: D.res.texture('pre', 1), roughness: 0.95 });
     var U = { tCalque: { value: R.texCalque }, tForet: { value: D.res.texture('foret', 1) }, tRoche: { value: D.res.texture('terre', 1) }, tSable: { value: D.res.texture('sable', 1) } };
+    mat.userData.uniforms = U;
     mat.onBeforeCompile = function (sh) {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM; varying vec3 vN;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvM=(modelMatrix*vec4(transformed,1.)).xyz; vN=normal;');
@@ -117,8 +118,8 @@ FDA.RC = (function () {
     var G = R.G, c = R.calque, g = c.getContext('2d'), w = c.width, h = c.height, img = g.createImageData(w, h), d = img.data;
     var coul = {}; Object.keys(D.FACTIONS).forEach(function (f) { var x = new THREE.Color(D.FACTIONS[f].coul); coul[f] = [x.r * 255, x.g * 255, x.b * 255]; });
     var cibles = {}; if (R.armSel) G.provinces[R.armSel.prov].voisins.forEach(function (v) { cibles[v] = 1; });
-    var ids = new Int16Array(w * h);
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var j = (R.br(x / 9, y / 9, 2) - 0.5) * 2.2; ids[y * w + x] = provAt(G, x / 4 - 0.5 + j, y / 4 - 0.5 + j * 0.7); }
+    var ids = R.ids;
+    if (!ids) { ids = R.ids = new Int16Array(w * h); for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var j = (R.br(x / 9, y / 9, 2) - 0.5) * 2.2; ids[y * w + x] = provAt(G, x / 4 - 0.5 + j, y / 4 - 0.5 + j * 0.7); } }
     for (var y2 = 0; y2 < h; y2++) for (var x2 = 0; x2 < w; x2++) {
       var k = y2 * w + x2, id = ids[k], o = k * 4; if (id < 0) { d[o + 3] = 0; continue; }
       var P = G.provinces[id], cc = coul[P.prop], a = P.prop === 'neu' ? 0.1 : 0.42;
@@ -168,23 +169,27 @@ FDA.RC = (function () {
 
   function majArmees() {
     if (!R || !R.modeleChar) return;
+    var sig = R.G.armees.map(function (A) { return A.id + ':' + A.prov + ':' + A.fac; }).join('|');
+    if (sig === R.sigArmees) return; R.sigArmees = sig; R.ombresJusqua = performance.now() + 1500;
     R.armeesObj.clear();
-    var mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+    R.partage = R.partage || { mats: {}, drapG: new THREE.PlaneGeometry(9, 6), matG: new THREE.CylinderGeometry(0.3, 0.3, 18, 5), matM: new THREE.MeshStandardMaterial({ color: '#ccc' }) };
+    var PT = R.partage;
     R.G.armees.forEach(function (A) {
       var P = R.G.provinces[A.prov], idx = R.G.armees.filter(function (B) { return B.prov === A.prov; }).indexOf(A);
       var grp = new THREE.Group(), f = D.FACTIONS[A.fac];
+      if (!PT.mats[A.fac]) PT.mats[A.fac] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, color: new THREE.Color(f.peinture[0] * 2.4, f.peinture[1] * 2.4, f.peinture[2] * 2.4) });
       R.modeleChar.parts.forEach(function (p) {
-        var m = new THREE.Mesh(p.geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, color: new THREE.Color(f.peinture[0] * 2.4, f.peinture[1] * 2.4, f.peinture[2] * 2.4) }));
+        var m = new THREE.Mesh(p.geo, PT.mats[A.fac]);
         m.position.set(p.pivot[0], p.pivot[1], p.pivot[2]); m.castShadow = true; grp.add(m);
       });
       var x = (P.cx + 0.5) * K + (idx - 0.5) * 30 + 14, z = (P.cy + 0.5) * K - 8;
       grp.scale.setScalar(2.4); var cib = new THREE.Vector3(x, haut(R.G, x / K, z / K), z); R.anc = R.anc || {}; grp.position.copy(R.anc[A.id] || cib); grp.userData.cible = cib; R.anc[A.id] = cib.clone();
-      if (grp.position.distanceTo(cib) > 1) grp.lookAt(cib.x, grp.position.y, cib.z); grp.rotation.y = A.fac === R.G.joueur ? Math.PI : 0;
+      if (grp.position.distanceTo(cib) > 1) grp.lookAt(cib.x, grp.position.y, cib.z);
+      else grp.rotation.y = A.fac === R.G.joueur ? Math.PI : 0;
       R.texDrap = R.texDrap || {};
-      if (!R.texDrap[A.fac]) { (function (fac, F) { var c = document.createElement('canvas'); c.width = 96; c.height = 64; var g = c.getContext('2d'); g.fillStyle = F.coul; g.fillRect(0, 0, 96, 64); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 56, 96, 8); var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; R.texDrap[fac] = t; D.res.image('img/emb_' + fac + '.webp').then(function (im) { if (im) { g.drawImage(im, 26, 10, 44, 44); t.needsUpdate = true; } }); })(A.fac, f); }
-      var mat2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshStandardMaterial({ map: R.texDrap[A.fac], side: THREE.DoubleSide }));
-      mat2.position.set(4.5, 21, 0); grp.add(mat2);
-      var mt = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 18, 5), new THREE.MeshStandardMaterial({ color: '#ccc' })); mt.position.set(0, 13, 0); mat2.parent.add(mt);
+      if (!R.texDrap[A.fac]) { (function (fac, F) { var c = document.createElement('canvas'); c.width = 96; c.height = 64; var g = c.getContext('2d'); g.fillStyle = F.coul; g.fillRect(0, 0, 96, 64); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 56, 96, 8); var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; R.texDrap[fac] = t; PT.mats['d' + fac] = new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide }); D.res.image('img/emb_' + fac + '.webp').then(function (im) { if (im) { g.drawImage(im, 26, 10, 44, 44); t.needsUpdate = true; } }); })(A.fac, f); }
+      var drap = new THREE.Mesh(PT.drapG, PT.mats['d' + A.fac]); drap.position.set(4.5, 21, 0); grp.add(drap);
+      var mt = new THREE.Mesh(PT.matG, PT.matM); mt.position.set(0, 13, 0); grp.add(mt);
       R.armeesObj.add(grp); grp.userData.A = A;
     });
   }
@@ -201,8 +206,10 @@ FDA.RC = (function () {
     var ang = 0.55 + 0.5 * Math.min(1, R.dist / 1800);
     R.cam.position.set(R.cible.x - Math.sin(R.yaw) * Math.cos(ang) * R.dist, Math.sin(ang) * R.dist, R.cible.z + Math.cos(R.yaw) * Math.cos(ang) * R.dist);
     R.cam.lookAt(R.cible);
-    R.armeesObj.children.forEach(function (g) { var c = g.userData.cible; if (c && g.position.distanceTo(c) > 0.5) { g.position.lerp(c, Math.min(1, dt * 1.6)); g.position.y = haut(R.G, g.position.x / K, g.position.z / K); } });
+    var bouge = performance.now() < (R.ombresJusqua || 0);
+    R.armeesObj.children.forEach(function (g) { var c = g.userData.cible; if (c && g.position.distanceTo(c) > 0.5) { bouge = true; g.position.lerp(c, Math.min(1, dt * 1.6)); g.position.y = haut(R.G, g.position.x / K, g.position.z / K); } });
     R.armeesObj.children.forEach(function (g, i) { var m = g.children[g.children.length - 2]; if (m) m.rotation.y = Math.sin(performance.now() / 500 + i) * 0.25; });
+    R.rd.shadowMap.needsUpdate = bouge;
     R.rd.render(R.scene, R.cam);
     var w = R.rd.domElement.clientWidth, h = R.rd.domElement.clientHeight, V = new THREE.Vector3();
     R.etq.forEach(function (e) { V.set(e.x, e.y, e.z).project(R.cam); var vis = V.z < 1 && V.x > -1.1 && V.x < 1.1 && V.y > -1.1 && V.y < 1.1; e.el.style.display = vis ? '' : 'none'; if (vis) { e.el.style.left = ((V.x + 1) / 2 * w) + 'px'; e.el.style.top = ((1 - V.y) / 2 * h) + 'px'; } });
@@ -238,7 +245,7 @@ FDA.RC = (function () {
 
   return {
     ouvrir: function (G, opts) { this.fermer(); construire(G, document.getElementById('cvCarte'), opts); },
-    fermer: function () { if (!R) return; cancelAnimationFrame(R.raf); window.removeEventListener('resize', redim); R.scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); R.rd.dispose(); R = null; },
+    fermer: function () { if (!R) return; if (R.partage) { R.partage.drapG.dispose(); R.partage.matG.dispose(); Object.keys(R.partage.mats).forEach(function (k) { R.partage.mats[k].dispose(); }); R.partage.matM.dispose(); } cancelAnimationFrame(R.raf); window.removeEventListener('resize', redim); D.res.liberer(R.scene); if (R.texDrap) Object.keys(R.texDrap).forEach(function (k) { R.texDrap[k].dispose(); }); R.texCalque.dispose(); var cv = R.rd.domElement; ['oncontextmenu', 'onpointerdown', 'onpointermove', 'onpointerup', 'onwheel'].forEach(function (k) { cv[k] = null; }); R.rd.renderLists.dispose(); R.rd.dispose(); R = null; },
     peindre: function () { if (R) peindre(); },
     selection: function (pid, A) { if (!R) return; R.sel = pid; R.armSel = A || null; peindre(); },
     centrer: function (P) { if (R) R.cible.set((P.cx + 0.5) * K, 0, (P.cy + 0.5) * K); },

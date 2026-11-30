@@ -6,7 +6,7 @@ for(let p=1;p<=N;p++){
  for(;G.tour<=T&&!G.fini;G.tour++){
   for(const f of G.ordre){
    const bs=D.tourIA(G,f);
-   for(const bt of bs){nb++;const res=D.resoudre({graine:G.graine+G.tour*13+nb,terrain:bt.prov.terrain,fort:!!bt.prov.bat.defenses,att:{fac:bt.att.fac,unites:bt.att.unites,gen:bt.att.gen},def:{fac:bt.def.fac,unites:bt.def.unites,gen:bt.def.gen}});D.appliquerBataille(G,bt,res);}
+   for(let bt of bs){bt=D.revaliderBataille(G,bt);if(!bt)continue;nb++;const res=D.resoudre({graine:G.graine+G.tour*13+nb,terrain:bt.prov.terrain,fort:!!bt.prov.bat.defenses,att:{fac:bt.att.fac,unites:bt.att.unites,gen:bt.att.gen},def:{fac:bt.def.fac,unites:bt.def.unites,gen:bt.def.gen}});D.appliquerBataille(G,bt,res);}
    D.finTourFaction(G,f);
   }
  }

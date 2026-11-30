@@ -1,0 +1,631 @@
+// Écluse n°3 — l'enquête : personnages, lieux, dialogues.
+// Lignes : "qui|texte" (qui = personnage, compétence ou narr) ; "?comp:diff|texte" = test passif (affiché s'il réussit) ;
+// {si:'expr', l:'…'} = ligne conditionnelle. Options : {t, go, si, fx, chk:{c, d, rouge, ok, ko, mod:[[expr, val, libellé]]}, une}.
+// Expressions : f.drapeau, i('indice'), h (minutes depuis minuit), j (jour), c('comp'), o('objet'), pv, mo, r (réals).
+'use strict';
+const PERSOS = {
+  toi: { nom: 'Toi' }, narr: { nom: '' },
+  iris: { nom: 'Lt Iris Vannier', portrait: 'iris' },
+  odile: { nom: 'Odile Ferrand', portrait: 'odile' },
+  lulu: { nom: 'Lulu', portrait: 'lulu' },
+  morel: { nom: 'Bastien Morel', portrait: 'morel' },
+  castagne: { nom: 'Hélène Castagne', portrait: 'castagne' },
+  marthe: { nom: 'Marthe Kerjean', portrait: 'marthe' },
+  corps: { nom: 'Le noyé' }, ecluse: { nom: 'L\'Écluse n°3' }, grevistes: { nom: 'Les grévistes' }, miroir: { nom: 'Le reflet' },
+};
+
+const INDICES = {
+  noyade:     { t: 'Mort par noyade', d: 'Écume aux lèvres, eau dans les poumons : Leduc était vivant en tombant à l\'eau.' },
+  ecchymoses: { t: 'Les coups de la veille', d: 'Des bleus sur les côtes et la mâchoire. Des coups de poing, pas mortels, donnés avant la mort.' },
+  montre:     { t: 'Montre arrêtée à 1 h 47', d: 'La montre de Leduc s\'est arrêtée quand l\'eau y est entrée : 1 h 47.' },
+  chaine:     { t: 'La chaîne décrochée', d: 'La chaîne de sécurité de la passerelle n\'est pas cassée : on l\'a décrochée, de l\'intérieur du crochet.' },
+  sas_nuit:   { t: 'Un éclusage en pleine nuit', d: 'Ligne d\'eau fraîche sur les bajoyers : le sas a été rempli puis vidé cette nuit, alors qu\'aucun bateau n\'est passé.' },
+  graisse:    { t: 'Graisse fraîche sur la manivelle', d: 'La manivelle du cabestan aval est luisante de graisse neuve. Quelqu\'un l\'a manœuvrée et graissée récemment.' },
+  gants_gras: { t: 'Les gants de Marthe', d: 'Des gants de laine raidis par la même graisse noire, qui sèchent près du poêle de l\'éclusière.' },
+  lumiere:    { t: 'Une lumière à deux heures', d: 'Lulu a vu une lampe dans la cabane de l\'éclusière vers deux heures, et une silhouette en châle au cabestan.' },
+  rapport:    { t: 'Le rapport disparu', d: 'Leduc avait un dossier avec lui au bar, vers minuit. Sa sacoche, retrouvée vide.' },
+  enveloppe:  { t: 'L\'enveloppe de la Compagnie', d: 'Castagne a remis une enveloppe à Leduc au bar à minuit et demi. De l\'argent, contre un silence.' },
+  alibi_castagne: { t: 'Castagne était enfermée', d: 'Odile ferme la porte de la pension à une heure. Castagne est montée à 1 h et n\'avait pas la clef.' },
+  alibi_morel: { t: 'L\'assemblée des dockers', d: 'Morel présidait l\'assemblée jusqu\'à 1 h 30, puis a bu avec douze hommes jusqu\'à l\'aube.' },
+  passage_tabac: { t: 'La correction', d: 'Deux dockers ont « secoué » Leduc vers onze heures, sur ordre de Morel. Pour lui faire peur.' },
+  loic:       { t: 'Loïc Kerjean', d: 'Le fils de Marthe est mort l\'an dernier, écrasé quand une porte de l\'écluse a cédé.' },
+  rapport_brule: { t: 'Les pages brûlées', d: 'Dans le poêle de Marthe : « Portes de l\'écluse 3 — bois pourri — remplacement urgent — G. Leduc, 1976. » Un an avant l\'accident.' },
+  calepin:    { t: 'Le calepin de Leduc', d: 'Des sommes versées par « H.C. » depuis un an. Leduc vendait son silence sur les portes de l\'écluse.' },
+};
+
+// Lieux : image de fond, zones cliquables (x, y, l, h en % de l'image), présences selon l'heure
+const LIEUX = {
+  chambre: { nom: 'Pension du Phare Borgne — chambre 4', img: 'chambre', amb: 'interieur',
+    desc: 'Une chambre qui sent le rhum renversé et le papier peint mouillé. Le lit a l\'air d\'avoir perdu une bagarre.',
+    zones: [
+      { id: 'miroir', t: 'Le miroir', x: 54.8, y: 0, l: 9.2, h: 25.8, go: 'miroir_1' },
+      { id: 'bouteilles', t: 'Bouteilles vides', x: 86.2, y: 47.6, l: 10.2, h: 22.2, go: 'bouteilles_1' },
+      { id: 'cravate', t: 'Une cravate par terre', x: 36.9, y: 70.4, l: 13.3, h: 11.3, go: 'cravate_1', si: '!o("cravate")' },
+      { id: 'armoire', t: 'L\'armoire', x: 30.3, y: 0, l: 18.9, h: 39.4, go: 'armoire_1' },
+      { id: 'fenetre', t: 'La fenêtre', x: 2.3, y: 4.8, l: 10.3, h: 38.6, go: 'fenetre_1' },
+      { id: 'lit', t: 'Le lit (dormir)', x: 52, y: 30, l: 30, h: 40, go: 'lit_1' },
+      { id: 'porte', t: 'Descendre au bar', x: 19.9, y: 0, l: 7.6, h: 36.6, sortie: 'bar' },
+    ] },
+  bar: { nom: 'Le Phare Borgne — le bar', img: 'bar', amb: 'bar',
+    desc: 'Du zinc, des tabourets, un juke-box qui ne joue qu\'un disque. Dehors, la grève fait un bruit de mer.',
+    zones: [
+      { id: 'odile', t: 'Odile Ferrand', x: 66.9, y: 29.3, l: 8.7, h: 22.3, go: 'odile_1', perso: 'odile' },
+      { id: 'castagne', t: 'Hélène Castagne', x: 60.5, y: 60.0, l: 9.0, h: 22.4, go: 'castagne_1', perso: 'castagne', si: '(h>=480&&h<720)||(h>=1080&&h<1380)' },
+      { id: 'iris_bar', t: 'Lt Iris Vannier', x: 9.7, y: 0.7, l: 5.8, h: 32.6, go: 'iris_rencontre', perso: 'iris', si: '!f.iris && h>=540' },
+      { id: 'jukebox', t: 'Le juke-box', x: 25.3, y: 2.9, l: 8.9, h: 23.6, go: 'jukebox_1' },
+      { id: 'escalier', t: 'Monter à la chambre', x: 84.2, y: 56.6, l: 15.8, h: 21.5, sortie: 'chambre' },
+      { id: 'sortie_quai', t: 'Sortir sur le quai', x: 9.7, y: 0.7, l: 5.8, h: 32.6, sortie: 'quai', si: 'f.iris' },
+      { id: 'sortie_quai2', t: 'Sortir sur le quai', x: 9.7, y: 0.7, l: 5.8, h: 32.6, go: 'sortie_sans_iris', si: '!f.iris' },
+    ] },
+  quai: { nom: 'Quai des Écluses — l\'écluse n°3', img: 'quai', amb: 'quai',
+    desc: 'Le sas de l\'écluse n°3, la péniche qui attend, l\'entrepôt de la Compagnie fermé par la grève. Le vent sent le gasoil et le varech.',
+    zones: [
+      { id: 'corps', t: 'La bâche', x: 51.6, y: 37.5, l: 12.4, h: 13.2, go: 'corps_1', si: '!(j>1||h>=1200)' },
+      { id: 'corps_vide', t: 'Là où était le corps', x: 51.6, y: 37.5, l: 12.4, h: 13.2, go: 'corps_parti', si: 'j>1||h>=1200' },
+      { id: 'passerelle', t: 'La passerelle', x: 44, y: 60, l: 16, h: 22, go: 'passerelle_1' },
+      { id: 'cabestan', t: 'Le cabestan aval', x: 73.5, y: 50.8, l: 5.0, h: 10.7, go: 'cabestan_1' },
+      { id: 'sas', t: 'Le sas', x: 30, y: 50, l: 16, h: 14, go: 'sas_1' },
+      { id: 'cabane', t: 'La maison de l\'éclusière', x: 82.4, y: 1.8, l: 17.6, h: 64.1, go: 'cabane_porte' },
+      { id: 'lulu', t: 'Lulu', x: 16.2, y: 67.8, l: 4.3, h: 16.5, go: 'lulu_1', perso: 'lulu', si: 'h>=540&&h<1260' },
+      { id: 'grevistes', t: 'Le piquet de grève', x: 3.8, y: 0, l: 33.1, h: 15.7, go: 'grevistes_1' },
+      { id: 'peniche', t: 'La péniche « Constance »', x: 0, y: 20, l: 26, h: 50, go: 'peniche_1' },
+      { id: 'vers_bar', t: 'Retourner au Phare Borgne', x: 0, y: 84, l: 14, h: 16, sortie: 'bar' },
+      { id: 'vers_syndicat', t: 'Aller à la Bourse du travail', x: 0, y: 0, l: 12, h: 16, sortie: 'syndicat', si: 'f.sait_morel' },
+    ] },
+  syndicat: { nom: 'Bourse du travail — local des dockers', img: 'syndicat', amb: 'interieur',
+    desc: 'Des chaises, de la fumée, une banderole : « LES QUAIS SONT À CEUX QUI LES PORTENT ». Un poêle ronfle comme un vieux chien.',
+    zones: [
+      { id: 'morel', t: 'Bastien Morel', x: 53.0, y: 27.6, l: 10.3, h: 28.6, go: 'morel_1', perso: 'morel', si: 'h>=480&&h<1260' },
+      { id: 'registre', t: 'Le registre des assemblées', x: 36.0, y: 39.3, l: 17.3, h: 17.1, go: 'registre_1' },
+      { id: 'tableau', t: 'Le tableau noir', x: 0.1, y: 0, l: 15.7, h: 31.8, go: 'tableau_1' },
+      { id: 'dockers', t: 'Deux dockers', x: 50.1, y: 71.8, l: 24.3, h: 26.2, go: 'dockers_1' },
+      { id: 'poele', t: 'Le poêle', x: 89.3, y: 23.3, l: 10.1, h: 48.0, go: 'poele_1' },
+      { id: 'vers_quai', t: 'Retourner au quai', x: 86, y: 78, l: 14, h: 22, sortie: 'quai' },
+    ] },
+};
+
+// Personnages rendus à part, affichés quand ils sont là (même condition que leur zone)
+const CALQUES = { bar: [{ img: 'bar_castagne', zone: 'castagne' }], quai: [{ img: 'quai_lulu', zone: 'lulu' }] };
+
+// Orbes : voix qui veulent parler d'un endroit (affichées si le test passif réussit)
+const ORBES = {
+  chambre: [{ c: 'chimie', d: 8, x: 78, y: 62, go: 'orbe_chimie_chambre', une: 'orbe_cc' }, { c: 'frisson', d: 10, x: 7, y: 20, go: 'orbe_frisson_fenetre', une: 'orbe_ff' }],
+  quai: [{ c: 'brume', d: 10, x: 50, y: 66, go: 'orbe_brume_ecluse', une: 'orbe_be' }, { c: 'pave', d: 10, x: 27, y: 3, go: 'orbe_pave_quai', une: 'orbe_pq' },
+         { c: 'perception', d: 12, x: 73.6, y: 47, go: 'orbe_perception_cabestan', une: 'orbe_pc' }],
+  bar: [{ c: 'chimie', d: 9, x: 58, y: 36, go: 'orbe_chimie_bar', une: 'orbe_cb' }],
+  syndicat: [{ c: 'pave', d: 9, x: 52, y: 5, go: 'orbe_pave_syndicat', une: 'orbe_ps' }],
+};
+
+const D = {
+// ================================================================ RÉVEIL
+reveil: { t: [
+  'narr|Le noir. Puis, quelque part au fond du noir, une voix.',
+  'brume|Tu es là ? Bien. Ne bouge pas trop vite. Il y a un monde de l\'autre côté de tes paupières, et il ne t\'aime pas beaucoup ce matin.',
+  'chimie|Il te faut quelque chose. Un fond de bouteille. N\'importe quoi qui brûle.',
+  'endurance|Ton foie fait un bruit de vieux moteur. Ton cœur aussi.',
+  'narr|Tu ouvres les yeux. Un plafond jauni. Une ampoule nue. Une odeur de rhum et de pluie.',
+  'memoire|Une question simple : comment tu t\'appelles ?',
+  'narr|…',
+  'memoire|Rien. Il n\'y a rien. Ni nom, ni ville, ni hier. Juste un grand quai vide dans ta tête.',
+], o: [
+  { t: 'Se lever d\'un coup.', chk: { c: 'endurance', d: 8, ok: 'reveil_debout', ko: 'reveil_chute' } },
+  { t: 'Rester allongé et écouter la ville.', go: 'reveil_ecoute' },
+  { t: '« Je suis… quelqu\'un. Forcément. »', go: 'reveil_quelquun' },
+] },
+reveil_ecoute: { t: [
+  'pave|Des sirènes de bateaux, au loin. Des voix d\'hommes en colère, plus près. La ville est un ventre qui gronde.',
+  'pave|Les dockers sont en grève. Ça, tu le sais sans le savoir : c\'est dans l\'air, comme l\'odeur du gasoil.',
+], fx: { th: 'brume' }, o: [{ t: 'Se lever, maintenant.', chk: { c: 'endurance', d: 8, ok: 'reveil_debout', ko: 'reveil_chute' } }] },
+reveil_quelquun: { t: [
+  'eloquence|Excellent raisonnement. Un « quelqu\'un » se réveille rarement dans le lit de personne.',
+  'instinct|Il y a un pistolet sous ton oreiller. Un pistolet de service. Ça te dit quelque chose ?',
+], fx: { obj: 'pistolet', th: 'insigne' }, o: [{ t: 'Se lever.', chk: { c: 'endurance', d: 8, ok: 'reveil_debout', ko: 'reveil_chute' } }] },
+reveil_debout: { t: ['narr|Tu te lèves. Le parquet tangue, puis se décide à rester immobile. Victoire.'], fx: { xp: 5 }, o: [{ t: 'Regarder autour de toi.', go: 'fin' }] },
+reveil_chute: { t: ['narr|Tes jambes ont un autre avis. Tu t\'écroules entre le lit et la table de nuit. Une bouteille roule sous l\'armoire.', 'cuir|Ça ira. Ça va toujours, à la fin.'], fx: { pv: -1 }, o: [{ t: 'Se relever, plus lentement.', go: 'fin' }] },
+
+// ================================================================ CHAMBRE
+miroir_1: { t: [
+  'narr|Dans le miroir, un homme d\'une cinquantaine d\'années. Barbe de trois jours, yeux gonflés, une cicatrice blanche au sourcil.',
+  'miroir|Salut.',
+  '?brume:9|Le reflet attend. Il a l\'air de savoir des choses.',
+  '?compassion:11|Il a l\'air triste. Pas de la tristesse d\'un matin : de la tristesse d\'une vie.',
+], o: [
+  { t: '« Qui es-tu ? »', go: 'miroir_qui', une: 1 },
+  { t: 'Essayer d\'avoir l\'air d\'un policier.', chk: { c: 'autorite', d: 10, ok: 'miroir_flic_ok', ko: 'miroir_flic_ko' }, une: 1 },
+  { t: 'Faire une grimace.', go: 'miroir_grimace', une: 1 },
+  { t: 'Se détourner.', go: 'fin' },
+] },
+miroir_qui: { t: ['miroir|Toi, crétin.', 'memoire|Il a raison. Ce n\'est pas très utile, mais il a raison.'], o: [{ t: 'Revenir.', go: 'miroir_1' }] },
+miroir_flic_ok: { t: ['narr|Tu redresses les épaules, tu fronces le sourcil. Ça vient tout seul. Le pli est là, profond, comme une habitude.', 'instinct|Tu as fait ça des milliers de fois. Devant des suspects, des veuves, des miroirs.'], fx: { xp: 10, mo: 1 }, o: [{ t: 'Revenir.', go: 'miroir_1' }] },
+miroir_flic_ko: { t: ['narr|Tu as l\'air d\'un homme qui a perdu un pari contre une bouteille. Ce que tu es.'], fx: { mo: -1 }, o: [{ t: 'Revenir.', go: 'miroir_1' }] },
+miroir_grimace: { t: ['narr|Le reflet te rend la grimace, mais avec un temps de retard.', 'frisson|… Non. Tu as dû rêver.'], o: [{ t: 'Revenir.', go: 'miroir_1' }] },
+
+bouteilles_1: { t: [
+  'narr|Trois bouteilles de rhum « Cap-Horn », vides. Une quatrième, couchée, garde un fond ambré.',
+  'chimie|Un fond. Un tout petit fond. Pour remettre les rouages en place.',
+  'volonte|Ou alors tu ne le bois pas. Juste pour voir.',
+], o: [
+  { t: 'Boire le fond.', go: 'bouteilles_bu', une: 1, si: '!f.sobre' },
+  { t: 'Le verser dans la flasque pour plus tard.', go: 'bouteilles_flasque', une: 1, si: '!f.flasque' },
+  { t: 'Non. Pas ce matin.', go: 'bouteilles_non', une: 1, si: '!f.bu' },
+  { t: 'Laisser les bouteilles.', go: 'fin' },
+] },
+bouteilles_bu: { t: ['narr|Le rhum descend comme un clou chauffé à blanc. Le monde se remet d\'aplomb, un peu de travers.', 'chimie|Voilà. Voilà. Tu vois bien que ça va mieux.'], fx: { mo: 1, pv: -1, f: { bu: 1 } }, o: [{ t: 'Revenir.', go: 'bouteilles_1' }] },
+bouteilles_flasque: { t: ['narr|Il y a une flasque cabossée dans la poche de ton veston. Tu y verses le fond, d\'une main qui tremble à peine.'], fx: { obj: 'flasque', f: { flasque: 1 } }, o: [{ t: 'Revenir.', go: 'bouteilles_1' }] },
+bouteilles_non: { t: ['volonte|Bien. C\'est petit, c\'est ridicule, c\'est une victoire.'], fx: { th: 'sobre', f: { sobre: 1 }, xp: 5 }, o: [{ t: 'Revenir.', go: 'bouteilles_1' }] },
+
+cravate_1: { t: ['narr|Une cravate violette, à motif d\'aurore boréale. Elle a passé la nuit par terre, et elle en est fière.', 'panache|Ça, c\'est une cravate. Ça, c\'est une déclaration.'], o: [
+  { t: 'La mettre.', go: 'cravate_mise' }, { t: 'La laisser là.', go: 'fin' }] },
+cravate_mise: { t: ['narr|Tu fais un nœud. Il est de travers. Il est parfait.'], fx: { obj: 'cravate', porte: 'cravate' }, o: [{ t: 'Revenir.', go: 'fin' }] },
+
+armoire_1: { t: [
+  'narr|L\'armoire grince. Dedans : un imperméable gris, lourd, qui pend comme un noyé. Dans la poche, une boîte d\'allumettes « Le Phare Borgne ».',
+  '?perception:10|Dans la doublure, un portefeuille. Deux réals, un ticket de tram, et une carte de la Préfecture maritime avec un nom presque effacé : « …ZARE VAL… ».',
+], o: [
+  { t: 'Prendre l\'imperméable.', go: 'armoire_imper', si: '!o("imper")' },
+  { t: 'Prendre l\'argent du portefeuille.', go: 'armoire_argent', si: 'c("perception")+6>=10 && !f.portefeuille' },
+  { t: 'Refermer.', go: 'fin' },
+] },
+armoire_imper: { t: ['narr|Il te tombe sur les épaules comme une vieille habitude.', 'instinct|Maintenant, tu ressembles à quelque chose.'], fx: { obj: 'imper', porte: 'imper' }, o: [{ t: 'Revenir.', go: 'armoire_1' }] },
+armoire_argent: { t: ['narr|Deux réals. C\'est tout ce que tu possèdes au monde.', 'memoire|« Zare Val ». Lazare ? Valère ? Ça ne réveille rien. Pas encore.'], fx: { r: 2, f: { portefeuille: 1 }, i_: 'nom' }, o: [{ t: 'Revenir.', go: 'armoire_1' }] },
+
+fenetre_1: { t: [
+  'narr|Par la fenêtre : le quai, la grue rouillée, une écluse, et une petite foule autour d\'une bâche verte posée au bord de l\'eau.',
+  'instinct|Une bâche au bord de l\'eau, avec des gens autour qui ne s\'approchent pas. Tu connais cette forme. Tout flic la connaît.',
+  '?geometrie:10|Sous la bâche, quelque chose de la taille d\'un homme. Les pieds dépassent. Une chaussure manque.',
+], o: [{ t: 'Fermer les yeux un instant.', go: 'fin' }] },
+lit_1: { t: ['narr|Le lit défait. Tu pourrais dormir. Mais on ne dort ici que la nuit, et seulement si la nuit est payée.'], o: [
+  { t: 'Dormir jusqu\'au lendemain (10 réals la nuit).', go: '!dormir', si: 'h>=1140' },
+  { t: 'Pas maintenant.', go: 'fin' }] },
+orbe_chimie_chambre: { t: ['chimie|Sous le lit. Un paquet de cigarettes « Phare ». À moitié plein. Tu l\'avais caché à toi-même, hier soir. Malin.'], fx: { obj: 'cigarettes', n: 3 }, o: [{ t: 'Merci, Chimie.', go: 'fin' }] },
+orbe_frisson_fenetre: { t: ['frisson|Le vent passe sous la fenêtre avec un petit sifflement. Il vient de l\'écluse. Il a peur, lui aussi.', 'frisson|Quelqu\'un, dans ce quartier, n\'a pas dormi cette nuit. Quelqu\'un a fait une chose qu\'on ne défait pas.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
+
+// ================================================================ BAR — ODILE
+odile_1: { t: [
+  { si: '!f.odile_vu', l: 'narr|Une femme d\'une soixantaine d\'années essuie un verre qui n\'en demande pas tant. Chignon roux, bras de lutteuse.' },
+  { si: '!f.odile_vu', l: 'odile|Tiens. Le chanteur. Vous voulez votre note tout de suite ou après le café ?' },
+  { si: 'f.odile_vu', l: 'odile|Encore vous. Il vous faut quoi ?' },
+], fx: { f: { odile_vu: 1 } }, o: [
+  { t: '« Le chanteur ? »', go: 'odile_chanson', une: 1 },
+  { t: '« Quelle note ? »', go: 'odile_note', si: '!f.dette_connue' },
+  { t: 'Payer la chambre (10 réals).', go: 'odile_paye', si: 'f.dette_connue && !f.paye_j'+'' + ' && r>=10' },
+  { t: '« Qui est mort, dehors ? »', go: 'odile_mort', une: 1 },
+  { t: '« Vous connaissiez Gaspard Leduc ? »', go: 'odile_leduc', si: 'f.nom_victime', une: 1 },
+  { t: '« Leduc était ici hier soir ? »', go: 'odile_hier', si: 'f.nom_victime', une: 1 },
+  { t: '« À quelle heure fermez-vous la porte ? »', go: 'odile_porte', si: 'f.soupcon_castagne', une: 1 },
+  { t: '« Et Marthe, l\'éclusière ? »', go: 'odile_marthe', si: 'f.marthe_vue', une: 1 },
+  { t: 'Demander un café.', go: 'odile_cafe', une: 1 },
+  { t: 'S\'éloigner du comptoir.', go: 'fin' },
+] },
+odile_chanson: { t: [
+  'odile|Hier soir. Debout sur mon comptoir. « La fille de Brest », les neuf couplets. Vous avez cassé deux verres et le miroir des toilettes, et vous avez pleuré au septième couplet.',
+  'odile|Les dockers ont applaudi. Ça faisait longtemps qu\'ils n\'avaient pas applaudi un flic.',
+  'comedie|Elle ne ment pas. Elle a l\'air presque attendrie, ce qui est pire.',
+], fx: { th: 'chanson' }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_note: { t: [
+  'odile|Trois nuits, les consommations, le miroir. Trente-deux réals. Je vous fais grâce des verres.',
+  'odile|La nuit, c\'est dix réals. Payés d\'avance, à partir de ce soir. Sinon vous dormez sur la péniche avec les rats.',
+], fx: { f: { dette_connue: 1 }, tache: ['payer', 'Trouver de quoi payer la chambre (10 réals la nuit)'] }, o: [
+  { t: '« Je suis de la police. »', chk: { c: 'autorite', d: 12, ok: 'odile_note_flic', ko: 'odile_note_flic_ko' }, une: 1 },
+  { t: '« Je paierai. Promis. »', go: 'odile_1' }] },
+odile_note_flic: { t: ['odile|… C\'est vrai que vous avez la tête de l\'emploi. Bon. La dette attendra la fin de votre enquête. Mais la nuit, c\'est toujours dix.'], fx: { xp: 10 }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_note_flic_ko: { t: ['odile|Et moi je suis la reine de Saba. Trente-deux réals, monsieur l\'agent.'], fx: { mo: -1 }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_paye: { t: ['narr|Tu poses dix réals sur le zinc. Odile les fait disparaître avec une dextérité de prestidigitatrice.', 'odile|La chambre est à vous ce soir.'], fx: { r: -10, f: { paye_j: 1 } }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_mort: { t: [
+  'odile|Gaspard Leduc. Contremaître de la Compagnie des Bassins. On l\'a repêché dans le sas à l\'aube. C\'est pour ça qu\'ils vous ont envoyé, non ? Vous êtes arrivé lundi. Avant le mort.',
+  'deduction|Avant le mort ? Alors tu n\'étais pas là pour lui. Tu étais là pour autre chose — et tu as tout oublié, y compris ça.',
+  'odile|Votre collègue vous cherche depuis huit heures. Une petite dame en bleu, avec des lunettes rondes. Elle a l\'air de quelqu\'un qui ne boit pas.',
+], fx: { f: { nom_victime: 1 }, tache: ['enquete', 'Enquêter sur la mort de Gaspard Leduc'] }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_leduc: { t: [
+  'odile|Je le connaissais comme on connaît la pluie. Il buvait ici depuis vingt ans. Avant, c\'était un docker comme les autres. Puis la Compagnie l\'a fait contremaître, et il a arrêté de payer ses tournées.',
+  'odile|Personne ne l\'aimait. Mais personne ne le détestait assez pour le noyer, si vous voulez mon avis. Les dockers lui crachaient dessus, c\'est tout.',
+  '?pave:11|Elle dit « personne » mais elle pense à quelqu\'un. Ses yeux sont allés vers la fenêtre — vers la petite maison de l\'éclusière.',
+], fx: { xp: 5 }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_hier: { t: [
+  'odile|Il est arrivé vers minuit, avec un dossier sous le bras, gris, à élastique. Il a bu deux cognacs. Il avait déjà un œil au beurre noir.',
+  'odile|La dame de la Compagnie, Mme Castagne, est descendue le rejoindre à minuit et demi. Elle lui a glissé une enveloppe. Il l\'a comptée sous la table, l\'imbécile, comme si on ne voyait rien.',
+  'odile|Il est parti vers une heure moins dix. Avec son dossier. Et il chantonnait.',
+  'instinct|Un dossier. Une enveloppe. Un homme qui chantonne avant de mourir. Note tout ça.',
+], fx: { i: ['rapport', 'enveloppe'], f: { soupcon_castagne: 1 }, xp: 10 }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_porte: { t: [
+  'odile|À une heure pile. Je tire le verrou et je monte la clef avec moi. Ça fait trente ans que c\'est comme ça, grève ou pas grève.',
+  'odile|Mme Castagne est montée juste avant. J\'ai entendu sa porte, et puis sa machine à écrire, jusqu\'à trois heures. Elle tape comme on cloue un cercueil.',
+  'deduction|Alors la dame de la Compagnie n\'est pas ressortie. À moins de passer par la fenêtre, en tailleur, d\'un deuxième étage.',
+], fx: { i: ['alibi_castagne'], xp: 10 }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_marthe: { t: [
+  'odile|Marthe… C\'est une brave femme. Son garçon, Loïc, est mort l\'an dernier dans cette fichue écluse. Une porte a cédé pendant qu\'il réparait la crapaudine. Il avait vingt-deux ans.',
+  'odile|La Compagnie a dit « accident, fatalité, bois de mauvaise qualité ». Elle a touché une pension de rien du tout. Depuis, elle tient l\'écluse toute seule et elle ne parle plus à personne.',
+  'compassion|La voix d\'Odile s\'est cassée sur « vingt-deux ans ». Tout le quartier porte ce garçon.',
+], fx: { i: ['loic'], xp: 10 }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+odile_cafe: { t: ['narr|Un café noir comme une nuit sans lune. Il te remet un peu de monde dans le crâne.', 'odile|Celui-là, c\'est la maison qui l\'offre. Pour le septième couplet.'], fx: { mo: 1 }, o: [{ t: 'Revenir.', go: 'odile_1' }] },
+orbe_chimie_bar: { t: ['chimie|Derrière le comptoir. La bouteille de cognac de Leduc, avec sa marque au crayon gras. Elle est à moitié pleine. Il n\'en aura plus besoin.', 'volonte|Il n\'en aura plus besoin, et toi non plus.'], o: [
+  { t: 'En voler une gorgée quand Odile a le dos tourné.', chk: { c: 'panache', d: 10, ok: 'orbe_chimie_bar_ok', ko: 'orbe_chimie_bar_ko' } },
+  { t: 'Laisser la bouteille du mort tranquille.', go: 'fin', fx: { xp: 5 } }] },
+orbe_chimie_bar_ok: { t: ['narr|Une gorgée, vive comme un pickpocket. Le cognac d\'un mort a un goût de noisette.'], fx: { mo: 2, pv: -1 }, o: [{ t: '…', go: 'fin' }] },
+orbe_chimie_bar_ko: { t: ['odile|Pas touche. C\'est la bouteille de Gaspard. Vous boirez à sa santé quand vous aurez trouvé qui l\'a mis dans l\'eau.'], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
+jukebox_1: { t: ['narr|Un seul disque : « Les marins de Port-Vérane », par Les Frères Ancelin. Il est rayé au milieu du refrain.', '?imagination:9|La rayure tombe toujours sur le même mot : « revenir ». Revenir, revenir, revenir.'], o: [
+  { t: 'Mettre une pièce (1 réal).', go: 'jukebox_joue', si: 'r>=1', une: 1 }, { t: 'Laisser.', go: 'fin' }] },
+jukebox_joue: { t: ['narr|La chanson remplit le bar. Odile s\'arrête d\'essuyer. Dans un coin, un vieux docker chante faux. Tu te sens, pendant trois minutes, chez toi.'], fx: { r: -1, mo: 2 }, o: [{ t: '…', go: 'fin' }] },
+sortie_sans_iris: { t: ['narr|Tu poses la main sur la porte. Au même moment, elle s\'ouvre de l\'autre côté.'], o: [{ t: '…', go: 'iris_rencontre' }] },
+
+// ================================================================ IRIS
+iris_rencontre: { t: [
+  'narr|Une femme d\'une trentaine d\'années, imperméable bleu marine, lunettes rondes, un carnet à la main. Elle te regarde comme on regarde une scène de crime : avec méthode.',
+  'iris|Lieutenant Iris Vannier, neuvième brigade. On m\'a dit que vous seriez « en état ». J\'ai dû mal entendre.',
+  'iris|Vous êtes l\'inspecteur Valette, de la Préfecture maritime. Lazare Valette. Arrivé lundi pour un dossier sur les fraudes de la Compagnie des Bassins. Et ce matin, vous avez un mort sur les bras.',
+  'memoire|Lazare Valette. Le nom tombe dans le vide de ta tête comme une pièce dans un puits. Pas de bruit au fond.',
+], fx: { f: { iris: 1, nom: 1, nom_victime: 1 }, xp: 10, tache: ['enquete', 'Enquêter sur la mort de Gaspard Leduc'] }, o: [
+  { t: '« Je ne me souviens de rien. Même pas de mon nom. »', go: 'iris_verite' },
+  { t: '« Évidemment. Je vous attendais. » (mentir)', chk: { c: 'comedie', d: 11, ok: 'iris_mensonge_ok', ko: 'iris_mensonge_ko' } },
+] },
+iris_verite: { t: [
+  'iris|… Ah.',
+  'narr|Elle écrit quelque chose dans son carnet. Longtemps.',
+  'iris|Bien. Alors on fait comme d\'habitude : on regarde, on écoute, on note. Vous n\'avez pas besoin de mémoire pour ça. Moi, j\'en ai pour deux.',
+  'compassion|Elle n\'a pas ri. Elle n\'a pas soupiré. Elle a juste tourné la page de son carnet. Cette femme est une bénédiction.',
+], fx: { f: { iris_sait: 1 }, mo: 1 }, o: [{ t: '« Allons voir le corps. »', go: 'iris_go' }] },
+iris_mensonge_ok: { t: ['iris|Bien sûr. Moi aussi, je vous attendais. Depuis huit heures.', 'iris|Allons voir le corps avant que la Compagnie ne décide que c\'est un accident.'], fx: { xp: 10 }, o: [{ t: 'La suivre.', go: 'iris_go' }] },
+iris_mensonge_ko: { t: ['iris|Vous avez boutonné votre veston de travers et vous ne savez pas qui je suis. Je le vois à vos yeux.', 'iris|Ce n\'est pas grave. On fera avec ce qui reste de vous.'], fx: { f: { iris_sait: 1 }, mo: -1 }, o: [{ t: '« Allons voir le corps. »', go: 'iris_go' }] },
+iris_go: { t: ['iris|Je serai avec vous jusqu\'à ce soir. À dix heures, je rentre dormir : un de nous deux doit avoir les idées claires demain.'], o: [{ t: 'Sortir sur le quai.', go: '@quai' }] },
+iris_conseil: { t: [
+  { si: '!i("noyade")', l: 'iris|Commençons par le corps. Un mort, ça ne ment pas, ça n\'a juste pas beaucoup de vocabulaire.' },
+  { si: 'i("noyade") && !i("chaine")', l: 'iris|Il est tombé de quelque part. Regardez la passerelle et la chaîne de sécurité.' },
+  { si: 'i("chaine") && !i("sas_nuit")', l: 'iris|L\'écluse elle-même m\'intrigue. Est-ce qu\'elle a servi cette nuit ? Regardez le niveau de l\'eau, les murs du sas.' },
+  { si: 'i("sas_nuit") && !i("lumiere")', l: 'iris|Quelqu\'un a forcément vu quelque chose. Ce gamin, là, qui vend des journaux, il traîne partout.' },
+  { si: 'i("lumiere") && !i("gants_gras") && !i("rapport_brule")', l: 'iris|Il faudrait entrer chez l\'éclusière. Avec son accord, de préférence. De préférence.' },
+  { si: 'i("lumiere") && (i("gants_gras")||i("rapport_brule"))', l: 'iris|Je crois que vous savez. Moi aussi. Quand vous serez prêt, faites-moi votre rapport.' },
+  'iris|Et payez votre chambre. Je ne veux pas avoir à vous chercher sur la péniche.',
+], o: [
+  { t: '« Faisons le point. » (accuser quelqu\'un)', go: 'accusation_1', si: 'i("noyade") && (i("chaine")||i("sas_nuit"))' },
+  { t: '« Que pensez-vous de la grève ? »', go: 'iris_greve', une: 1 },
+  { t: '« Qu\'est-ce que vous savez de moi ? »', go: 'iris_moi', une: 1 },
+  { t: 'Merci, lieutenant.', go: 'fin' }] },
+iris_greve: { t: [
+  'iris|Je pense que les dockers ont de bonnes raisons et de mauvaises méthodes, et que la Compagnie a de mauvaises raisons et d\'excellents avocats.',
+  'iris|Je pense aussi que ça ne nous regarde pas. Nous, on cherche qui a tué un homme. Le reste, c\'est la politique.',
+  'pave|Tout regarde la politique, ici. Même l\'eau du sas a un avis.',
+], o: [
+  { t: '« Les dockers ont raison, point. »', go: 'iris_1', fx: { cv: 'poing' } },
+  { t: '« Une grève, c\'est un désordre. Il faut y mettre fin. »', go: 'iris_1', fx: { cv: 'poigne' } },
+  { t: '« La Compagnie fait vivre le port. Il faut la laisser travailler. »', go: 'iris_1', fx: { cv: 'marche' } },
+  { t: '« Vous avez raison. Il faut garder la mesure. »', go: 'iris_1', fx: { cv: 'mesure' } }] },
+iris_1: { t: ['iris|Hm.', 'narr|Elle note. Tu ne sauras jamais quoi.'], o: [{ t: 'Revenir.', go: 'iris_conseil' }] },
+iris_moi: { t: [
+  'iris|Votre dossier tient en une page. Vingt-six ans de service. Deux citations pour bravoure. Une suspension pour « comportement ». Divorcé. Une adresse à Port-Vérane-Haut que personne n\'a jamais vue habitée.',
+  'iris|Et une note du préfet : « Excellent enquêteur quand il est sobre. » C\'est souligné deux fois.',
+  'volonte|Deux fois. Tu sens le trait de crayon sur ta peau.',
+], fx: { mo: -1, xp: 5 }, o: [{ t: 'Revenir.', go: 'iris_conseil' }] },
+
+// ================================================================ CASTAGNE
+castagne_1: { t: [
+  { si: '!f.castagne_vue', l: 'narr|Une femme en tailleur gris, cheveux blonds tirés, une tasse de thé qu\'elle ne boit pas. Devant elle, un journal plié au carré et un stylo-plume.' },
+  { si: '!f.castagne_vue', l: 'castagne|Hélène Castagne, Compagnie des Bassins, service du contentieux. Vous devez être l\'inspecteur dont toute la pension parle. Asseyez-vous, si vous tenez assis.' },
+  { si: 'f.castagne_vue', l: 'castagne|Inspecteur. Encore une question, je suppose.' },
+], fx: { f: { castagne_vue: 1 } }, o: [
+  { t: '« Que fait le contentieux de la Compagnie dans une pension de dockers ? »', go: 'castagne_pourquoi', une: 1 },
+  { t: '« Parlez-moi de Gaspard Leduc. »', go: 'castagne_leduc', une: 1, si: 'f.nom_victime' },
+  { t: '« Vous lui avez donné une enveloppe hier soir. »', go: 'castagne_enveloppe', si: 'i("enveloppe")', une: 1 },
+  { t: '« Où étiez-vous cette nuit à deux heures ? »', go: 'castagne_alibi', si: 'i("montre")||i("sas_nuit")', une: 1 },
+  { t: '« Il avait un dossier sur les portes de l\'écluse. »', go: 'castagne_rapport', si: 'i("rapport_brule")||i("calepin")', une: 1 },
+  { t: '« La Compagnie a raison de tenir bon face aux grévistes. »', go: 'castagne_flatter', une: 1 },
+  { t: 'Prendre congé.', go: 'fin' }] },
+castagne_pourquoi: { t: [
+  'castagne|La grève coûte quarante mille réals par jour à la Compagnie. Je compte. Je négocie. Je fais en sorte que les choses rentrent dans l\'ordre.',
+  'castagne|Et maintenant, je m\'assure qu\'un malheureux accident ne devienne pas un prétexte à désordre.',
+  '?comedie:12|« Malheureux accident » : elle a préparé l\'expression. Elle l\'a peut-être tapée à la machine.',
+], o: [{ t: 'Revenir.', go: 'castagne_1' }] },
+castagne_leduc: { t: [
+  'castagne|Un employé fidèle. Vingt ans de maison. Il buvait, comme tous ici. Il a dû glisser de la passerelle en rentrant chez lui. Les dockers ont décroché la chaîne pour nous narguer, ce n\'est pas la première fois.',
+  'castagne|La Compagnie prendra en charge les obsèques. Nous sommes une famille.',
+  'imagination|Une famille où l\'on se fait repêcher dans un sas à l\'aube. Charmante.',
+], fx: { f: { sait_morel: 1 } }, o: [{ t: 'Revenir.', go: 'castagne_1' }] },
+castagne_enveloppe: { t: [
+  'castagne|…',
+  'narr|Elle repose sa tasse. Très doucement.',
+  'castagne|Une prime. Leduc avait rendu des services pendant la grève. Des listes. Qui vient au piquet, qui n\'y vient pas. La Compagnie récompense la loyauté.',
+  'deduction|Un mouchard. Leduc vendait les noms des grévistes. Voilà de quoi donner à Morel et à ses hommes une très bonne raison de le haïr.',
+], fx: { f: { leduc_mouchard: 1, sait_morel: 1 }, xp: 10 }, o: [
+  { t: '« Une prime. Bien sûr. » (la menacer)', chk: { c: 'autorite', d: 13, ok: 'castagne_menace_ok', ko: 'castagne_menace_ko', mod: [['i("calepin")', 2, 'Le calepin de Leduc']] } },
+  { t: 'Revenir.', go: 'castagne_1' }] },
+castagne_menace_ok: { t: ['castagne|… D\'accord. Ce n\'était pas seulement pour les listes. Gaspard disait avoir « des papiers anciens » qui pouvaient gêner la Compagnie. Je l\'ai payé pour qu\'il me les remette. Il devait me les apporter ce matin. Il ne l\'a jamais fait.', 'castagne|Je n\'ai rien à voir avec sa mort. J\'avais besoin de lui vivant, inspecteur. Vivant et cupide.'], fx: { f: { castagne_papiers: 1 }, xp: 15 }, o: [{ t: 'Revenir.', go: 'castagne_1' }] },
+castagne_menace_ko: { t: ['castagne|Inspecteur Valette. J\'ai déjeuné avec votre préfet le mois dernier. Voulez-vous vraiment continuer sur ce ton ?', 'frisson|Le sol se dérobe un peu. Cette femme a des amis plus grands que toi.'], fx: { mo: -1 }, o: [{ t: 'Revenir.', go: 'castagne_1' }] },
+castagne_alibi: { t: ['castagne|Dans ma chambre. Je tapais mon rapport quotidien au siège. Demandez à votre logeuse : elle ferme tout à une heure comme une geôlière.'], fx: { f: { soupcon_castagne: 1 } }, o: [{ t: 'Revenir.', go: 'castagne_1' }] },
+castagne_rapport: { t: [
+  'castagne|Je ne vois pas de quoi vous parlez.',
+  '?sangfroid:10|Son pouce s\'est crispé sur le stylo-plume. Une goutte d\'encre est tombée sur le journal. Elle sait exactement de quoi tu parles.',
+  'castagne|Et même si un tel document existait, ce serait un document interne, appartenant à la Compagnie. Toute diffusion serait un vol.',
+], fx: { f: { castagne_sait_rapport: 1 } }, o: [{ t: 'Revenir.', go: 'castagne_1' }] },
+castagne_flatter: { t: ['castagne|Enfin un homme raisonnable dans ce quartier. Si un jour la police ne vous suffit plus, la Compagnie paie bien ceux qui comprennent.', 'narr|Elle fait glisser deux billets sous la soucoupe. Cinq réals.'], fx: { cv: 'marche' }, o: [
+  { t: 'Prendre les billets.', go: 'castagne_1', fx: { r: 5, cv: 'marche' } }, { t: 'Les laisser.', go: 'castagne_1', fx: { xp: 5 } }] },
+
+// ================================================================ QUAI — CORPS
+corps_1: { t: [
+  'narr|La bâche verte. Deux agents en pèlerine montent la garde, l\'air de s\'ennuyer à mourir. En dessous, la forme d\'un homme. Une chaussure dépasse.',
+  { si: 'f.iris', l: 'iris|Le légiste passe à six heures. D\'ici là, il est à nous.' },
+], o: [
+  { t: 'Soulever la bâche.', chk: { c: 'cuir', d: 8, ok: 'corps_regarde', ko: 'corps_nausee' }, si: '!f.corps_vu' },
+  { t: 'Regarder le corps.', go: 'corps_regarde', si: 'f.corps_vu' },
+  { t: 'Laisser le mort tranquille.', go: 'fin' }] },
+corps_nausee: { t: ['narr|L\'odeur — l\'eau croupie, le gasoil, la mort — te monte au visage. Tu te retournes juste à temps pour vomir dans le sas.', 'iris|Prenez votre temps.'], fx: { pv: -1, f: { corps_vu: 1 } }, o: [{ t: 'Recommencer.', go: 'corps_regarde' }] },
+corps_regarde: { t: [
+  'narr|Gaspard Leduc. Cinquante-cinq ans, gros, chauve, le visage bleu et gonflé. Un costume du dimanche trempé, une seule chaussure. Ses doigts sont crispés.',
+  'corps|…',
+  '?perception:10|Une écume blanchâtre au coin des lèvres. De la vase sous les ongles.',
+  '?geometrie:11|Les doigts écorchés. Il s\'est accroché à quelque chose de rugueux en tombant — de la pierre, le bord du bajoyer.',
+  '?brume:12|Il a eu le temps d\'avoir peur. Beaucoup de temps. L\'eau tournait.',
+], fx: { f: { corps_vu: 1 } }, o: [
+  { t: 'Examiner la bouche et les poumons.', chk: { c: 'memoire', d: 10, ok: 'corps_noyade', ko: 'corps_noyade_ko' }, une: 1 },
+  { t: 'Examiner le visage et le torse.', go: 'corps_coups', une: 1 },
+  { t: 'Fouiller les poches.', go: 'corps_poches', une: 1 },
+  { t: 'Regarder sa montre.', chk: { c: 'perception', d: 9, ok: 'corps_montre', ko: 'corps_montre_ko' }, une: 1 },
+  { t: 'Parler au mort.', go: 'corps_parler', si: 'c("brume")>=4', une: 1 },
+  { t: 'Rabattre la bâche.', go: 'fin' }] },
+corps_noyade: { t: [
+  'memoire|L\'écume, c\'est l\'air des poumons mêlé à l\'eau. On ne la trouve que chez les gens qui respiraient encore sous l\'eau. Tu as lu ça quelque part, dans une autre vie.',
+  'deduction|Il était vivant quand il est tombé. Ce n\'est pas un corps jeté à l\'eau : c\'est un homme qui s\'est noyé.',
+], fx: { i: ['noyade'], xp: 15, th: 'noye' }, o: [{ t: 'Continuer l\'examen.', go: 'corps_regarde' }] },
+corps_noyade_ko: { t: ['memoire|De l\'écume. C\'est… un signe de quelque chose. De quoi ? La page est blanche.', 'iris|Écume aux lèvres : noyade, il respirait en tombant. Je l\'ai lu dans le manuel, moi aussi.'], fx: { i: ['noyade'] }, o: [{ t: 'Continuer l\'examen.', go: 'corps_regarde' }] },
+corps_coups: { t: [
+  'narr|Tu ouvres la chemise. Des ecchymoses jaunes et violettes sur les côtes, une autre à la mâchoire.',
+  '?geometrie:9|Des coups de poing, donnés de face, par quelqu\'un de droitier et de lourd. Les bleus ont eu le temps de virer : plusieurs heures avant la mort.',
+  'instinct|Une correction. Pas un meurtre. Ceux qui tuent n\'ont pas besoin de cogner autant.',
+], fx: { i: ['ecchymoses'], f: { sait_morel: 1 }, xp: 10 }, o: [{ t: 'Continuer l\'examen.', go: 'corps_regarde' }] },
+corps_poches: { t: [
+  'narr|Un mouchoir. Un paquet de tabac détrempé. Une clef plate. Pas de portefeuille, pas de papiers — mais dans la poche intérieure, un petit calepin noir gonflé d\'eau.',
+  '?perception:11|Les pages sont collées, mais lisibles en partie : des dates, des sommes. « H.C. — 200 ». « H.C. — 200 ». Tous les mois depuis un an. Une page arrachée.',
+  'deduction|H.C. Hélène Castagne ? On lui versait de l\'argent tous les mois. Pour quoi ?',
+], fx: { obj: 'calepin', i: ['calepin'], f: { soupcon_castagne: 1 }, xp: 15 }, o: [{ t: 'Continuer l\'examen.', go: 'corps_regarde' }] },
+corps_montre: { t: ['narr|Une montre de gousset en laiton. Le verre est embué de l\'intérieur. Les aiguilles sont arrêtées : une heure quarante-sept.', 'deduction|L\'eau est entrée dans le boîtier quand il est tombé. Une heure quarante-sept. Voilà ton heure.'], fx: { i: ['montre'], xp: 10 }, o: [{ t: 'Continuer l\'examen.', go: 'corps_regarde' }] },
+corps_montre_ko: { t: ['narr|Une montre de gousset, embuée. Tu ne distingues pas les aiguilles.', 'iris|Une heure quarante-sept, je crois. Elle s\'est arrêtée dans l\'eau.'], fx: { i: ['montre'] }, o: [{ t: 'Continuer l\'examen.', go: 'corps_regarde' }] },
+corps_parler: { t: [
+  'toi|Gaspard. Qu\'est-ce qui s\'est passé ?',
+  'corps|L\'eau baissait. Je marchais sur la passerelle, avec mon argent, avec mes papiers. La chaîne n\'était pas là. Et l\'eau baissait, baissait, et elle m\'a tiré.',
+  'corps|Quelqu\'un tournait la manivelle. Je l\'entendais. Clic. Clic. Clic. Comme une horloge.',
+  'sangfroid|Tu parles à un mort. Iris te regarde. Reprends-toi.',
+], fx: { xp: 10, mo: -1, f: { voix_mort: 1 } }, o: [{ t: '…', go: 'corps_regarde' }] },
+corps_parti: { t: ['narr|Le légiste a emporté Leduc. Il ne reste qu\'une flaque plus sombre que les autres et une chaussure que personne n\'a voulu ramasser.'], o: [{ t: '…', go: 'fin' }] },
+
+// ================================================================ QUAI — PASSERELLE, CABESTAN, SAS
+passerelle_1: { t: [
+  'narr|Une passerelle de planches posée sur la porte aval de l\'écluse. Un garde-corps d\'un seul côté. De l\'autre, une chaîne de sécurité devrait barrer le vide. Elle pend, inerte, accrochée au poteau par un seul bout.',
+  '?frisson:9|En dessous, quatre mètres de vide jusqu\'à l\'eau du sas. Si l\'écluse est vide, c\'est huit.',
+], o: [
+  { t: 'Examiner la chaîne.', chk: { c: 'mecanique', d: 10, ok: 'chaine_ok', ko: 'chaine_ko', mod: [['o("gants")&&f.gants_portes', 1, 'Gants de docker']] }, une: 1 },
+  { t: 'Marcher sur la passerelle comme Leduc.', chk: { c: 'panache', d: 9, ok: 'passerelle_marche', ko: 'passerelle_glisse' }, une: 1 },
+  { t: 'Reconstituer la chute.', chk: { c: 'geometrie', d: 12, ok: 'passerelle_chute', ko: 'passerelle_chute_ko', mod: [['i("noyade")', 1, 'Il s\'est noyé'], ['i("chaine")', 1, 'La chaîne décrochée']] }, une: 1 },
+  { t: 'Revenir.', go: 'fin' }] },
+chaine_ok: { t: [
+  'narr|Les maillons sont intacts. Le crochet aussi. Rien n\'a cédé : la chaîne a été décrochée — on a soulevé le linguet, de la main, de l\'intérieur du crochet.',
+  'mecanique|Il faut savoir comment ça marche. Le linguet est dur, rouillé, il faut le pousser vers le haut d\'un coup sec. Quelqu\'un de l\'écluse. Quelqu\'un d\'habitué.',
+], fx: { i: ['chaine'], xp: 15 }, o: [{ t: 'Revenir.', go: 'passerelle_1' }] },
+chaine_ko: { t: ['narr|Une chaîne. Un crochet. De la rouille. Cassée ? Décrochée ? Tu tires dessus, elle te reste dans la main.', 'iris|Le crochet est intact. On l\'a ouverte, elle ne s\'est pas cassée.'], fx: { i: ['chaine'] }, o: [{ t: 'Revenir.', go: 'passerelle_1' }] },
+passerelle_marche: { t: ['narr|Tu marches sur les planches mouillées, les bras un peu écartés. Au milieu, la passerelle vibre : la porte d\'écluse en dessous gémit sous la pression de l\'eau.', 'panache|De nuit, ivre, avec un dossier sous le bras ? On peut traverser. Si personne ne touche à rien.'], fx: { xp: 5 }, o: [{ t: 'Revenir.', go: 'passerelle_1' }] },
+passerelle_glisse: { t: ['narr|Ton pied part sur une planche moussue. Tu te rattrapes au garde-corps, le cœur au bord des lèvres. En dessous, l\'eau noire attend.', 'frisson|Voilà. Voilà ce qu\'il a vu. Mais lui n\'avait pas de garde-corps du bon côté.'], fx: { pv: -1, mo: -1 }, o: [{ t: 'Revenir.', go: 'passerelle_1' }] },
+passerelle_chute: { t: [
+  'geometrie|Il marchait vers la rive nord. Il est tombé côté sas, du côté sans chaîne, et il s\'est écorché les doigts sur le bajoyer : il était encore conscient, il a essayé de se retenir.',
+  'geometrie|Mais un homme qui tombe dans un sas plein en ressort à la nage. Il y a des échelles tous les dix mètres. Alors le sas n\'était pas plein. Il se vidait — et l\'eau qui se vide fait un tourbillon contre les vannes.',
+  'deduction|Quelqu\'un a vidé l\'écluse pendant qu\'il était dans l\'eau. Ou juste avant qu\'il traverse.',
+], fx: { f: { theorie_vidange: 1 }, xp: 20 }, o: [{ t: 'Revenir.', go: 'passerelle_1' }] },
+passerelle_chute_ko: { t: ['geometrie|Il est tombé. Vers le bas. C\'est à peu près tout ce que tu peux affirmer pour le moment.'], fx: { mo: -1 }, o: [{ t: 'Revenir.', go: 'passerelle_1' }] },
+
+cabestan_1: { t: [
+  'narr|Le cabestan aval : un tambour de fonte, une roue, une grande manivelle. C\'est lui qui ouvre les vannes de la porte aval et vide le sas vers le bassin.',
+  '?mecanique:9|Il faut une bonne minute de manivelle pour vider le sas. Et ça claque à chaque tour : un cliquet, comme une horloge.',
+], o: [
+  { t: 'Examiner la manivelle.', chk: { c: 'perception', d: 11, ok: 'cabestan_graisse', ko: 'cabestan_rien', mod: [['f.orbe_pc', 3, 'Perception a remarqué un reflet']] }, une: 1 },
+  { t: 'Essayer de la tourner.', chk: { c: 'carrure', d: 10, ok: 'cabestan_tourne', ko: 'cabestan_dur' }, une: 1 },
+  { t: 'Revenir.', go: 'fin' }] },
+cabestan_graisse: { t: ['narr|La poignée de la manivelle brille. Une graisse noire, épaisse, toute fraîche — elle colle encore aux doigts. Le reste du mécanisme est couvert d\'une rouille sèche de plusieurs semaines.', 'mecanique|On a graissé la poignée et l\'axe, et seulement eux. Pour que ça tourne vite. Et sans bruit.'], fx: { i: ['graisse'], xp: 15 }, o: [{ t: 'Revenir.', go: 'cabestan_1' }] },
+cabestan_rien: { t: ['narr|De la rouille, de la fonte, des fientes de mouette. Rien qui te parle.'], o: [{ t: 'Revenir.', go: 'cabestan_1' }] },
+cabestan_tourne: { t: ['narr|La manivelle tourne, étonnamment souple. Clic. Clic. Clic. Quelque part sous tes pieds, une vanne gronde et l\'eau du sas commence à tourner.', 'frisson|Clic. Clic. Clic. Comme une horloge. Arrête. Arrête tout de suite.'], fx: { xp: 5, f: { clic_entendu: 1 } }, o: [{ t: 'Revenir.', go: 'cabestan_1' }] },
+cabestan_dur: { t: ['narr|Tu forces. Tes reins protestent. La manivelle tourne d\'un quart de tour et te revient dans le ventre.'], fx: { pv: -1 }, o: [{ t: 'Revenir.', go: 'cabestan_1' }] },
+orbe_perception_cabestan: { t: ['perception|Là-bas. Le cabestan. Quelque chose brille sur la manivelle, comme de l\'huile au soleil. Le reste de la machine est terne.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
+
+sas_1: { t: [
+  'narr|Le sas de l\'écluse : un long bassin de pierre entre deux portes de bois. La péniche « Constance » y dort, amarrée, en attendant que la grève finisse. L\'eau est verte et calme.',
+], o: [
+  { t: 'Regarder les murs du sas.', chk: { c: 'geometrie', d: 10, ok: 'sas_ligne', ko: 'sas_rien', mod: [['f.theorie_vidange', 2, 'Ta théorie de la vidange']] }, une: 1 },
+  { t: 'Regarder l\'eau.', go: 'sas_eau', une: 1 },
+  { t: 'Revenir.', go: 'fin' }] },
+sas_ligne: { t: [
+  'narr|Sur les bajoyers de pierre, au-dessus du niveau actuel, une ligne sombre et humide. Plus haut encore, la vieille ligne de mousse sèche, celle du niveau normal.',
+  'geometrie|L\'écluse a été remplie puis vidée cette nuit. La pierre n\'a pas eu le temps de sécher. Or aucun bateau ne passe : la grève a tout arrêté depuis dix jours.',
+  'deduction|Qui fait un éclusage en pleine nuit, sans bateau ? Celui qui tient les clefs de l\'écluse.',
+], fx: { i: ['sas_nuit'], xp: 15, f: { soupcon_marthe: 1 } }, o: [{ t: 'Revenir.', go: 'sas_1' }] },
+sas_rien: { t: ['narr|De la pierre. De la mousse. Des algues. Un sas.'], o: [{ t: 'Revenir.', go: 'sas_1' }] },
+sas_eau: { t: ['narr|Dans l\'eau verte flottent un mégot, une plume de goéland et un bout de papier gris détrempé, coincé contre la coque de la péniche.', '?perception:10|Le papier porte un tampon : « Compagnie des Bassins — Service technique ». Le reste a fondu.'], fx: { f: { papier_eau: 1 } }, o: [{ t: 'Revenir.', go: 'sas_1' }] },
+orbe_brume_ecluse: { t: [
+  'ecluse|Tu m\'écoutes, toi. Les autres ne m\'écoutent jamais.',
+  'ecluse|J\'ai les portes pourries, inspecteur. Le bois boit l\'eau depuis vingt ans. L\'an dernier, j\'ai lâché un garçon. Il réparait ma crapaudine. Je ne voulais pas.',
+  'ecluse|Cette nuit, quelqu\'un m\'a fait respirer. Remplir, vider. Au milieu de la nuit. Une main que je connais bien.',
+  'brume|C\'est une écluse. Les écluses ne parlent pas. Mais tu as entendu ce que tu as entendu.',
+], fx: { xp: 10, f: { soupcon_marthe: 1 } }, o: [{ t: '…', go: 'fin' }] },
+orbe_pave_quai: { t: ['pave|La ville retient son souffle. Les dockers attendent que quelqu\'un paie pour Leduc — pas pour qu\'on venge le mouchard, mais pour qu\'on ne leur colle pas le mort sur le dos.', 'pave|Si tu accuses le syndicat, le quartier brûle. Si tu accuses la Compagnie, c\'est toi qui brûles.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
+peniche_1: { t: ['narr|La « Constance », péniche de charbon, coque noire, rouf blanc écaillé. Une lampe brûle dans le rouf : le marinier y vit avec un chat et une radio.', '?pave:10|Le marinier ne parlera pas aux flics. Mais il a dû entendre l\'eau bouger, cette nuit : sa coque a dû descendre de deux mètres.'], o: [
+  { t: 'Frapper au rouf.', chk: { c: 'persuasion', d: 11, ok: 'peniche_ok', ko: 'peniche_ko' }, une: 1 }, { t: 'Revenir.', go: 'fin' }] },
+peniche_ok: { t: ['narr|Un vieux marinier en tricot entrouvre la porte. Le chat passe entre ses jambes.', 'narr|« Cette nuit ? Je dormais. Et puis le bateau s\'est mis à descendre, d\'un coup, et les amarres ont grincé comme des violons. J\'ai regardé l\'heure : deux heures moins le quart. J\'ai cru à une crue à l\'envers. »', 'narr|« Je suis pas sorti. On sort pas, la nuit, quand l\'écluse bouge toute seule. »'], fx: { i: ['sas_nuit'], xp: 15 }, o: [{ t: 'Le remercier.', go: 'fin' }] },
+peniche_ko: { t: ['narr|« Police ? J\'ai rien vu, j\'ai rien entendu, j\'ai un chat. Bonne journée. »', 'narr|La porte claque.'], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
+
+// ================================================================ LULU
+lulu_1: { t: [
+  { si: '!f.lulu_vu', l: 'narr|Un gamin de quinze ans, casquette trop grande, écharpe rouge, une pile de « Gazette du Port » sous le bras. Il te regarde de bas en haut, puis de haut en bas, et ricane.' },
+  { si: '!f.lulu_vu', l: 'lulu|Hé, c\'est le flic qui chante ! « La fille de Brest, oh la fille de Brest »… T\'as une sale tête, chef. Tu veux le journal ? Y a ta photo nulle part dedans.' },
+  { si: 'f.lulu_vu', l: 'lulu|Re-chef. La Gazette, c\'est toujours un demi-réal.' },
+], fx: { f: { lulu_vu: 1 } }, o: [
+  { t: 'Acheter un journal (1 réal).', go: 'lulu_journal', si: 'r>=1', une: 1 },
+  { t: '« Tu étais où cette nuit ? »', go: 'lulu_nuit', une: 1 },
+  { t: '« Tu as vu Leduc, hier soir ? »', go: 'lulu_leduc', une: 1, si: 'f.nom_victime' },
+  { t: '« Qui tient l\'écluse ? »', go: 'lulu_ecluse', une: 1 },
+  { t: '« Dis-moi ce que tu as vu à deux heures. » (insister)', chk: { c: 'autorite', d: 11, ok: 'lulu_vu_ok', ko: 'lulu_vu_ko', mod: [['f.journal_achete', 2, 'Tu lui as acheté un journal']] }, si: 'f.lulu_nuit_ment && !i("lumiere")', une: 1 },
+  { t: '« Je ne vais pas te faire d\'ennuis. Raconte. » (doucement)', chk: { c: 'compassion', d: 10, ok: 'lulu_vu_ok', ko: 'lulu_vu_ko2', mod: [['f.journal_achete', 2, 'Tu lui as acheté un journal'], ['i("loic")', 1, 'Tu sais pour Loïc']] }, si: 'f.lulu_nuit_ment && !i("lumiere")', une: 1 },
+  { t: 'Le laisser vendre ses journaux.', go: 'fin' }] },
+lulu_journal: { t: ['lulu|Merci, chef ! T\'es moins radin que t\'en as l\'air.', 'narr|À la une : « GRÈVE : LA COMPAGNIE NE CÉDERA PAS ». En page 3 : « Un contremaître retrouvé noyé à l\'écluse 3. La thèse de l\'accident privilégiée. »', 'pave|« Privilégiée » par qui ? Le journal appartient à un cousin du directeur de la Compagnie. Tout le monde le sait.'], fx: { r: -1, f: { journal_achete: 1 } }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
+lulu_nuit: { t: ['lulu|Au lit, chef. Comme un enfant sage. J\'ai rien vu, j\'ai dormi comme une souche.', '?comedie:9|Il ment. Il ment mal, en plus : il a regardé la maison de l\'éclusière en disant « rien ».'], fx: { f: { lulu_nuit_ment: 1 } }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
+lulu_leduc: { t: ['lulu|Le gros Gaspard ? Il sortait du Phare vers une heure, avec un dossier gris et l\'air content. Il m\'a même donné une pièce, ce radin. Première fois en quinze ans.', 'lulu|Plus tôt, vers onze heures, Fanch et Tonio, les gars de Morel, l\'ont coincé derrière l\'entrepôt. Ils l\'ont secoué un peu. Il l\'avait mérité, ce mouchard.'], fx: { i: ['rapport', 'passage_tabac'], f: { sait_morel: 1 }, xp: 10 }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
+lulu_ecluse: { t: ['lulu|La vieille Marthe. Elle habite la maison au bord, là. Elle fait tout toute seule depuis que Loïc est mort. Loïc, c\'était… il m\'apprenait à pêcher.', 'compassion|Sa voix a changé. Il a remonté son écharpe sur son menton.'], fx: { f: { marthe_vue: 1 }, xp: 5 }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
+lulu_vu_ok: { t: [
+  'lulu|…',
+  'lulu|Bon. Je dormais pas. Je regardais les bateaux depuis le toit de l\'entrepôt, je fais ça quand j\'arrive pas à dormir.',
+  'lulu|Vers deux heures, y avait de la lumière chez Marthe. Et quelqu\'un au cabestan, là-bas. Avec un châle. Ça tournait la manivelle. Clic, clic, clic, on entendait d\'en haut.',
+  'lulu|Je dirai rien à personne d\'autre. Marthe, c\'est la mère de Loïc. Tu comprends, chef ?',
+], fx: { i: ['lumiere'], xp: 20 }, o: [{ t: '« Je comprends. »', go: 'lulu_1' }] },
+lulu_vu_ko: { t: ['lulu|T\'es pas mon père. T\'es même pas un vrai flic, t\'as dormi sur le comptoir. Salut !', 'narr|Il file entre les caisses avec ses journaux.'], fx: { mo: -1, f: { lulu_fache: 1 } }, o: [{ t: '…', go: 'fin' }] },
+lulu_vu_ko2: { t: ['lulu|Rien du tout, je te dis. Lâche-moi, chef.', 'compassion|Il a peur. Pas de toi : pour quelqu\'un.'], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
+
+// ================================================================ MARTHE
+cabane_porte: { t: [
+  { si: 'j==2 && h>=840 && h<960', l: 'narr|La porte est fermée à clef. Un mot punaisé : « Au marché. Retour 4 h. M.K. »' },
+  { si: '!(j==2 && h>=840 && h<960)', l: 'narr|Une petite maison de brique peinte, un toit de tôle, une fenêtre éclairée même en plein jour. Une odeur de soupe et de charbon.' },
+], o: [
+  { t: 'Frapper.', go: 'marthe_1', si: '!(j==2 && h>=840 && h<960)' },
+  { t: 'Crocheter la serrure pendant son absence.', chk: { c: 'mecanique', d: 12, rouge: 1, ok: 'cabane_entre', ko: 'cabane_entre_ko' }, si: 'j==2 && h>=840 && h<960 && !f.cabane_fouillee' },
+  { t: 'Revenir.', go: 'fin' }] },
+cabane_entre: { t: ['narr|La serrure cède avec un soupir. Tu entres.', { si: 'f.iris', l: 'iris|Je n\'ai rien vu. Je regarde les mouettes. Faites vite.' }], fx: { f: { cabane_fouillee: 1 } }, o: [{ t: 'Fouiller.', go: 'cabane_fouille' }] },
+cabane_entre_ko: { t: ['narr|Le crochet casse dans la serrure. Un voisin crie depuis la péniche. Tu t\'éloignes en sifflotant, mal.', { si: 'f.iris', l: 'iris|Vous auriez pu demander, vous savez. Aux gens, on peut demander.' }], fx: { mo: -1, f: { cabane_ratee: 1 } }, o: [{ t: '…', go: 'fin' }] },
+cabane_fouille: { t: [
+  'narr|Une pièce unique. Un lit, une table, un poêle. Au mur, la photo d\'un jeune homme qui rit, en ciré, sur cette même écluse. « Loïc, 1975 ».',
+  'narr|Près du poêle, une paire de gants de laine noircis, raides comme du carton.',
+  'narr|Dans le poêle, des cendres. Et des pages qui n\'ont pas fini de brûler.',
+], fx: { i: ['loic'] }, o: [
+  { t: 'Examiner les gants.', go: 'cabane_gants', une: 1 },
+  { t: 'Sortir les pages du poêle.', chk: { c: 'reflexes', d: 9, ok: 'cabane_pages', ko: 'cabane_pages_ko' }, une: 1 },
+  { t: 'Partir avant son retour.', go: 'fin' }] },
+cabane_gants: { t: ['narr|De la graisse noire, épaisse. La même que sur la manivelle du cabestan.'], fx: { i: ['gants_gras'], xp: 15 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },
+cabane_pages: { t: ['narr|Tu te brûles les doigts mais tu sauves trois feuillets roussis. Papier à en-tête de la Compagnie des Bassins, service technique.', 'narr|« Inspection de l\'écluse n°3. Portes amont et aval : bois pourri à cœur, crapaudines fendues. Risque de rupture. Remplacement urgent. — G. Leduc, contremaître. 14 mars 1976. »', 'narr|En travers, à l\'encre rouge : « Classer. Pas de budget. H.C. »', 'deduction|Mars 1976. Loïc est mort en 1977, écrasé par une porte qui a cédé. La Compagnie savait. Leduc savait. Et il a vendu son silence pendant un an.'], fx: { i: ['rapport_brule'], xp: 25 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },
+cabane_pages_ko: { t: ['narr|Tu tends la main, une bûche s\'effondre, les pages partent en flammes devant toi. Il te reste un coin de papier : « …Leduc, contremaî… ».'], fx: { pv: -1, mo: -1 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },
+
+marthe_1: { t: [
+  { si: '!f.marthe_parle', l: 'narr|Une femme maigre, la soixantaine, un foulard bleu sur les cheveux gris, un châle de laine. Ses mains sont noires jusqu\'aux poignets.' },
+  { si: '!f.marthe_parle', l: 'marthe|Police. Je me disais bien. Entrez pas, j\'ai pas fait le ménage. Demandez ce que vous voulez, d\'ici.' },
+  { si: 'f.marthe_parle', l: 'marthe|Encore vous.' },
+], fx: { f: { marthe_parle: 1, marthe_vue: 1 } }, o: [
+  { t: '« Vous avez vu quelque chose cette nuit ? »', go: 'marthe_nuit', une: 1 },
+  { t: '« Parlez-moi de l\'écluse. »', go: 'marthe_ecluse', une: 1 },
+  { t: '« Vos mains sont noires. »', go: 'marthe_mains', une: 1, si: 'i("graisse")' },
+  { t: '« Je suis désolé pour votre fils. »', go: 'marthe_loic', si: 'i("loic")', une: 1 },
+  { t: '« L\'écluse a été vidée cette nuit. Vous seule avez les clefs. »', go: 'marthe_sas', si: 'i("sas_nuit")', une: 1 },
+  { t: '« Je peux entrer ? »', chk: { c: 'persuasion', d: 13, ok: 'marthe_entrer', ko: 'marthe_entrer_ko', mod: [['i("loic")', 2, 'Tu sais pour Loïc'], ['f.poing_dit', 1, 'Tu as pris le parti des dockers']] }, si: '!f.cabane_fouillee', une: 1 },
+  { t: 'Prendre congé.', go: 'fin' }] },
+marthe_nuit: { t: ['marthe|J\'ai dormi. À mon âge, quand on dort, on dort.', '?comedie:10|Trop vite. La phrase était prête, comme celle de Castagne. Tout le monde a préparé ses phrases, dans ce quartier.', '?compassion:9|Elle n\'a pas dormi. Ça se voit aux yeux, aux mains. Elle n\'a peut-être pas dormi depuis un an.'], o: [{ t: 'Revenir.', go: 'marthe_1' }] },
+marthe_ecluse: { t: ['marthe|C\'est la plus vieille du port. Mon père l\'a tenue, mon mari l\'a tenue, mon fils devait la tenir. Elle est fatiguée. Le bois est fatigué. La Compagnie dit que tout va bien.', 'marthe|Quand on remplit, ça prend quatre minutes. Quand on vide, une. Il faut graisser souvent, sinon ça grince à réveiller les morts.', 'mecanique|Elle parle de son écluse comme d\'une vieille vache. Elle la connaît dans le noir.'], fx: { th: 'geometre' }, o: [{ t: 'Revenir.', go: 'marthe_1' }] },
+marthe_mains: { t: ['marthe|C\'est la graisse. J\'ai graissé le cabestan ce matin. C\'est mon travail.', '?perception:11|Ce matin ? La graisse de ses mains a eu le temps de sécher et de craqueler dans les plis. Elle date d\'hier, d\'avant l\'aube.'], fx: { f: { marthe_ment_graisse: 1 } }, o: [{ t: 'Revenir.', go: 'marthe_1' }] },
+marthe_loic: { t: ['marthe|…', 'marthe|Il avait vingt-deux ans. Il voulait se marier en juin. La porte est tombée sur lui pendant qu\'il réparait le pivot, et la Compagnie a envoyé une couronne de fleurs et un chèque de quatre cents réals. Quatre cents.', 'marthe|Allez-vous-en, maintenant.'], fx: { i: ['loic'], mo: -1, xp: 10 }, o: [{ t: 'Partir.', go: 'fin' }] },
+marthe_sas: { t: ['marthe|Personne n\'a touché à mon écluse.', 'narr|Elle a dit ça en regardant le cabestan, pas toi.', 'frisson|Elle a peur. Ou alors, elle est fatiguée d\'avoir peur.'], o: [{ t: 'Revenir.', go: 'marthe_1' }] },
+marthe_entrer: { t: ['marthe|… Entrez. Essuyez vos pieds. Vous voulez de la soupe ? Personne ne mange ma soupe, depuis.', 'narr|Elle te sert une assiette. Tu la manges. Elle te regarde manger comme on regarde un fils.'], fx: { pv: 1, mo: 1, f: { cabane_fouillee: 1 } }, o: [{ t: 'Regarder la pièce pendant qu\'elle remue la soupe.', go: 'cabane_fouille' }] },
+marthe_entrer_ko: { t: ['marthe|Non.', 'narr|La porte se referme. Doucement. C\'est pire que si elle avait claqué.'], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
+
+// ================================================================ MOREL & SYNDICAT
+grevistes_1: { t: ['narr|Une vingtaine de dockers autour d\'un brasero, sous la banderole « LES QUAIS SONT À CEUX QUI LES PORTENT ». Ils se taisent quand tu approches.', 'grevistes|C\'est le flic qui chante. Va voir Morel, à la Bourse du travail, si t\'as des questions. Nous, on a rien à dire.'], fx: { f: { sait_morel: 1 } }, o: [
+  { t: '« Courage, camarades. »', go: 'grevistes_poing', une: 1 },
+  { t: '« Rentrez chez vous. Le travail reprendra. »', go: 'grevistes_poigne', une: 1 },
+  { t: 'Partir vers la Bourse du travail.', go: '@syndicat' }, { t: 'Revenir.', go: 'fin' }] },
+grevistes_poing: { t: ['grevistes|… Un flic qui dit « camarades ». On aura tout vu.', 'narr|Quelqu\'un te tend un quart de café brûlant.'], fx: { cv: 'poing', mo: 1, f: { poing_dit: 1 } }, o: [{ t: '…', go: 'fin' }] },
+grevistes_poigne: { t: ['narr|Un crachat atterrit à vingt centimètres de ta chaussure. Il n\'était pas là par hasard.'], fx: { cv: 'poigne', mo: -1 }, o: [{ t: '…', go: 'fin' }] },
+morel_1: { t: [
+  { si: '!f.morel_vu', l: 'narr|Un colosse chauve à barbe noire, assis au bout de la table comme au bout du monde. Une tasse de café disparaît dans sa main.' },
+  { si: '!f.morel_vu', l: 'morel|Bastien Morel, secrétaire du syndicat des dockers. Vous venez me mettre Leduc sur le dos, inspecteur ? Allez-y. Tout le monde attend que vous le fassiez.' },
+  { si: 'f.morel_vu', l: 'morel|Inspecteur.' },
+], fx: { f: { morel_vu: 1 } }, o: [
+  { t: '« Où étiez-vous cette nuit ? »', go: 'morel_alibi', une: 1 },
+  { t: '« Vos hommes ont frappé Leduc à onze heures. »', go: 'morel_tabac', si: 'i("passage_tabac")||i("ecchymoses")', une: 1 },
+  { t: '« Leduc vendait vos noms à la Compagnie. »', go: 'morel_mouchard', si: 'f.leduc_mouchard', une: 1 },
+  { t: '« Et l\'écluse ? Les portes ? »', go: 'morel_portes', une: 1 },
+  { t: '« Je suis avec vous. La Compagnie est pourrie. »', go: 'morel_poing', une: 1 },
+  { t: '« Votre grève tue ce port. »', go: 'morel_poigne', une: 1 },
+  { t: 'Prendre congé.', go: 'fin' }] },
+morel_alibi: { t: ['morel|Ici. L\'assemblée a fini à une heure et demie. Ensuite on a bu, à douze, jusqu\'à ce que le jour se lève. Le registre est là, sur la table, signé. Douze bouches pour vous le dire.'], fx: { f: { morel_alibi_dit: 1 } }, o: [{ t: 'Revenir.', go: 'morel_1' }] },
+morel_tabac: { t: ['morel|Oui. Fanch et Tonio. Je leur ai dit de lui faire peur, pas de le casser. Un mouchard, ça se secoue, ça se jette pas à l\'eau. On n\'est pas la Compagnie.', 'morel|Mettez-moi les menottes pour ça si vous voulez. Mais je l\'ai pas tué. Et mes gars non plus : ils étaient ici à une heure, ils ont signé.', 'comedie|Il dit vrai. Il a l\'air presque soulagé de l\'avouer.'], fx: { i: ['passage_tabac'], xp: 10 }, o: [{ t: 'Revenir.', go: 'morel_1' }] },
+morel_mouchard: { t: ['morel|Je le savais. Tout le monde le savait. Trois gars ont été renvoyés à cause de ses listes. Si j\'avais voulu le tuer, je l\'aurais fait il y a six mois.', 'morel|Et puis vous voulez savoir ? Je suis presque content qu\'il soit mort. Mais je l\'ai pas aidé à mourir. Il y a une différence. Elle compte, chez nous.'], fx: { xp: 5 }, o: [{ t: 'Revenir.', go: 'morel_1' }] },
+morel_portes: { t: ['morel|Les portes de la 3 sont pourries depuis dix ans. On l\'a écrit à la Compagnie quatre fois. Le petit Kerjean est mort dessous l\'an dernier. C\'est pour ça aussi qu\'on fait grève : pour qu\'il y en ait pas un autre.', 'morel|Leduc était contremaître de la 3. S\'il y avait un papier sur ces portes, c\'est lui qui l\'avait écrit, ou lui qui l\'avait enterré.'], fx: { i: ['loic'], xp: 10, f: { marthe_vue: 1 } }, o: [{ t: 'Revenir.', go: 'morel_1' }] },
+morel_poing: { t: ['morel|Un flic qui parle comme un tract. Vous êtes malade ou vous êtes sincère ?', 'narr|Il rit. Toute la salle rit. Ce n\'est pas méchant.'], fx: { cv: 'poing', f: { poing_dit: 1 } }, o: [{ t: 'Revenir.', go: 'morel_1' }] },
+morel_poigne: { t: ['morel|Ce port tuait déjà avant la grève, inspecteur. Il tuait juste en silence.', 'narr|La salle se tait. Tu sens les regards comme des crochets.'], fx: { cv: 'poigne', mo: -1 }, o: [{ t: 'Revenir.', go: 'morel_1' }] },
+registre_1: { t: ['narr|Un registre noir, à colonnes. Hier : « Assemblée générale, 21 h – 1 h 30. Présents : 46. » Douze signatures sous la mention « Veillée au local jusqu\'à l\'aube », dont celles de Morel, de François « Fanch » Le Goff et d\'Antonio « Tonio » Ruiz.', '?deduction:9|Morel, Fanch et Tonio étaient ici à 1 h 47. Si le registre ne ment pas, ils ne sont pas tes hommes.'], fx: { i: ['alibi_morel'], xp: 10 }, o: [{ t: 'Revenir.', go: 'fin' }] },
+tableau_1: { t: ['narr|À la craie : « REVENDICATIONS : 1. Salaires +12 %. 2. Réembauche des 3 renvoyés. 3. REMPLACEMENT DES PORTES DE L\'ÉCLUSE 3 — PLUS JAMAIS ÇA. » En dessous, quelqu\'un a dessiné une croix et écrit « Loïc ».'], fx: { i: ['loic'] }, o: [{ t: '…', go: 'fin' }] },
+dockers_1: { t: ['narr|Deux dockers jouent aux cartes. Le plus large a les jointures écorchées.', 'narr|« Fanch. Et lui, c\'est Tonio. Oui, on l\'a secoué, le gros. Il pleurait comme un veau. On l\'a laissé derrière l\'entrepôt, debout, avec ses deux yeux. Après on est venus ici, et on a pas bougé. »'], fx: { i: ['passage_tabac'] }, o: [{ t: '…', go: 'fin' }] },
+poele_1: { t: ['narr|Un poêle en fonte qui ronfle. Tu tends les mains. La chaleur remonte dans tes bras comme une bonne nouvelle.'], fx: { mo: 1 }, o: [{ t: '…', go: 'fin' }] },
+orbe_pave_syndicat: { t: ['pave|Ces hommes ont peur de toi, et ils ont raison : un flic peut finir leur grève en une phrase. « Le syndicat a tué Leduc. » Une phrase, et tout s\'effondre.', 'pave|Ils ont peur, mais ils te regardent quand même dans les yeux. Ce n\'est pas le regard de coupables.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
+
+// ================================================================ ACCUSATION
+accusation_1: { t: [
+  'iris|Bien. Faisons comme au commissariat : qui, comment, pourquoi. Prenez votre temps. Une fois qu\'on aura nommé quelqu\'un, on ne pourra plus revenir en arrière.',
+  'instinct|Elle a raison. Une accusation, c\'est une porte d\'écluse : une fois ouverte, l\'eau passe.',
+], o: [
+  { t: 'Bastien Morel et ses dockers.', go: 'acc_qui', fx: { f: { acc: 'morel' } } },
+  { t: 'Hélène Castagne, pour la Compagnie.', go: 'acc_qui', fx: { f: { acc: 'castagne' } } },
+  { t: 'Marthe Kerjean, l\'éclusière.', go: 'acc_qui', fx: { f: { acc: 'marthe' } }, si: 'f.marthe_vue' },
+  { t: 'Personne. C\'était un accident.', go: 'fin_accident' },
+  { t: '« Pas encore. J\'ai besoin de plus. »', go: 'fin' }] },
+acc_qui: { t: ['iris|Comment est-il mort, exactement ?'], o: [
+  { t: 'Battu, puis jeté à l\'eau.', go: 'acc_comment', fx: { f: { acc_c: 'battu' } } },
+  { t: 'Poussé de la passerelle.', go: 'acc_comment', fx: { f: { acc_c: 'pousse' } } },
+  { t: 'On a décroché la chaîne, puis vidé l\'écluse pendant qu\'il traversait.', go: 'acc_comment', fx: { f: { acc_c: 'vidange' } }, si: 'i("chaine") && (i("sas_nuit")||f.theorie_vidange)' }] },
+acc_comment: { t: ['iris|Et pourquoi ?'], o: [
+  { t: 'Parce que c\'était un mouchard.', go: 'acc_verdict', fx: { f: { acc_p: 'mouchard' } } },
+  { t: 'Pour récupérer l\'argent ou les papiers qu\'il avait sur lui.', go: 'acc_verdict', fx: { f: { acc_p: 'papiers' } } },
+  { t: 'Pour Loïc : Leduc savait que les portes allaient céder, et il s\'est tu contre de l\'argent.', go: 'acc_verdict', fx: { f: { acc_p: 'loic' } }, si: 'i("loic") && (i("rapport_brule")||i("calepin"))' }] },
+acc_verdict: { t: [], o: [
+  { t: '…', go: 'acc_morel', si: 'f.acc=="morel"' },
+  { t: '…', go: 'acc_castagne', si: 'f.acc=="castagne"' },
+  { t: '…', go: 'acc_marthe', si: 'f.acc=="marthe"' }] },
+acc_morel: { t: [
+  { si: 'i("alibi_morel")', l: 'iris|Morel présidait une assemblée de quarante-six personnes et a signé un registre. Vous êtes sûr de vous ?' },
+  { si: '!i("alibi_morel")', l: 'iris|Morel. C\'est ce que la Compagnie veut entendre. Vous êtes sûr de vous ?' },
+], o: [{ t: '« Sûr. Arrêtons-le. »', go: 'fin_morel' }, { t: '« Non. Attendez. »', go: 'fin' }] },
+acc_castagne: { t: [
+  { si: 'i("alibi_castagne")', l: 'iris|Castagne était enfermée dans la pension à une heure, et la logeuse l\'a entendue taper à la machine jusqu\'à trois. Vous êtes sûr ?' },
+  { si: '!i("alibi_castagne")', l: 'iris|Accuser la Compagnie. Avec ce qu\'on a ? Vous êtes sûr de vous ?' },
+], o: [{ t: '« Sûr. »', go: 'fin_castagne' }, { t: '« Non. Attendez. »', go: 'fin' }] },
+acc_marthe: { t: [
+  'narr|Iris se tait un long moment.',
+  'iris|… Allons lui parler. Ensemble.',
+], o: [{ t: 'Aller frapper chez Marthe.', go: 'marthe_aveu', si: 'f.acc_c=="vidange" && f.acc_p=="loic" && (i("lumiere")||i("gants_gras")||i("graisse"))' },
+       { t: 'Aller frapper chez Marthe.', go: 'marthe_nie', si: '!(f.acc_c=="vidange" && f.acc_p=="loic" && (i("lumiere")||i("gants_gras")||i("graisse")))' }] },
+marthe_nie: { t: ['marthe|Moi ? Une vieille femme ? Vous avez des preuves, ou juste votre mal de tête ?', { si: 'f.acc_p!="loic"', l: 'marthe|Et pourquoi j\'aurais fait ça, hein ? Pour de l\'argent ? Regardez ma maison.' }, 'iris|Elle a raison. Il nous manque quelque chose : le comment, le pourquoi, ou quelqu\'un qui l\'a vue. On reviendra.', 'volonte|Ça fait mal. Mais ce n\'est pas fini.'], fx: { mo: -2, f: { marthe_nie: 1 } }, o: [{ t: 'Repartir.', go: 'fin' }] },
+marthe_aveu: { t: [
+  'narr|Marthe ouvre avant que tu frappes. Elle a mis son plus beau foulard. Elle a l\'air de quelqu\'un qui attendait le car.',
+  'toi|Vous avez décroché la chaîne. Vous avez attendu qu\'il traverse, avec son dossier et son argent. Et vous avez tourné la manivelle.',
+  { si: 'i("lumiere")', l: 'toi|On vous a vue. Une lampe chez vous, à deux heures, et un châle au cabestan.' },
+  { si: 'i("gants_gras")', l: 'toi|Vos gants sont pleins de la graisse que vous avez mise sur la manivelle, pour qu\'elle tourne vite.' },
+  'marthe|… Il est venu me voir à une heure et quart. Saoul. Il voulait me vendre le papier. Le rapport de 1976. Il disait que la Compagnie le paierait plus cher, mais que « pour la mère du petit », il faisait un prix.',
+  'marthe|Il savait. Il savait depuis un an que les portes allaient tomber. Il a pris leur argent, et Loïc est allé réparer le pivot, et la porte est tombée.',
+  'marthe|J\'ai pris le papier. Je lui ai dit de rentrer par la passerelle, que c\'était plus court. Et j\'ai décroché la chaîne pendant qu\'il pissait contre le mur. Et j\'ai tourné.',
+  'marthe|Une minute. Ça prend une minute, de vider. Il a crié pendant toute la minute.',
+  'compassion|Tu as mal. Pour elle, pour le garçon, même un peu pour le gros homme qui criait. Ça ne change rien. Ça ne devrait rien changer.',
+], fx: { xp: 50 }, o: [
+  { t: 'L\'arrêter, et faire publier le rapport par la Gazette.', go: 'fin_marthe_publie', si: 'i("rapport_brule")' },
+  { t: 'L\'arrêter, et remettre le rapport à Castagne contre la réparation des portes.', go: 'fin_marthe_marche', si: 'i("rapport_brule")' },
+  { t: 'L\'arrêter. Simplement.', go: 'fin_marthe_arrete' },
+  { t: 'Lui dire de partir. Ce soir. Vous n\'avez rien vu.', go: 'fin_marthe_fuite' }] },
+
+// ================================================================ FINS
+fin_accident: { t: ['iris|Un accident. Bien.', 'narr|Elle referme son carnet. Elle ne te regarde plus.', 'narr|Le lendemain, la Gazette titre : « L\'ACCIDENT DE L\'ÉCLUSE 3 : LA POLICE CONFIRME. » La Compagnie loue ton « professionnalisme ». La grève tient encore une semaine, puis cède. Les portes ne sont pas remplacées.', 'narr|Au printemps, une porte de l\'écluse n°3 tombe sur un marinier. Il s\'appelait Yvon. Il avait un chat.'], fx: { fin: 'accident' } },
+fin_morel: { t: ['narr|Morel se laisse passer les menottes sans un mot. Dehors, les dockers regardent passer la voiture en silence. Le silence dure deux jours. Puis le quartier s\'embrase : vitrines, barricades, gendarmes à cheval.', 'narr|Le juge relâche Morel au bout de trois semaines, faute de preuves : quarante-six personnes l\'ont vu présider l\'assemblée. Mais la grève est brisée, les meneurs sont renvoyés, et la Compagnie a eu ce qu\'elle voulait.', 'iris|Vous savez ce qui me fait le plus peur, Valette ? C\'est que vous n\'ayez même pas eu besoin d\'être payé pour ça.'], fx: { fin: 'morel' } },
+fin_castagne: { t: ['narr|Hélène Castagne t\'écoute jusqu\'au bout, puis elle demande à téléphoner. Une heure plus tard, ton préfet est au bout du fil. Elle a un alibi en béton, des avocats en acier et des amis en or.', 'narr|Tu es suspendu le soir même pour « accusations sans fondement contre une entreprise d\'utilité publique ». La vraie coupable n\'est jamais inquiétée. La grève s\'éteint dans l\'hiver.', 'narr|Il te reste une cravate violette et une chambre que tu ne peux plus payer.'], fx: { fin: 'castagne' } },
+fin_marthe_publie: { t: ['narr|Marthe te tend les poignets. Iris l\'aide à mettre son manteau.', 'narr|Le soir même, tu donnes les feuillets roussis à Lulu. « Pour qui tu sais. Pas pour la Gazette : pour le journal des grévistes. » Le lendemain, la ronéo du syndicat en tire deux mille exemplaires. « LA COMPAGNIE SAVAIT. »', 'narr|La grève gagne en neuf jours. Les portes de l\'écluse 3 sont remplacées au printemps, en chêne neuf. Castagne est mutée dans une filiale à l\'étranger. Au procès, le jury accorde à Marthe les circonstances atténuantes ; elle prend huit ans.', 'iris|C\'était la bonne chose à faire, Valette. Ça ne veut pas dire que c\'était une bonne chose.', 'narr|Tu rentres au Phare Borgne. Odile t\'offre un verre. Tu le regardes longtemps. Puis tu demandes un café.'], fx: { fin: 'publie' } },
+fin_marthe_marche: { t: ['narr|Tu arrêtes Marthe. Puis tu montes voir Castagne avec les feuillets roussis.', 'castagne|Vous êtes plus raisonnable que vous n\'en avez l\'air. Les portes seront remplacées. Discrètement. Et vous recevrez une lettre de félicitations de votre préfet.', 'narr|Les portes sont changées en mars. La grève, elle, est perdue : les trois renvoyés ne sont jamais réembauchés. Personne ne sait jamais que la Compagnie savait.', 'narr|Marthe prend douze ans. Tu reçois la lettre de félicitations. Tu ne l\'ouvres pas.'], fx: { fin: 'marche' } },
+fin_marthe_arrete: { t: ['narr|Marthe te tend les poignets. Iris l\'aide à mettre son manteau.', 'narr|L\'affaire est close en trois jours : une veuve à moitié folle, un contremaître ivre, une vengeance. La Gazette en fait un drame de quartier. La Compagnie envoie une couronne.', 'narr|Au procès, Marthe ne dit pas un mot sur les portes. Elle prend douze ans. Les portes de l\'écluse 3 tiennent encore, pour l\'instant.', 'iris|Vous avez trouvé le coupable. Je n\'en suis pas sûre, que vous ayez trouvé la vérité.'], fx: { fin: 'arrete' } },
+fin_marthe_fuite: { t: ['iris|… Valette.', 'toi|Je n\'ai rien vu, lieutenant. Et vous regardiez les mouettes.', 'narr|Iris te regarde longtemps. Puis elle range son carnet dans sa poche, et elle ne le ressort pas.', 'narr|Le lendemain, la maison de l\'éclusière est vide. Le dossier Leduc est classé « accident ». La Compagnie n\'est jamais inquiétée, la grève s\'épuise. Mais au printemps, une carte postale arrive au Phare Borgne, de Brest. Pas de signature. Une écluse dessinée au crayon, et un mot : « Merci. »', 'iris|Je demanderai ma mutation, je crois. Ne le prenez pas personnellement.'], fx: { fin: 'fuite' } },
+fin_delai: { t: ['narr|À huit heures du soir, trois camions de la Compagnie s\'arrêtent sur le quai. Des vigiles en ciré noir. Castagne, un parapluie, un papier du préfet : l\'affaire Leduc est « close par la direction », le quai « repris en main ».', 'narr|Le piquet de grève est dispersé à coups de matraque. Ton enquête s\'arrête là, sur un quai mouillé, sans conclusion.', 'iris|On a été trop lents, Valette. Ou alors, on n\'a jamais vraiment eu le choix.'], fx: { fin: 'delai' } },
+agonie_pv: { t: ['narr|Le monde se met à tourner. Ton cœur cogne contre tes côtes comme un poing contre une porte.', 'endurance|Maintenant. Il faut quelque chose maintenant, ou c\'est fini.'], o: [
+  { t: 'Avaler une aspirine.', go: 'fin', fx: { use: 'aspirine' }, si: 'o("aspirine")' }, { t: 'Laisser faire.', go: 'mort_pv' }] },
+agonie_mo: { t: ['narr|Tout devient gris. Pourquoi continuer ? Pour qui ?', 'volonte|Accroche-toi à quelque chose. N\'importe quoi.'], o: [
+  { t: 'Allumer une cigarette.', go: 'fin', fx: { use: 'cigarettes' }, si: 'o("cigarettes")' }, { t: 'Boire à la flasque.', go: 'fin', fx: { use: 'flasque' }, si: 'o("flasque")' },
+  { t: 'Laisser tomber.', go: 'mort_mo' }] },
+mort_pv: { t: ['narr|Ton cœur fait un bruit de moteur noyé, puis plus de bruit du tout. Tu tombes sur le pavé mouillé. Au-dessus de toi, une mouette, puis le visage d\'Iris, puis rien.', 'endurance|On avait dit qu\'il fallait faire attention. On l\'avait dit.'], fx: { fin: 'mort' } },
+mort_mo: { t: ['narr|Tu t\'assois sur un bollard. Tu enlèves ta cravate. Tu poses ton pistolet de service à côté de toi, sur la pierre.', 'volonte|C\'est fini. Tu n\'y crois plus. Le métier, la ville, toi. Tu prendras le premier train pour nulle part.', 'narr|Quand Iris te retrouve, tu es déjà loin. L\'enquête est confiée à un autre. Il conclut à un accident.'], fx: { fin: 'abandon' } },
+
+// ================================================================ NUITS ET JOURS
+nuit_pension: { t: ['narr|Tu montes l\'escalier, tu tombes sur le lit tout habillé. Le sommeil vient d\'un coup, comme une porte d\'écluse.'], o: [{ t: 'Dormir.', go: '!lendemain' }] },
+nuit_peniche: { t: ['narr|Odile te barre l\'escalier. Pas de dix réals, pas de chambre. Tu dors sur la péniche, dans la cale à charbon, avec les rats et le chat du marinier.', 'cuir|Le froid te rentre dans les os. Tu te réveilleras courbaturé et noir de charbon.'], fx: { pv: -1, mo: -1 }, o: [{ t: 'Dormir quand même.', go: '!lendemain' }] },
+reve_2: { t: [
+  'narr|Tu rêves d\'une écluse qui se vide. L\'eau descend, descend, et au fond il n\'y a pas de vase : il y a ta propre chambre, avec ton propre lit, et quelqu\'un dedans qui a ton visage.',
+  'brume|Il dit : « Tu cherches qui a tourné la manivelle. Tu ne cherches jamais qui a laissé les portes pourrir. »',
+  'narr|Tu te réveilles. Il pleut. C\'est le deuxième jour.',
+  { si: 'f.iris', l: 'narr|En bas, Iris t\'attend déjà, une tasse de thé à la main. Le légiste confirme : noyade, vers deux heures, coups de poing anciens de quelques heures.' },
+], fx: { i: ['noyade'] }, o: [{ t: 'Se lever.', go: 'fin' }] },
+reve_3: { t: [
+  'narr|Tu ne rêves de rien. C\'est presque pire.',
+  'narr|En bas, Hélène Castagne prend son thé debout, en manteau. Elle te lance sans te regarder : « Ce soir à huit heures, la Compagnie reprend le quai, avec l\'accord du préfet. Votre enquête aura une conclusion d\'ici là, ou elle n\'en aura pas. »',
+  'instinct|Aujourd\'hui, avant huit heures du soir. Après, c\'est fini.',
+], fx: { tache: ['delai', 'Conclure l\'enquête avant 20 h (dire à Iris : « Faisons le point »)'] }, o: [{ t: 'Se lever.', go: 'fin' }] },
+};

@@ -370,7 +370,12 @@ FDA.RB = (function () {
         }) };
       });
     });
-    return { MOD: MOD, pret: Promise.all(pr) };
+    // marque de camp au sol sous chaque véhicule (lisibilité façon Regiments) : un disque doux bleu ou rouge
+    var nV = 0; B.unites.forEach(function (U) { if (U.s.classe === 'veh') nV += U.el.length; });
+    var tx = canvasTex(64, 64, function (g) { var d = g.createRadialGradient(32, 32, 4, 32, 32, 31); d.addColorStop(0, 'rgba(255,255,255,.9)'); d.addColorStop(.7, 'rgba(255,255,255,.45)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }, false);
+    var marque = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), Math.max(1, nV));
+    marque.count = 0; marque.frustumCulled = false; marque.renderOrder = 2; scene.add(marque);
+    return { MOD: MOD, pret: Promise.all(pr), marque: marque };
   }
 
   var _MR = new THREE.Matrix4(), _M = new THREE.Matrix4(), _M2 = new THREE.Matrix4(), _Q = new THREE.Quaternion(), _V = new THREE.Vector3(), _S = new THREE.Vector3(1, 1, 1), _Y = new THREE.Vector3(0, 1, 0), _C = new THREE.Color(), _E = new THREE.Euler();
@@ -419,6 +424,10 @@ FDA.RB = (function () {
         });
       });
     });
+    var mq = R.U.marque, nm = 0, MQ = new THREE.Matrix4(), CQ = new THREE.Color();
+    if (mq) { B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; var vis = U.camp === joueur || D.estVu(B, joueur, U); if (!vis) return; CQ.set(U.camp === joueur ? '#5aa0ff' : '#ff5a4a');
+      U.el.forEach(function (e) { if (!e.vivant || nm >= mq.instanceMatrix.count) return; MQ.makeScale(6.5, 1, 6.5); MQ.setPosition(e.x, e.y + 0.25, e.z); mq.setMatrixAt(nm, MQ); mq.setColorAt(nm, CQ); nm++; }); });
+      mq.count = nm; mq.instanceMatrix.needsUpdate = true; if (mq.instanceColor) mq.instanceColor.needsUpdate = true; }
     Object.keys(MOD).forEach(function (k) { MOD[k].im.forEach(function (o) { o.im.count = cpt[k]; o.im.instanceMatrix.needsUpdate = true; if (o.im.instanceColor) o.im.instanceColor.needsUpdate = true; }); });
   }
 

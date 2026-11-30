@@ -289,7 +289,9 @@
     var gagne = B.fin.vainqueur === camp, pertes = { att: 0, def: 0 }, tot = { att: 0, def: 0 };
     B.unites.forEach(function (U) { tot[U.camp] += U.s.nb; pertes[U.camp] += U.s.nb - D.vivants(U); });
     var moi = camp, lui = camp === 'att' ? 'def' : 'att';
-    modal('<h2>' + (gagne ? 'Victoire' : 'Défaite') + '</h2><p>' + B.fin.raison + '</p><p>Durée : ' + Math.floor(B.t / 60) + ' min ' + Math.floor(B.t % 60) + ' s.<br>Vos pertes : ' + pertes[moi] + ' sur ' + tot[moi] + ' véhicules et soldats.<br>Pertes ennemies : ' + pertes[lui] + ' sur ' + tot[lui] + '.</p>',
+    var mes = B.unites.filter(function (U) { return U.camp === moi; }), mvp = mes.slice().sort(function (a, b) { return (b.tues || 0) - (a.tues || 0); })[0];
+    var tableau = '<table class="bilan-u">' + mes.map(function (U) { var v = D.vivants(U); return '<tr' + (U === mvp && mvp.tues ? ' class="mvp"' : '') + '><td><img src="' + img(U.s.modele) + '"></td><td>' + U.s.court + (U === mvp && mvp.tues ? ' ★' : '') + '</td><td>' + v + ' / ' + U.s.nb + '</td><td>' + (U.tues || 0) + ' ennemi' + ((U.tues || 0) > 1 ? 's' : '') + ' détruit' + ((U.tues || 0) > 1 ? 's' : '') + '</td></tr>'; }).join('') + '</table>';
+    modal('<h2>' + (gagne ? 'Victoire' : 'Défaite') + '</h2><p>' + B.fin.raison + '</p>' + tableau + '<p>Durée : ' + Math.floor(B.t / 60) + ' min ' + Math.floor(B.t % 60) + ' s.<br>Vos pertes : ' + pertes[moi] + ' sur ' + tot[moi] + ' véhicules et soldats.<br>Pertes ennemies : ' + pertes[lui] + ' sur ' + tot[lui] + '.</p>',
       [{ t: 'Continuer', c: 'or', f: function () { D.RB.fermer(); $('drapeaux').innerHTML = ''; $('drapeaux')._m = null; fin && fin(B); } }]);
   }
 

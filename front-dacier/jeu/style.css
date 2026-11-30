@@ -139,7 +139,9 @@ h1,h2,h3,.btn,.barre-haut b,.temps{font-family:'Barlow Condensed','Barlow',sans-
  .info-unite{bottom:110px}
  .cartes-unites{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
  .cartes-unites .ucarte{width:68px}.cartes-unites .ucarte img{height:34px}.cartes-unites .ucarte .nm{font-size:12px;height:26px}
- .deploiement{font-size:12px;padding:6px 8px;gap:8px}.deploiement div{max-height:64px;overflow:auto}
+ .deploiement{font-size:12px;padding:6px 8px;gap:8px;top:auto;bottom:96px}
+ .cmd-bat .btn.mini{min-height:44px;min-width:44px}
+ .panneau{top:104px;bottom:auto;max-height:40vh}.deploiement div{max-height:64px;overflow:auto}
  .barre-bat b{font-size:14px}
 }
 

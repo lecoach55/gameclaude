@@ -58,6 +58,8 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     return G;
   };
 
+  function de(n) { return /^[AEIOUÉÈÊaeiouéèê]/.test(n) ? "d'" + n : 'de ' + n; }
+  D.de = de;
   function journal(G, t, fac) { G.journal.unshift({ tour: G.tour, t: t, fac: fac || null }); if (G.journal.length > 60) G.journal.length = 60; }
   D.journal = journal;
 
@@ -149,7 +151,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
   D.fusionner = fusionner;
   function prendre(G, Q, A) {
     var ancien = Q.prop; Q.prop = A.fac; Q.garnison = null; Q.constr = null; A.prov = Q.id;
-    if (Q.capitale && ancien !== A.fac) journal(G, D.FACTIONS[A.fac].court + ' prend ' + Q.nom + ', capitale de ' + D.FACTIONS[ancien].court + ' !', A.fac);
+    if (Q.capitale && ancien !== A.fac) journal(G, D.FACTIONS[A.fac].court + ' prend ' + Q.nom + ', capitale ' + de(D.FACTIONS[Q.capitale].court) + ' !', A.fac);
     else journal(G, D.FACTIONS[A.fac].court + ' prend ' + Q.nom + (ancien === 'neu' ? ' aux milices.' : ' à ' + D.FACTIONS[ancien].court + '.'), A.fac);
     fusionner(G, A);
     finCampagne(G);
@@ -172,10 +174,10 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
         if (rep) { B.prov = rep.id; B.bouge = 1; fusionner(G, B); } else B.unites = [];
       });
       G.armees = G.armees.filter(function (B) { return B.unites.length; });
-      journal(G, 'Victoire de ' + nomA + ' contre ' + nomD + ' à ' + Q.nom + '.', A.fac); promouvoir(G, A.gen, A.fac);
+      if (!A.unites.length) journal(G, 'Victoire à la Pyrrhus ' + de(nomA) + ' à ' + Q.nom + '.', A.fac); promouvoir(G, A.gen, A.fac);
       if (A.unites.length) prendre(G, Q, A);
     } else {
-      journal(G, nomD + ' repousse l\'assaut de ' + nomA + ' sur ' + Q.nom + '.', bt.def.fac); promouvoir(G, bt.def.gen, bt.def.fac);
+      journal(G, nomD + ' repousse l\'assaut ' + de(nomA) + ' sur ' + Q.nom + '.', bt.def.fac); promouvoir(G, bt.def.gen, bt.def.fac);
       G.armees = G.armees.filter(function (B) { return B.unites.length; });
     }
     finCampagne(G);
@@ -219,8 +221,8 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     if (G.fini) return;
     var j = G.joueur, mes = G.provinces.filter(function (P) { return P.prop === j; }).length;
     var caps = G.provinces.filter(function (P) { return P.capitale && P.capitale !== j; }), capsPrises = caps.filter(function (P) { return P.prop === j; }).length;
-    if (!mes) G.fini = { gagne: false, texte: 'Votre dernière province est tombée. La République a perdu la guerre.' };
-    else if (capsPrises === caps.length || mes >= G.provinces.length * 0.75) G.fini = { gagne: true, texte: 'Les capitales ennemies sont tombées : la guerre est gagnée.' };
+    if (!mes) G.fini = { gagne: false, texte: 'Votre dernière province est tombée : ' + D.FACTIONS[j].nom.replace(/^(La |Le |L\')?/, function (m) { return m ? m.toLowerCase() : ''; }) + ' a perdu la guerre.' };
+    else if (capsPrises === caps.length || mes >= G.provinces.length * 0.75) G.fini = { gagne: true, texte: capsPrises === caps.length ? 'Les capitales ennemies sont tombées : la guerre est gagnée.' : 'Vous tenez les trois quarts des provinces : la guerre est gagnée.' };
   }
   D.finCampagne = finCampagne;
 

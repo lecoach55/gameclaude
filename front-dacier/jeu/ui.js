@@ -150,8 +150,8 @@
     var file = G.ordre.filter(function (f) { return f !== G.joueur; }).slice();
     var nb = 0;
     function suivante() {
-      if (!file.length) { var nouv = G.journal.filter(function (e) { return e.tour === G.tour; }).slice(0, 8); G.tour++; $('bFinTour').disabled = false; var ev = D.tirerEvenement(G); var montrerEv = function () { if (!ev) return; modal('<h2>' + ev.e.titre + '</h2><p>' + ev.texte + '</p>', ev.e.choix.map(function (c, i) { return { t: c.t, c: i === 0 ? 'or' : '', f: function () { c.f(G, ev.P); D.journal(G, ev.e.titre + ' : ' + c.t.split(' (')[0] + '.', G.joueur); barre(); sauver(); } }; })); };
-        if (nouv.length) modal('<h2>Rapport du tour ' + (G.tour - 1) + '</h2>' + nouv.map(function (e) { return '<p>' + e.t + '</p>'; }).join(''), [{ t: 'Tour suivant', c: 'or', f: montrerEv }]); else montrerEv(); armSel = null; D.RC.selection(null, null); barre(); sauver(); toast('Tour ' + G.tour + ' — budget ' + meur(G.budget[G.joueur])); if (G.fini) finCampagne(); return; }
+      if (!file.length) { var nouv = G.journal.filter(function (e) { return e.tour === G.tour; }); nouv = nouv.filter(function (e) { return e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0; }).concat(nouv.filter(function (e) { return !(e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0); })).slice(0, 10); G.tour++; $('bFinTour').disabled = false; var ev = D.tirerEvenement(G); var montrerEv = function () { if (!ev) return; modal('<h2>' + ev.e.titre + '</h2><p>' + ev.texte + '</p>', ev.e.choix.map(function (c, i) { return { t: c.t, c: i === 0 ? 'or' : '', f: function () { c.f(G, ev.P); D.journal(G, ev.e.titre + ' : ' + c.t.split(' (')[0] + '.', G.joueur); barre(); sauver(); } }; })); };
+        if (nouv.length) modal('<h2>Rapport du tour ' + (G.tour - 1) + '</h2>' + nouv.map(function (e) { var moi = e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0; return '<p' + (moi ? ' style="color:#f0dca0"' : '') + '>' + e.t + '</p>'; }).join(''), [{ t: 'Tour suivant', c: 'or', f: montrerEv }]); else montrerEv(); armSel = null; D.RC.selection(null, null); barre(); sauver(); toast('Tour ' + G.tour + ' — budget ' + meur(G.budget[G.joueur])); if (G.fini) finCampagne(); return; }
       var f = file.shift(), bs = D.tourIA(G, f);
       (function bataille() {
         if (!bs.length) { D.finTourFaction(G, f); D.RC.peindre(); setTimeout(suivante, 60); return; }
@@ -287,7 +287,7 @@
 
   // ---------- clavier ----------
   addEventListener('keydown', function (e) {
-    if (ECRAN === 'bataille') { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyA') { e.preventDefault(); var R = D.RB.etat(); if (R) D.RB.selectionner(R.B.unites.filter(function (U) { return U.camp === R.camp && !U.fui && D.vivants(U); }), false); return; } D.RB.clavier(e, true); if (e.code === 'Space') { e.preventDefault(); $('bPause').click(); } }
+    if (ECRAN === 'bataille') { if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); var R = D.RB.etat(); if (R) D.RB.selectionner(R.B.unites.filter(function (U) { return U.camp === R.camp && !U.fui && D.vivants(U); }), false); return; } D.RB.clavier(e, true); if (e.code === 'Space') { e.preventDefault(); $('bPause').click(); } }
     else if (ECRAN === 'campagne') D.RC.clavier(e, true);
   });
   addEventListener('keyup', function (e) { D.RB.clavier(e, false); D.RC.clavier(e, false); });

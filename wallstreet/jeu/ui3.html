@@ -185,6 +185,12 @@ body.has-recap .toasts{bottom:var(--recap-h,300px)}
 .ht.sel{box-shadow:0 0 0 3px var(--gold)}
 .hleg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:10px 0 0}
 .hleg .g{height:10px;width:180px;border-radius:5px;background:linear-gradient(90deg,#b3261e,#c96a5f,#8a8f98,#4d9c74,#137a4a)}
+/* bug-wallstreet-1 : cibles d'au moins 44 px sans changer l'aspect (zone de toucher invisible autour) */
+.star,.seg button,.quick button{position:relative}
+.star::after{content:'';position:absolute;inset:-9px}
+.seg button::after{content:'';position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.quick button::after{content:'';position:absolute;left:0;right:0;top:-9px;bottom:-9px}
+.ctrl .btn{min-height:44px}
 /* graphique de la fiche */
 .chart-leg{display:flex;gap:6px 6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);align-items:center;margin-top:6px}
 .chart-leg .lg,.chk>span{display:inline-flex;gap:6px;align-items:center;background:var(--sunk);border-radius:999px;padding:3px 10px 3px 8px;line-height:1.35;white-space:nowrap}
@@ -204,6 +210,7 @@ body.has-recap .toasts{bottom:var(--recap-h,300px)}
 .fiche .chart{height:236px}
 .tip{flex-wrap:wrap;gap:2px 10px;align-items:center;max-width:calc(100% - 66px);white-space:normal;line-height:1.45}
 .tip>span{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.tip>span b{font-weight:600}.tip .tpe{white-space:normal}
+.tip .tpr{flex-basis:100%}
 .tip .tp{box-shadow:0 0 0 1.5px rgba(255,255,255,.25)}.tip .tp.d{box-shadow:none}
 .yh{position:absolute;height:0;border-top:1px dashed var(--muted);pointer-events:none;display:none;z-index:1;opacity:.9}
 .yh b{position:absolute;left:100%;top:0;transform:translate(4px,-50%);background:var(--ink);color:var(--paper);font:600 11.5px var(--flap);padding:2px 5px;border-radius:4px;white-space:nowrap}
@@ -444,7 +451,7 @@ body.has-recap .toasts{bottom:var(--recap-h,300px)}
         <li>Votre fortune fait grandir votre tour. Dépassez celles de Max, Margaux et Kevin.</li>
       </ul>
       <p class="note" style="margin:12px 0 0">Le marché est simulé mais réglé sur le réel : volatilité et comportement de chaque action mesurés sur cinq ans de vrais cours, cycles économiques calqués sur ceux observés depuis 1945.</p>
-      <p class="note" style="margin:4px 0 0;font-size:12px">Pictogrammes : icônes Lucide (licence ISC).</p>
+      <p class="note" style="margin:4px 0 0;font-size:12px">Pictogrammes : icônes Lucide (licence ISC). Polices : Bricolage Grotesque, Schibsted Grotesk, Azeret Mono (SIL OFL).</p>
       <div class="dlg-act"><button class="btn" id="sResume" hidden>Reprendre ma partie</button><button class="btn go" id="sGo">Commencer une partie</button></div>
       <div id="sCloud" class="cloudbox" hidden></div>
       <div class="kitrow"><button class="lnk" id="kBug" type="button">🐞 Signaler un problème</button><button class="lnk" id="kBench" type="button">🧪 Mesurer la fluidité</button><span id="kMsg" class="muted" aria-live="polite"></span></div>

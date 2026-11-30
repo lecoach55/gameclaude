@@ -278,7 +278,21 @@ def soldat():
     boite(0.04, 0.08, 0.16, (0.06, -0.3, 1.07), FONCE(), chanfrein=0)                  # chargeur
     return {}
 
-UNITES = {'char': char, 'vbci': vbci, 'artillerie': artillerie, 'dca': dca, 'reco': reco, 'helico': helico, 'soldat': soldat}
+def drone():
+    # drone armé à voilure fixe (MALE), envergure 12 m
+    cyl(0.32, 6.4, (0, 0.2, 1.6), 'Y', P(), 'corps', 12, 0.22)                        # fuselage
+    sphere(0.36, (0, -3.0, 1.62), P(), sz=0.9, n=12)                                    # nez (antenne satellite)
+    cyl(0.22, 0.25, (0, -2.2, 1.2), 'Z', OPTI(), 'corps', 10)                          # boule optronique
+    boite(12, 0.9, 0.08, (0, -0.2, 1.75), P(), haut=1.0, chanfrein=0.03)               # ailes
+    for s in (-1, 1):
+        boite(0.08, 0.9, 1.0, (s * 0.7, 3.2, 2.0), P(), rot=('Y', s * 40), chanfrein=0.02)  # empennage en V
+        cyl(0.07, 1.0, (s * 2.2, -0.2, 1.5), 'Y', FONCE(), 'corps', 8)                  # munitions sous les ailes
+    R = 'rotor'
+    boite(1.6, 0.06, 0.14, (0, 3.6, 1.6), FONCE(), R, chanfrein=0)                      # hélice propulsive
+    cyl(0.1, 0.25, (0, 3.5, 1.6), 'Y', ACIER(), 'corps', 8)
+    return {'rotor_pivot': (0, 3.6, 1.6), 'vol': 1, 'helice': 1}
+
+UNITES = {'char': char, 'vbci': vbci, 'artillerie': artillerie, 'dca': dca, 'reco': reco, 'helico': helico, 'soldat': soldat, 'drone': drone}
 
 # ---------- cuisson et export ----------
 def cuire(objs, dist, ech=24):

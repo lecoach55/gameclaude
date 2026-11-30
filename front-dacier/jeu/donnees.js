@@ -34,9 +34,12 @@ var FDA = typeof FDA !== 'undefined' ? FDA : {};
     helico: { nom: "Escadrille d'hélicoptères", court: 'Hélicoptères', classe: 'air', modele: 'helico', nb: 2, pv: 70, blind: 1, vit: 42, vis: 1000,
       armes: [{ nom: 'Missiles antichar', ap: 6, at: 75, portee: 1100, cad: 7, prec: 0.78, n: 2 },
               { nom: 'Canon de 30 mm', ap: 10, at: 6, aa: 3, portee: 800, cad: 1.1, prec: 0.55 }],
-      cout: 230, entr: 20, req: 'aeroport', taille: 2.5, desc: "Chasseur de chars volant, très rapide. Vulnérable aux batteries antiaériennes." }
+      cout: 230, entr: 20, req: 'aeroport', taille: 2.5, desc: "Chasseur de chars volant, très rapide. Vulnérable aux batteries antiaériennes." },
+    drone: { nom: 'Escadrille de drones armés', court: 'Drones', classe: 'air', modele: 'drone', nb: 3, pv: 22, blind: 0, vit: 32, vis: 1500, alt: 70,
+      armes: [{ nom: 'Missiles guidés légers', ap: 6, at: 34, portee: 1100, cad: 16, prec: 0.6, n: 1 }],
+      cout: 120, entr: 9, req: 'usine', taille: 1.6, desc: "Œil volant qui voit à 1 500 m pour toute l'armée, et frappe trois fois. Fragile face à la défense antiaérienne." }
   };
-  D.ORDRE_UNITES = ['inf', 'at', 'reco', 'vbci', 'char', 'art', 'dca', 'helico'];
+  D.ORDRE_UNITES = ['inf', 'at', 'reco', 'drone', 'vbci', 'char', 'art', 'dca', 'helico'];
 
   D.BATIMENTS = {
     caserne: { nom: 'Caserne', cout: 60, tours: 1, desc: "Recrute l'infanterie." },

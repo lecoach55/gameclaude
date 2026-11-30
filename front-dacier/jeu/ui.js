@@ -198,7 +198,7 @@
   var RBopts = null;
   function batailleRapide() {
     TEST = TEST || false;
-    var r = Math.random, terrains = ['plaine', 'foret', 'colline', 'ville'], att = ['inf', 'inf', 'at', 'vbci', 'vbci', 'char', 'char', 'reco', 'art', 'dca', 'helico'], def = ['inf', 'inf', 'inf', 'at', 'vbci', 'char', 'char', 'art', 'dca', 'reco'];
+    var r = Math.random, terrains = ['plaine', 'foret', 'colline', 'ville'], att = ['inf', 'inf', 'at', 'vbci', 'vbci', 'char', 'char', 'reco', 'drone', 'art', 'dca', 'helico'], def = ['inf', 'inf', 'inf', 'at', 'vbci', 'char', 'char', 'art', 'dca', 'reco'];
     var tq = (location.hash.match(/terrain=(\w+)/) || [])[1]; var B = D.creerBataille({ graine: Math.floor(r() * 1e6), terrain: tq || terrains[Math.floor(r() * 4)], att: { fac: 'val', unites: att.map(function (t) { return { t: t, ef: 1 }; }) }, def: { fac: 'kor', unites: def.map(function (t) { return { t: t, ef: 1 }; }) }, ia: { att: false, def: true } });
     bataille(B, 'att', function (B2) { accueil(); });
   }
@@ -268,7 +268,7 @@
       if (!mien && !D.estVu(B, R.camp, U)) return;
       var y = D.hauteur(B, c.x, c.z) + (U.s.classe === 'air' ? 44 : U.s.classe === 'inf' ? 9 : 14), p = D.RB.ecran(c.x, y, c.z); if (!p || p.z > 1) return;
       vus[U.id] = 1;
-      var e = cont._m[U.id]; if (!e) { e = document.createElement('div'); e.className = 'uicone'; e.innerHTML = '<div class="sym"></div><div class="pv"><i></i></div>'; cont.appendChild(e); cont._m[U.id] = e; e.querySelector('.sym').textContent = { inf: 'INF', at: 'AC', reco: 'REC', vbci: 'MÉC', char: 'CHR', art: 'ART', dca: 'DCA', helico: 'HÉL' }[U.t]; e.querySelector('.sym').style.background = D.FACTIONS[U.fac].coul; }
+      var e = cont._m[U.id]; if (!e) { e = document.createElement('div'); e.className = 'uicone'; e.innerHTML = '<div class="sym"></div><div class="pv"><i></i></div>'; cont.appendChild(e); cont._m[U.id] = e; e.querySelector('.sym').textContent = { inf: 'INF', at: 'AC', reco: 'REC', vbci: 'MÉC', char: 'CHR', art: 'ART', dca: 'DCA', helico: 'HÉL', drone: 'DRN' }[U.t]; e.querySelector('.sym').style.background = D.FACTIONS[U.fac].coul; }
       e.style.display = ''; e.style.left = p.x + 'px'; e.style.top = p.y + 'px';
       e.className = 'uicone' + (mien ? '' : ' ennemi') + (U.deroute ? ' deroute' : '') + (R.sel.indexOf(U) >= 0 ? ' sel' : '');
       e.querySelector('.pv i').style.width = (D.vivants(U) / U.s.nb * 100) + '%';

@@ -248,7 +248,7 @@ FDA.RB = (function () {
           var p = o.part, piv = p.pivot;
           _M2.makeTranslation(piv[0], piv[1], piv[2]);
           if (p.nom === 'tourelle' && !mo.md.meta.tourelle_fixe) _M2.multiply(_M.clone().identity().makeRotationY(-e.tour));
-          else if (p.nom === 'rotor') _M2.multiply(new THREE.Matrix4().makeRotationY(e.vivant ? t * 24 : 0));
+          else if (p.nom === 'rotor') _M2.multiply(mo.md.meta.helice ? new THREE.Matrix4().makeRotationZ(e.vivant ? t * 40 : 0) : new THREE.Matrix4().makeRotationY(e.vivant ? t * 24 : 0));
           else if (p.nom === 'anticouple') _M2.multiply(new THREE.Matrix4().makeRotationX(e.vivant ? t * 40 : 0));
           _M2.premultiply(_M);
           o.im.setMatrixAt(k, _M2); o.im.setColorAt(k, _C);

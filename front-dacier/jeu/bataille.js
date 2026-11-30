@@ -78,7 +78,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     U.el.forEach(function (e, i) {
       var k = i - (n - 1) / 2, rang = U.s.classe === 'inf' ? (i % 2) * 6 : 0;
       e.x = x + px * k * esp - Math.cos(dir) * rang; e.z = z + pz * k * esp - Math.sin(dir) * rang;
-      e.dir = dir; e.tour = 0; e.y = hauteur(B, e.x, e.z) + (U.s.classe === 'air' ? 32 : 0);
+      e.dir = dir; e.tour = 0; e.y = hauteur(B, e.x, e.z) + (U.s.classe === 'air' ? (U.s.alt || 32) : 0);
     });
   }
   D.placer = placer;
@@ -313,7 +313,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       else if (U.deroute && U.moral > 58) { U.deroute = false; U.ordre = { k: 'tenir' }; B.evts.push({ k: 'ralliement', u: U.id }); }
       if (B.ia[U.camp]) { U.cIa -= dt; if (U.cIa <= 0) { U.cIa = 2 + B.r(); ia(B, U); } }
       bouger(B, U, dt);
-      U.el.forEach(function (e) { if (e.vivant) e.y = hauteur(B, e.x, e.z) + (U.s.classe === 'air' ? 32 : 0); });
+      U.el.forEach(function (e) { if (e.vivant) e.y = hauteur(B, e.x, e.z) + (U.s.classe === 'air' ? (U.s.alt || 32) : 0); });
       if (U.deroute) { var c = D.centre(U); if (c && (c.z > B.H + 20 || c.z < -20)) { U.fui = true; B.evts.push({ k: 'fuite', u: U.id }); } return; }
       // tir
       U.el.forEach(function (e) {

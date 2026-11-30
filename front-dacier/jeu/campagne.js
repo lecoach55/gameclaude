@@ -220,7 +220,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
         var fa = a.voisins.some(function (v) { return G.provinces[v].prop !== f; }) ? 0 : 1, fb = b.voisins.some(function (v) { return G.provinces[v].prop !== f; }) ? 0 : 1; return fa - fb || (b.capitale === f) - (a.capitale === f);
       })[0];
       if (!P) break;
-      var choix = ['inf', 'inf', 'at', 'vbci', 'vbci', 'char', 'char', 'art', 'reco', 'dca', 'helico'].filter(function (t) { return !D.peutRecruter(G, P, t, f); });
+      var choix = ['inf', 'inf', 'at', 'vbci', 'vbci', 'char', 'char', 'art', 'reco', 'dca', 'helico', 'drone'].filter(function (t) { return !D.peutRecruter(G, P, t, f); });
       if (!choix.length) break;
       D.recruter(G, P, choix[Math.floor(r() * choix.length)], f);
     }

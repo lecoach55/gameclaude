@@ -48,7 +48,7 @@ FDA.RB = (function () {
     var tc = new THREE.DataTexture(data, B.nx, B.nz); tc.magFilter = tc.minFilter = THREE.LinearFilter; tc.needsUpdate = true; tc.flipY = false;
     // champs : motif de parcelles (voronoï grossier)
     var r = D.rng(B.graine * 3 + 1), bn = 160, dn = new Uint8Array(bn * bn * 4), pts = [], champs = [];
-    for (var q = 0; q < 46; q++) { pts.push([r() * bn, r() * bn, r(), 0.6 + r() * 1.2]); champs.push(new THREE.Vector4(pts[q][0] / bn * B.W, pts[q][1] / bn * B.H, pts[q][2], pts[q][3])); }
+    for (var q = 0; q < 96; q++) { pts.push([r() * bn, r() * bn, r(), 0.6 + r() * 1.2]); champs.push(new THREE.Vector4(pts[q][0] / bn * B.W, pts[q][1] / bn * B.H, pts[q][2], pts[q][3])); }
     for (var y = 0; y < bn; y++) for (var x = 0; x < bn; x++) {
       var m = 1e9, m2 = 1e9, v = 0; for (var s = 0; s < pts.length; s++) { var dx = Math.abs(pts[s][0] - x), dy = Math.abs(pts[s][1] - y); var d = Math.max(dx * pts[s][3], dy) + (dx + dy) * 0.25; if (d < m) { m2 = m; m = d; v = pts[s][2]; } else if (d < m2) m2 = d; }
       var o = (y * bn + x) * 4; dn[o] = v * 255; dn[o + 1] = Math.max(0, 255 - (m2 - m) * 120); dn[o + 3] = 255;
@@ -57,10 +57,10 @@ FDA.RB = (function () {
     var rt = new THREE.WebGLRenderTarget(2048, 1536, { type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     var mC = new THREE.ShaderMaterial({ uniforms: { champs: { value: champs }, echC: { value: B.W / bn }, taille: { value: new THREE.Vector2(B.W, B.H) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-      fragmentShader: ['uniform vec4 champs[46]; uniform float echC; uniform vec2 taille; varying vec2 vUv;',
+      fragmentShader: ['uniform vec4 champs[96]; uniform float echC; uniform vec2 taille; varying vec2 vUv;',
         'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
         'void main(){ vec2 w = vUv*taille; vec2 wp = w + vec2(n(w/60.)-.5, n(w/60.+17.)-.5)*14.;',
-        ' float m1=1e9, m2=1e9, ch=0.; for(int i=0;i<46;i++){ vec2 dd=abs(champs[i].xy-wp)/echC; float d=max(dd.x*champs[i].w, dd.y)+(dd.x+dd.y)*.25; if(d<m1){m2=m1;m1=d;ch=champs[i].z;} else if(d<m2) m2=d; }',
+        ' float m1=1e9, m2=1e9, ch=0.; for(int i=0;i<96;i++){ vec2 dd=abs(champs[i].xy-wp)/echC; float d=max(dd.x*champs[i].w, dd.y)+(dd.x+dd.y)*.25; if(d<m1){m2=m1;m1=d;ch=champs[i].z;} else if(d<m2) m2=d; }',
         ' gl_FragColor = vec4(ch, 1.0 - smoothstep(0.12, 0.42, m2-m1), 0., 1.); }'].join('\n') });
     var sC = new THREE.Scene(), qC = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mC); qC.frustumCulled = false; sC.add(qC);
     var avantRT = rd.getRenderTarget(); rd.setRenderTarget(rt); rd.render(sC, new THREE.Camera()); rd.setRenderTarget(avantRT);
@@ -72,7 +72,7 @@ FDA.RB = (function () {
     R_solRT = rtSol;
     var U = { tCouv: { value: tc }, tTerre: { value: D.res.texture('terre', 1) }, tForet: { value: D.res.texture('foret', 1) },
       tRoute: { value: D.res.texture('route', 1) }, tBeton: { value: D.res.texture('beton', 1) }, tPre: { value: D.res.texture('herbe', 1) }, taille: { value: new THREE.Vector2(B.W, B.H) },
-      uTemps: { value: 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture }, tSol: { value: rtSol.texture }, map: { value: D.res.texture('pre', 1) }, uOmbre: { value: (function () { var d = solDir || [-0.55, 0.62, 0.42], l = Math.hypot(d[0], d[2]) || 1, L = Math.min(38, 15 * l / Math.max(0.15, d[1])); return new THREE.Vector3(d[0] / l * L, d[2] / l * L, d[1] < 0.3 ? 0.42 : 0.32); })() }, uZone: { value: new THREE.Vector4(0, 0, -1, -1) } };
+      uTemps: { value: 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture }, tSol: { value: rtSol.texture }, map: { value: D.res.texture('pre', 1) }, uChemins: { value: (function () { var rr = D.rng(B.graine * 29 + 3), L = []; for (var c = 0; c < 2; c++) { var x0 = rr() * B.W, z0 = c ? 0 : B.H, x1 = rr() * B.W, z1 = c ? B.H : 0, cx = B.W * (0.2 + rr() * 0.6), cz = B.H * (0.3 + rr() * 0.4), prev = null; if (c === 1) { z0 = rr() * B.H; x0 = 0; z1 = rr() * B.H; x1 = B.W; } for (var k = 0; k <= 12; k++) { var t = k / 12, x = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * cx + t * t * x1, z = (1 - t) * (1 - t) * z0 + 2 * t * (1 - t) * cz + t * t * z1; if (prev) L.push(new THREE.Vector4(prev[0], prev[1], x, z)); prev = [x, z]; } } return L; })() }, uOmbre: { value: (function () { var d = solDir || [-0.55, 0.62, 0.42], l = Math.hypot(d[0], d[2]) || 1, L = Math.min(38, 15 * l / Math.max(0.15, d[1])); return new THREE.Vector3(d[0] / l * L, d[2] / l * L, d[1] < 0.3 ? 0.42 : 0.32); })() }, uZone: { value: new THREE.Vector4(0, 0, -1, -1) } };
     var peinture = [
       'vec2 uvM = vMonde.xz/taille; vec2 uvT = vMonde.xz/22.0;',
       'vec4 cv = texture2D(tCouv, uvM);',
@@ -82,19 +82,21 @@ FDA.RB = (function () {
       'float sillons = 0.5;',
       'vec3 sol;',
       'if(ch<0.3) sol = vec3(.20,.27,.10)*det;',
-      'else if(ch<0.48) sol = vec3(.30,.35,.15)*mix(1.,det2,.6);',
-      'else if(ch<0.62) sol = vec3(.40,.38,.20)*det*(0.93+0.07*sillons);',
-      'else if(ch<0.8) sol = vec3(.50,.42,.22)*det*(0.85+0.15*sillons);',
+      'else if(ch<0.48) sol = vec3(.30,.40,.15)*mix(1.,det2,.6);',
+      'else if(ch<0.62) sol = vec3(.50,.44,.25)*det*(0.93+0.07*sillons);',
+      'else if(ch<0.8) sol = vec3(.60,.47,.21)*det*(0.85+0.15*sillons);',
       'else sol = mix(terre, vec3(dot(terre,vec3(.33))), .45)*vec3(.82,.76,.68)*(0.7+0.3*sillons);',
       'float varC = texture2D(tPre, vMonde.xz/380. + vec2(ch*5.3, ch*2.1)).g; sol *= 0.84 + 0.32*smoothstep(0.15, 0.65, varC);',
       'sol = mix(sol, vec3(.33,.38,.17)*det, smoothstep(.3,.55,haie)*(1.-smoothstep(.55,.9,haie))*0.55*(1.-cv.g));',
       'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.5+0.75) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
       'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
       'float bl = texture2D(tTerre, vMonde.xz/55.).g; vec3 canope = vec3(.07,.11,.045)*(0.65+0.7*smoothstep(.25,.75,bl))*mix(1.0, det, .5); sol = mix(sol, canope, smoothstep(.35,.75,cv.r));',
+      'float dch = 1e9; for (int q = 0; q < 24; q++) { vec2 a = uChemins[q].xy, b = uChemins[q].zw, pa = vMonde.xz - a, ba = b - a; float hq = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); dch = min(dch, length(pa - ba * hq)); }',
+      'float chem = (1. - smoothstep(1.4, 2.6, dch)) * (1. - smoothstep(.3, .6, cv.r)) * (1. - smoothstep(.2,.5,cv.g)); sol = mix(sol, mix(terre * vec3(.95,.9,.82), vec3(.42,.37,.28), .5) * (0.85 + 0.3 * smoothstep(.6, 1.4, abs(dch - 0.)) ), chem); sol = mix(sol, sol * 1.12, (1. - smoothstep(2.6, 4.5, dch)) * (1. - chem) * 0.6);',
       'float omb = 0.; for (int q = 1; q <= 3; q++) { vec2 po = vMonde.xz + uOmbre.xy * (float(q) / 3.); vec2 uo = po / taille; omb += smoothstep(.3,.7, texture2D(tCouv, uo).r) + smoothstep(.55,.9, texture2D(tChamps2, uo).g) * 0.8; } omb = clamp(omb / 3., 0., 1.) * (1. - smoothstep(.4,.8,cv.r)); sol *= 1. - omb * uOmbre.z * 1.15;',
       'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
       'sol *= macro; sol *= 1.0 + (cv.a - 0.5) * 0.55;'].join('\n');
-    var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps; uniform vec4 uZone; uniform vec3 uOmbre;';
+    var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps; uniform vec4 uZone; uniform vec3 uOmbre; uniform vec4 uChemins[24];';
     var mCuit = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: entete + '\nvarying vec2 vUv;\nvoid main(){ vec3 vMonde = vec3(vUv.x*taille.x, 0., vUv.y*taille.y);\n' + peinture + '\ngl_FragColor = vec4(sol, cv.g < .3 && cv.r < .3 && haie < .5 ? (ch >= 0.8 ? 1. : ch >= 0.48 ? 0.5 : 0.) : 0.); }' });
     var cuire = function () {

@@ -1,7 +1,7 @@
 # Président de Club
 
 Jeu de gestion d'un club de football français, du Régional 2 à la Ligue 1. Une seule page HTML/JS, sans dépendance.
-Artefact : slug `e26f972e-fb7b-400e-846b-68da3d529144` (https://claude.ai/artifact/UxkiPA4AZZZUoYeCYtbYbM). Dernière version : v39 (voir JOURNAL), apps 2.9.0 (v35).
+Artefact : slug `e26f972e-fb7b-400e-846b-68da3d529144` (https://claude.ai/artifact/UxkiPA4AZZZUoYeCYtbYbM). Dernière version : v40 (voir JOURNAL), apps 2.9.0 (v35).
 
 ## Organisation
 - `jeu/index.html` : le jeu complet (c'est le fichier publié en `index.html`, publish_files mode patch).
@@ -18,6 +18,7 @@ Artefact : slug `e26f972e-fb7b-400e-846b-68da3d529144` (https://claude.ai/artifa
 - `outils/abseed.js ancien.html nouveau.html` : A/B à graine fixe (3 graines × 3000 matchs) : résultats strictement identiques si la logique des matchs n'a pas changé.
 - `outils/imptest.js [html]` : import d'un ancien code de sauvegarde puis 11 onglets + 20 journées, codes invalides/abîmés sans perte de la partie.
 - `outils/evfx.js [html]` : chaque choix d'événement affiche-t-il ses conséquences chiffrées ?
+- `outils/liveshots.py dossier [html]` (passe du 29/11) : match en direct ordinateur + téléphone (vue normale, but, occasion) et coût d'une image (ms). `PDC_HTML=<html> python3 outils/sweep.py` (lancé depuis `outils/`) : 11 onglets sans débordement avec une autre page que /home/claude/president.
 - `outils/captel.py html dossier` : captures téléphone + ordinateur (accueil, classement, effectif, match en direct à maillots proches).
 - `outils/pvtest.js [html]` (v39) : aperçu chiffré sous chaque choix d'événement — ouvrir la fenêtre ne change rien (S, file d'attente, 0 sauvegarde), nombre de choix avec indication, temps d'ouverture.
 - `outils/anciennes.js ancien.html nouveau.html` (v39) : partie de l'ancienne version reprise dans la nouvelle (complétée, 11 onglets, 40 journées, 0 erreur, source intacte).

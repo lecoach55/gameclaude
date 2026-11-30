@@ -1,4 +1,4 @@
-import asyncio
+import asyncio,os
 from playwright.async_api import async_playwright
 exec(open('shots6.py').read().split('async def main')[0])
 TABS=['accueil','calendrier','classement','stats','effectif','mercato','staff','infra','finances','coupe','club']
@@ -8,7 +8,7 @@ async def main():
         errs=[]
         for name,vp,setup in [('r2d',{'width':1280,'height':900},False),('l1m',{'width':390,'height':844},True)]:
             pg=await b.new_page(viewport=vp);pg.on('pageerror',lambda e:errs.append(name+': '+str(e)))
-            await pg.goto('file:///home/claude/president/index.html');await pg.wait_for_timeout(300)
+            await pg.goto('file://'+os.environ.get('PDC_HTML','/home/claude/president/index.html'));await pg.wait_for_timeout(300)
             await pg.evaluate("A.create()");await pg.evaluate(CLICK);await pg.wait_for_timeout(1200)
             if setup: await pg.evaluate(SETUP)
             for i in range(6):

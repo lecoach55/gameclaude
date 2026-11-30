@@ -1,13 +1,14 @@
 import asyncio,sys,json
 from playwright.async_api import async_playwright
 out=sys.argv[1]
+HTML=sys.argv[2] if len(sys.argv)>2 else '/home/claude/president/index.html'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         res={}
         for vw,tag in [((1280,900),'d'),((390,844),'m')]:
             pg=await b.new_page(viewport={'width':vw[0],'height':vw[1]});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-            await pg.goto('file:///home/claude/president/index.html');await pg.wait_for_timeout(300)
+            await pg.goto('file://'+HTML);await pg.wait_for_timeout(300)
             await pg.evaluate("localStorage.clear();A.create();UI.queue=[];document.getElementById('modal').classList.add('hidden');UI.modalOpen=false;S.autoReport=false;")
             await pg.evaluate("A.play()");await pg.wait_for_timeout(1800)
             await pg.evaluate("document.getElementById('rsLive').scrollIntoView({block:'center'})");await pg.wait_for_timeout(300)

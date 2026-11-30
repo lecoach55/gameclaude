@@ -19,6 +19,15 @@ Une page HTML hors ligne, Three.js r160. Quatre nations fictives (Valmont, Korva
   `/home/claude/bpyenv/bin/python outils/blender/vehicules.py /tmp/fda [noms]` puis copier dans `jeu/mod/`
   (vignettes PNG → WebP).
 
+- **30/11 (v7-v8)** : estimation d'état-major (6 `D.resoudre` découpés en tranches dans la fenêtre d'attaque, `ui.js estimation()`),
+  garnisons selon les bâtiments (`D.defenseurs`), IA par doctrine (Valmont chars, Korvane artillerie, Sarnie infanterie, Eskar hélicos),
+  événements à vrais choix (`P.batSuspendu`/`P.greve`, `G.sansPaix`, `G.fierte`, `G.stock`, `G.rabais` : absents = sans effet sur les vieilles parties),
+  objectif tenu seulement par l'infanterie et la mécanisée, batailles à plus de 4 contre 1 réglées sans interrompre le joueur.
+  Rendu : fantassins en 3 poses (`soldat`, `soldat_genou`, `soldat_couche`), camouflage trois tons + salissure
+  (**`customProgramCacheKey` indispensable** : sinon three.js partage le programme des unités et du décor), éoliennes
+  (`eolienne` + `pales` qui tournent), ligne électrique le long de la route (`poteau` + fils), sillons orientés par champ,
+  symboles OTAN au-dessus des unités, mer à houle et côtes douces sur la carte de campagne.
+
 ## Construire, tester
 - `python3 jeu/build.py` → `build/front-dacier.html` (polices Barlow intégrées, ressources en base64).
 - `node outils/sim_bataille.js 4` : batailles IA contre IA par composition d'armée (durées, vainqueurs).

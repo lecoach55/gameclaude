@@ -120,17 +120,19 @@ FDA.RB = (function () {
   }
 
   // ---------- arbres (imposteurs Poly Haven pré-rendus, toujours face à la caméra) ----------
-  function arbres(B, scene) {
+  function arbres(B, scene, dense) {
     var types = ['feuillu_a_h', 'feuillu_b_h', 'sapin_a_h', 'sapin_b_h', 'jeune_a_h', 'arbuste_a_h'], r = D.rng(B.graine * 5 + 2), pos = types.map(function () { return []; });
     for (var j = 0; j < B.nz; j++) for (var i = 0; i < B.nx; i++) {
       var c = B.couv[j * B.nx + i];
       var hv = 0; if (R_haies && c === 0) { var hx = Math.floor(i * 20 / B.W * R_haies.n), hz = Math.floor(j * 20 / B.H * R_haies.n); hv = R_haies.d[(Math.min(R_haies.n - 1, hz) * R_haies.n + Math.min(R_haies.n - 1, hx)) * 4 + 1]; }
-      var n = c === 1 ? 4 : (c === 0 && hv > 150) ? 3 : (c === 0 && r() < 0.012) ? 1 : (c === 2 && r() < 0.15) ? 1 : 0;
+      var lisiere = c === 1 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(function (d) { var ii = i + d[0], jj = j + d[1]; return ii >= 0 && jj >= 0 && ii < B.nx && jj < B.nz && B.couv[jj * B.nx + ii] !== 1; });
+      var n = c === 1 ? (lisiere && dense ? 6 : 4) : (c === 0 && hv > 150) ? (dense ? 6 : 3) : (c === 0 && r() < 0.012) ? 1 : (c === 2 && r() < 0.15) ? 1 : 0;
       for (var k = 0; k < n; k++) {
         var x = i * 20 + (r() - 0.5) * 20, z = j * 20 + (r() - 0.5) * 20;
         if (Math.abs(x - B.routeX(z)) < 14) continue;
-        var t = c === 1 ? Math.floor(r() * 4) : hv > 150 ? (r() < 0.5 ? 5 : r() < 0.6 ? 0 : 4) : (r() < 0.5 ? 4 : 0);
-        pos[t].push([x, D.hauteur(B, x, z) - 0.4, z, 0.85 + r() * 0.5]);
+        var t = c === 1 ? (lisiere && r() < 0.3 ? 4 + Math.floor(r() * 2) : Math.floor(r() * 4)) : hv > 150 ? (r() < 0.6 ? 5 : r() < 0.6 ? 0 : 4) : (r() < 0.5 ? 4 : 0);
+        var ech = c === 1 ? 0.65 + Math.pow(r(), 1.5) * 1.05 : hv > 150 ? (t === 5 ? 0.7 + r() * 0.5 : 0.8 + r() * 0.7) : 0.85 + r() * 0.5;
+        pos[t].push([x, D.hauteur(B, x, z) - 0.4, z, ech]);
       }
     }
     var info = null, mats = [], meshes = [];
@@ -153,7 +155,7 @@ FDA.RB = (function () {
             'vec4 mvPosition = viewMatrix*vec4(wp,1.0); gl_Position = projectionMatrix*mvPosition;'].join('\n'));
         };
         var im = new THREE.InstancedMesh(geo, mat, pos[ti].length), M = new THREE.Matrix4(), col = new THREE.Color();
-        pos[ti].forEach(function (p, k) { M.makeScale(p[3], p[3], p[3]); M.setPosition(p[0], p[1], p[2]); im.setMatrixAt(k, M); col.setHSL(0.25, 0.1, 0.75 + r() * 0.3); im.setColorAt(k, col); });
+        pos[ti].forEach(function (p, k) { M.makeScale(p[3], p[3], p[3]); M.setPosition(p[0], p[1], p[2]); im.setMatrixAt(k, M); col.setHSL(0.22 + r() * 0.06, 0.12, 0.58 + r() * 0.5); im.setColorAt(k, col); });
         im.frustumCulled = false; scene.add(im); meshes.push(im);
       });
     });
@@ -492,7 +494,7 @@ FDA.RB = (function () {
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 430 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.66,
       fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true, qNiv: qNiv, qChoix: qChoix, tImg: [], nImgO: 0 };
-    R.arbres = arbres(B, scene); R.maisons = village(B, scene); fortifications(B, scene); R.eol = eoliennes(B, scene); ligneElectrique(B, scene);
+    R.arbres = arbres(B, scene, qNiv >= 1); R.maisons = village(B, scene); fortifications(B, scene); R.eol = eoliennes(B, scene); ligneElectrique(B, scene);
     R.U = preparerUnites(B, scene);
     // objectif : drapeau + cercle
     var anneau = new THREE.Mesh(new THREE.RingGeometry(146, 152, 64), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.55, depthWrite: false }));

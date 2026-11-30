@@ -44,8 +44,9 @@ sol.data.materials.append(ms)
 V.MATS.clear()
 for i, (x, y, r) in enumerate([(-2, -8, -28), (14, 16, -15), (-18, 30, -20), (28, 50, -10), (0, 76, -18)]):
     poser(V.char if i % 2 == 0 else V.vbci, (x, y, 0.2), r)
-for k in range(10):
-    poser(V.soldat, (-14 + random.random() * 6, -2 + k * 2.6, 0.2), -20 + random.random() * 20)
+for k in range(10):   # groupe de combat : en marche le long de la colonne, à genou ou couché en couverture
+    pose = V.soldat if k % 3 == 0 else (V.soldat_genou if k % 3 == 1 else V.soldat_couche)
+    poser(pose, (-14 + random.random() * 6, -2 + k * 2.6, 0.2), -20 + random.random() * 20)
 he = poser(V.helico, (-24, 44, 15), -30, 1.3)
 he2 = poser(V.helico, (30, 80, 26), -15, 1.0)
 V.camo(V.MATS['peinture'], (0.30, 0.33, 0.22))
@@ -90,7 +91,7 @@ for (x, y) in [(-2, 0), (14, 24), (-18, 38)]:
 # lumière d'aube, ciel HDRI
 sc.world = bpy.data.worlds.new('monde'); sc.world.use_nodes = True; wn = sc.world.node_tree
 bg = wn.nodes['Background']; env = wn.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load('/home/claude/peint/ciel.hdr')
-wn.links.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 0.5
+wn.links.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 0.75
 s = bpy.data.objects.new('soleil', bpy.data.lights.new('soleil', 'SUN')); sc.collection.objects.link(s)
 s.data.energy = 3.6; s.data.color = (1, 0.82, 0.6); s.data.angle = math.radians(2); s.rotation_euler = (math.radians(76), 0, math.radians(-140))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
@@ -102,7 +103,7 @@ sc.render.resolution_x = W; sc.render.resolution_y = H
 sc.view_settings.view_transform = 'AgX'
 try: sc.view_settings.look = 'AgX - Medium High Contrast'
 except Exception: pass
-sc.view_settings.exposure = -0.4
+sc.view_settings.exposure = -0.1
 sc.render.filepath = OUT; sc.render.image_settings.file_format = 'PNG'
 bpy.ops.render.render(write_still=True)
 print('✓', OUT)

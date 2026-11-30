@@ -29,7 +29,7 @@ FDA.RC = (function () {
     var rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
     rd.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); rd.toneMapping = THREE.ACESFilmicToneMapping; rd.outputColorSpace = THREE.SRGBColorSpace;
     rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false;
-    var scene = new THREE.Scene(), ciel = new THREE.Color('#9fb3c2'); scene.background = ciel; scene.fog = new THREE.Fog(ciel, 1150, 2700);
+    var scene = new THREE.Scene(), ciel = new THREE.Color('#9fb3c2'); scene.background = ciel; scene.fog = new THREE.Fog(ciel, 950, 2200);
     var cam = new THREE.PerspectiveCamera(40, 1, 5, 8000);
     scene.add(new THREE.HemisphereLight('#d6e2ea', '#4c4636', 1.15));
     var sol = new THREE.DirectionalLight('#fff0d8', 2.4); sol.position.copy(SOL).multiplyScalar(1500).add(new THREE.Vector3(800, 0, 550)); sol.target.position.set(800, 0, 550);
@@ -76,7 +76,7 @@ FDA.RC = (function () {
         .replace('#include <color_fragment>', '#include <color_fragment>\nvec2 uvE = vMe.xz/tailleC; float pres = (uvE.x<0.||uvE.y<0.||uvE.x>1.||uvE.y>1.) ? 0. : texture2D(tPr, uvE).r; pres *= smoothstep(0.004, 0.03, min(min(uvE.x, 1.-uvE.x), min(uvE.y, 1.-uvE.y))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36,.6,.6), smoothstep(.05,.6,pres)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8,.85,.8), smoothstep(.62,.8,pres)*0.5);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nvec2 qv = vMe.xz; vec2 hv = vec2(sin(qv.x*0.11+qv.y*0.05)+0.6*sin(qv.x*0.31-qv.y*0.23)+0.35*sin(qv.y*0.57+qv.x*0.13), cos(qv.y*0.09-qv.x*0.04)+0.6*cos(qv.y*0.27+qv.x*0.19)+0.35*cos(qv.x*0.61-qv.y*0.17)); normal = normalize(normal + (viewMatrix*vec4(hv.x*0.09, 0., hv.y*0.09, 0.)).xyz);');
     };
-    var eau = new THREE.Mesh(new THREE.PlaneGeometry(CW * K * 3, CH * K * 3), matEau);
+    var eau = new THREE.Mesh(new THREE.PlaneGeometry(CW * K * 5, CH * K * 5), matEau);
     eau.rotation.x = -Math.PI / 2; eau.position.set(CW * K / 2, 0.8, CH * K / 2); scene.add(eau);
     villesEtForets(G, scene);
     R.armeesObj = new THREE.Group(); scene.add(R.armeesObj);
@@ -212,8 +212,8 @@ FDA.RC = (function () {
           'void main(){ vec2 uv = vW.xz / taille; float cache = (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) ? 1. : 1. - texture2D(tVis, uv).r;',
           ' vec2 q = vW.xz; float n = texture2D(tBr, q / 900. + vec2(uT * .004, uT * .002)).r * .55 + texture2D(tBr, q / 700. - vec2(uT * .006, 0.)).g * .3 + texture2D(tBr, q / 500. + vec2(0., uT * .008)).b * .15;',
           ' n = smoothstep(.38, .66, n);',
-          ' float a = smoothstep(.12, .7, cache) * (.5 + .5 * n);',
-          ' vec3 col = mix(vec3(.50,.53,.58), vec3(.97,.96,.94), n);',
+          ' float a = smoothstep(.12, .85, cache) * (.4 + .5 * n);',
+          ' vec3 col = mix(vec3(.58,.58,.6), vec3(.94,.9,.82), n);',
           ' gl_FragColor = vec4(col, a * .95); }'].join('\n') });
       var pl = new THREE.Mesh(new THREE.PlaneGeometry(CW * K * 3, CH * K * 3), m); pl.rotation.x = -Math.PI / 2; pl.position.set(CW * K / 2, 95, CH * K / 2); pl.renderOrder = 5;
       m.userData.uniforms = { tVis: U.tVis, tBr: U.tBr }; R.scene.add(pl); R.nuages = { m: m, U: U, t: t };

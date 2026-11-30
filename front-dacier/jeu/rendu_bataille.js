@@ -81,24 +81,24 @@ FDA.RB = (function () {
       'float det = dot(herbe, vec3(.3,.59,.11))/0.27; det = mix(1.0, det, 0.7); float det2 = dot(pre, vec3(.3,.59,.11))/0.25;',
       'float sillons = 0.5;',
       'vec3 sol;',
-      'if(ch<0.3) sol = vec3(.20,.27,.10)*det;',
-      'else if(ch<0.48) sol = vec3(.30,.40,.15)*mix(1.,det2,.6);',
-      'else if(ch<0.62) sol = vec3(.50,.44,.25)*det*(0.93+0.07*sillons);',
-      'else if(ch<0.8) sol = vec3(.60,.47,.21)*det*(0.85+0.15*sillons);',
-      'else sol = mix(terre, vec3(dot(terre,vec3(.33))), .45)*vec3(.82,.76,.68)*(0.7+0.3*sillons);',
-      'float varC = texture2D(tPre, vMonde.xz/380. + vec2(ch*5.3, ch*2.1)).g; sol *= 0.84 + 0.32*smoothstep(0.15, 0.65, varC);',
+      'if(ch<0.3) sol = vec3(.26,.35,.135)*det;',
+      'else if(ch<0.48) sol = vec3(.34,.45,.17)*mix(1.,det2,.6);',
+      'else if(ch<0.62) sol = vec3(.60,.53,.30)*det*(0.93+0.07*sillons);',
+      'else if(ch<0.86) sol = vec3(.68,.56,.29)*det*(0.85+0.15*sillons);',
+      'else sol = mix(terre, vec3(dot(terre,vec3(.33))), .45)*vec3(.82,.76,.68)*(0.85+0.15*sillons);',
+      'float varC = texture2D(tPre, vMonde.xz/380. + vec2(ch*5.3, ch*2.1)).g; sol *= 0.9 + 0.2*smoothstep(0.15, 0.65, varC);',
       'sol = mix(sol, vec3(.33,.38,.17)*det, smoothstep(.3,.55,haie)*(1.-smoothstep(.55,.9,haie))*0.55*(1.-cv.g));',
-      'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.5+0.75) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
+      'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.35+0.85) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
       'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
       'float bl = texture2D(tTerre, vMonde.xz/55.).g; vec3 canope = vec3(.07,.11,.045)*(0.65+0.7*smoothstep(.25,.75,bl))*mix(1.0, det, .5); sol = mix(sol, canope, smoothstep(.35,.75,cv.r));',
       'float dch = 1e9; for (int q = 0; q < 24; q++) { vec2 a = uChemins[q].xy, b = uChemins[q].zw, pa = vMonde.xz - a, ba = b - a; float hq = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); dch = min(dch, length(pa - ba * hq)); }',
       'float chem = (1. - smoothstep(1.4, 2.6, dch)) * (1. - smoothstep(.3, .6, cv.r)) * (1. - smoothstep(.2,.5,cv.g)); sol = mix(sol, mix(terre * vec3(.95,.9,.82), vec3(.42,.37,.28), .5) * (0.85 + 0.3 * smoothstep(.6, 1.4, abs(dch - 0.)) ), chem); sol = mix(sol, sol * 1.12, (1. - smoothstep(2.6, 4.5, dch)) * (1. - chem) * 0.6);',
-      'float omb = 0.; for (int q = 1; q <= 3; q++) { vec2 po = vMonde.xz + uOmbre.xy * (float(q) / 3.); vec2 uo = po / taille; omb += smoothstep(.3,.7, texture2D(tCouv, uo).r) + smoothstep(.62,.95, texture2D(tChamps2, uo).g) * 0.3; } omb = clamp(omb / 3., 0., 1.) * (1. - smoothstep(.4,.8,cv.r)); sol *= 1. - omb * uOmbre.z * 1.15;',
+      'float omb = 0.; for (int q = 1; q <= 3; q++) { vec2 po = vMonde.xz + uOmbre.xy * (float(q) / 3.); vec2 uo = po / taille; omb += smoothstep(.3,.7, texture2D(tCouv, uo).r) + smoothstep(.62,.95, texture2D(tChamps2, uo).g) * 0.3; } omb = clamp(omb / 3., 0., 1.) * (1. - smoothstep(.4,.8,cv.r)); sol *= 1. - omb * uOmbre.z * 0.85;',
       'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
       'sol *= macro; sol *= 1.0 + (cv.a - 0.5) * 0.55;'].join('\n');
     var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps; uniform vec4 uZone; uniform vec3 uOmbre; uniform vec4 uChemins[24];';
     var mCuit = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-      fragmentShader: entete + '\nvarying vec2 vUv;\nvoid main(){ vec3 vMonde = vec3(vUv.x*taille.x, 0., vUv.y*taille.y);\n' + peinture + '\ngl_FragColor = vec4(sol, cv.g < .3 && cv.r < .3 && haie < .5 ? (ch >= 0.8 ? 1. : ch >= 0.48 ? 0.5 : 0.) : 0.); }' });
+      fragmentShader: entete + '\nvarying vec2 vUv;\nvoid main(){ vec3 vMonde = vec3(vUv.x*taille.x, 0., vUv.y*taille.y);\n' + peinture + '\ngl_FragColor = vec4(sol, cv.g < .3 && cv.r < .3 && haie < .5 ? (ch >= 0.86 ? 1. : ch >= 0.48 ? 0.5 : 0.) : 0.); }' });
     var cuire = function () {
       var sC2 = new THREE.Scene(), q2 = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mCuit); q2.frustumCulled = false; sC2.add(q2);
       var av = rd.getRenderTarget(); rd.setRenderTarget(rtSol); rd.render(sC2, new THREE.Camera()); rd.setRenderTarget(av); q2.geometry.dispose();
@@ -144,7 +144,7 @@ FDA.RB = (function () {
         if (Math.abs(x - B.routeX(z)) < 14) continue;
         var t = c === 1 ? (lisiere && r() < 0.3 ? 4 + Math.floor(r() * 2) : Math.floor(r() * 4)) : hv > 150 ? (r() < 0.6 ? 5 : r() < 0.6 ? 0 : 4) : (r() < 0.5 ? 4 : 0);
         var ech = c === 1 ? 0.65 + Math.pow(r(), 1.5) * 1.05 : hv > 150 ? (t === 5 ? 0.7 + r() * 0.5 : 0.8 + r() * 0.7) : 0.85 + r() * 0.5;
-        pos[t].push([x, D.hauteur(B, x, z) - 0.4, z, ech]);
+        pos[t].push([x, D.hauteur(B, x, z) - 0.4, z, ech * 1.2]);
       }
     }
     var info = null, mats = [], meshes = [];
@@ -167,7 +167,7 @@ FDA.RB = (function () {
             'vec4 mvPosition = viewMatrix*vec4(wp,1.0); gl_Position = projectionMatrix*mvPosition;'].join('\n'));
         };
         var im = new THREE.InstancedMesh(geo, mat, pos[ti].length), M = new THREE.Matrix4(), col = new THREE.Color();
-        pos[ti].forEach(function (p, k) { M.makeScale(p[3], p[3], p[3]); M.setPosition(p[0], p[1], p[2]); im.setMatrixAt(k, M); col.setHSL(0.22 + r() * 0.06, 0.12, 0.58 + r() * 0.5); im.setColorAt(k, col); });
+        pos[ti].forEach(function (p, k) { M.makeScale(p[3], p[3], p[3]); M.setPosition(p[0], p[1], p[2]); im.setMatrixAt(k, M); col.setHSL(0.22 + r() * 0.06, 0.08, 0.5 + r() * 0.42); im.setColorAt(k, col); });
         im.frustumCulled = false; scene.add(im); meshes.push(im);
       });
     });
@@ -517,9 +517,9 @@ FDA.RB = (function () {
     var qNiv = qChoix === 'auto' ? (+(localStorage.getItem('fda-q-auto') || 2)) : +qChoix; if (leger) qNiv = Math.min(qNiv, 1);
     rd.setPixelRatio(ratioQualite(qNiv));
     rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false;
-    rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 0.95; rd.outputColorSpace = THREE.SRGBColorSpace;
+    rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.05; rd.outputColorSpace = THREE.SRGBColorSpace;
     var scene = new THREE.Scene();
-    var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#b9c6cf', f0: 650, f1: 3000, teinte: [1, 1, 1] },
+    var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#c6d3de', f0: 800, f1: 3200, teinte: [1, 1, 1] },
       aube: { sol: [-0.75, 0.2, 0.62], cs: '#ffc48e', is: 2.4, ih: 0.85, brume: '#d4bfa6', f0: 600, f1: 3000, teinte: [1.05, 0.9, 0.78] },
       couvert: { sol: [-0.4, 0.8, 0.3], cs: '#d8dde0', is: 1.1, ih: 1.55, brume: '#a7aeb1', f0: 450, f1: 2600, teinte: [0.8, 0.84, 0.88] },
       soir: { sol: [0.7, 0.24, -0.55], cs: '#ff9e63', is: 2.5, ih: 0.95, brume: '#c49a80', f0: 600, f1: 3000, teinte: [1.08, 0.82, 0.68] },
@@ -540,7 +540,7 @@ FDA.RB = (function () {
     // horizon : campagne qui continue au-delà de la carte, puis une ligne de collines et de montagnes bleutées au loin (réf. Regiments)
     (function () {
       var cx = B.W / 2, cz = B.H / 2, br = D.bruit(B.graine * 3 + 77);
-      var loin = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.MeshBasicMaterial({ color: new THREE.Color('#465236').lerp(new THREE.Color(amb.brume), 0.3), fog: false }));
+      var loin = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.MeshBasicMaterial({ color: new THREE.Color('#5d6c47').lerp(new THREE.Color(amb.brume), 0.35), fog: false }));
       // anneau seulement HORS de la carte (un plan plein inondait les vallées), à la hauteur moyenne du bord
       var sh = new THREE.Shape([new THREE.Vector2(-8000, -8000), new THREE.Vector2(8000, -8000), new THREE.Vector2(8000, 8000), new THREE.Vector2(-8000, 8000)]);
       sh.holes.push(new THREE.Path([new THREE.Vector2(-cx + 2, -cz + 2), new THREE.Vector2(-cx + 2, cz - 2), new THREE.Vector2(cx - 2, cz - 2), new THREE.Vector2(cx - 2, -cz + 2)]));

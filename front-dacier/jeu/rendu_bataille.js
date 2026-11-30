@@ -229,6 +229,32 @@ FDA.RB = (function () {
     return E;
   }
 
+  // ---------- ligne électrique le long de la route : poteaux en bois et fils qui pendent ----------
+  function ligneElectrique(B, scene) {
+    var L = [], dz = 46, off = 11;
+    for (var z = 30; z < B.H - 30; z += dz) {
+      var x = B.routeX(z) + off, c = D.couvert(B, x, z);
+      if (c === 1 || c === 4 || Math.hypot(x - B.obj.x, z - B.obj.z) < 60) { L.push(null); continue; }
+      var x2 = B.routeX(z + 1) + off, a = Math.atan2(x2 - x, 1); L.push({ x: x, y: D.hauteur(B, x, z) - 0.2, z: z, a: a });
+    }
+    var ok = L.filter(Boolean); if (!ok.length) return;
+    var Y = new THREE.Vector3(0, 1, 0), mat = matUnite(true);
+    D.res.modele('poteau').then(function (md) { md.parts.forEach(function (p) {
+      var im = new THREE.InstancedMesh(p.geo, mat, ok.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
+      ok.forEach(function (o, k) { Q.setFromAxisAngle(Y, o.a); M.compose(new THREE.Vector3(o.x, o.y, o.z), Q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(k, M); im.setColorAt(k, new THREE.Color(1, 1, 1)); });
+      im.castShadow = true; scene.add(im);
+    }); }).catch(function () {});
+    var pts = [];
+    for (var i = 0; i + 1 < L.length; i++) { var A = L[i], C = L[i + 1]; if (!A || !C) continue;
+      [-0.8, 0, 0.8].forEach(function (dx) {
+        var hA = dx === 0 ? 9.0 : 8.75, prev = null;
+        for (var s = 0; s <= 6; s++) { var t = s / 6, sag = 1.1 * 4 * t * (1 - t), p = [A.x + dx * Math.cos(A.a) + (C.x - A.x) * t, A.y + (C.y - A.y) * t + hA - sag, A.z - dx * Math.sin(A.a) + (C.z - A.z) * t]; if (prev) pts.push(prev[0], prev[1], prev[2], p[0], p[1], p[2]); prev = p; }
+      });
+    }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    var fil = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1c1c1c, transparent: true, opacity: 0.7 })); scene.add(fil);
+  }
+
   // ---------- ligne fortifiée (province avec « defenses ») : sacs de sable et hérissons ----------
   function fortifications(B, scene) {
     if (!B.fort) return;
@@ -458,7 +484,7 @@ FDA.RB = (function () {
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 430 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.66,
       fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true, qNiv: qNiv, qChoix: qChoix, tImg: [], nImgO: 0 };
-    R.arbres = arbres(B, scene); R.maisons = village(B, scene); fortifications(B, scene); R.eol = eoliennes(B, scene);
+    R.arbres = arbres(B, scene); R.maisons = village(B, scene); fortifications(B, scene); R.eol = eoliennes(B, scene); ligneElectrique(B, scene);
     R.U = preparerUnites(B, scene);
     // objectif : drapeau + cercle
     var anneau = new THREE.Mesh(new THREE.RingGeometry(146, 152, 64), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.55, depthWrite: false }));

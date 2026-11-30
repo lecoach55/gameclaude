@@ -129,7 +129,14 @@ def pales():
         o = V.prisme([(0, 1.2), (0.9, 2.4), (2.6, 2.6), (38, 0.6), (38, 0.1), (2.6, -0.3), (0, -0.8)], 0.35, axe='Z', loc=(0, 0, 0), m=BLANC(), chanfrein=0)
         o.data.transform(V.M.Rotation(-a, 4, 'Y') @ V.M.Rotation(math.pi / 2, 4, 'X'))
 
-BATIMENTS = {'eolienne': eolienne, 'pales': pales, 'maison': maison, 'pavillon': pavillon, 'immeuble': immeuble, 'grange': grange, 'eglise': eglise, 'hangar': hangar, 'silo': silo, 'sacs': sacs, 'herisson': herisson}
+def poteau():
+    # poteau électrique en bois (9 m), traverse et trois isolateurs
+    P_BOIS = lambda: mat('poteau', (0.2, 0.15, 0.1), rough=0.9)
+    cyl(0.14, 9.0, (0, 0, 4.5), 'Z', P_BOIS(), 'corps', 8, 0.11)
+    boite(1.8, 0.12, 0.12, (0, 0, 8.5), P_BOIS(), chanfrein=0)
+    for x in (-0.8, 0.0, 0.8): cyl(0.05, 0.25, (x, 0, 8.7 + (0.25 if x == 0 else 0)), 'Z', mat('isolateur', (0.55, 0.6, 0.6), rough=0.3), 'corps', 6)
+
+BATIMENTS = {'poteau': poteau, 'eolienne': eolienne, 'pales': pales, 'maison': maison, 'pavillon': pavillon, 'immeuble': immeuble, 'grange': grange, 'eglise': eglise, 'hangar': hangar, 'silo': silo, 'sacs': sacs, 'herisson': herisson}
 if __name__ == '__main__':
     V.sortie(sys.argv[1] if len(sys.argv) > 1 else '/tmp/fda_bat')
     V.fabriquer(BATIMENTS, sys.argv[2:] or list(BATIMENTS), ao_dist=2.5)

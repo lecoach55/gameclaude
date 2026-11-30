@@ -82,3 +82,8 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Raccourcis combat : W attendre, D défendre, S sorts, A automatique, V vitesse, F fuir.
 - Messages d'information (mines, moulins, puits, autels, tours…) : cartes non bloquantes (`notifier`) ; artefacts, Graal et villes conquises restent en fenêtre.
 - Panorama de ville gardé en mémoire (`PANO_CACHE`, 4 villes) tant que les bâtiments ne changent pas.
+
+### Villes et finitions (30/11) — v157
+- Villes : créatures du niveau 3 écartées du puits (grands elfes cachés) et du niveau 6 décalées vers le centre (pégases derrière les licornes) : `villes_clics.py … tout` = 28/28 créatures visibles et cliquables. Une ville ouverte avant la fin du chargement des maisons rendues dans Blender affichait les bâtiments de repli (colombages partout) et les gardait en mémoire : le panorama est maintenant refait dès que tout est chargé (`VI.provisoire`). `villes_clics.py` attend ce chargement (`R3.pret()`), PORT réglable.
+- Icônes au trait ✂ Diviser et ⛏ Creuser (Lucide `scissors`, `pickaxe`).
+- Téléphone : date abrégée « M1 · S1 · J3 » dans la barre (date complète en infobulle) ; file d'initiative en fondu au bord quand elle déborde.

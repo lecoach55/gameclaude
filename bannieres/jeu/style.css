@@ -51,6 +51,9 @@ h1 span{color:#e8b850;font-style:italic}
 .barre-res{position:absolute;left:0;bottom:0;right:236px;height:30px;display:flex;align-items:center;gap:12px;padding:0 10px;background:linear-gradient(180deg,rgba(40,24,10,.78),rgba(22,13,6,.86)),url(tex/bois.jpg);background-size:auto,180px;border-top:2px solid #b8903e;font-size:14px;white-space:nowrap;overflow:hidden;z-index:3}
 .barre-res .r{display:inline-flex;align-items:center;gap:3px}.barre-res canvas{width:20px;height:20px}
 .barre-res .date{margin-left:auto;color:#f6d77a;font-style:italic}
+.barre-res .date .dc{display:none}
+/* 30/11 : la file d'initiative s'efface en fondu au bord au lieu de trancher la dernière vignette (bug-bannieres-3) */
+.cb-file.deborde{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
 .panneau{position:absolute;right:0;top:0;bottom:0;width:236px;background:linear-gradient(180deg,rgba(40,24,10,.78),rgba(22,13,6,.86)),url(tex/bois.jpg);background-size:auto,180px;border-left:3px solid #b8903e;display:flex;flex-direction:column;padding:6px;gap:6px;z-index:4}
 #minicarte{width:220px;height:220px;border:2px solid #7a5a24;background:#000;image-rendering:auto;cursor:crosshair;align-self:center}
 .listes{display:flex;gap:6px;flex:1;min-height:0}
@@ -135,6 +138,7 @@ h1 span{color:#e8b850;font-style:italic}
  .alerte{left:6px;right:6px;top:34px;max-width:none;font-size:13px;padding:2px 4px 2px 8px}
  .barre-res{top:0;bottom:auto;right:0;height:28px;font-size:12px;gap:8px;border-top:none;border-bottom:2px solid #b8903e;overflow-x:auto}
  .barre-res canvas{width:16px;height:16px}
+ .barre-res{gap:6px;padding:0 6px}.barre-res .date{padding-left:4px}.barre-res .date .dl{display:none}.barre-res .date .dc{display:inline;font-style:normal;font-weight:600}
  .barre-combat{flex-wrap:wrap;gap:4px}
  .cb-file{max-width:100%;order:3;width:100%}
  .cb-log{font-size:12px}

@@ -269,6 +269,7 @@ function nouveauJour(){G.jour++;const semaine=(G.jour-1)%7===0;
  if(semaine){const pool=[];for(const f of FACS)FAC[f].crea.slice(0,5).forEach((c,i)=>pool.push(c));const c=R.pick(pool);G.semaine={cre:c,bonus:CRE[c].niv<=2?5:CRE[c].niv<=4?3:2};
   for(const o of G.objs){if(o.t==='ville')croissance(o);if(o.t==='moulin'||(o.t==='bat'&&o.b==='moulin'))o.pris=0;if(o.t==='bat'&&o.b==='habitation')o.dispo=(o.dispo||0)+CRE[o.cre].cr;if(o.t==='monstre'&&!o.passage)o.n=Math.round(o.n*1.06+.4);}}
  const vivants=G.joueurs.filter(q=>!q.elim);if(vivants.length===1&&!G.fini)G.fini={gagnant:vivants[0].id};}
+function dateCourt(){const d=G.jour-1;return`M${Math.floor(d/28)+1} · S${Math.floor(d%28/7)+1} · J${d%7+1}`;}/* 30/11 : date abrégée de la barre au téléphone (bug-bannieres-3) */
 function dateTxt(){const d=G.jour-1;return`Mois ${Math.floor(d/28)+1}, semaine ${Math.floor(d%28/7)+1}, jour ${d%7+1}`;}
 
 // ---------- sauvegarde ----------

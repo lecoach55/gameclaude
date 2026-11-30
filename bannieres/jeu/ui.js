@@ -141,7 +141,7 @@ async function finPartie(){V.occupe=true;bandeau(null);const g=G.fini;const p=G.
 
 // ---------- panneau d'aventure ----------
 function majUI(){if(!G||ECRAN!=='aventure')return;const j=vueJoueur();const p=G.joueurs[j];
- $('barreRes').innerHTML=RES.map(r=>`<span class="r" title="${RES_NOM[r]}">${imgRes(r,20)}${p.res[r]}</span>`).join('')+`<span class="date">${dateTxt()}</span>`;peindreCanvasRes($('barreRes'));
+ $('barreRes').innerHTML=RES.map(r=>`<span class="r" title="${RES_NOM[r]}">${imgRes(r,20)}${p.res[r]}</span>`).join('')+`<span class="date" title="${dateTxt()}"><span class="dl">${dateTxt()}</span><span class="dc">${dateCourt()}</span></span>`;peindreCanvasRes($('barreRes'));
  const hs=herosDe(j),vs=villesDe(j);
  $('listeHeros').innerHTML=hs.map(h=>`<div class="it ${V.sel&&V.sel.t==='heros'&&V.sel.id===h.id?'sel':''}" data-h="${h.id}"><canvas width="64" height="64" data-por="${h.id}"></canvas><div class="mp"><i style="height:${Math.min(100,h.mp/mvtMax(h)*100)}%"></i></div><div class="mana"><i style="height:${Math.min(100,h.mana/Math.max(1,manaMax(h))*100)}%"></i></div></div>`).join('')+'<div class="it vide"></div>'.repeat(Math.max(0,5-hs.length));
  $('listeVilles').innerHTML=vs.map(v=>`<div class="it ${V.sel&&V.sel.t==='ville'&&V.sel.id===v.id?'sel':''}" data-v="${v.id}"><canvas width="96" height="64" data-vil="${v.fac}"></canvas><div class="nom">${esc(v.nom)}${v.construit?'':'<svg class="ico pi"><use href="#i-hammer"/></svg>'}</div></div>`).join('')+'<div class="it vide"></div>'.repeat(Math.max(0,5-vs.length));
@@ -187,7 +187,7 @@ function ouvrirFiche(h){V.porTmp=h;const st=['att','def','pou','con'];
  <p><b>Artefacts :</b> ${h.arts.map(a=>`${ARTS[a].nom} <small>(${txtBonus(ARTS[a].b)})</small>`).join(', ')||'aucun'}</p>
  <div id="edArm"></div>`;
  const sa=sortsAventure(h);const monTour=h.j===G.courant&&G.joueurs[h.j].humain&&!V.occupe;
- const btCreuser={t:'⛏ Creuser ici',petit:1,off:!monTour||h.mp<mvtMax(h)*.99,f:()=>{const r=creuser(h);toast(r.msg,3500);if(r.graal){SON.fanfare();}majUI();}};
+ const btCreuser={t:'<svg class="ico pt"><use href="#i-pickaxe"/></svg>Creuser ici',petit:1,off:!monTour||h.mp<mvtMax(h)*.99,f:()=>{const r=creuser(h);toast(r.msg,3500);if(r.graal){SON.fanfare();}majUI();}};
  const bts=sa.map(s=>({t:`✨ ${SORTS[s].nom} (${SORTS[s].mana})`,petit:1,off:!monTour||h.mana<SORTS[s].mana,f:()=>{const r=lancerAventure(h,s);SON.sort();toast(r.msg,3000);if(r.ok){V.fogDirty=true;V.miniDirty=true;V.chemin=null;centrer(h.x,h.y);majUI();}}}));
  return fenetre(html,bts.concat([btCreuser,{t:'Fermer',or:true}]),{init:f=>{editeurArmees(f.querySelector('#edArm'),[{titre:'Armée',armee:h.armee,heros:h}]);}}).then(()=>majUI());}
 
@@ -198,7 +198,7 @@ function blasonVille(g,v,S){const F=FAC[v.fac].coul;const gr=g.createLinearGradi
  g.fillStyle='#f0d890';g.font=`bold ${S*.34}px Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(FAC[v.fac].nom[0],0,S*.02);g.restore();}
 function editeurArmees(el,listes,onChange){let sel=null;
  const rendre=()=>{el.innerHTML=listes.map((l,li)=>`<div class="arm-ligne" style="margin:4px 0"><div class="arm-tit" style="color:#5a3a10">${esc(l.titre)}</div>${l.heros||l.ville?`<canvas class="arm-port" width="128" height="128" data-port="${li}"></canvas>`:''}<div class="slots">${l.armee.map((s,k)=>`<div class="slot ${sel&&sel.l===li&&sel.k===k?'sel':''} ${s?'':'vide'}" data-l="${li}" data-k="${k}">${s?`<canvas width="72" height="72" data-cre="${s.c}"></canvas><b>${s.n}</b>`:''}</div>`).join('')}</div></div>`).join('')
-  +`<div class="btns" style="margin-top:4px"><button class="btn petit" id="edDiv" ${sel?'':'disabled'}>✂ Diviser</button><button class="btn petit" id="edInfo" ${sel?'':'disabled'}><svg class="ico pt"><use href="#i-info"/></svg>Détails</button><button class="btn petit" id="edRenv" ${sel?'':'disabled'}><svg class="ico pt"><use href="#i-x"/></svg>Renvoyer</button></div>`;
+  +`<div class="btns" style="margin-top:4px"><button class="btn petit" id="edDiv" ${sel?'':'disabled'}><svg class="ico pt"><use href="#i-scissors"/></svg>Diviser</button><button class="btn petit" id="edInfo" ${sel?'':'disabled'}><svg class="ico pt"><use href="#i-info"/></svg>Détails</button><button class="btn petit" id="edRenv" ${sel?'':'disabled'}><svg class="ico pt"><use href="#i-x"/></svg>Renvoyer</button></div>`;
   peindreCanvasRes(el);
   el.querySelectorAll('canvas[data-port]').forEach(c=>{const l=listes[+c.dataset.port];const g=c.getContext('2d');try{if(l.heros)g.drawImage(portrait(l.heros,128),0,0,128,128);else if(l.ville)blasonVille(g,l.ville,128);}catch(e){}});/* 23/11 : portrait du héros et blason de la ville devant les rangées, comme dans Heroes */
   el.querySelectorAll('.slot').forEach(d=>d.onclick=()=>tap(+d.dataset.l,+d.dataset.k));

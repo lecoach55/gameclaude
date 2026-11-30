@@ -32,7 +32,7 @@ MASQUE='''async()=>{const px=c=>c.getContext('2d').getImageData(0,0,c.width,c.he
  VI.dirty=true;window.PANO_CACHE&&PANO_CACHE.clear();await att();
  return {blobs,zones:zones.map(z=>({b:z.b,x:z.x/VI.dpr,y:z.y/VI.dpr,w:z.w/VI.dpr,h:z.h/VI.dpr})),dpr:VI.dpr};}'''
 async def main():
-    base=serveur(os.path.join(D,'../jeu'),8790)
+    base=serveur(os.path.join(D,'../jeu'),int(os.environ.get('PORT','8790')))
     res={}
     async with async_playwright() as p:
         nav=await p.chromium.launch(args=ARGS)
@@ -42,6 +42,8 @@ async def main():
             pg.on('pageerror',lambda e:err.append(str(e)[:300]))
             await pg.goto(base+f'index.html?graine=7&taille=54&fac={fac}',timeout=180000)
             await pg.wait_for_function("()=>typeof ECRAN!=='undefined'&&ECRAN==='aventure'",timeout=120000)
+            # 30/11 : attendre la fin du chargement des maisons rendues (avant : panorama de repli à colombages mesuré)
+            await pg.wait_for_function("()=>!window.R3||!R3.pret||R3.pret()",timeout=180000)
             await pg.wait_for_timeout(800);await pg.evaluate(FERMER);await pg.evaluate(PREP,AMEL);await pg.evaluate(OUVRIR)
             await pg.wait_for_function("()=>ECRAN==='ville'&&VI&&VI.pano&&!VI.dirty",timeout=120000)
             await pg.wait_for_timeout(500)

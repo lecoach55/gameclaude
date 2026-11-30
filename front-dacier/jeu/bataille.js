@@ -30,7 +30,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     }
     var B = { W: W, H: H, nx: nx, nz: nz, haut: haut, couv: couv, obj: obj, terrain: D.TERRAINS[o.terrain] ? o.terrain : 'plaine', t: 0, fin: null, duree: o.duree || 1200,
       unites: [], evts: [], obus: [], r: r, cpt: 0, ctrl: 0, ctrlCamp: null, fort: !!o.fort, camps: { att: o.att.fac, def: o.def.fac },
-      ia: o.ia || { att: true, def: true }, graine: gt, routeX: routeX, cicatrices: o.cicatrices || null };
+      ia: o.ia || { att: true, def: true }, graine: gt, graineCombat: o.graine || 1, routeX: routeX, cicatrices: o.cicatrices || null };
     if (o.graineTerrain) B.r = D.rng((o.graine || 1) * 3 + 11);
     var occ = []; B.pris = function (x, z) { return occ.some(function (p) { return Math.hypot(p[0] - x, p[1] - z) < 60; }); }; B.prendre = function (x, z) { occ.push([x, z]); };
     deployer(B, 'att', o.att.unites, o.att.fac, o.att.gen, o.att.tech);

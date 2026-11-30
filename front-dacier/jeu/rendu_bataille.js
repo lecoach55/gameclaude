@@ -362,7 +362,7 @@ FDA.RB = (function () {
     var pr = Object.keys(parModele).map(function (nom) {
       return D.res.modele(nom).then(function (md) {
         MOD[nom] = { md: md, im: md.parts.map(function (p) {
-          var geo = p.geo; if (nom === 'soldat') { geo = p.geo.clone(); geo.setAttribute('aMarche', new THREE.InstancedBufferAttribute(new Float32Array(parModele[nom] * 2), 2)); }
+          var geo = p.geo.clone(); geo.setAttribute('aMarche', new THREE.InstancedBufferAttribute(new Float32Array(parModele[nom] * 2), 2)); // à zéro hors soldat
           var im = new THREE.InstancedMesh(geo, mat, parModele[nom]);
           im.castShadow = true; im.frustumCulled = false; im.count = 0;
           for (var k = 0; k < parModele[nom]; k++) im.setColorAt(k, new THREE.Color(1, 1, 1));
@@ -519,12 +519,12 @@ FDA.RB = (function () {
     rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false;
     rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 0.95; rd.outputColorSpace = THREE.SRGBColorSpace;
     var scene = new THREE.Scene();
-    var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#b9c6cf', f0: 900, f1: 3600, teinte: [1, 1, 1] },
+    var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#b9c6cf', f0: 650, f1: 3000, teinte: [1, 1, 1] },
       aube: { sol: [-0.75, 0.2, 0.62], cs: '#ffc48e', is: 2.4, ih: 0.85, brume: '#d4bfa6', f0: 600, f1: 3000, teinte: [1.05, 0.9, 0.78] },
       couvert: { sol: [-0.4, 0.8, 0.3], cs: '#d8dde0', is: 1.1, ih: 1.55, brume: '#a7aeb1', f0: 450, f1: 2600, teinte: [0.8, 0.84, 0.88] },
       soir: { sol: [0.7, 0.18, -0.55], cs: '#ff9e63', is: 2.2, ih: 0.75, brume: '#c49a80', f0: 600, f1: 3000, teinte: [1.08, 0.82, 0.68] },
       pluie: { sol: [-0.3, 0.85, 0.3], cs: '#c9d0d6', is: 0.7, ih: 1.35, brume: '#8f979b', f0: 250, f1: 1800, teinte: [0.62, 0.66, 0.7], pluie: 1 } };
-    var amb = AMB[opts.ambiance || (location.hash.match(/amb=(\w+)/) || [])[1]] || AMB[['jour', 'jour', 'aube', 'couvert', 'soir', 'pluie'][B.graine % 6]];
+    var amb = AMB[opts.ambiance || (location.hash.match(/amb=(\w+)/) || [])[1]] || AMB[['jour', 'jour', 'aube', 'couvert', 'soir', 'pluie'][(B.graineCombat || B.graine) % 6]];
     SOLEIL = new THREE.Vector3().fromArray(amb.sol).normalize();
     var ciel = new THREE.Color(amb.brume); scene.background = ciel; scene.fog = new THREE.Fog(ciel, amb.f0, amb.f1);
     var cam = new THREE.PerspectiveCamera(45, 1, 2, 6000);
@@ -571,7 +571,7 @@ FDA.RB = (function () {
       (B.cicatrices.cr || []).forEach(function (c) { R.crateres.push([c[0], c[1]]); });
       var parM = {}; (B.cicatrices.ep || []).forEach(function (e) { (parM[e[3]] = parM[e[3]] || []).push(e); });
       var mE = matUnite(true);
-      Object.keys(parM).forEach(function (nom) { D.res.modele(nom).then(function (md) { md.parts.forEach(function (p) {
+      Object.keys(parM).forEach(function (nom) { D.res.modele(nom).then(function (md) { if (!R || R.scene !== scene) return; md.parts.forEach(function (p) {
         var L = parM[nom], im = new THREE.InstancedMesh(p.geo, mE, L.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(1.45, 1.45, 1.45);
         L.forEach(function (e, k) { Q.setFromAxisAngle(Y, -e[2] + Math.PI / 2); M.compose(new THREE.Vector3(e[0], D.hauteur(B, e[0], e[1]), e[1]), Q, S); M.multiply(new THREE.Matrix4().makeTranslation(p.pivot[0], p.pivot[1], p.pivot[2])); im.setMatrixAt(k, M); im.setColorAt(k, new THREE.Color(0.07, 0.065, 0.06)); });
         im.castShadow = im.receiveShadow = true; scene.add(im);
@@ -847,11 +847,13 @@ FDA.RB = (function () {
     if (R_solRT) { R_solRT.dispose(); R_solRT = null; }
     var cv = R.rd.domElement; ['oncontextmenu', 'onpointerdown', 'onpointermove', 'onpointerup', 'onwheel', 'onpointerleave'].forEach(function (k) { cv[k] = null; });
     var mc = document.getElementById('miniCarte'); if (mc) mc.onclick = null;
+    try { DERN_CIC = cicatrices(); } catch (e) { DERN_CIC = null; } // lu par l'interface après la fermeture
     R.rd.renderLists.dispose(); R.rd.dispose(); R = null;
   }
+  var DERN_CIC = null;
 
   function cicatrices() {
-    if (!R) return null; var ep = [];
+    if (!R) return DERN_CIC; var ep = [];
     R.B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; U.el.forEach(function (e) { if (!e.vivant) ep.push([Math.round(e.x), Math.round(e.z), Math.round(e.dir * 100) / 100, U.s.modele]); }); });
     var anc = R.B.cicatrices || {};
     return { cr: (anc.cr || []).concat(R.tousCrat.filter(function (c, i) { return i >= (anc.cr || []).length; })).slice(-120), ep: (anc.ep || []).concat(ep).slice(-24) };

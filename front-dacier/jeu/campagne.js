@@ -209,6 +209,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
   }
   // anciennes campagnes : champs ajoutés depuis la v1
   D.completer = function (G) {
+    (G.provinces || []).forEach(function (P) { if (P.cicatrices && G.tour - P.cicatrices.tour > 12) delete P.cicatrices; });
     G.armees.forEach(function (A) { if (!A.gen) A.gen = D.nouveauGeneral(D.rng(G.graine + A.id * 31)); });
     G.paix = G.paix || {}; G.refus = G.refus || {}; G.tech = G.tech || {}; D.JOUABLES.forEach(function (f) { G.tech[f] = G.tech[f] || {}; });
     return G;

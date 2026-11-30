@@ -30,7 +30,7 @@ FDA.RB = (function () {
   }
 
   // ---------- terrain ----------
-  function terrain(B, rd) {
+  function terrain(B, rd, solDir) {
     var g = new THREE.PlaneGeometry(B.W, B.H, B.nx - 1, B.nz - 1); g.rotateX(-Math.PI / 2); g.translate(B.W / 2, 0, B.H / 2);
     var p = g.attributes.position;
     for (var i = 0; i < p.count; i++) p.setY(i, D.hauteur(B, p.getX(i), p.getZ(i)));
@@ -72,7 +72,7 @@ FDA.RB = (function () {
     R_solRT = rtSol;
     var U = { tCouv: { value: tc }, tTerre: { value: D.res.texture('terre', 1) }, tForet: { value: D.res.texture('foret', 1) },
       tRoute: { value: D.res.texture('route', 1) }, tBeton: { value: D.res.texture('beton', 1) }, tPre: { value: D.res.texture('herbe', 1) }, taille: { value: new THREE.Vector2(B.W, B.H) },
-      uTemps: { value: 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture }, tSol: { value: rtSol.texture }, map: { value: D.res.texture('pre', 1) }, uZone: { value: new THREE.Vector4(0, 0, -1, -1) } };
+      uTemps: { value: 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture }, tSol: { value: rtSol.texture }, map: { value: D.res.texture('pre', 1) }, uOmbre: { value: (function () { var d = solDir || [-0.55, 0.62, 0.42], l = Math.hypot(d[0], d[2]) || 1, L = Math.min(38, 15 * l / Math.max(0.15, d[1])); return new THREE.Vector3(d[0] / l * L, d[2] / l * L, d[1] < 0.3 ? 0.42 : 0.32); })() }, uZone: { value: new THREE.Vector4(0, 0, -1, -1) } };
     var peinture = [
       'vec2 uvM = vMonde.xz/taille; vec2 uvT = vMonde.xz/22.0;',
       'vec4 cv = texture2D(tCouv, uvM);',
@@ -90,9 +90,11 @@ FDA.RB = (function () {
       'sol = mix(sol, vec3(.33,.38,.17)*det, smoothstep(.3,.55,haie)*(1.-smoothstep(.55,.9,haie))*0.55*(1.-cv.g));',
       'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.5+0.75) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
       'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
+      'float bl = texture2D(tTerre, vMonde.xz/55.).g; vec3 canope = vec3(.07,.11,.045)*(0.65+0.7*smoothstep(.25,.75,bl))*mix(1.0, det, .5); sol = mix(sol, canope, smoothstep(.35,.75,cv.r));',
+      'float omb = 0.; for (int q = 1; q <= 3; q++) { vec2 po = vMonde.xz + uOmbre.xy * (float(q) / 3.); vec2 uo = po / taille; omb += smoothstep(.3,.7, texture2D(tCouv, uo).r) + smoothstep(.55,.9, texture2D(tChamps2, uo).g) * 0.8; } omb = clamp(omb / 3., 0., 1.) * (1. - smoothstep(.4,.8,cv.r)); sol *= 1. - omb * uOmbre.z * 1.15;',
       'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
       'sol *= macro; sol *= 1.0 + (cv.a - 0.5) * 0.55;'].join('\n');
-    var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps; uniform vec4 uZone;';
+    var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps; uniform vec4 uZone; uniform vec3 uOmbre;';
     var mCuit = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: entete + '\nvarying vec2 vUv;\nvoid main(){ vec3 vMonde = vec3(vUv.x*taille.x, 0., vUv.y*taille.y);\n' + peinture + '\ngl_FragColor = vec4(sol, cv.g < .3 && cv.r < .3 && haie < .5 ? (ch >= 0.8 ? 1. : ch >= 0.48 ? 0.5 : 0.) : 0.); }' });
     var cuire = function () {
@@ -300,7 +302,12 @@ FDA.RB = (function () {
         '  #endif',
         '  vMasque = color.a;',
         '#endif',
-        'vObj = position;', 'vVar = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);'].join('\n')).replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj; varying float vVar;');
+        'vObj = position;', 'vVar = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);'].join('\n')).replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj; varying float vVar; attribute vec2 aMarche;')
+        .replace('#include <begin_vertex>', ['#include <begin_vertex>',
+          // jambes et bras des fantassins en marche (aMarche = phase, amplitude ; absent = 0 pour les autres modèles)
+          'if (aMarche.y > 0.0) { float sw = sin(aMarche.x); float cote = sign(position.x + 0.0001);',
+          '  if (position.y < 0.95) transformed.z += sw * cote * aMarche.y * (0.95 - position.y) * 0.62;',
+          '  else if (position.y < 1.45 && abs(position.x) > 0.17) transformed.z -= sw * cote * aMarche.y * (1.45 - position.y) * 0.5; }'].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj; varying float vVar;\nfloat hC(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat nC(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hC(i),hC(i+vec3(1,0,0)),f.x),mix(hC(i+vec3(0,1,0)),hC(i+vec3(1,1,0)),f.x),f.y),mix(mix(hC(i+vec3(0,0,1)),hC(i+vec3(1,0,1)),f.x),mix(hC(i+vec3(0,1,1)),hC(i+vec3(1,1,1)),f.x),f.y),f.z);}')
         .replace('#include <color_fragment>', '#include <color_fragment>\nif(vMasque>0.5 && ' + (sansCamo ? 'false' : 'true') + '){ float n=nC(vObj*0.38+vVar*7.0)*0.5+nC(vObj*2.4)*0.5; vec3 base=diffuseColor.rgb; diffuseColor.rgb = n<0.43 ? base*vec3(0.38,0.4,0.33) : n>0.57 ? vec3(0.25,0.2,0.13)*(0.85+0.3*vVar) : base; }' + (sansCamo ? '' : '\nfloat sale=smoothstep(1.3,0.15,vObj.y)*(0.35+0.3*nC(vObj*3.1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2,0.17,0.12), sale);') + (sansCamo ? '\nif(vMasque<0.5) diffuseColor.rgb *= mix(vec3(0.72,0.78,0.86), vec3(1.15,1.0,0.88), vVar);' : ''));
     };
@@ -315,7 +322,8 @@ FDA.RB = (function () {
     var pr = Object.keys(parModele).map(function (nom) {
       return D.res.modele(nom).then(function (md) {
         MOD[nom] = { md: md, im: md.parts.map(function (p) {
-          var im = new THREE.InstancedMesh(p.geo, mat, parModele[nom]);
+          var geo = p.geo; if (nom === 'soldat') { geo = p.geo.clone(); geo.setAttribute('aMarche', new THREE.InstancedBufferAttribute(new Float32Array(parModele[nom] * 2), 2)); }
+          var im = new THREE.InstancedMesh(geo, mat, parModele[nom]);
           im.castShadow = true; im.frustumCulled = false; im.count = 0;
           for (var k = 0; k < parModele[nom]; k++) im.setColorAt(k, new THREE.Color(1, 1, 1));
           scene.add(im); return { im: im, part: p };
@@ -341,12 +349,13 @@ FDA.RB = (function () {
         var nomM = U.s.modele;
         if (nomM === 'soldat' && MOD.soldat_genou && MOD.soldat_couche) nomM = !e.vivant ? 'soldat_couche' : e.bouge ? 'soldat' : (U.sup > 0.3 || ei % 3 === 0) ? 'soldat_couche' : 'soldat_genou';
         var mo = MOD[nomM], k = cpt[nomM]++;
+        if (nomM === 'soldat') { var am = mo.im[0].im.geometry.attributes.aMarche; if (am) { am.array[k * 2] = t * (e.course ? 12 : 8.5) + ei * 1.7; am.array[k * 2 + 1] = e.vivant && e.bouge ? 1 : 0; am.needsUpdate = true; } }
         // inclinaison sur la pente
         var lisse = e.rd == null ? (e.rd = e.dir) : (e.rd += Math.atan2(Math.sin(e.dir - e.rd), Math.cos(e.dir - e.rd)) * Math.min(1, dt * 8));
         var yaw = -lisse + Math.PI / 2;
         _Q.setFromAxisAngle(_Y, yaw);
         var y = e.y, bob = 0;
-        if (U.s.classe === 'inf' && e.vivant && e.bouge) bob = Math.abs(Math.sin(t * 9 + ei)) * 0.08;
+        if (U.s.classe === 'inf' && e.vivant && e.bouge) bob = Math.abs(Math.sin(t * 8.5 + ei * 1.7)) * 0.06;
         if (U.s.classe === 'air') y += Math.sin(t * 1.3 + ei) * 0.6;
         if (!e.vivant) {
           if (U.s.classe === 'inf' && nomM !== 'soldat_couche') { _E.set(-Math.PI / 2, yaw, 0, 'YXZ'); _Q.setFromEuler(_E); y += 0.15; }
@@ -475,7 +484,7 @@ FDA.RB = (function () {
       couvert: { sol: [-0.4, 0.8, 0.3], cs: '#d8dde0', is: 1.1, ih: 1.55, brume: '#a7aeb1', f0: 450, f1: 2600, teinte: [0.8, 0.84, 0.88] },
       soir: { sol: [0.7, 0.18, -0.55], cs: '#ff9e63', is: 2.2, ih: 0.75, brume: '#c49a80', f0: 600, f1: 3000, teinte: [1.08, 0.82, 0.68] },
       pluie: { sol: [-0.3, 0.85, 0.3], cs: '#c9d0d6', is: 0.7, ih: 1.35, brume: '#8f979b', f0: 250, f1: 1800, teinte: [0.62, 0.66, 0.7], pluie: 1 } };
-    var amb = AMB[opts.ambiance] || AMB[['jour', 'jour', 'aube', 'couvert', 'soir', 'pluie'][B.graine % 6]];
+    var amb = AMB[opts.ambiance || (location.hash.match(/amb=(\w+)/) || [])[1]] || AMB[['jour', 'jour', 'aube', 'couvert', 'soir', 'pluie'][B.graine % 6]];
     SOLEIL = new THREE.Vector3().fromArray(amb.sol).normalize();
     var ciel = new THREE.Color(amb.brume); scene.background = ciel; scene.fog = new THREE.Fog(ciel, amb.f0, amb.f1);
     var cam = new THREE.PerspectiveCamera(45, 1, 2, 6000);
@@ -488,7 +497,7 @@ FDA.RB = (function () {
       vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
       fragmentShader: 'uniform sampler2D tCiel; uniform vec3 teinte; varying vec3 vP; void main(){ vec3 d=normalize(vP); float h=d.y; vec2 uv=vec2(atan(d.z,d.x)/6.2832+0.5, asin(clamp(h,-1.,1.))/3.1416+0.5); vec3 c=texture2D(tCiel,uv).rgb; vec3 g=mix(vec3(.74,.78,.80), vec3(.36,.52,.70), smoothstep(0.,.5,h)); c = h<0.02 ? mix(vec3(.72,.76,.78), vec3(.6,.6,.55), smoothstep(0.02,-.2,h)) : mix(g, c, smoothstep(0.0,0.08,h)); if(h<0.02) c=pow(c,vec3(2.2)); else c=mix(pow(g,vec3(2.2)),c,smoothstep(0.0,0.08,h)); c*=teinte; gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }));
     scene.add(dome);
-    var ter = terrain(B, rd); scene.add(ter);
+    var ter = terrain(B, rd, amb.sol); scene.add(ter);
     if (B.terrain === 'cote') {
       var eau = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: '#2b5160', roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.92 }));
       eau.rotation.x = -Math.PI / 2; eau.position.set(B.W / 2 - 3500, -8, B.H / 2); scene.add(eau);

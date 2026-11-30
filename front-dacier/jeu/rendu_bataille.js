@@ -93,7 +93,7 @@ FDA.RB = (function () {
       'float bl = texture2D(tTerre, vMonde.xz/55.).g; vec3 canope = vec3(.07,.11,.045)*(0.65+0.7*smoothstep(.25,.75,bl))*mix(1.0, det, .5); sol = mix(sol, canope, smoothstep(.35,.75,cv.r));',
       'float dch = 1e9; for (int q = 0; q < 24; q++) { vec2 a = uChemins[q].xy, b = uChemins[q].zw, pa = vMonde.xz - a, ba = b - a; float hq = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); dch = min(dch, length(pa - ba * hq)); }',
       'float chem = (1. - smoothstep(1.4, 2.6, dch)) * (1. - smoothstep(.3, .6, cv.r)) * (1. - smoothstep(.2,.5,cv.g)); sol = mix(sol, mix(terre * vec3(.95,.9,.82), vec3(.42,.37,.28), .5) * (0.85 + 0.3 * smoothstep(.6, 1.4, abs(dch - 0.)) ), chem); sol = mix(sol, sol * 1.12, (1. - smoothstep(2.6, 4.5, dch)) * (1. - chem) * 0.6);',
-      'float omb = 0.; for (int q = 1; q <= 3; q++) { vec2 po = vMonde.xz + uOmbre.xy * (float(q) / 3.); vec2 uo = po / taille; omb += smoothstep(.3,.7, texture2D(tCouv, uo).r) + smoothstep(.55,.9, texture2D(tChamps2, uo).g) * 0.8; } omb = clamp(omb / 3., 0., 1.) * (1. - smoothstep(.4,.8,cv.r)); sol *= 1. - omb * uOmbre.z * 1.15;',
+      'float omb = 0.; for (int q = 1; q <= 3; q++) { vec2 po = vMonde.xz + uOmbre.xy * (float(q) / 3.); vec2 uo = po / taille; omb += smoothstep(.3,.7, texture2D(tCouv, uo).r) + smoothstep(.62,.95, texture2D(tChamps2, uo).g) * 0.3; } omb = clamp(omb / 3., 0., 1.) * (1. - smoothstep(.4,.8,cv.r)); sol *= 1. - omb * uOmbre.z * 1.15;',
       'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
       'sol *= macro; sol *= 1.0 + (cv.a - 0.5) * 0.55;'].join('\n');
     var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps; uniform vec4 uZone; uniform vec3 uOmbre; uniform vec4 uChemins[24];';
@@ -522,7 +522,7 @@ FDA.RB = (function () {
     var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#b9c6cf', f0: 650, f1: 3000, teinte: [1, 1, 1] },
       aube: { sol: [-0.75, 0.2, 0.62], cs: '#ffc48e', is: 2.4, ih: 0.85, brume: '#d4bfa6', f0: 600, f1: 3000, teinte: [1.05, 0.9, 0.78] },
       couvert: { sol: [-0.4, 0.8, 0.3], cs: '#d8dde0', is: 1.1, ih: 1.55, brume: '#a7aeb1', f0: 450, f1: 2600, teinte: [0.8, 0.84, 0.88] },
-      soir: { sol: [0.7, 0.18, -0.55], cs: '#ff9e63', is: 2.2, ih: 0.75, brume: '#c49a80', f0: 600, f1: 3000, teinte: [1.08, 0.82, 0.68] },
+      soir: { sol: [0.7, 0.24, -0.55], cs: '#ff9e63', is: 2.5, ih: 0.95, brume: '#c49a80', f0: 600, f1: 3000, teinte: [1.08, 0.82, 0.68] },
       pluie: { sol: [-0.3, 0.85, 0.3], cs: '#c9d0d6', is: 0.7, ih: 1.35, brume: '#8f979b', f0: 250, f1: 1800, teinte: [0.62, 0.66, 0.7], pluie: 1 } };
     var amb = AMB[opts.ambiance || (location.hash.match(/amb=(\w+)/) || [])[1]] || AMB[['jour', 'jour', 'aube', 'couvert', 'soir', 'pluie'][(B.graineCombat || B.graine) % 6]];
     SOLEIL = new THREE.Vector3().fromArray(amb.sol).normalize();

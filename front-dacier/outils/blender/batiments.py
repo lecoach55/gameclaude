@@ -7,6 +7,7 @@ import vehicules as V
 from vehicules import boite, cyl, mat
 
 V.camo = lambda m, b: None
+V.vignette = lambda nom, objs: None
 MUR = lambda: V.P()                                       # murs : teinte par instance
 TUILE = lambda: mat('tuile', (0.42, 0.17, 0.10), rough=0.8)
 ARDOISE = lambda: mat('ardoise', (0.17, 0.18, 0.2), rough=0.6)
@@ -93,7 +94,26 @@ def silo():
         cyl(3, 16, (x, 0, 8), 'Z', TOLE(), 'corps', 20); cyl(3.05, 1.6, (x, 0, 16.8), 'Z', TOLE(), 'corps', 20, 0.4)
     boite(4, 4, 6, (0, 5, 3), MUR())
 
-BATIMENTS = {'maison': maison, 'pavillon': pavillon, 'immeuble': immeuble, 'grange': grange, 'eglise': eglise, 'hangar': hangar, 'silo': silo}
+def sacs():
+    # muret de sacs de sable en arc (6 m), trois rangs
+    SAC = lambda: mat('sac', (0.48, 0.42, 0.3), rough=0.95)
+    for rang in range(3):
+        for i in range(9):
+            a = -0.5 + (i + (rang % 2) * 0.5) / 9
+            x = math.sin(a) * 6; y = -math.cos(a) * 6 + 6
+            o = V.sphere(0.32, (x, y, 0.22 + rang * 0.36), SAC(), sz=0.55, n=8); o.scale = (1.6, 1.0, 1.0)
+            o.rotation_euler = (0, 0, -a); import bpy as _b; _b.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = V.M.Identity(4)
+
+def herisson():
+    ACIERR = lambda: mat('rouille', (0.24, 0.16, 0.1), metal=0.5, rough=0.7)
+    for ax, ang in (('X', 55), ('Y', 55), ('Z', 0)):
+        o = boite(0.18, 0.18, 2.2, (0, 0, 0.8), ACIERR(), chanfrein=0)
+        if ax == 'X': o.rotation_euler = (math.radians(ang), 0, 0)
+        elif ax == 'Y': o.rotation_euler = (0, math.radians(ang), 0)
+        else: o.rotation_euler = (math.radians(90), 0, math.radians(45)); o.location = (0, 0, 0.5)
+        import bpy as _b; _b.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = V.M.Identity(4)
+
+BATIMENTS = {'maison': maison, 'pavillon': pavillon, 'immeuble': immeuble, 'grange': grange, 'eglise': eglise, 'hangar': hangar, 'silo': silo, 'sacs': sacs, 'herisson': herisson}
 if __name__ == '__main__':
     V.sortie(sys.argv[1] if len(sys.argv) > 1 else '/tmp/fda_bat')
     V.fabriquer(BATIMENTS, sys.argv[2:] or list(BATIMENTS), ao_dist=2.5)

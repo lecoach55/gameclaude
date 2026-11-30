@@ -176,6 +176,23 @@ FDA.RB = (function () {
     return out;
   }
 
+  // ---------- ligne fortifiée (province avec « defenses ») : sacs de sable et hérissons ----------
+  function fortifications(B, scene) {
+    if (!B.fort) return;
+    var r = D.rng(B.graine * 17 + 5), mat = matUnite(true), Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
+    var sacs = [], her = [];
+    for (var i = 0; i < 18; i++) { var a = Math.PI * (0.05 + 0.9 * i / 17), rr = 190 + r() * 40; var x = B.obj.x + Math.cos(a) * rr * 1.4, z = B.obj.z + Math.sin(a) * rr; if (D.couvert(B, x, z) === 4) continue; sacs.push([x, z, -a + Math.PI / 2 + Math.PI]); }
+    for (var k = 0; k < 60; k++) { var x2 = B.obj.x + (r() - 0.5) * 900, z2 = B.obj.z + 300 + r() * 160; if (Math.abs(x2 - B.routeX(z2)) < 12 || D.couvert(B, x2, z2) === 4) continue; her.push([x2, z2, r() * 6.28]); }
+    [['sacs', sacs], ['herisson', her]].forEach(function (d) {
+      if (!d[1].length) return;
+      D.res.modele(d[0]).then(function (md) { md.parts.forEach(function (p) {
+        var im = new THREE.InstancedMesh(p.geo, mat, d[1].length);
+        d[1].forEach(function (o, j) { Q.setFromAxisAngle(Y, o[2]); Mx.compose(new THREE.Vector3(o[0], D.hauteur(B, o[0], o[1]) - 0.1, o[1]), Q, S); im.setMatrixAt(j, Mx); im.setColorAt(j, new THREE.Color(1, 1, 1)); });
+        im.castShadow = im.receiveShadow = true; scene.add(im);
+      }); });
+    });
+  }
+
   // ---------- unités ----------
   function matUnite(sansCamo) {
     var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: sansCamo ? 0.9 : 0.82, metalness: sansCamo ? 0 : 0.05 });
@@ -385,7 +402,7 @@ FDA.RB = (function () {
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 430 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.66,
       fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true };
-    R.arbres = arbres(B, scene); R.maisons = village(B, scene);
+    R.arbres = arbres(B, scene); R.maisons = village(B, scene); fortifications(B, scene);
     R.U = preparerUnites(B, scene);
     // objectif : drapeau + cercle
     var anneau = new THREE.Mesh(new THREE.RingGeometry(146, 152, 64), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.55, depthWrite: false }));

@@ -13,7 +13,7 @@
     (actions || [{ t: 'Fermer' }]).forEach(function (b) { var x = document.createElement('button'); x.className = 'btn ' + (b.c || ''); x.textContent = b.t; x.onclick = function () { $('modal').classList.remove('on'); if (b.f) b.f(); }; a.appendChild(x); });
     $('modal').classList.add('on');
   }
-  function drap(f) { var c = D.FACTIONS[f].drap; return 'background:linear-gradient(90deg,' + c[0] + ' 0 33%,' + c[1] + ' 33% 66%,' + c[2] + ' 66%)'; }
+  function drap(f) { return 'background:url(' + D.res.url('img/emb_' + f + '.webp', 'image/webp') + ') center/contain no-repeat;border:none'; }
   function meur(v) { return Math.round(v) + ' M€'; }
 
   // ---------- sauvegarde ----------

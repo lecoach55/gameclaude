@@ -38,7 +38,7 @@ h1,h2,h3,.btn,.barre-haut b,.temps{font-family:'Barlow Condensed','Barlow',sans-
 .fac-carte.sel{border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
 .fac-carte h3{font-size:22px;display:flex;align-items:center;gap:10px}
 .fac-carte p{color:var(--doux);font-size:14px;margin-top:8px}
-.drap{display:inline-block;width:30px;height:20px;border:1px solid rgba(255,255,255,.4);flex:none}
+.drap{display:inline-block;width:28px;height:28px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .ligne-diff{margin:20px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .actions{display:flex;gap:10px;justify-content:flex-end}
 /* campagne */
@@ -147,3 +147,6 @@ h1,h2,h3,.btn,.barre-haut b,.temps{font-family:'Barlow Condensed','Barlow',sans-
 @media (max-width:760px){.mini-carte{width:120px;height:90px;top:100px;bottom:auto}}
 
 .barre-bas .gen{margin-left:auto;color:#d8d3c2;font-size:14px;border:1px solid #4a4030;background:#221d14;padding:2px 8px}
+
+.arm .pl{display:flex;align-items:center;gap:3px}.arm .pl .emb{width:16px;height:16px;margin-left:-3px}
+.fac-carte h3 .drap{width:40px;height:40px}

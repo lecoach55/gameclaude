@@ -155,7 +155,7 @@ FDA.RC = (function () {
       var P = R.G.provinces[A.prov], idx = R.G.armees.filter(function (B) { return B.prov === A.prov; }).indexOf(A);
       var e = document.createElement('div'); e.className = 'arm' + (R.armSel === A ? ' sel' : '');
       var f = D.FACTIONS[A.fac];
-      e.innerHTML = '<div class="pl" style="background:' + f.coul + 'cc">' + (A.fac === R.G.joueur ? '' : '') + A.unites.length + ' u.' + (A.bouge && A.fac === R.G.joueur ? ' ·' : '') + '</div><div class="mt"></div>';
+      e.innerHTML = '<div class="pl" style="background:' + f.coul + 'cc"><img class="emb" src="' + D.res.url('img/emb_' + A.fac + '.webp', 'image/webp') + '">' + A.unites.length + ' u.' + (A.bouge && A.fac === R.G.joueur ? ' ·' : '') + '</div><div class="mt"></div>';
       e.title = A.nom + ' — ' + f.court;
       e.onclick = function (ev) { ev.stopPropagation(); if (R.opts.clicArmee) R.opts.clicArmee(A); };
       cont.appendChild(e);
@@ -179,7 +179,9 @@ FDA.RC = (function () {
       var x = (P.cx + 0.5) * K + (idx - 0.5) * 30 + 14, z = (P.cy + 0.5) * K - 8;
       grp.scale.setScalar(2.4); var cib = new THREE.Vector3(x, haut(R.G, x / K, z / K), z); R.anc = R.anc || {}; grp.position.copy(R.anc[A.id] || cib); grp.userData.cible = cib; R.anc[A.id] = cib.clone();
       if (grp.position.distanceTo(cib) > 1) grp.lookAt(cib.x, grp.position.y, cib.z); grp.rotation.y = A.fac === R.G.joueur ? Math.PI : 0;
-      var mat2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshStandardMaterial({ color: f.coul, side: THREE.DoubleSide }));
+      R.texDrap = R.texDrap || {};
+      if (!R.texDrap[A.fac]) { (function (fac, F) { var c = document.createElement('canvas'); c.width = 96; c.height = 64; var g = c.getContext('2d'); g.fillStyle = F.coul; g.fillRect(0, 0, 96, 64); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 56, 96, 8); var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; R.texDrap[fac] = t; D.res.image('img/emb_' + fac + '.webp').then(function (im) { if (im) { g.drawImage(im, 26, 10, 44, 44); t.needsUpdate = true; } }); })(A.fac, f); }
+      var mat2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshStandardMaterial({ map: R.texDrap[A.fac], side: THREE.DoubleSide }));
       mat2.position.set(4.5, 21, 0); grp.add(mat2);
       var mt = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 18, 5), new THREE.MeshStandardMaterial({ color: '#ccc' })); mt.position.set(0, 13, 0); mat2.parent.add(mt);
       R.armeesObj.add(grp); grp.userData.A = A;

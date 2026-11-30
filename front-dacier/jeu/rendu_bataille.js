@@ -537,6 +537,26 @@ FDA.RB = (function () {
       vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
       fragmentShader: 'uniform sampler2D tCiel; uniform vec3 teinte; varying vec3 vP; void main(){ vec3 d=normalize(vP); float h=d.y; vec2 uv=vec2(atan(d.z,d.x)/6.2832+0.5, asin(clamp(h,-1.,1.))/3.1416+0.5); vec3 c=texture2D(tCiel,uv).rgb; vec3 g=mix(vec3(.74,.78,.80), vec3(.36,.52,.70), smoothstep(0.,.5,h)); c = h<0.02 ? mix(vec3(.72,.76,.78), vec3(.6,.6,.55), smoothstep(0.02,-.2,h)) : mix(g, c, smoothstep(0.0,0.08,h)); if(h<0.02) c=pow(c,vec3(2.2)); else c=mix(pow(g,vec3(2.2)),c,smoothstep(0.0,0.08,h)); c*=teinte; gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }));
     scene.add(dome);
+    // horizon : campagne qui continue au-delà de la carte, puis une ligne de collines et de montagnes bleutées au loin (réf. Regiments)
+    (function () {
+      var cx = B.W / 2, cz = B.H / 2, br = D.bruit(B.graine * 3 + 77);
+      var loin = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.MeshBasicMaterial({ color: new THREE.Color('#465236').lerp(new THREE.Color(amb.brume), 0.3), fog: false }));
+      // anneau seulement HORS de la carte (un plan plein inondait les vallées), à la hauteur moyenne du bord
+      var sh = new THREE.Shape([new THREE.Vector2(-8000, -8000), new THREE.Vector2(8000, -8000), new THREE.Vector2(8000, 8000), new THREE.Vector2(-8000, 8000)]);
+      sh.holes.push(new THREE.Path([new THREE.Vector2(-cx + 2, -cz + 2), new THREE.Vector2(-cx + 2, cz - 2), new THREE.Vector2(cx - 2, cz - 2), new THREE.Vector2(cx - 2, -cz + 2)]));
+      loin.geometry.dispose(); loin.geometry = new THREE.ShapeGeometry(sh);
+      var hb = 0, nbB = 0; for (var e = 0; e <= 40; e++) { var t = e / 40; [[t * B.W, 0], [t * B.W, B.H], [0, t * B.H], [B.W, t * B.H]].forEach(function (q) { hb += D.hauteur(B, q[0], q[1]); nbB++; }); }
+      loin.rotation.x = -Math.PI / 2; loin.position.set(cx, hb / nbB - 4, cz); scene.add(loin);
+      var N = 160, P = [], C = [], I = [], brume = new THREE.Color(amb.brume), roc = new THREE.Color('#4a5246');
+      for (var i = 0; i <= N; i++) {
+        var a = i / N * Math.PI * 2, n = br(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, 4), n2 = br(Math.cos(a) * 9 + 40, Math.sin(a) * 9, 3);
+        var hM = 50 + Math.pow(n, 2.0) * 420 + n2 * 60, r0 = 2600, r1 = 3900 + n * 600, r2 = 5200;
+        [[r0, -40, 0], [r1 * 0.9, hM * 0.35, 0.4], [r1, hM, 1], [r2, hM * 0.5, 0.7]].forEach(function (q) { P.push(cx + Math.cos(a) * q[0], q[1], cz + Math.sin(a) * q[0]); var col = roc.clone().lerp(brume, 0.52 - q[2] * 0.14); C.push(col.r, col.g, col.b); });
+      }
+      for (var j = 0; j < N; j++) for (var k = 0; k < 3; k++) { var a0 = j * 4 + k, b0 = (j + 1) * 4 + k; I.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
+      var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+      var mont = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide })); scene.add(mont);
+    })();
     var ter = terrain(B, rd, amb.sol); scene.add(ter);
     if (B.terrain === 'cote') {
       var eau = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: '#2b5160', roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.92 }));

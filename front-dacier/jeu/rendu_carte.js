@@ -156,7 +156,13 @@ FDA.RC = (function () {
       else if (bord2) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 200; }
       else if (bord3) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 95; }
       else { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = a * 255; }
-      if (R.sel === id && !bord) { d[o] = d[o] * 0.5 + 255 * 0.5; d[o + 1] = d[o + 1] * 0.5 + 235 * 0.5; d[o + 2] = d[o + 2] * 0.5 + 170 * 0.5; d[o + 3] = 120; }
+      if (R.sel === id) { // sélection façon Crusader Kings : liseré blanc lumineux, intérieur à peine éclairci
+        var bS = bord || (x2 < w - 2 && ids[k + 2] !== id) || (y2 < h - 2 && ids[k + 2 * w] !== id) || (x2 > 1 && ids[k - 2] !== id) || (y2 > 1 && ids[k - 2 * w] !== id);
+        var bS2 = !bS && ((x2 < w - 4 && ids[k + 4] !== id) || (y2 < h - 4 && ids[k + 4 * w] !== id) || (x2 > 3 && ids[k - 4] !== id) || (y2 > 3 && ids[k - 4 * w] !== id));
+        if (bS) { d[o] = 250; d[o + 1] = 248; d[o + 2] = 238; d[o + 3] = 250; }
+        else if (bS2) { d[o] = 245; d[o + 1] = 240; d[o + 2] = 215; d[o + 3] = 120; }
+        else { d[o] = d[o] * 0.7 + 255 * 0.3; d[o + 1] = d[o + 1] * 0.7 + 245 * 0.3; d[o + 2] = d[o + 2] * 0.7 + 215 * 0.3; d[o + 3] = Math.max(d[o + 3], 60); }
+      }
       if (cibles[id] && !bord) { var ennemi = P.prop !== R.armSel.fac; d[o] = ennemi ? 235 : 150; d[o + 1] = ennemi ? 120 : 210; d[o + 2] = ennemi ? 90 : 140; d[o + 3] = 120 + 50 * Math.sin((x2 + y2) * 0.5) * 0; }
     }
     g.putImageData(img, 0, 0);

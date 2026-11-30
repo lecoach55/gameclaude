@@ -300,13 +300,30 @@
       if (!mien && !D.estVu(B, R.camp, U)) return;
       var y = D.hauteur(B, c.x, c.z) + (U.s.classe === 'air' ? 44 : U.s.classe === 'inf' ? 9 : 14), p = D.RB.ecran(c.x, y, c.z); if (!p || p.z > 1) return;
       vus[U.id] = 1;
-      var e = cont._m[U.id]; if (!e) { e = document.createElement('div'); e.className = 'uicone'; e.innerHTML = '<div class="sym"></div><div class="pv"><i></i></div>'; cont.appendChild(e); cont._m[U.id] = e; e.querySelector('.sym').textContent = { inf: 'INF', at: 'AC', reco: 'REC', vbci: 'MÉC', char: 'CHR', art: 'ART', dca: 'DCA', helico: 'HÉL', drone: 'DRN' }[U.t]; e.querySelector('.sym').style.background = D.FACTIONS[U.fac].coul; }
+      var e = cont._m[U.id]; if (!e) { e = document.createElement('div'); e.className = 'uicone'; e.innerHTML = '<div class="sym"></div><div class="pv"><i></i></div>'; cont.appendChild(e); cont._m[U.id] = e; e.querySelector('.sym').innerHTML = symboleOTAN(U.t, !mien, D.FACTIONS[U.fac].coul); }
       e.style.display = ''; e.style.left = p.x + 'px'; e.style.top = p.y + 'px';
       e.className = 'uicone' + (mien ? '' : ' ennemi') + (U.deroute ? ' deroute' : '') + (R.sel.indexOf(U) >= 0 ? ' sel' : '');
       e.querySelector('.pv i').style.width = (D.vivants(U) / U.s.nb * 100) + '%';
     });
     Object.keys(cont._m).forEach(function (k) { if (!vus[k]) cont._m[k].style.display = 'none'; });
     if (performance.now() - hudT > 400) { hudT = performance.now(); majCartes(); }
+  }
+  // symboles militaires façon OTAN (APP-6) : rectangle = ami, losange = ennemi ; le dessin intérieur dit le type
+  function symboleOTAN(t, ennemi, coul) {
+    var w = 30, h = 20, cad = ennemi ? '<path d="M15 1 L29 13 L15 25 L1 13 Z" fill="' + coul + '" stroke="#fff" stroke-width="1.6"/>' : '<rect x="1" y="1" width="28" height="18" fill="' + coul + '" stroke="#fff" stroke-width="1.6"/>';
+    var cy = ennemi ? 13 : 10, L = 'stroke="#fff" stroke-width="1.5" fill="none"', x0 = ennemi ? 8 : 1, x1 = ennemi ? 22 : 29, y0 = ennemi ? 6 : 1, y1 = ennemi ? 20 : 19;
+    var d = {
+      inf: '<path d="M' + x0 + ' ' + y0 + ' L' + x1 + ' ' + y1 + ' M' + x1 + ' ' + y0 + ' L' + x0 + ' ' + y1 + '" ' + L + '/>',
+      at: '<path d="M' + x0 + ' ' + y1 + ' L15 ' + y0 + ' L' + x1 + ' ' + y1 + '" ' + L + '/>',
+      reco: '<path d="M' + x0 + ' ' + y1 + ' L' + x1 + ' ' + y0 + '" ' + L + '/>',
+      char: '<rect x="7" y="' + (cy - 4) + '" width="16" height="8" rx="4" ' + L + '/>',
+      vbci: '<path d="M' + x0 + ' ' + y0 + ' L' + x1 + ' ' + y1 + ' M' + x1 + ' ' + y0 + ' L' + x0 + ' ' + y1 + '" stroke="#fff" stroke-width="1" fill="none"/><rect x="8" y="' + (cy - 3.5) + '" width="14" height="7" rx="3.5" ' + L + '/>',
+      art: '<circle cx="15" cy="' + cy + '" r="3" fill="#fff"/>',
+      dca: '<path d="M7 ' + (cy + 4) + ' Q15 ' + (cy - 8) + ' 23 ' + (cy + 4) + '" ' + L + '/>',
+      helico: '<path d="M8 ' + (cy - 4) + ' L22 ' + (cy + 4) + ' L22 ' + (cy - 4) + ' L8 ' + (cy + 4) + ' Z" ' + L + '/>',
+      drone: '<path d="M8 ' + (cy - 3) + ' L15 ' + (cy + 3) + ' L22 ' + (cy - 3) + '" ' + L + '/>'
+    }[t] || '';
+    return '<svg width="' + w + '" height="' + (ennemi ? 26 : h) + '" viewBox="0 0 30 ' + (ennemi ? 26 : 20) + '">' + cad + d + '</svg>';
   }
   function finBataille(B, camp, fin) {
     var gagne = B.fin.vainqueur === camp, pertes = { att: 0, def: 0 }, tot = { att: 0, def: 0 };

@@ -1,0 +1,5 @@
+# Journal du 2026-11-30 — valdragon
+
+- 2026-11-30 11:50 · valdragon · arrivée — passe 2 du 30/11
+- 2026-11-30 13:06 · valdragon · Passe 2 publiée (v1796040353-799d) : écran titre 3D réparé (rayons de lumière NaN en rendu logiciel → tout noir après le bloom ; luminance 1 → 10), sol du titre en dalle Poly Haven du donjon, suie ambientCG Leaking* au sol de la forge (2 décalques/salle, teinte 0x2a1a14, +2 appels), lave de l'arène lisible (fréquence 0,55→0,26, croûte réchauffée : plus de plaques bleu-blanc granuleuses), chiffres de dégâts au-dessus des étiquettes des ennemis, Barrière partagée sans cible à toucher (bouclier 38/42/36 sur les 3 héros), cartes de variante de même hauteur (72/72, 88/88 px), ✦1 ◆ insécables. verif rapide vert (sauvegarde, scénarios défaite/respawn/boss, poids 15,56 Mio) ; banc A/B Haute : combat F6 médiane 466→456 ms, explo F10 +2 %, combat F10 +2-7 % (bruit, machine partagée). core.js intact.
+- 2026-11-30 13:06 · valdragon · outil partagé — valdragon/outils/ressources/suie_tex.py (masque de suie depuis ambientCG Leaking*)

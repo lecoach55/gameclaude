@@ -210,6 +210,7 @@ function buildFloor(VD){endTitle();mode='explo';needComp=1;EX.lavas=[];EX.bats=n
  // décor de biome
  EX.props=[];const add=(o,x,y)=>{o.position.x=x;o.position.z=y;o.visible=false;o.userData.c=[x|0,y|0];scW.add(o);EX.props.push(o);};
  VD.rooms.forEach((r,i)=>{for(let k=0;k<5;k++){const x=r.x+hr(i,k,1)*r.w,y=r.y+hr(i,k,2)*r.h;if(VD.solid(x,y))continue;const sel=hr(i,k,3);
+  if(tier===2&&k<2&&K.ok){/* suie au sol de la forge : coulures ambientCG Leaking* (CC0) en décalque */const sx=r.x+hr(i,k,7)*r.w,sy=r.y+hr(i,k,8)*r.h;if(!VD.solid(sx,sy)){const c=sootDecal(1.6+hr(i,k,9)*1.4);c.rotation.y=hr(i,k,6)*6;c.userData.kind='suie';add(c,sx,sy);}}
   if(tier===1&&sel<.5){add(shroomCluster(2+((sel*6)|0),1.25,i*5+k),x,y);}
   else if(tier===3&&sel<.45){add(crystalCluster(4+((sel*6)|0),.62,i*5+k),x,y);}
   else if(tier===3&&sel<.75&&K.ok){const c=iceSheet(1.3+hr(i,k,5)*.8);c.rotation.z=hr(i,k,4)*3;c.userData.kind='glace';add(c,x,y);}
@@ -244,6 +245,7 @@ const KROCK=[['Rock_1_A','Rock_1_E','Rock_2_A','Rock_3_A'],['Rock_1_A','Rock_1_E
 const PH={barrel_large:.62,barrel_large_decorated:.62,keg_decorated:.55,crates_stacked:.95,box_stacked:.8,box_large:.5,barrel_small_stack:.75,trunk_large_A:.42,candle_triple:.42,rubble_half:.45,rubble_large:.6,sword_shield:.5,coin_stack_medium:.26,table_medium_decorated_A:.62,bottle_A_green:.2};
 function fitH(o,h){const b=new THREE.Box3().setFromObject(o);const v=(b.max.y-b.min.y)||1;o.scale.multiplyScalar(h/v);return o;}
 // mur plein (même encombrement que la pièce d'origine) : la texture photo en relief fait le détail, 12 triangles au lieu de ~500
+let SOOT=null;function sootDecal(sz){if(!SOOT){const a=elTex('soot_a');SOOT={g:(()=>{const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);return g;})(),m:new THREE.MeshStandardMaterial({color:0x2a1a14,roughness:1,alphaMap:a,transparent:true,opacity:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})};if(!a)SOOT.m.visible=false;}const o=new THREE.Mesh(SOOT.g,SOOT.m);o.scale.set(sz,1,sz*(.8+((sz*13)%1)*.4));o.position.y=.012;o.receiveShadow=true;o.renderOrder=1;return o;}
 function wallBox(name){const k='__box_'+name;if(K.geo[k])return K.geo[k];const pg=pieceGeo(name);if(!pg)return null;const g0=pg.geo;g0.computeBoundingBox();const bb=g0.boundingBox,sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
  const fl=/^floor/.test(name);let g;if(fl){g=new THREE.BoxGeometry(4,sz.y,4);g.translate(0,c.y,0);const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);/* côtés éclairés comme le dessus : pas de liseré sombre contre les dalles voisines */}else{g=new THREE.BoxGeometry(sz.x,sz.y,sz.z);g.translate(c.x,c.y,c.z);}return K.geo[k]={geo:g,mat:pg.mat};}
 function fitObj(o,sz){const b=new THREE.Box3().setFromObject(o),v=b.getSize(new THREE.Vector3());const m=Math.max(v.x,v.y,v.z)||1;o.scale.multiplyScalar(sz/m);return o;}
@@ -401,8 +403,9 @@ function rotIn(mx,my){const c=Math.cos(camYaw),s=Math.sin(camYaw);return{mx:mx*c
 const TT={};let scT=null;
 function buildTitle(){if(!K.ok)return false;scT=new THREE.Scene();const B=BIO[0];scT.fog=new THREE.FogExp2(0x07050a,.06);scT.background=new THREE.Color(0x050307);
  scT.add(new THREE.HemisphereLight(0x3a3450,0x050405,.5));
- const tc=new THREE.Color(.5,.48,.55);const pg=pieceGeo('floor_tile_large');if(pg){const m=grime(pg.mat.clone(),{sc:1.1,amt:.5,sat:.6,dk:.86});m.color.copy(tc);const n=[];for(let j=-5;j<4;j++)for(let i=-5;i<5;i++)n.push([i*2+1,j*2+1]);const im=new THREE.InstancedMesh(pg.geo,m,n.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion();
-  n.forEach(([x,z],k)=>{q.setFromAxisAngle(new THREE.Vector3(0,1,0),(hr(x,z,3)*4|0)*Math.PI/2);m4.compose(new THREE.Vector3(x,0,z),q,new THREE.Vector3(.5,.5,.5));im.setMatrixAt(k,m4);});im.receiveShadow=true;scT.add(im);}
+ const tc=new THREE.Color(.5,.48,.55);const TF0=bioTex(0,'f');if(TF0){/* dalle Poly Haven du donjon (même matière que la crypte), au lieu du dallage KayKit */const g=new THREE.CircleGeometry(13,64);g.rotateX(-Math.PI/2);const m=grime(new THREE.MeshStandardMaterial({color:tc,roughness:.9}),{sc:1.1,amt:.3,sat:.85,dk:.92,base:0,rough:.2,tex:{d:TF0.d,n:TF0.n,s:FSC[0],b:1.3}});const fl=new THREE.Mesh(g,m);fl.receiveShadow=true;scT.add(fl);}
+ else{const pg=pieceGeo('floor_tile_large');if(pg){const m=grime(pg.mat.clone(),{sc:1.1,amt:.5,sat:.6,dk:.86});m.color.copy(tc);const n=[];for(let j=-5;j<4;j++)for(let i=-5;i<5;i++)n.push([i*2+1,j*2+1]);const im=new THREE.InstancedMesh(pg.geo,m,n.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion();
+  n.forEach(([x,z],k)=>{q.setFromAxisAngle(new THREE.Vector3(0,1,0),(hr(x,z,3)*4|0)*Math.PI/2);m4.compose(new THREE.Vector3(x,0,z),q,new THREE.Vector3(.5,.5,.5));im.setMatrixAt(k,m4);});im.receiveShadow=true;scT.add(im);}}
  for(let i=0;i<11;i++){const a=Math.PI*1.12+i/10*Math.PI*.76,R0=8.5,w=piece(i===5?'wall_doorway':pick(KWALL,hr(i,9,1)),1);w.scale.set(.55,1.1,.55);w.position.set(Math.cos(a)*R0,0,Math.sin(a)*R0);w.rotation.y=-a-Math.PI/2;scT.add(w);
   if(i%3===1){const b=piece(KBAN[0],.55,false);b.position.set(Math.cos(a)*(R0-.35),2.1,Math.sin(a)*(R0-.35));b.rotation.y=-a-Math.PI/2;scT.add(b);}}
  [[-4.2,-3.5],[4.4,-3.2],[-6,1],[6.2,1.4]].forEach(([x,z],i)=>{const p=piece(i<2?'pillar_decorated':'pillar',1);p.scale.set(.5,1.1,.5);p.position.set(x,0,z);scT.add(p);});
@@ -477,7 +480,7 @@ function buildArena(VD,B){mode='battle';needComp=1;CUT.p.value.set(1e5,0,1e5);ke
  BT.lavas=[];BT.rays=[];scB.add(smokeSys());smokeClear();
  if(K.ok){BT.fogP=groundFog(24,new THREE.Color(Bi.fog).lerp(new THREE.Color(Bi.acc),.35).offsetHSL(0,0,.06),.2);BT.fogP.position.set(0,0,-1);BT.fogP.visible=hiQ;scB.add(BT.fogP);
   [[3.4,-3.4,1.4,2.3,.09],[-3.6,-4.8,1.2,2.0,.08]].forEach(([x,z,r0,r1,op])=>{const ry=lightRay(x,z,11,r0*.35,r1,new THREE.Color(Bi.light).lerp(new THREE.Color(0xffffff),.5),op);ry.rotation.z=x*.03;scB.add(ry);BT.rays.push(ry);});
-  if(tier===2)for(let i=0;i<5;i++){const a=hr(i,40)*TAU,r=4.5+hr(i,41)*2.5;const l=lavaDecal(2.4,1.6,i*13);l.position.set(Math.cos(a)*r,.03,Math.sin(a)*r-1);l.rotation.z=hr(i,42)*3;scB.add(l);BT.lavas.push(l);}}
+  if(tier===2)for(let i=0;i<5;i++){const a=hr(i,40)*TAU,r=4.5+hr(i,41)*2.5;const l=lavaDecal(2.4,1.6,i*13,.26);l.position.set(Math.cos(a)*r,.03,Math.sin(a)*r-1);l.rotation.z=hr(i,42)*3;scB.add(l);BT.lavas.push(l);}}
  else BT.fogP=null;
  if(K.ok){const fill=new THREE.PointLight(0xffd8b0,18,11,1.6);fill.position.set(0,3.2,.6);scB.add(fill);}/* contre-jour : lumière ponctuelle lointaine sans atténuation (= directionnelle, mais même famille de shaders que l'exploration) */const rim=new THREE.PointLight(Bi.acc,.9,0,0);rim.position.set(-30,40,-80);scB.add(rim);
  BT.flash=lightPool(scB,1);BT.flash.forEach(l=>{l.decay=1.6;l.distance=8;});

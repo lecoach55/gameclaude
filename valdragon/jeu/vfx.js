@@ -37,8 +37,8 @@ let rayTex=null;function rtex(){if(rayTex)return rayTex;const c=document.createE
 let rayTexV=null;function rtexV(){if(rayTexV)return rayTexV;const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.25,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,4,256);rayTexV=new THREE.CanvasTexture(c);return rayTexV;}
 // cône de lumière : opacité selon l'angle de vue (bords fondus), plus de trait lumineux sur la couture
 export function lightRay(x,z,h,r0,r1,color,op=.16){const m=new THREE.MeshBasicMaterial({map:rtexV(),color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
- m.onBeforeCompile=sh=>{sh.vertexShader='varying float vRF;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec3 nV=normalize(normalMatrix*normal);vRF=abs(dot(nV,normalize(-mvPosition.xyz)));}');
-  sh.fragmentShader='varying float vRF;\n'+sh.fragmentShader.replace('#include <alphamap_fragment>','#include <alphamap_fragment>\n diffuseColor.a*=pow(vRF,2.5)*.6;');};m.customProgramCacheKey=()=>'vdray';
+ m.onBeforeCompile=sh=>{sh.vertexShader='varying float vRF;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec3 nV=normalize(normalMatrix*normal);vRF=clamp(abs(dot(nV,normalize(-mvPosition.xyz))),0.,1.);}');
+  sh.fragmentShader='varying float vRF;\n'+sh.fragmentShader.replace('#include <alphamap_fragment>','#include <alphamap_fragment>\n diffuseColor.a*=pow(max(vRF,1e-3),2.5)*.6;/* max : pow(0,…) donnait NaN en rendu logiciel → écran titre noir après le bloom */');};m.customProgramCacheKey=()=>'vdray';
  const o=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,24,1,true),m);o.position.set(x,h/2,z);o.userData.op=op;return o;}
 
 /* ---------- ombre de contact ---------- */
@@ -63,14 +63,14 @@ export function updSmoke(dt){if(!sm)return;let n=0;for(let i=sD.length-1;i>=0;i-
 
 /* ---------- coulées de lave / givre (décalques animés) ---------- */
 // mare de lave : texture réelle ambientCG Lava001 (CC0), croûte sombre et veines incandescentes qui coulent lentement
-export function lavaDecal(w,h,seed=0){const tx=elTex('lava_d');if(tx){tx.wrapS=tx.wrapT=THREE.RepeatWrapping;}
+export function lavaDecal(w,h,seed=0,f=.55){/* f : fréquence de la texture ; plus basse pour l'arène vue de loin et en biais (sinon les filets incandescents se fondent dans la croûte au filtrage : lave sombre et bleutée) */const tx=elTex('lava_d');if(tx){tx.wrapS=tx.wrapT=THREE.RepeatWrapping;}
  const m=new THREE.ShaderMaterial({uniforms:{t:{value:0},s:{value:seed},tx:{value:tx}},transparent:true,depthWrite:false,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform float t,s;uniform sampler2D tx;varying vec2 vU;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  void main(){vec2 q=vU*2.-1.;float r=length(q*vec2(1.,1.08));float b=.78+.22*(n(vU*5.+s)-.5)*2.;float edge=1.-smoothstep(b-.22,b,r);if(edge<=.002)discard;
-  vec2 uv=vU*vec2(${w.toFixed(2)},${h.toFixed(2)})*.55+vec2(s*.13,s*.07);vec3 a=texture2D(tx,uv+vec2(t*.012,t*.006)).rgb,c=texture2D(tx,uv*1.37-vec2(t*.009,-t*.004)+.5).rgb;
-  vec3 col=pow(mix(a,c,.45),vec3(2.2));float L=dot(col,vec3(.3,.59,.11));float hot=smoothstep(.015,.22,L)*(.8+.2*sin(t*1.7+s+L*9.))*(1.5-r*.7);
+  vec2 uv=vU*vec2(${w.toFixed(2)},${h.toFixed(2)})*${f.toFixed(3)}+vec2(s*.13,s*.07);vec3 a=texture2D(tx,uv+vec2(t*.012,t*.006),${f<.5?'-.8':'0.'}).rgb,c=texture2D(tx,uv*1.37-vec2(t*.009,-t*.004)+.5,${f<.5?'-.8':'0.'}).rgb;
+  vec3 col=pow(mix(a,c,.45),vec3(2.2))*vec3(1.12,.92,.78);/* croûte réchauffée : plus de reflet bleuté */float L=dot(col,vec3(.3,.59,.11));float hot=smoothstep(.015,.22,L)*(.8+.2*sin(t*1.7+s+L*9.))*(1.5-r*.7);
   float rim=smoothstep(b-.22,b-.05,r);/* bord : croûte refroidie */vec3 o=col*(.3+hot*6.*(1.-rim*.85))+vec3(.9,.25,.03)*hot*(1.-rim)*.12+vec3(.03,.02,.015)*rim;
   gl_FragColor=vec4(o,edge*(.92-rim*.2));}`});
  if(!tx){m.fragmentShader='void main(){discard;}';}

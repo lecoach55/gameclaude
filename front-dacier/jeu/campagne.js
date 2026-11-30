@@ -53,7 +53,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     });
     // milices des provinces neutres
     G.provinces.forEach(function (P) { if (P.prop === 'neu') { P.garnison = []; var n3 = 2 + Math.floor(r() * 3); for (var k2 = 0; k2 < n3; k2++) P.garnison.push({ t: r() < 0.75 ? 'inf' : r() < 0.5 ? 'at' : 'vbci', ef: 0.7 + r() * 0.3, xp: 0 }); } });
-    G.ordre = facs;
+    G.ordre = facs; G.tech = {}; D.JOUABLES.forEach(function (f) { G.tech[f] = {}; });
     journal(G, 'La guerre éclate. Les quatre puissances de la région se disputent les provinces de la plaine de Vardanie.');
     return G;
   };
@@ -201,7 +201,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
   // anciennes campagnes : champs ajoutés depuis la v1
   D.completer = function (G) {
     G.armees.forEach(function (A) { if (!A.gen) A.gen = D.nouveauGeneral(D.rng(G.graine + A.id * 31)); });
-    G.paix = G.paix || {}; G.refus = G.refus || {};
+    G.paix = G.paix || {}; G.refus = G.refus || {}; G.tech = G.tech || {}; D.JOUABLES.forEach(function (f) { G.tech[f] = G.tech[f] || {}; });
     return G;
   };
 
@@ -238,6 +238,11 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
   D.finCampagne = finCampagne;
 
   // --- IA d'une faction : recrute, construit, attaque. Rend la liste des batailles qu'elle provoque. ---
+  D.rechercher = function (G, f, k) {
+    var T = D.TECHS[k]; G.tech = G.tech || {}; G.tech[f] = G.tech[f] || {};
+    if (!T) return 'Inconnu'; if (G.tech[f][k]) return 'Déjà acquis'; if (G.budget[f] < T.cout) return 'Budget insuffisant';
+    G.budget[f] -= T.cout; G.tech[f][k] = 1; if (f === G.joueur) journal(G, 'Programme « ' + T.nom + ' » terminé.', f); return null;
+  };
   D.tourIA = function (G, f) {
     var r = D.rng(G.graine + G.tour * 101 + f.charCodeAt(0)), batailles = [];
     var mes = G.provinces.filter(function (P) { return P.prop === f; }); if (!mes.length) return batailles;
@@ -249,6 +254,8 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       var b = !P.bat.caserne ? 'caserne' : P.niv >= 2 && !P.bat.usine ? 'usine' : !P.bat.raffinerie && r() < 0.4 ? 'raffinerie' : front && !P.bat.defenses && r() < 0.3 ? 'defenses' : P.capitale && !P.bat.aeroport && r() < 0.3 ? 'aeroport' : null;
       if (b && G.budget[f] > D.BATIMENTS[b].cout + 150) D.construire(G, P, b, f);
     });
+    // recherche : une doctrine de temps en temps quand la caisse est pleine
+    if (G.budget[f] > 500 && r() < 0.35) { var ks = Object.keys(D.TECHS).filter(function (k) { return !(G.tech && G.tech[f] && G.tech[f][k]); }); if (ks.length) D.rechercher(G, f, ks[Math.floor(r() * ks.length)]); }
     // recrutement : là où une armée existe, sinon à la capitale
     var tries = 0;
     while (G.budget[f] > 160 && tries++ < 12) {

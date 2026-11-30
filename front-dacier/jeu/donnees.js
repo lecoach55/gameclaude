@@ -78,6 +78,17 @@ var FDA = typeof FDA !== 'undefined' ? FDA : {};
   D.NOMS_ARMEES = ['1re Division blindée', '2e Brigade mécanisée', '3e Corps', '4e Brigade aéromobile', '5e Division', '6e Brigade légère',
     '7e Division blindée', '8e Brigade', '9e Groupement', '10e Division', '11e Brigade', '12e Corps'];
 
+  // programmes de recherche (doctrines) : achetés en campagne, appliqués en bataille
+  D.TECHS = {
+    composite: { nom: 'Blindage composite', cout: 220, desc: 'Chars et blindés mécanisés : blindage +1.', f: function (u) { if (u.classe === 'veh' && u.blind >= 2) u.blind += 1; } },
+    thermique: { nom: 'Optiques thermiques', cout: 160, desc: 'Toutes les unités voient 15 % plus loin.', f: function (u) { u.vis *= 1.15; } },
+    guidees: { nom: 'Munitions guidées', cout: 180, desc: 'Armes antichars : précision +12 %.', f: function (u) { u.armes.forEach(function (a) { if (a.at >= 30) a.prec = Math.min(0.95, a.prec * 1.12); }); } },
+    precision: { nom: 'Artillerie de précision', cout: 170, desc: 'Artillerie : dispersion −35 %, portée +10 %.', f: function (u) { u.armes.forEach(function (a) { if (a.ind) { a.disp *= 0.65; a.portee *= 1.1; } }); } },
+    gilets: { nom: 'Équipement du fantassin', cout: 140, desc: 'Infanterie : points de vie +25 %, moral +10 %.', f: function (u) { if (u.classe === 'inf') { u.pv *= 1.25; u.moral *= 1.1; } } },
+    rotors: { nom: 'Aviation légère', cout: 200, desc: 'Hélicoptères et drones : vitesse +15 %, points de vie +20 %.', f: function (u) { if (u.classe === 'air') { u.vit *= 1.15; u.pv *= 1.2; } } }
+  };
+  D.appliquerTechs = function (u, techs) { if (techs) Object.keys(techs).forEach(function (k) { if (techs[k] && D.TECHS[k]) D.TECHS[k].f(u); }); return u; };
+
   D.TRAITS = {
     tacticien: { nom: 'Tacticien', desc: 'Précision de toutes les unités +10 %.' },
     meneur: { nom: "Meneur d'hommes", desc: 'Moral +15 %, ralliement plus rapide.' },

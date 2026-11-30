@@ -141,6 +141,11 @@
     p.innerHTML = '<div class="tete"><span class="drap" style="' + drap(A.fac) + '"></span><b>' + A.nom + '</b><span style="color:var(--doux)">' + D.FACTIONS[A.fac].court + ' · ' + A.unites.length + ' unités · force ' + Math.round(D.force(G, A.unites, A.fac)) + (mien ? (A.bouge ? ' · a déjà bougé' : ' · prête à bouger : cliquez une province voisine') : '') + '</span>' + (A.gen ? '<span class="gen" title="' + D.TRAITS[A.gen.trait].desc + '">Général ' + A.gen.nom + ' <b style="color:var(--or)">' + '★'.repeat(A.gen.grade) + '</b> · ' + D.TRAITS[A.gen.trait].nom + '</span>' : '') + '</div><div class="ucartes">' + A.unites.map(function (u) { return carteUnite(u, A.fac); }).join('') + '</div>';
     p.style.display = 'block';
   }
+  $('bRecherche').onclick = function () {
+    var f = G.joueur, T = (G.tech && G.tech[f]) || {};
+    modal('<h2>Programmes de recherche</h2><p>Chaque programme améliore toutes vos unités en bataille, pour toute la guerre.</p>' + Object.keys(D.TECHS).map(function (k) { var t = D.TECHS[k]; return '<div class="recrue' + (T[k] ? ' non' : '') + '" data-k="' + k + '"><div class="nm"><b>' + t.nom + '</b><br><span style="color:var(--doux);font-size:12px">' + t.desc + '</span></div><div class="px">' + (T[k] ? 'acquis' : t.cout + ' M€') + '</div></div>'; }).join(''), [{ t: 'Fermer' }]);
+    document.querySelectorAll('#modalBoite .recrue:not(.non)').forEach(function (d) { d.onclick = function () { var e = D.rechercher(G, f, d.dataset.k); toast(e || D.TECHS[d.dataset.k].nom + ' : acquis'); if (!e) { sauver(); barre(); $('modal').classList.remove('on'); } }; });
+  };
   $('bJournal').onclick = function () { var j = $('panJournal'); if (j.style.display === 'none') { j.innerHTML = '<h3>Journal de guerre</h3>' + G.journal.map(function (e) { return '<p><i>Tour ' + e.tour + '</i>' + e.t + '</p>'; }).join(''); j.style.display = 'block'; } else j.style.display = 'none'; };
   $('bMenuC').onclick = function () { modal('<h2>Menu</h2><p>La campagne est sauvegardée à chaque action.</p>', [{ t: 'Reprendre' }, { t: D.sons.actif() ? 'Couper le son' : 'Rétablir le son', f: function () { D.sons.basculer(); } }, { t: "Retour à l'accueil", f: function () { D.RC.fermer(); accueil(); } }]); };
 
@@ -167,7 +172,7 @@
     }
     setTimeout(suivante, 30);
   };
-  function optsBataille(bt) { return { graine: G.graine + G.tour * 131 + bt.prov.id * 7 + Math.floor(Math.random() * 1000), terrain: bt.prov.terrain, fort: !!bt.prov.bat.defenses, att: { fac: bt.att.fac, unites: bt.att.unites, gen: bt.att.gen }, def: { fac: bt.def.fac, unites: bt.def.unites, gen: bt.def.gen } }; }
+  function optsBataille(bt) { return { graine: G.graine + G.tour * 131 + bt.prov.id * 7 + Math.floor(Math.random() * 1000), terrain: bt.prov.terrain, fort: !!bt.prov.bat.defenses, att: { fac: bt.att.fac, unites: bt.att.unites, gen: bt.att.gen, tech: G.tech && G.tech[bt.att.fac] }, def: { fac: bt.def.fac, unites: bt.def.unites, gen: bt.def.gen, tech: G.tech && G.tech[bt.def.fac] } }; }
   function lancerBataille(A, P, auto) {
     var res = D.deplacer(G, A, P.id);
     if (res.err) { toast(res.err); return; }

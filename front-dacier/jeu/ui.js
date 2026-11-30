@@ -103,8 +103,25 @@
     var def = D.defenseurs(G, P), fa = D.force(G, A.unites, A.fac), fd = D.force(G, def.unites, def.fac) * (P.bat.defenses ? 1.3 : 1), ch = Math.round(100 * fa / (fa + fd));
     modal('<h2>Attaquer ' + P.nom + ' ?</h2><p>' + D.TERRAINS[P.terrain].nom + (P.bat.defenses ? ' · ligne fortifiée' : '') + (P.capitale ? ' · capitale' : '') + '</p>' +
       '<div class="versus"><div><b>' + A.nom + '</b><br>' + resume(A.unites) + '</div><div class="vs">contre</div><div><b>' + D.FACTIONS[def.fac].court + '</b><br>' + resume(def.unites) + '</div></div>' +
-      '<div>Rapport de forces estimé : ' + ch + ' %</div><div class="chances"><i style="width:' + ch + '%"></i></div>',
+      '<div>Rapport de forces : ' + ch + ' %</div><div id="estim">Estimation d\'état-major en cours…</div><div class="chances"><i style="width:' + ch + '%"></i></div>',
       [{ t: 'Annuler' }, { t: 'Résolution automatique', f: function () { lancerBataille(A, P, true); } }, { t: 'Commander la bataille', c: 'or', f: function () { lancerBataille(A, P, false); } }]);
+    var el = document.getElementById('estim'); if (el) estimation(A, P, el);
+  }
+  function estimation(A, P, el) { // batailles simulées avec des graines différentes, une à la fois pour ne pas figer la page
+    var n = 6, v = 0, pe = 0, i = 0, B = null, bt = { att: A, prov: P, def: D.defenseurs(G, P) }, o = optsBataille(bt), g0 = o.graine;
+    function un() {
+      if (!el.isConnected) return;
+      try {
+        if (!B) { o.graine = g0 + i * 977; B = D.creerBataille(Object.assign({}, o, { ia: { att: true, def: true } })); }
+        for (var q = 0; q < 120 && !B.fin; q++) { D.pas(B, 0.25); B.evts.length = 0; }
+        if (!B.fin) { setTimeout(un, 0); return; } // bataille découpée en tranches pour ne pas figer la page
+        var r = D.bilan(B), att = r.att, s = 0, k = 0; B = null; if (r.vainqueur === 'att') v++; for (var j in att) { s += att[j].ef; k++; } pe += k ? 1 - s / k : 0;
+      } catch (e) { el.textContent = 'estimation indisponible'; return; }
+      i++; el.innerHTML = 'Estimation d\'état-major : <b>' + v + ' victoire' + (v > 1 ? 's' : '') + ' sur ' + i + '</b> simulation' + (i > 1 ? 's' : '') + ' · pertes probables ' + Math.round(100 * pe / i) + ' %' + (i < n ? ' …' : '');
+      var c = el.nextElementSibling && el.nextElementSibling.firstChild; if (c) c.style.width = Math.round(100 * v / i) + '%';
+      if (i < n) setTimeout(un, 30);
+    }
+    setTimeout(un, 60);
   }
   function resume(L) { var c = {}; L.forEach(function (u) { c[u.t] = (c[u.t] || 0) + 1; }); return Object.keys(c).map(function (t) { return c[t] + ' × ' + D.UNITES[t].court; }).join('<br>') || 'aucune unité'; }
 
@@ -120,7 +137,7 @@
       h += '</div><h4>Recruter</h4>';
       D.ORDRE_UNITES.forEach(function (t) {
         var s = D.stats(t, G.joueur), e = D.peutRecruter(G, P, t, G.joueur);
-        h += '<div class="recrue' + (e ? ' non' : '') + '" data-t="' + t + '" title="' + (e || s.desc) + '"><img src="' + img(s.modele) + '"><div class="nm">' + s.nom + '<br><span style="color:var(--doux);font-size:12px">' + (e || s.desc) + '</span></div><div class="px">' + s.cout + '</div></div>';
+        h += '<div class="recrue' + (e ? ' non' : '') + '" data-t="' + t + '" title="' + (e || s.desc) + '"><img src="' + img(s.modele) + '"><div class="nm">' + s.nom + '<br><span style="color:var(--doux);font-size:12px">' + (e || s.desc) + (!e && D.ROLE[t] ? '<br><span style="font-size:11px"><span style="color:#8fc78a">fort contre</span> ' + D.ROLE[t][0] + ' · <span style="color:#d99a7a">faible contre</span> ' + D.ROLE[t][1] + '</span>' : '') + '</span></div><div class="px">' + s.cout + '</div></div>';
       });
     } else {
       var def = D.defenseurs(G, P);
@@ -143,7 +160,7 @@
   }
   $('bRecherche').onclick = function () {
     var f = G.joueur, T = (G.tech && G.tech[f]) || {};
-    modal('<h2>Programmes de recherche</h2><p>Chaque programme améliore toutes vos unités en bataille, pour toute la guerre.</p>' + Object.keys(D.TECHS).map(function (k) { var t = D.TECHS[k]; return '<div class="recrue' + (T[k] ? ' non' : '') + '" data-k="' + k + '"><div class="nm"><b>' + t.nom + '</b><br><span style="color:var(--doux);font-size:12px">' + t.desc + '</span></div><div class="px">' + (T[k] ? 'acquis' : t.cout + ' M€') + '</div></div>'; }).join(''), [{ t: 'Fermer' }]);
+    modal('<h2>Programmes de recherche</h2><p>Chaque programme améliore toutes vos unités en bataille, pour toute la guerre.</p>' + Object.keys(D.TECHS).map(function (k) { var t = D.TECHS[k]; return '<div class="recrue' + (T[k] ? ' non' : '') + '" data-k="' + k + '"><div class="nm"><b>' + t.nom + '</b><br><span style="color:var(--doux);font-size:12px">' + t.desc + '</span></div><div class="px">' + (T[k] ? 'acquis' : (G.rabais ? Math.round(t.cout * G.rabais) : t.cout) + ' M€') + '</div></div>'; }).join(''), [{ t: 'Fermer' }]);
     document.querySelectorAll('#modalBoite .recrue:not(.non)').forEach(function (d) { d.onclick = function () { var e = D.rechercher(G, f, d.dataset.k); toast(e || D.TECHS[d.dataset.k].nom + ' : acquis'); if (!e) { sauver(); barre(); $('modal').classList.remove('on'); } }; });
   };
   $('bJournal').onclick = function () { var j = $('panJournal'); if (j.style.display === 'none') { j.innerHTML = '<h3>Journal de guerre</h3>' + G.journal.map(function (e) { return '<p><i>Tour ' + e.tour + '</i>' + e.t + '</p>'; }).join(''); j.style.display = 'block'; } else j.style.display = 'none'; };
@@ -163,6 +180,12 @@
       (function bataille() {
         if (!bs.length) { D.finTourFaction(G, f); D.RC.peindre(); setTimeout(suivante, 60); return; }
         var bt = D.revaliderBataille(G, bs.shift()); nb++; if (!bt) { bataille(); return; }
+        var fa = D.force(G, bt.att.unites, bt.att.fac), fd = D.force(G, bt.def.unites, bt.def.fac) * (bt.prov.bat.defenses ? 1.3 : 1);
+        if (bt.def.fac === G.joueur && (fa > fd * 4 || fd > fa * 4)) { // issue certaine : réglée sans interrompre le joueur, mentionnée au rapport
+          var r0 = D.resoudre(optsBataille(bt)); D.appliquerBataille(G, bt, r0);
+          G.journal[0].t += ' (issue certaine : résolution automatique)';
+          bataille(); return;
+        }
         if (bt.def.fac === G.joueur) {
           D.RC.centrer(bt.prov); D.RC.peindre();
           modal('<h2>' + D.FACTIONS[f].court + ' attaque ' + bt.prov.nom + ' !</h2><div class="versus"><div><b>' + bt.att.nom + '</b><br>' + resume(bt.att.unites) + '</div><div class="vs">contre</div><div><b>Vos défenseurs</b><br>' + resume(bt.def.unites) + '</div></div>',

@@ -30,6 +30,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     var B = { W: W, H: H, nx: nx, nz: nz, haut: haut, couv: couv, obj: obj, terrain: D.TERRAINS[o.terrain] ? o.terrain : 'plaine', t: 0, fin: null, duree: o.duree || 1200,
       unites: [], evts: [], obus: [], r: r, cpt: 0, ctrl: 0, ctrlCamp: null, fort: !!o.fort, camps: { att: o.att.fac, def: o.def.fac },
       ia: o.ia || { att: true, def: true }, graine: o.graine || 1, routeX: routeX };
+    var occ = []; B.pris = function (x, z) { return occ.some(function (p) { return Math.hypot(p[0] - x, p[1] - z) < 60; }); }; B.prendre = function (x, z) { occ.push([x, z]); };
     deployer(B, 'att', o.att.unites, o.att.fac, o.att.gen, o.att.tech);
     deployer(B, 'def', o.def.unites, o.def.fac, o.def.gen, o.def.tech);
     B.gen = { att: o.att.gen || null, def: o.def.gen || null };
@@ -66,6 +67,11 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
       L.forEach(function (U, i) {
         var x = cx + (i - (L.length - 1) / 2) * esp, z = prof[rg] + (B.r() - 0.5) * 40;
         x = Math.max(B.terrain === 'cote' ? 900 : 120, Math.min(B.W - 120, x));
+        if (!att && U.s.classe === 'inf') { // cherche un bois ou des maisons à moins de 300 m
+          var best = null, bd = 1e9;
+          for (var t = 0; t < 60; t++) { var xx = x + (B.r() - 0.5) * 600, zz = z + (B.r() - 0.5) * 400, cv = couvert(B, xx, zz); if ((cv === 1 || cv === 2) && !B.pris(xx, zz)) { var dd = Math.hypot(xx - x, zz - z); if (dd < bd) { bd = dd; best = [xx, zz]; } } }
+          if (best) { x = best[0]; z = best[1]; B.prendre(x, z); }
+        }
         placer(B, U, x, z, U.dir);
         U.ordre = { k: 'tenir' };
       });
@@ -122,6 +128,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
         var Bb = U[b]; if (Bb.camp === A.camp || !actif(Bb) || B.vus[A.camp][Bb.id]) continue;
         var ca = D.centre(A), cb = D.centre(Bb);
         var cv = couvert(B, cb.x, cb.z), camo = Bb.revele > 0 ? 1 : Bb.s.classe === 'inf' ? (cv === 1 || cv === 2 ? 0.42 : 0.8) : Bb.s.classe === 'veh' ? (cv === 1 ? 0.65 : 1) : 1.2;
+        if (A.s.thermique && camo < 1) camo = (camo + 1) / 2;
         var vis = A.s.vis * camo, d = Math.hypot(ca.x - cb.x, ca.z - cb.z);
         if (d > vis) continue;
         var ya = hauteur(B, ca.x, ca.z) + (A.s.classe === 'air' ? 32 : 3), yb = hauteur(B, cb.x, cb.z) + (Bb.s.classe === 'air' ? 32 : 2);
@@ -341,9 +348,9 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     for (var i = B.obus.length - 1; i >= 0; i--) if (B.obus[i].t <= B.t) { exploser(B, B.obus[i]); B.obus.splice(i, 1); }
     // contrôle de l'objectif
     var pres = { att: 0, def: 0 };
-    B.unites.forEach(function (U) { if (!actif(U) || U.deroute || U.s.classe === 'air') return; U.el.forEach(function (e) { if (e.vivant && Math.hypot(e.x - B.obj.x, e.z - B.obj.z) < 150) pres[U.camp]++; }); });
-    if (pres.att && !pres.def) B.ctrl = Math.min(90, B.ctrl + dt); else if (pres.def && !pres.att) B.ctrl = Math.max(0, B.ctrl - dt * 2);
-    B.ctrlCamp = pres.att && !pres.def ? 'att' : pres.def && !pres.att ? 'def' : null;
+    B.unites.forEach(function (U) { if (!actif(U) || U.deroute || U.s.classe === 'air') return; var tient = U.s.classe === 'inf' || U.t === 'vbci'; U.el.forEach(function (e) { if (e.vivant && Math.hypot(e.x - B.obj.x, e.z - B.obj.z) < 150) pres[U.camp] += tient ? 1 : 0.001; }); });
+    if (pres.att >= 1 && pres.def < 1) B.ctrl = Math.min(90, B.ctrl + dt); else if (pres.def >= 1 && pres.att < 1) B.ctrl = Math.max(0, B.ctrl - dt * 2);
+    B.ctrlCamp = pres.att >= 1 && pres.def < 1 ? 'att' : pres.def >= 1 && pres.att < 1 ? 'def' : null;
     D.verifierFin(B);
   };
 

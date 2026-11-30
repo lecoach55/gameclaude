@@ -18,7 +18,7 @@ async def main():
         info = await pg.evaluate("""()=>{const G=FDA_UI.etat().G;const A=G.armees.find(a=>a.fac===G.joueur);let P=G.provinces[A.prov];if(!P.voisins.some(i=>G.provinces[i].prop!==G.joueur)){P=G.provinces.find(q=>q.prop===G.joueur&&q.voisins.some(i=>G.provinces[i].prop!==G.joueur));A.prov=P.id;}
           const v=P.voisins.map(i=>G.provinces[i]).find(q=>q.prop!==G.joueur);FDA_UI.clicArmee(A);FDA_UI.envoyer(A,v);return {cible:v.nom,id:v.id,prop:v.prop}}""")
         print('attaque de', info)
-        await pg.wait_for_timeout(500); await pg.screenshot(path=OUT + '/c1_attaque.jpg', quality=80)
+        await pg.wait_for_timeout(6000); print('estimation :', await pg.evaluate("()=>(document.getElementById('estim')||{}).textContent")); await pg.screenshot(path=OUT + '/c1_attaque.jpg', quality=80)
         await pg.click('text=Commander la bataille'); await pg.wait_for_timeout(8000)
         await pg.click('#bGo'); await pg.click('#bV4'); await pg.wait_for_timeout(15000)
         await pg.screenshot(path=OUT + '/c2_bataille.jpg', quality=80)

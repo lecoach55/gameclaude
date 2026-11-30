@@ -39,6 +39,8 @@ var FDA = typeof FDA !== 'undefined' ? FDA : {};
       armes: [{ nom: 'Missiles guidés légers', ap: 6, at: 34, portee: 1100, cad: 16, prec: 0.6, n: 1 }],
       cout: 120, entr: 9, req: 'usine', taille: 1.6, desc: "Œil volant qui voit à 1 500 m pour toute l'armée, et frappe trois fois. Fragile face à la défense antiaérienne." }
   };
+  D.ROLE = { inf: ['infanterie, depuis bois et maisons ; tient l\'objectif', 'chars, artillerie'], at: ['chars, blindés', 'infanterie, artillerie'], reco: ['repérer pour l\'artillerie', 'tout ce qui tire'], drone: ['repérer, frapper les blindés', 'antiaérien'],
+    vbci: ['infanterie, véhicules légers', 'chars, antichars'], char: ['blindés, infanterie à découvert', 'antichars embusqués, hélicoptères'], art: ['tout ce qui est repéré', 'contre-attaques rapides'], dca: ['hélicoptères, drones', 'chars, infanterie'], helico: ['chars (ne tient pas l\'objectif)', 'antiaérien'] };
   D.ORDRE_UNITES = ['inf', 'at', 'reco', 'drone', 'vbci', 'char', 'art', 'dca', 'helico'];
 
   D.BATIMENTS = {
@@ -81,11 +83,11 @@ var FDA = typeof FDA !== 'undefined' ? FDA : {};
   // programmes de recherche (doctrines) : achetés en campagne, appliqués en bataille
   D.TECHS = {
     composite: { nom: 'Blindage composite', cout: 220, desc: 'Chars et blindés mécanisés : blindage +1.', f: function (u) { if (u.classe === 'veh' && u.blind >= 2) u.blind += 1; } },
-    thermique: { nom: 'Optiques thermiques', cout: 160, desc: 'Toutes les unités voient 15 % plus loin.', f: function (u) { u.vis *= 1.15; } },
+    thermique: { nom: 'Optiques thermiques', cout: 160, desc: 'Toutes les unités voient 30 % plus loin et repèrent mieux dans les bois.', f: function (u) { u.vis *= 1.3; u.thermique = 1; } },
     guidees: { nom: 'Munitions guidées', cout: 180, desc: 'Armes antichars : précision +12 %.', f: function (u) { u.armes.forEach(function (a) { if (a.at >= 30) a.prec = Math.min(0.95, a.prec * 1.12); }); } },
     precision: { nom: 'Artillerie de précision', cout: 170, desc: 'Artillerie : dispersion −35 %, portée +10 %.', f: function (u) { u.armes.forEach(function (a) { if (a.ind) { a.disp *= 0.65; a.portee *= 1.1; } }); } },
     gilets: { nom: 'Équipement du fantassin', cout: 140, desc: 'Infanterie : points de vie +25 %, moral +10 %.', f: function (u) { if (u.classe === 'inf') { u.pv *= 1.25; u.moral *= 1.1; } } },
-    rotors: { nom: 'Aviation légère', cout: 200, desc: 'Hélicoptères et drones : vitesse +15 %, points de vie +20 %.', f: function (u) { if (u.classe === 'air') { u.vit *= 1.15; u.pv *= 1.2; } } }
+    rotors: { nom: 'Aviation légère', cout: 200, desc: 'Hélicoptères et drones : vitesse +15 %, points de vie +40 %, une salve de missiles en plus.', f: function (u) { if (u.classe === 'air') { u.vit *= 1.15; u.pv *= 1.4; u.armes.forEach(function (a) { if (a.n) a.n += 1; }); } } }
   };
   D.appliquerTechs = function (u, techs) { if (techs) Object.keys(techs).forEach(function (k) { if (techs[k] && D.TECHS[k]) D.TECHS[k].f(u); }); return u; };
 
@@ -106,6 +108,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : {};
   D.effetGeneral = function (u, gen) {
     if (!gen) return u;
     u.moral *= 1 + (gen.grade - 1) * 0.05;
+    u.armes.forEach(function (a) { a.prec = Math.min(0.95, a.prec * (1 + (gen.grade - 1) * 0.03)); });
     if (gen.trait === 'tacticien') u.armes.forEach(function (a) { a.prec = Math.min(0.95, a.prec * 1.1); });
     if (gen.trait === 'meneur') u.moral *= 1.15;
     if (gen.trait === 'blinde' && u.classe === 'veh') u.vit *= 1.15;

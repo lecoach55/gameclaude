@@ -1,13 +1,13 @@
 # Couronnes & Complots
 
-Jeu de conquête façon Risk avec Conseil, intrigues, pactes et Sacre (SVG, aucune dépendance réseau hors polices Google).
+Jeu de conquête façon Risk avec Conseil, intrigues, pactes et Sacre (SVG, aucune dépendance réseau : polices IM Fell English / Alegreya intégrées, SIL OFL).
 Artefact publié : slug `bb426884-b0bb-4943-a930-164fb4e5f790` (capacités db + user pour la trousse de test).
 
 ## Construire
 ```
 cd couronnes-et-complots/jeu && npm i && node build.mjs     # → couronnes-et-complots.html (à publier)
 ```
-`build.mjs` assemble `src.html` + carte générée (`mapgen.js`, graine fixe) + `outils-communs/testkit.js` + `game.js`.
+`build.mjs` assemble `src.html` + carte générée (`mapgen.js`, graine fixe) + `outils-communs/testkit.js` + `game.js`, puis intègre les polices (`outils-communs/polices.py`, +353 Kio ; `src.html` garde son `<link>`). Vérifier sans réseau : `python3 outils-communs/hors_ligne.py couronnes-et-complots/jeu/couronnes-et-complots.html`.
 
 ## Outils (`outils/`, lancer avec `NODE_PATH=../jeu/node_modules`)
 - `ab.cjs N parties nivA nivB fichier.html sortie.json` : A/B entre niveaux d'IA (rendu coupé, ~1 partie/s). `RULES='{...}'` teste une variante de règles (voir `RULES` dans game.js).

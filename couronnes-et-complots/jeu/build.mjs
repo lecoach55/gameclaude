@@ -9,4 +9,7 @@ const map=`const TERR=${JSON.stringify(TERR.map(t=>({n:t.n,r:t.r})))};\nconst RE
 let html=fs.readFileSync('./src.html','utf8');
 html=html.replace('/*__MAP__*/',()=>map).replace('/*__TESTKIT__*/',()=>fs.readFileSync('../../outils-communs/testkit.js','utf8').replace(/^export /gm,'')).replace('__GRAIN__',()=>'data:image/webp;base64,'+fs.readFileSync('./grain.webp').toString('base64')).replace('/*__GAME__*/',()=>fs.readFileSync('./game.js','utf8'));
 fs.writeFileSync('./couronnes-et-complots.html',html);
-console.log(html.length);
+// polices intégrées (IM Fell English, IM Fell English SC, Alegreya ; SIL OFL) : la page s'affiche avec ses polices sans réseau
+import {execFileSync} from 'child_process';
+execFileSync('python3',['../../outils-communs/polices.py','./couronnes-et-complots.html'],{stdio:'inherit'});
+console.log(fs.statSync('./couronnes-et-complots.html').size);

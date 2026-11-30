@@ -9,20 +9,27 @@ const PCOL = [   // palette recalée pour le lavis (revue artistique du 16/11) :
   { c: "#c49a2c", d: "#7f5d0e", l: "#ecd08a", o: .42 },
   { c: "#6b3f86", d: "#3f2156", l: "#c1a6dc", w: "#6a3a9a", o: .5 },
 ];
-// partitions héraldiques : distinguent les Maisons sans dépendre de la couleur
-const CHARGES = [
-  "M-13,4 L0,-6 L13,4",            // chevron
-  "M-13,-4.5 H13",                 // fasce
-  "M-13,-14 L13,10",               // bande
-  "M0,-14 V16",                    // pal
-  "M-13,-14 L13,10 M13,-14 L-13,10" // sautoir
+// meubles héraldiques (repris de couronnes-et-lignees/jeu/art.js CHARGES) : distinguent les Maisons sans dépendre de la couleur
+// Vermeil : fleur de lis · Azur : étoile · Sinople : coquille · Or : croix pattée · Pourpre : croissant
+const MEUBLES = [
+  "M0 -12 C4 -8 4.6 -3 1.8 1.4 L-1.8 1.4 C-4.6 -3 -4 -8 0 -12 Z M2.4 1.6 C3 -4 8 -7.4 11.4 -4 C8.4 -4.4 6.4 -1.6 7.4 2 C6.4 4 4 4 2.4 3.2 Z M-2.4 1.6 C-3 -4 -8 -7.4 -11.4 -4 C-8.4 -4.4 -6.4 -1.6 -7.4 2 C-6.4 4 -4 4 -2.4 3.2 Z M-7.4 3 H7.4 V5.6 H-7.4 Z M-1.6 5.6 C-2 8.4 -4 10.4 -7.6 10.2 C-4.4 12.6 -1.2 10.6 0 7.6 C1.2 10.6 4.4 12.6 7.6 10.2 C4 10.4 2 8.4 1.6 5.6 Z",
+  (() => { let d = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? 4.6 : 11.5, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? "L" : "M") + (r * Math.cos(a)).toFixed(2) + " " + (r * Math.sin(a)).toFixed(2) + " "; } return d + "Z"; })(),
+  "M0 10 L-10 -3 Q-10 -11 0 -11 Q10 -11 10 -3 Z",
+  "M-2.2 -2.2 L-4.5 -11 H4.5 L2.2 -2.2 L11 -4.5 V4.5 L2.2 2.2 L4.5 11 H-4.5 L-2.2 2.2 L-11 4.5 V-4.5 Z",
+  "M-9 -3 A9.5 9.5 0 1 0 9 -3 A7.6 7.6 0 1 1 -9 -3 Z",
 ];
+// stries de la coquille (gravées par-dessus, dans la couleur du champ)
+const MEUBLE_TRAITS = [, , "M-5 -9.6 L-1.6 8 M5 -9.6 L1.6 8 M0 -11 V9.5", ,];
+// émail du meuble : argent sur les couleurs, sable sur l'or (métal sur couleur, couleur sur métal)
+const meubleFill = ci => ci === 3 ? "#2b1a08" : "#f4ead0";
 const SHIELD = "M-12,-13 H12 V-1 Q12,10 0,15.5 Q-12,10 -12,-1Z";
 function shieldSVG(o, size = 18) { return shieldCol(o < 0 ? -1 : P(o).color, size); }
+// petit écu émaillé (barre des Maisons, panneaux) : bord d'or biseauté, émail en dégradé, meuble au centre
 function shieldCol(ci, size = 18) {
-  const c = ci < 0 ? NEUTRAL : PCOL[ci], ch = ci < 0 ? "" : CHARGES[ci];
-  const id = "sc" + Math.random().toString(36).slice(2, 8);
-  return `<svg class="shieldI" width="${size}" height="${size * 1.2}" viewBox="-14 -15 28 33" aria-hidden="true"><clipPath id="${id}"><path d="${SHIELD}"/></clipPath><path d="${SHIELD}" fill="${c.c}" stroke="#e9cf8a" stroke-width="1.6"/><path d="${ch}" stroke="${c.l}" stroke-width="4.5" fill="none" clip-path="url(#${id})" opacity=".85"/><path d="${SHIELD}" fill="none" stroke="#24180c" stroke-width=".6"/></svg>`;
+  const c = ci < 0 ? NEUTRAL : PCOL[ci];
+  const id = "sc" + Math.random().toString(36).slice(2, 8);   // (un tirage par écu, comme avant : le hasard de la partie reste le même)
+  const mb = ci < 0 ? "" : `<g transform="translate(0,-0.5) scale(.62)"><path d="${MEUBLES[ci]}" fill="${meubleFill(ci)}" stroke="#1c1208" stroke-width="1.1" stroke-linejoin="round"/>${MEUBLE_TRAITS[ci] ? `<path d="${MEUBLE_TRAITS[ci]}" fill="none" stroke="${c.d}" stroke-width="1"/>` : ""}</g>`;
+  return `<svg class="shieldI" width="${size}" height="${size * 1.2}" viewBox="-14 -15 28 33" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></linearGradient></defs><path d="${SHIELD}" fill="url(#${id})" stroke="#1c1208" stroke-width="3.2" stroke-linejoin="round"/><path d="${SHIELD}" fill="none" stroke="url(#metalRim)" stroke-width="1.9" stroke-linejoin="round"/>${mb}<path d="${SHIELD}" fill="url(#shieldGloss)" opacity=".7"/></svg>`;
 }
 const NEUTRAL = { c: "#d9caa6", d: "#665c4c", l: "#d6c9aa" };
 const HOUSES = ["Maison Vermeil", "Maison Azur", "Maison Sinople", "Maison d'Or", "Maison Pourpre"];
@@ -582,7 +589,7 @@ function plantFlag(t, o) {
   if (!tokEls[t] || typeof document === "undefined") return;
   const [x, y] = MAP.centers[t], c = PCOL[P(o).color];
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  g.setAttribute("class", "flag"); g.setAttribute("transform", `translate(${x + 13},${y - 8})`);
+  g.setAttribute("class", "flag"); g.setAttribute("transform", `translate(${x + 15},${y - 9})`);
   g.innerHTML = `<g class="flagIn"><path d="M0,0 V-26" stroke="#2a1608" stroke-width="1.6" stroke-linecap="round"/><path d="M0,-26 H15 L11,-20.5 L15,-15 H0Z" fill="${c.c}" stroke="#2a1608" stroke-width="1"/><circle cy="-27" r="1.6" fill="#e3b445"/></g>`;
   $("tokens").appendChild(g); setTimeout(() => g.remove(), 1700);
 }
@@ -592,7 +599,7 @@ function strikeFX(f, t, o, hit) {
   if (!tokEls[t] || typeof document === "undefined" || o < 0) return;
   const old = $("tokens").querySelector(".strike"); if (old) old.remove();
   const [x1, y1] = MAP.centers[f], [x2, y2] = MAP.centers[t], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
-  const sx = x1 + dx * 16 / L, sy = y1 + dy * 16 / L, ex = x2 - dx * 19 / L, ey = y2 - dy * 19 / L;
+  const sx = x1 + dx * 16 / L, sy = y1 + dy * 16 / L, ex = x2 - dx * 22 / L, ey = y2 - dy * 22 / L;
   const mx = (sx + ex) / 2 - dy * .18, my = (sy + ey) / 2 + dx * .18, c = PCOL[P(o).color].c;
   const a = Math.atan2(ey - my, ex - mx) * 180 / Math.PI;
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -607,7 +614,7 @@ function floatText(t, txt, cls) {
   if (!tokEls[t] || typeof document === "undefined") return;
   const [x, y] = MAP.centers[t];
   const el = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  el.setAttribute("class", "float" + (cls ? " " + cls : "")); el.setAttribute("x", x + 16); el.setAttribute("y", y - 10); el.textContent = txt;
+  el.setAttribute("class", "float" + (cls ? " " + cls : "")); el.setAttribute("x", x + 19); el.setAttribute("y", y - 12); el.textContent = txt;
   $("tokens").appendChild(el); setTimeout(() => el.remove(), 1100);
 }
 function placeFX(before) { S.t.forEach((T, i) => { const d = T.a - before[i]; if (d > 0) floatText(i, "+" + d); }); }
@@ -657,6 +664,8 @@ function buildBoard() {
   const base = $("landBase");
   base.setAttribute("d", MAP.paths.join("")); base.setAttribute("stroke", "#ead8ac"); base.setAttribute("stroke-width", ".8"); base.setAttribute("fill-rule", "evenodd");
   const defs = document.querySelector("#map defs");
+  [...PCOL, NEUTRAL].forEach((c, k) => mk("linearGradient", { id: "email" + (k < PCOL.length ? k : "N"), x1: "0", y1: "0", x2: ".35", y2: "1" }, defs,
+    `<stop offset="0" stop-color="${c.l}"/><stop offset=".22" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/>`));
   TERR.forEach((t, i) => {
     const L = mk("path", { d: MAP.paths[i], class: "land tint", "stroke-width": ".8", "fill-rule": "evenodd" }, $("tint"));
     L.addEventListener("click", e => tapTerr(e, i)); L.dataset.i = i;
@@ -668,7 +677,14 @@ function buildBoard() {
     olEls.push(mk("path", { d: MAP.outlines[i], class: "ol" }, $("outl")));
   });
   // relief
-  $("relief").innerHTML = MAP.glyphs.map(([x, y, k]) => `<use href="#g-${k}" x="${x}" y="${y}"/>`).join("");
+  // relief gravé ×1,5 : on écarte les pictogrammes trop serrés ou trop près d'un écu et de son nom (la carte elle-même ne change pas)
+  const gl = [];
+  MAP.glyphs.forEach(g => {
+    if (gl.some(h => Math.hypot(h[0] - g[0], h[1] - g[1]) < 25)) return;
+    if (MAP.centers.some(([cx, cy]) => Math.abs(g[0] - cx) < 46 && g[1] - cy > -36 && g[1] - cy < 54)) return;
+    gl.push(g);
+  });
+  $("relief").innerHTML = gl.map(([x, y, k]) => `<use href="#g-${k}" x="${x}" y="${y}"/>`).join("");
   $("bInner").setAttribute("d", MAP.inner);
   $("bRegion").setAttribute("d", MAP.region); $("bRegionHalo").setAttribute("d", MAP.region);
   $("bCoast").setAttribute("d", MAP.coast);
@@ -701,15 +717,16 @@ function buildBoard() {
     const [x1, y1] = MAP.centers[a], [x2, y2] = MAP.centers[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 22;
     mk("path", { d: `M${x1},${y1}Q${mx},${my} ${x2},${y2}`, fill: "none", stroke: "#efe2c0", "stroke-width": "1.8", "stroke-dasharray": "1 6", "stroke-linecap": "round", opacity: ".9" }, $("routes"));
   });
-  // blasons
-  const SH = "M-12,-13 H12 V-1 Q12,10 0,15.5 Q-12,10 -12,-1Z";
+  // blasons : écus émaillés (bord métallique biseauté, meuble de la Maison en chef, effectif dans un cartouche)
+  const SH = "M-14.4,-15.6 H14.4 V-1.2 Q14.4,12 0,18.6 Q-14.4,12 -14.4,-1.2Z";
   TERR.forEach((t, i) => {
     const [x, y] = MAP.centers[i];
     const tg = mk("g", { class: "tok", transform: `translate(${x},${y})` }, $("tokens"), `
-      <circle class="ring" r="21"/>
-      <g class="body" filter="url(#tokShadow)"><path class="shield" d="${SH}" stroke="#e9cf8a" stroke-width="1.5" stroke-linejoin="round"/><path class="charge" d="" fill="none" stroke-width="4.2" clip-path="url(#shieldClip)" opacity=".55" pointer-events="none"/><path d="${SH}" fill="url(#shieldGloss)" pointer-events="none"/></g>
-      <path class="cap" transform="translate(0,-20) scale(1.15)" d="M-8,5 V-3 H-5.5 V-0.5 H-2.7 V-3 H-0.9 V-0.5 H0.9 V-3 H2.7 V-0.5 H5.5 V-3 H8 V5Z M-1.8,5 V2 Q0,0 1.8,2 V5" stroke="#24180c" stroke-width="1.1" stroke-linejoin="round" fill-rule="evenodd" style="display:none;paint-order:stroke;filter:drop-shadow(0 0 1.5px #f3e6c4)"/>
-      <text class="n" y="0.5"></text><text class="lbl" y="31">${t.n}</text>`);
+      <circle class="ring" r="25"/>
+      <g class="body" filter="url(#tokShadow)"><path d="${SH}" fill="#1c1208" stroke="#1c1208" stroke-width="4" stroke-linejoin="round"/><path class="shield" d="${SH}"/><g class="meuble" transform="translate(0,-7.6) scale(.52)" pointer-events="none"><path class="mf" stroke="#1c1208" stroke-width="1.3" stroke-linejoin="round"/><path class="mt" fill="none" stroke-width="1.1"/></g><path d="${SH}" fill="url(#shieldGloss)" pointer-events="none"/><path class="rim" d="${SH}" fill="none" stroke="url(#metalRim)" stroke-width="2.4" stroke-linejoin="round" pointer-events="none"/><path d="${SH}" transform="scale(.9)" fill="none" stroke="#1c1208" stroke-width=".55" stroke-opacity=".7" pointer-events="none"/>
+        <g class="cart" pointer-events="none"><rect x="-11.8" y="0.4" width="23.6" height="13.6" rx="2.8" fill="url(#cartouche)" stroke="#1c1208" stroke-width=".9"/><rect x="-10.4" y="1.7" width="20.8" height="11" rx="2" fill="none" stroke="#9c7426" stroke-width=".55"/></g></g>
+      <path class="cap" transform="translate(0,-23.5) scale(1.15)" d="M-8,5 V-3 H-5.5 V-0.5 H-2.7 V-3 H-0.9 V-0.5 H0.9 V-3 H2.7 V-0.5 H5.5 V-3 H8 V5Z M-1.8,5 V2 Q0,0 1.8,2 V5" stroke="#24180c" stroke-width="1.1" stroke-linejoin="round" fill-rule="evenodd" style="display:none;paint-order:stroke;filter:drop-shadow(0 0 1.5px #f3e6c4)"/>
+      <text class="n" y="7.6"></text><text class="lbl" y="35">${t.n}</text>`);
     tg.addEventListener("click", e => tapTerr(e, i)); tg.dataset.i = i;
     tg.addEventListener("mousemove", e => { if (tapType !== "touch") tip(e, i); }); tg.addEventListener("mouseleave", () => { if (tapType !== "touch") $("tip").style.display = "none"; });
     tokEls.push(tg);
@@ -755,11 +772,16 @@ function renderMap() {
     hatchEls[i].setAttribute("fill", T.o < 0 ? "none" : `url(#tinct${P(T.o).color})`);
     olEls[i].setAttribute("class", "ol" + (i === S.tgt ? " tgt" : i === S.sel ? " sel" : vs.has(i) ? " valid" : ""));
     const g = tokEls[i];
-    g.querySelector(".shield").setAttribute("fill", c.d);
-    const chg = g.querySelector(".charge");
-    chg.setAttribute("d", T.o < 0 ? "" : CHARGES[P(T.o).color]); chg.setAttribute("stroke", c.l);
+    const ci = T.o < 0 ? -1 : P(T.o).color;
+    if (g._ci !== ci) {   // émail et meuble ne changent qu'à la prise du territoire
+      g._ci = ci;
+      g.querySelector(".shield").setAttribute("fill", `url(#email${ci < 0 ? "N" : ci})`);
+      const mf = g.querySelector(".mf"), mt = g.querySelector(".mt");
+      mf.setAttribute("d", ci < 0 ? "" : MEUBLES[ci]); mf.setAttribute("fill", meubleFill(ci));
+      mt.setAttribute("d", ci < 0 ? "" : MEUBLE_TRAITS[ci] || ""); mt.setAttribute("stroke", c.d);
+    }
     const nEl = g.querySelector(".n");
-    nEl.textContent = T.a; nEl.style.fontSize = T.a >= 100 ? "10px" : T.a >= 10 ? "12px" : "";
+    nEl.textContent = T.a; nEl.style.fontSize = T.a >= 100 ? "10px" : T.a >= 10 ? "12.4px" : "";
     const cap = capitalOf(i);
     const cr = g.querySelector(".cap");
     cr.style.display = cap >= 0 ? "" : "none";
@@ -1312,7 +1334,10 @@ function rulesDialog() {
   <h3>Niveaux de l'IA</h3>
   <p><b>Facile</b> : joue comme la normale mais reçoit 30 % de renforts en moins. <b>Normale</b> : adversaire honnête. <b>Rusée</b> : calcule ses chances exactes au combat, renforce les frontières les plus menacées, adapte son audace au nombre de joueurs et se ligue contre toute Maison qui proclame sa souveraineté.</p>
   <h3>Rebelles</h3>
-  <p>Territoires neutres gris. Ils ne jouent pas, mais se défendent aux dés et peuvent être soudoyés plus facilement.</p>`, [["Fermer", true, "primary"]]);
+  <p>Territoires neutres gris. Ils ne jouent pas, mais se défendent aux dés et peuvent être soudoyés plus facilement.</p>
+  <h3>Écus des Maisons</h3>
+  <p>Chaque Maison a son meuble, lisible sans les couleurs : Vermeil, la fleur de lis ; Azur, l'étoile ; Sinople, la coquille ; Or, la croix pattée ; Pourpre, le croissant. Le chiffre du cartouche est le nombre d'armées du territoire. Les rebelles ont un écu gris sans meuble.</p>
+  <p class="small muted">Polices : IM Fell English (Igino Marini) et Alegreya (Huerta Tipográfica), SIL Open Font License, intégrées à la page. Grain du papier : ambientCG (CC0).</p>`, [["Fermer", true, "primary"]]);
 }
 
 // ===================== Sons (Web Audio, désactivés par défaut) =====================
@@ -1536,11 +1561,19 @@ function initTestkit() {
   b.title = "Signaler un problème à Claude (capture de la carte + état de la partie)";
 }
 // banc de mesure sur l'appareil : tour d'IA, zoom continu, carte au repos (5 s chacun), résultats envoyés à Claude
+// compteur img/s du mode test : sur écran étroit, dans le coin haut gauche de la carte (il couvrait l'en-tête et ses boutons)
+function placeCompteur() {
+  const o = TK && TK.ov; if (!o) return;
+  if (innerWidth > 900) { Object.assign(o.style, { top: "4px", left: "50%", transform: "translateX(-50%)", fontSize: "12px", whiteSpace: "" }); return; }
+  const r = $("board").getBoundingClientRect();
+  Object.assign(o.style, { top: Math.round(r.top + 26) + "px", left: "8px", transform: "none", fontSize: "11px", whiteSpace: "nowrap", pointerEvents: "none" });
+}
 async function runBanc() {
   $("modal").classList.add("hidden");
   if (S) S.over = true;
   await wait(500);
   TK.modeTest();
+  placeCompteur(); addEventListener("resize", placeCompteur);
   TK.surSuspension = () => { try { $("tip").style.display = "none"; } catch (e) {} };
   $("speed").value = "320";
   newGame([0, 1, 2, 3].map(i => ({ name: HOUSES[i], ai: true, lvl: "ruse", color: i })));

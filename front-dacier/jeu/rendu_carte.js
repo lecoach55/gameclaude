@@ -20,7 +20,7 @@ FDA.RC = (function () {
     h += Math.pow(br(x / 6 + 3, y / 6, 4), 1.5) * 70 * bil(W.m, x, y);
     h += br(x / 5, y / 5 + 9, 3) * 20 * bil(W.c, x, y);
     h = h * Math.min(1, terre * 1.6) - (1 - Math.min(1, terre * 2)) * (6 + n * 6);
-    var bd = Math.min(x, CW - x, y, CH - y) + (br(x / 7 + 40, y / 7, 2) - 0.5) * 4; if (bd < 5) h = h * Math.max(0, bd) / 5 - (5 - bd) * 1.6;
+    var bd = Math.min(x, CW - x, y, CH - y) + (br(x / 7 + 40, y / 7, 2) - 0.5) * 4 + (br(x / 3 + 11, y / 3 + 5, 2) - 0.5) * 2.5; if (bd < 5) h = h * Math.max(0, bd) / 5 - (5 - bd) * 1.6;
     return h;
   }
   function provAt(G, x, y) { x = Math.max(0, Math.min(CW - 1, Math.round(x))); y = Math.max(0, Math.min(CH - 1, Math.round(y))); return G.cases[y * CW + x]; }
@@ -29,7 +29,7 @@ FDA.RC = (function () {
     var rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
     rd.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); rd.toneMapping = THREE.ACESFilmicToneMapping; rd.outputColorSpace = THREE.SRGBColorSpace;
     rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false;
-    var scene = new THREE.Scene(), ciel = new THREE.Color('#9fb3c2'); scene.background = ciel; scene.fog = new THREE.Fog(ciel, 1400, 3200);
+    var scene = new THREE.Scene(), ciel = new THREE.Color('#9fb3c2'); scene.background = ciel; scene.fog = new THREE.Fog(ciel, 1150, 2700);
     var cam = new THREE.PerspectiveCamera(40, 1, 5, 8000);
     scene.add(new THREE.HemisphereLight('#d6e2ea', '#4c4636', 1.15));
     var sol = new THREE.DirectionalLight('#fff0d8', 2.4); sol.position.copy(SOL).multiplyScalar(1500).add(new THREE.Vector3(800, 0, 550)); sol.target.position.set(800, 0, 550);
@@ -54,7 +54,8 @@ FDA.RC = (function () {
           'vec2 uv = vM.xz/60.0; vec3 c = texture2D(map, uv).rgb; c = mix(c, vec3(dot(c,vec3(.3,.59,.11)))*vec3(1.25,1.6,.7)*1.2, .75);',
           'c = mix(c, texture2D(tRoche, uv*0.7).rgb*vec3(.9,.88,.85), smoothstep(30.,60.,vM.y)*0.8 + smoothstep(.25,.5,1.-vN.y)*0.6);',
           'c = mix(c, vec3(.92,.93,.95), smoothstep(62.,80.,vM.y));',
-          'c = mix(c, texture2D(tSable, uv*2.).rgb, smoothstep(4.,0.5,vM.y));',
+          'float bordC = smoothstep(0.5, 4.5, min(min(vM.x, ' + (CW * K) + '.-vM.x), min(vM.z, ' + (CH * K) + '.-vM.z))/' + K + '.);',
+          'c = mix(c, texture2D(tSable, uv*2.).rgb, smoothstep(4.,0.5,vM.y)*bordC); c = mix(c, vec3(.12,.2,.22), smoothstep(1.5,-3.,vM.y)*(1.-bordC));',
           'vec4 k = texture2D(tCalque, vM.xz/vec2(' + (CW * K) + '.,' + (CH * K) + '.));',
           'c = mix(c, k.rgb, k.a);',
           'diffuseColor.rgb *= c*1.1;'].join('\n'));
@@ -66,13 +67,14 @@ FDA.RC = (function () {
     for (var pass = 0; pass < 4; pass++) { var nv = new Float32Array(CW * CH); for (var yy = 0; yy < CH; yy++) for (var xx = 0; xx < CW; xx++) { var sm = 0, nn = 0; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var X = xx + dx, Y = yy + dy; if (X < 0 || Y < 0 || X >= CW || Y >= CH) { nn++; continue; } sm += pr[Y * CW + X]; nn++; } nv[yy * CW + xx] = Math.max(pr[yy * CW + xx] * 0, sm / nn); } pr = nv; }
     var pd = new Uint8Array(CW * CH * 4); for (var q2 = 0; q2 < CW * CH; q2++) { pd[q2 * 4] = Math.min(255, pr[q2] * 400); pd[q2 * 4 + 3] = 255; }
     var tPr = new THREE.DataTexture(pd, CW, CH); tPr.magFilter = tPr.minFilter = THREE.LinearFilter; tPr.needsUpdate = true;
-    var matEau = new THREE.MeshStandardMaterial({ color: '#1f4656', roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.9 });
+    var matEau = new THREE.MeshStandardMaterial({ color: '#28566a', roughness: 0.22, metalness: 0.1, transparent: true, opacity: 0.94 });
     var UE = { tPr: { value: tPr }, tailleC: { value: new THREE.Vector2(CW * K, CH * K) } }; matEau.userData.uniforms = UE;
     matEau.onBeforeCompile = function (sh) {
       Object.assign(sh.uniforms, UE);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMe;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMe=(modelMatrix*vec4(transformed,1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMe; uniform sampler2D tPr; uniform vec2 tailleC;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nvec2 uvE = vMe.xz/tailleC; float pres = (uvE.x<0.||uvE.y<0.||uvE.x>1.||uvE.y>1.) ? 0. : texture2D(tPr, uvE).r; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36,.6,.6), smoothstep(.05,.6,pres)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8,.85,.8), smoothstep(.62,.8,pres)*0.5);');
+        .replace('#include <color_fragment>', '#include <color_fragment>\nvec2 uvE = vMe.xz/tailleC; float pres = (uvE.x<0.||uvE.y<0.||uvE.x>1.||uvE.y>1.) ? 0. : texture2D(tPr, uvE).r; pres *= smoothstep(0.004, 0.03, min(min(uvE.x, 1.-uvE.x), min(uvE.y, 1.-uvE.y))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36,.6,.6), smoothstep(.05,.6,pres)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8,.85,.8), smoothstep(.62,.8,pres)*0.5);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nvec2 qv = vMe.xz; vec2 hv = vec2(sin(qv.x*0.11+qv.y*0.05)+0.6*sin(qv.x*0.31-qv.y*0.23)+0.35*sin(qv.y*0.57+qv.x*0.13), cos(qv.y*0.09-qv.x*0.04)+0.6*cos(qv.y*0.27+qv.x*0.19)+0.35*cos(qv.x*0.61-qv.y*0.17)); normal = normalize(normal + (viewMatrix*vec4(hv.x*0.09, 0., hv.y*0.09, 0.)).xyz);');
     };
     var eau = new THREE.Mesh(new THREE.PlaneGeometry(CW * K * 3, CH * K * 3), matEau);
     eau.rotation.x = -Math.PI / 2; eau.position.set(CW * K / 2, 0.8, CH * K / 2); scene.add(eau);
@@ -145,12 +147,14 @@ FDA.RC = (function () {
     if (!ids) { ids = R.ids = new Int16Array(w * h); for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var j = (R.br(x / 9, y / 9, 2) - 0.5) * 2.2; ids[y * w + x] = provAt(G, x / 4 - 0.5 + j, y / 4 - 0.5 + j * 0.7); } }
     for (var y2 = 0; y2 < h; y2++) for (var x2 = 0; x2 < w; x2++) {
       var k = y2 * w + x2, id = ids[k], o = k * 4; if (id < 0) { d[o + 3] = 0; continue; }
-      var P = G.provinces[id], cc = coul[P.prop], a = P.prop === 'neu' ? 0.06 : 0.27;
+      var P = G.provinces[id], cc = coul[P.prop], a = P.prop === 'neu' ? 0.05 : 0.13;
       var bord = (x2 < w - 1 && ids[k + 1] !== id) || (y2 < h - 1 && ids[k + w] !== id) || (x2 > 0 && ids[k - 1] !== id) || (y2 > 0 && ids[k - w] !== id);
       var bord2 = !bord && P.prop !== 'neu' && ((x2 < w - 2 && ids[k + 2] !== id) || (y2 < h - 2 && ids[k + 2 * w] !== id) || (x2 > 1 && ids[k - 2] !== id) || (y2 > 1 && ids[k - 2 * w] !== id));
+      var bord3 = !bord && !bord2 && P.prop !== 'neu' && ((x2 < w - 4 && ids[k + 4] !== id) || (y2 < h - 4 && ids[k + 4 * w] !== id) || (x2 > 3 && ids[k - 4] !== id) || (y2 > 3 && ids[k - 4 * w] !== id));
       var autreProp = bord && [k + 1, k + w, k - 1, k - w].some(function (q) { var v = ids[q]; return v >= 0 && G.provinces[v] && G.provinces[v].prop !== P.prop; });
       if (bord) { d[o] = autreProp ? cc[0] * 0.7 : 30; d[o + 1] = autreProp ? cc[1] * 0.7 : 30; d[o + 2] = autreProp ? cc[2] * 0.7 : 30; d[o + 3] = autreProp ? 235 : 110; }
-      else if (bord2) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 170; }
+      else if (bord2) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 200; }
+      else if (bord3) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 95; }
       else { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = a * 255; }
       if (R.sel === id && !bord) { d[o] = d[o] * 0.5 + 255 * 0.5; d[o + 1] = d[o + 1] * 0.5 + 235 * 0.5; d[o + 2] = d[o + 2] * 0.5 + 170 * 0.5; d[o + 3] = 120; }
       if (cibles[id] && !bord) { var ennemi = P.prop !== R.armSel.fac; d[o] = ennemi ? 235 : 150; d[o + 1] = ennemi ? 120 : 210; d[o + 2] = ennemi ? 90 : 140; d[o + 3] = 120 + 50 * Math.sin((x2 + y2) * 0.5) * 0; }
@@ -186,7 +190,7 @@ FDA.RC = (function () {
       e.title = A.nom + ' — ' + f.court;
       e.onclick = function (ev) { ev.stopPropagation(); if (R.opts.clicArmee) R.opts.clicArmee(A); };
       cont.appendChild(e);
-      var x = (P.cx + 0.5) * K + (idx - 0.5) * 30 + 14, z = (P.cy + 0.5) * K - 8;
+      var x = (P.cx + 0.5) * K + (idx - 0.5) * 42 + 14, z = (P.cy + 0.5) * K - 8;
       R.etq.push({ el: e, x: x, z: z, y: haut(R.G, x / K, z / K) + 26 });
     });
     majArmees();
@@ -207,8 +211,8 @@ FDA.RC = (function () {
         var m = new THREE.Mesh(p.geo, PT.mats[A.fac]);
         m.position.set(p.pivot[0], p.pivot[1], p.pivot[2]); m.castShadow = true; grp.add(m);
       });
-      var x = (P.cx + 0.5) * K + (idx - 0.5) * 30 + 14, z = (P.cy + 0.5) * K - 8;
-      grp.scale.setScalar(2.4); var cib = new THREE.Vector3(x, haut(R.G, x / K, z / K), z); R.anc = R.anc || {}; grp.position.copy(R.anc[A.id] || cib); grp.userData.cible = cib; R.anc[A.id] = cib.clone();
+      var x = (P.cx + 0.5) * K + (idx - 0.5) * 42 + 14, z = (P.cy + 0.5) * K - 8;
+      grp.scale.setScalar(3.6); var cib = new THREE.Vector3(x, haut(R.G, x / K, z / K), z); R.anc = R.anc || {}; grp.position.copy(R.anc[A.id] || cib); grp.userData.cible = cib; R.anc[A.id] = cib.clone();
       if (grp.position.distanceTo(cib) > 1) grp.lookAt(cib.x, grp.position.y, cib.z);
       else grp.rotation.y = A.fac === R.G.joueur ? Math.PI : 0;
       R.texDrap = R.texDrap || {};

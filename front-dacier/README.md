@@ -28,6 +28,15 @@ Une page HTML hors ligne, Three.js r160. Quatre nations fictives (Valmont, Korva
   (`eolienne` + `pales` qui tournent), ligne électrique le long de la route (`poteau` + fils), sillons orientés par champ,
   symboles OTAN au-dessus des unités, mer à houle et côtes douces sur la carte de campagne.
 
+- **30/11 soir (v10-v15, références vidéo Regiments / Total War / Rome II / CK3, images privées hors dépôt)** :
+  forêts en canopée sombre + ombres portées des bois et haies selon le soleil (`uOmbre`), 96 parcelles, chemins de terre (`uChemins`),
+  fantassins qui marchent (attribut d'instance `aMarche`, à zéro sur les autres modèles), herbe haute en qualité haute (`herbe()`,
+  texture flottante des hauteurs, repliement autour de la caméra), horizon (anneau de sol hors carte + collines au loin),
+  **cicatrices persistantes** : graine de terrain fixe par province (`o.graineTerrain`), `P.cicatrices {tour, cr, ep}` gardées 12 tours
+  (lues par `D.RB.cicatrices()` — `fermer()` les mémorise car l'interface appelle `fermer` avant le rappel de fin) ;
+  campagne : brouillard de guerre en nuages (`D.provVisibles`, `majNuages`), liseré blanc de sélection, flèches de mouvement ;
+  « Le front est figé » (75 s sans tir) ; sauvegarde en ligne (capacités db + user).
+
 ## Construire, tester
 - `python3 jeu/build.py` → `build/front-dacier.html` (polices Barlow intégrées, ressources en base64).
 - `node outils/sim_bataille.js 4` : batailles IA contre IA par composition d'armée (durées, vainqueurs).

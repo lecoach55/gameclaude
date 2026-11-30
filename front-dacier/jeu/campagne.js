@@ -192,6 +192,29 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     return G;
   };
 
+  // événements de campagne pour le joueur (≈ un tour sur trois), toujours avec un choix
+  D.EVENEMENTS = [
+    { id: 'greve', titre: 'Grève à l\'arsenal', texte: 'Les ouvriers de l\'usine de {p} réclament une prime de risque.', si: function (G, P) { return P.bat.usine; },
+      choix: [{ t: 'Payer la prime (−40 M€)', f: function (G) { G.budget[G.joueur] -= 40; } }, { t: 'Refuser : production arrêtée (−25 M€ ce tour, l\'usine reprend ensuite)', f: function (G) { G.budget[G.joueur] -= 25; } }] },
+    { id: 'aide', titre: 'Aide d\'un pays allié', texte: 'Une puissance étrangère propose une aide militaire, contre l\'accès à vos ports.', si: function () { return true; },
+      choix: [{ t: 'Accepter (+90 M€)', f: function (G) { G.budget[G.joueur] += 90; } }, { t: 'Refuser par fierté', f: function () {} }] },
+    { id: 'volontaires', titre: 'Volontaires', texte: 'Des volontaires affluent dans les bureaux de recrutement de {p}.', si: function (G, P) { return D.armeesEn(G, P.id).some(function (A) { return A.fac === G.joueur && A.unites.length < 12; }); },
+      choix: [{ t: 'Les équiper (−20 M€, +1 section d\'infanterie)', f: function (G, P) { var A = D.armeesEn(G, P.id).filter(function (A) { return A.fac === G.joueur; })[0]; if (A) { G.budget[G.joueur] -= 20; A.unites.push({ t: 'inf', ef: 0.8, xp: 0 }); } } }, { t: 'Les renvoyer chez eux', f: function () {} }] },
+    { id: 'sabotage', titre: 'Sabotage', texte: 'Un réseau ennemi a saboté le chantier de {p}.', si: function (G, P) { return !!P.constr; },
+      choix: [{ t: 'Renforcer la garde (−30 M€, chantier sauvé)', f: function (G) { G.budget[G.joueur] -= 30; } }, { t: 'Laisser faire (chantier retardé d\'un tour)', f: function (G, P) { if (P.constr) P.constr.t++; } }] },
+    { id: 'presse', titre: 'La presse s\'inquiète', texte: 'Les journaux dénoncent le coût de la guerre.', si: function () { return true; },
+      choix: [{ t: 'Discours à la nation (gratuit)', f: function () {} }, { t: 'Baisse des impôts (−35 M€, les généraux sont confiants : +1 victoire pour chaque général)', f: function (G) { G.budget[G.joueur] -= 35; G.armees.forEach(function (A) { if (A.fac === G.joueur && A.gen) A.gen.vic++; }); } }] },
+    { id: 'petrole', titre: 'Cours du pétrole', texte: 'Le baril s\'envole : vos raffineries tournent à plein.', si: function (G) { return G.provinces.some(function (P) { return P.prop === G.joueur && P.bat.raffinerie; }); },
+      choix: [{ t: 'Vendre (+60 M€)', f: function (G) { G.budget[G.joueur] += 60; } }, { t: 'Stocker pour l\'armée (entretien −30 M€ ce tour)', f: function (G) { G.budget[G.joueur] += 30; } }] }
+  ];
+  D.tirerEvenement = function (G) {
+    var r = D.rng(G.graine + G.tour * 977); if (G.tour < 3 || r() > 0.34) return null;
+    var mes = G.provinces.filter(function (P) { return P.prop === G.joueur; }); if (!mes.length) return null;
+    var P = mes[Math.floor(r() * mes.length)], L = D.EVENEMENTS.filter(function (e) { return e.si(G, P); });
+    if (!L.length) return null; var e = L[Math.floor(r() * L.length)];
+    return { e: e, P: P, texte: e.texte.replace('{p}', P.nom) };
+  };
+
   function finCampagne(G) {
     if (G.fini) return;
     var j = G.joueur, mes = G.provinces.filter(function (P) { return P.prop === j; }).length;

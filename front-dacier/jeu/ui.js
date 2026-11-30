@@ -150,7 +150,8 @@
     var file = G.ordre.filter(function (f) { return f !== G.joueur; }).slice();
     var nb = 0;
     function suivante() {
-      if (!file.length) { var nouv = G.journal.filter(function (e) { return e.tour === G.tour; }).slice(0, 8); G.tour++; $('bFinTour').disabled = false; if (nouv.length) modal('<h2>Rapport du tour ' + (G.tour - 1) + '</h2>' + nouv.map(function (e) { return '<p>' + e.t + '</p>'; }).join(''), [{ t: 'Tour suivant', c: 'or' }]); armSel = null; D.RC.selection(null, null); barre(); sauver(); toast('Tour ' + G.tour + ' — budget ' + meur(G.budget[G.joueur])); if (G.fini) finCampagne(); return; }
+      if (!file.length) { var nouv = G.journal.filter(function (e) { return e.tour === G.tour; }).slice(0, 8); G.tour++; $('bFinTour').disabled = false; var ev = D.tirerEvenement(G); var montrerEv = function () { if (!ev) return; modal('<h2>' + ev.e.titre + '</h2><p>' + ev.texte + '</p>', ev.e.choix.map(function (c, i) { return { t: c.t, c: i === 0 ? 'or' : '', f: function () { c.f(G, ev.P); D.journal(G, ev.e.titre + ' : ' + c.t.split(' (')[0] + '.', G.joueur); barre(); sauver(); } }; })); };
+        if (nouv.length) modal('<h2>Rapport du tour ' + (G.tour - 1) + '</h2>' + nouv.map(function (e) { return '<p>' + e.t + '</p>'; }).join(''), [{ t: 'Tour suivant', c: 'or', f: montrerEv }]); else montrerEv(); armSel = null; D.RC.selection(null, null); barre(); sauver(); toast('Tour ' + G.tour + ' — budget ' + meur(G.budget[G.joueur])); if (G.fini) finCampagne(); return; }
       var f = file.shift(), bs = D.tourIA(G, f);
       (function bataille() {
         if (!bs.length) { D.finTourFaction(G, f); D.RC.peindre(); setTimeout(suivante, 60); return; }

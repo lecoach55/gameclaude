@@ -247,6 +247,44 @@ FDA.RB = (function () {
     return E;
   }
 
+  // ---------- herbe haute près de la caméra (qualité haute) : touffes en quads croisés, posées sur le relief dans le shader ----------
+  // Un carré de 220 m qui suit la caméra par repliement (chaque touffe garde sa place dans le monde), masqué hors des prés.
+  function herbe(B, scene, U) {
+    var N = 7000, RAY = 110;
+    var hd = new Float32Array(B.nx * B.nz); for (var k = 0; k < hd.length; k++) hd[k] = B.haut[k];
+    var tH = new THREE.DataTexture(hd, B.nx, B.nz, THREE.RedFormat, THREE.FloatType); tH.magFilter = tH.minFilter = THREE.NearestFilter; tH.needsUpdate = true;
+    var base = new THREE.BufferGeometry(), P = [], UV = [], IDX = [];
+    for (var q = 0; q < 2; q++) { var a = q * Math.PI / 2, cx = Math.cos(a) * 0.65, cz = Math.sin(a) * 0.65, o = P.length / 3;
+      P.push(-cx, 0, -cz, cx, 0, cz, cx, 0.6, cz, -cx, 0.6, -cz); UV.push(0, 0, 1, 0, 1, 1, 0, 1); IDX.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+    base.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); base.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+    base.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(P.length / 3).fill(0).flatMap(function () { return [0, 1, 0]; }), 3)); base.setIndex(IDX);
+    var g = new THREE.InstancedBufferGeometry(); g.index = base.index; g.attributes = base.attributes; g.instanceCount = N;
+    var r = D.rng(B.graine * 41 + 7), off = new Float32Array(N * 4);
+    for (var i = 0; i < N; i++) { off[i * 4] = (r() - 0.5) * 2 * RAY; off[i * 4 + 1] = (r() - 0.5) * 2 * RAY; off[i * 4 + 2] = r() * 6.28; off[i * 4 + 3] = 0.7 + r() * 0.7; }
+    g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4));
+    var tex = canvasTex(64, 64, function (c) { c.clearRect(0, 0, 64, 64); for (var b = 0; b < 22; b++) { var x = 4 + Math.random() * 56, h = 30 + Math.random() * 32, l = (Math.random() - 0.5) * 14; var lg = 0.8 + Math.random() * 0.4; c.strokeStyle = 'rgb(' + (78 * lg | 0) + ',' + (92 * lg | 0) + ',' + (44 * lg | 0) + ')'; c.lineWidth = 1.5 + Math.random() * 1.5; c.beginPath(); c.moveTo(x, 64); c.quadraticCurveTo(x + l * 0.3, 64 - h * 0.6, x + l, 64 - h); c.stroke(); } });
+    tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    var mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
+    var UH = { tH: { value: tH }, uN: { value: new THREE.Vector2(B.nx, B.nz) }, uC: { value: new THREE.Vector3() }, tCv: { value: U.tCouv.value }, tCh: { value: U.tChamps2.value }, taille: { value: new THREE.Vector2(B.W, B.H) }, uT: { value: 0 } }; mat.userData.uniforms = { tH: UH.tH };
+    mat.onBeforeCompile = function (sh) {
+      Object.assign(sh.uniforms, UH);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aOff; uniform sampler2D tH, tCv, tCh; uniform vec2 uN, taille; uniform vec3 uC; uniform float uT;\nfloat hP(vec2 c){ vec2 f = clamp(c / 20., vec2(0.), uN - 1.001); vec2 i = floor(f), u = f - i; vec2 t = (i + .5) / uN, d = 1. / uN; float a = texture2D(tH, t).r, b = texture2D(tH, t + vec2(d.x, 0.)).r, cc = texture2D(tH, t + vec2(0., d.y)).r, dd = texture2D(tH, t + d).r; return a + (b - a) * u.x + (cc - a) * u.y + (a - b - cc + dd) * u.x * u.y; }')
+        .replace('#include <begin_vertex>', [
+          'vec2 wp = uC.xy + mod(aOff.xy - uC.xy + 110., 220.) - 110.;',
+          'vec2 uvm = wp / taille; vec4 cv = texture2D(tCv, uvm); float ch = texture2D(tCh, uvm).r;',
+          'float pre = (1. - step(.3, cv.r)) * (1. - step(.25, cv.g)) * (1. - step(.25, cv.b)) * (ch < .48 ? 1. : 0.) * step(0., wp.x) * step(0., wp.y) * step(wp.x, taille.x) * step(wp.y, taille.y);',
+          'float dcam = length(wp - uC.xy); float ech = aOff.w * pre * (1. - smoothstep(70., 105., dcam)) * step(fract(aOff.z * 7.3), pre > .5 ? 1. : .45);',
+          'float cs = cos(aOff.z), sn = sin(aOff.z); vec3 transformed = vec3(position.x * cs - position.z * sn, position.y, position.x * sn + position.z * cs) * ech;',
+          'transformed.x += sin(uT * 1.7 + wp.x * .15 + wp.y * .1) * .12 * position.y * ech;',
+          'transformed += vec3(wp.x, hP(wp) - 0.05, wp.y);'].join('\n'));
+      sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHaut;').replace('#include <project_vertex>', '#include <project_vertex>\nvHaut = normalize(normalMatrix * vec3(0., 1., 0.));');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vHaut;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vHaut);');
+    };
+    var m = new THREE.Mesh(g, mat); m.frustumCulled = false; scene.add(m);
+    return { maj: function (t) { if (!R) return; UH.uC.value.set(R.cible.x, R.cible.z, 0); UH.uT.value = t; m.visible = R.dist < 520; } };
+  }
+
   // ---------- ligne électrique le long de la route : poteaux en bois et fils qui pendent ----------
   function ligneElectrique(B, scene) {
     var L = [], dz = 46, off = 11;
@@ -513,7 +551,7 @@ FDA.RB = (function () {
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 430 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.66,
       fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true, qNiv: qNiv, qChoix: qChoix, tImg: [], nImgO: 0 };
-    R.arbres = arbres(B, scene, qNiv >= 1); R.maisons = village(B, scene); fortifications(B, scene); R.eol = eoliennes(B, scene); ligneElectrique(B, scene);
+    R.arbres = arbres(B, scene, qNiv >= 1); R.maisons = village(B, scene); fortifications(B, scene); R.eol = eoliennes(B, scene); ligneElectrique(B, scene); if (qNiv >= 2) { try { R.herbe = herbe(B, scene, ter.userData.U); } catch (e) { R.herbe = null; } }
     R.U = preparerUnites(B, scene);
     // objectif : drapeau + cercle
     var anneau = new THREE.Mesh(new THREE.RingGeometry(146, 152, 64), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.55, depthWrite: false }));
@@ -627,6 +665,7 @@ FDA.RB = (function () {
     }
     // épaves qui brûlent
     if (R.eol && dt > 0) R.eol.maj(dt);
+    if (R.herbe) R.herbe.maj(R.horloge);
     R.epaves.forEach(function (E) { if (E.t > 0 && dt > 0) { E.t -= dt; if (Math.random() < dt * 6) R.fx.fumee.emettre(E.x + (Math.random() - .5) * 2, E.y, E.z + (Math.random() - .5) * 2, { vy: 4, vx: 1.5, vie: 6, t0: 3, t1: 16, coul: 0.05, a: 0.55, mont: 1 }); if (E.t > 50 && Math.random() < dt * 8) R.fx.feu.emettre(E.x, E.y, E.z, { vy: 3, vie: 0.5, t0: 2, t1: 4, coul: 0.8, a: 0.8 }); } });
     // traces de chenilles et de roues (décalcomanies qui s'effacent)
     if (dt > 0) B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; U.el.forEach(function (e) {

@@ -129,6 +129,9 @@ function stoneTex(tier){const B=BIO[tier];return canvasTex('floor'+tier,256,(g,s
 function brickTex(tier){const B=BIO[tier];return canvasTex('wall'+tier,256,(g,s)=>{g.fillStyle=B.mortar;g.fillRect(0,0,s,s);const rows=8,bh=s/rows;for(let r=0;r<rows;r++){const off=r%2?bh:0;for(let x=-off;x<s;x+=bh*2){const k=Math.random();
   const gr=g.createLinearGradient(0,r*bh,0,r*bh+bh);gr.addColorStop(0,B.wall[0]);gr.addColorStop(1,B.wall[1]);g.fillStyle=gr;g.globalAlpha=.75+k*.25;g.fillRect(x+2,r*bh+2,bh*2-4,bh-4);g.globalAlpha=1;}}
  for(let i=0;i<700;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.2)':'rgba(255,255,255,.05)';g.fillRect(Math.random()*s,Math.random()*s,2,2);}});}
+// flaque de lumière chaude au sol/au mur autour d'une torche (réf. Solasta 2) : décroissance douce + marbrure, sans Math.random
+const poolTex=()=>canvasTex('lpool',128,(g,s)=>{const im=g.createImageData(s,s),d=im.data;for(let y=0;y<s;y++)for(let x=0;x<s;x++){const u=(x+.5)/s*2-1,v=(y+.5)/s*2-1,r=Math.hypot(u,v);let a=Math.max(0,1-r);a=a*a*(.55+.45*a);
+  const n=.8+.2*Math.sin(x*.21+Math.sin(y*.13)*2.1)*Math.cos(y*.17-Math.sin(x*.09)*1.7);a*=n;const i=(y*s+x)*4;d[i]=d[i+1]=d[i+2]=255;d[i+3]=Math.min(255,a*255)|0;}g.putImageData(im,0,0);});
 const glowTex=()=>canvasTex('glow',64,(g,s)=>{const r=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,s,s);});
 
 /* ---------- libération mémoire GPU ---------- */
@@ -179,11 +182,20 @@ const NPL=6;
 const FSC=[.22,.13,.16,.19];function padPL(sc){let n=0;sc.traverse(o=>{if(o.isPointLight)n++;});for(;n<NPL;n++){const l=new THREE.PointLight(0,0,1,2);l.position.set(0,-50,0);sc.add(l);}}
 function lightPool(scene,n){const L=[];for(let i=0;i<n;i++){const l=new THREE.PointLight(0xffa050,0,6,2);l.userData.dec=10;scene.add(l);L.push(l);}return L;}
 
+/* flaques de lumière des torches : décalque additif au sol + halo de brume autour de la flamme.
+   Aucune lumière en plus : c'est ce qui donne les « îlots » chauds entourés d'ombre (réf. Solasta 2, Darkest Dungeon II) même pour les torches
+   qui n'ont pas de vraie lumière (seules les 2-4 plus proches en ont une). */
+let POOLG=null;function torchPools(g,l,tier){if(!POOLG){POOLG=new THREE.PlaneGeometry(1,1);POOLG.userData.keep=1;}const col=new THREE.Color(BIO[tier].light).lerp(new THREE.Color(0xffc080),tier===3?0:.35);const out=[];
+ const mk=(op)=>{const m=new THREE.MeshBasicMaterial({map:poolTex(),color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});const o=new THREE.Mesh(POOLG,m);o.userData.op=op;o.renderOrder=2;out.push(o);g.add(o);return o;};
+ const torch=l.k==='torch';const y0=-g.position.y;
+ const fp=mk(torch?.30:.26);fp.rotation.x=-Math.PI/2;fp.position.set(0,y0+.04,torch?1.05:0);fp.scale.set(torch?3.0:3.6,torch?2.5:3.6,1);
+ const hz=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:col,blending:THREE.AdditiveBlending,depthWrite:false,opacity:torch?.09:.06}));hz.userData.op=torch?.09:.06;hz.scale.set(torch?2.4:3.0,torch?2.0:2.6,1);hz.position.set(0,torch?.15:.8,torch?.5:0);g.add(hz);out.push(hz);
+ return out;}
 /* ===================== EXPLORATION ===================== */
 const EX={};
 function buildFloor(VD){endTitle();mode='explo';needComp=1;EX.lavas=[];EX.bats=null;EX.rats=null;EX.glows=[];keepAll();purge(scW);const tier=Math.floor((VD.F-1)/4)%4,B=BIO[tier];EX.tier=tier;rimBiome(tier);
  scW.fog=new THREE.FogExp2(B.fog,.072);scW.background=new THREE.Color(B.fog);
- scW.add(new THREE.HemisphereLight(B.amb,0x080608,.55));scW.add(new THREE.AmbientLight(B.amb,.35));
+ /* 30/11 : ambiance un peu plus basse, ombres plus profondes entre les flaques de lumière (réf. Solasta 2) */scW.add(new THREE.HemisphereLight(B.amb,0x080608,.47));scW.add(new THREE.AmbientLight(B.amb,.29));
  const Wd=VD.W,Hd=VD.H,cells=[],walls=[],pill=[];for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const v=VD.map[y*Wd+x];if(v===1||v===2||v===3||v===4)cells.push([x,y,v]);
   if(v===0){let n=false;for(let j=-1;j<=1&&!n;j++)for(let i=-1;i<=1;i++){const vv=VD.at(x+i,y+j);if(vv===1||vv===2||vv===3){n=true;break;}}if(n)walls.push([x,y]);}if(v===3)pill.push([x,y]);}
  EX.fog=null;EX.mapRef=VD.map;if(K.ok)kitWorld(VD,tier);else{
@@ -205,7 +217,7 @@ function buildFloor(VD){endTitle();mode='explo';needComp=1;EX.lavas=[];EX.bats=n
  EX.torches=[];const FT=elTex('flame')||glowTex();const halo=new THREE.SpriteMaterial({map:glowTex(),color:0xff8a30,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.3});const fl=new THREE.SpriteMaterial({map:FT,color:0xffa040,blending:THREE.AdditiveBlending,depthWrite:false});
  VD.lights.forEach(l=>{const g=new THREE.Group();g.position.set(l.x,l.k==='torch'?1.05:.0,l.k==='torch'?Math.floor(l.y)+.08:l.y);
   if(l.k==='torch'){if(K.ok){const tm=piece('torch_mounted',.3,false);g.add(tm);g.position.y=.98;g.position.z=Math.floor(l.y);}else g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.06,.25,.06),mat(0x2a2018)),{}));}else{const b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.12,.5,8),mat(0x3a3028,{std:{metalness:.5}}));b.position.y=.25;b.castShadow=true;g.add(b);g.position.y=0;}
-  const f=new THREE.Sprite(fl);{const hs=new THREE.Sprite(halo);hs.scale.set(l.k==='torch'?.7:1.2,l.k==='torch'?.7:1.2,1);hs.position.y=l.k==='torch'?(K.ok?.22:.22):.6;if(K.ok&&l.k==='torch')hs.position.z=.15;g.add(hs);}f.scale.set(l.k==='torch'?.42:.7,l.k==='torch'?.55:.9,1);f.position.y=l.k==='torch'?.22:.65;if(K.ok&&l.k==='torch'){f.position.set(0,.24,.15);f.scale.set(.3,.42,1);}g.add(f);g.visible=false;g.userData={f,l,c:[l.x|0,(l.y|0)]};scW.add(g);EX.torches.push(g);});
+  const f=new THREE.Sprite(fl);{const hs=new THREE.Sprite(halo);hs.scale.set(l.k==='torch'?.7:1.2,l.k==='torch'?.7:1.2,1);hs.position.y=l.k==='torch'?(K.ok?.22:.22):.6;if(K.ok&&l.k==='torch')hs.position.z=.15;g.add(hs);}f.scale.set(l.k==='torch'?.42:.7,l.k==='torch'?.55:.9,1);f.position.y=l.k==='torch'?.22:.65;if(K.ok&&l.k==='torch'){f.position.set(0,.24,.15);f.scale.set(.3,.42,1);}g.add(f);const pools=torchPools(g,l,tier);g.visible=false;g.userData={f,l,c:[l.x|0,(l.y|0)],pools,kind:l.k==='torch'?'torche':'brasero'};scW.add(g);EX.torches.push(g);});
  EX.tpool=lightPool(scW,qLvl>=2?4:2);
  // décor de biome
  EX.props=[];const add=(o,x,y)=>{o.position.x=x;o.position.z=y;o.visible=false;o.userData.c=[x|0,y|0];scW.add(o);EX.props.push(o);};
@@ -333,7 +345,17 @@ const Wd=VD.W,Hd=VD.H,fl=v=>v===1||v===2||v===3||v===4,isF=(x,y)=>fl(VD.at(x,y))
   const dirs=[[0,-1],[0,1],[-1,0],[1,0]].filter(([dx,dy])=>!isF(x+dx,y+dy));if(dirs.length<(t<n*3?2:1))continue;rk++;const[dx,dy]=dirs.length?dirs[(hr(ri,t,53)*dirs.length)|0]:[0,0];
   if(Math.abs(VD.stairs.x-x)+Math.abs(VD.stairs.y-y)<2||Math.abs(VD.merch.x-x-.5)+Math.abs(VD.merch.y-y-.5)<1.5)continue;
   const L=KROCK[tier],nm=L[(hr(ri,t,54)*L.length)|0],grass=/Grass|Bush/.test(nm);const o=fitObj(tintObj(piece(nm,1,!grass),grass?(/Bush/.test(nm)?0x5f6a4c:0x9aa86a):KRT[tier]),grass?.32:.28+hr(ri,t,55)*.3);o.rotation.y=hr(ri,t,56)*TAU;
-  o.position.set(x+.5+dx*.33+(hr(ri,t,57)-.5)*.3,0,y+.5+dy*.33+(hr(ri,t,58)-.5)*.3);addP(o,x,y);}});}
+  o.position.set(x+.5+dx*.33+(hr(ri,t,57)-.5)*.3,0,y+.5+dy*.33+(hr(ri,t,58)-.5)*.3);addP(o,x,y);}});
+ /* encombrement (réf. Solasta 2) : un tas de caisses, tonneaux et petites caisses serré dans un coin de salle (décor seul, tiré de hr : aucune incidence sur la partie) */
+ {const busy=new Set();const mark=(x,y)=>busy.add((y|0)*Wd+(x|0));EX.kprops.forEach(p=>mark(...p.userData.c));VD.obj.forEach(o=>mark(o.x,o.y));VD.lights.forEach(l=>mark(l.x,l.y));(VD.furn||[]).forEach(f=>mark(f.x,f.y));
+  const PILE=[['crates_stacked','barrel_small','box_large'],['barrel_large','box_large','barrel_small'],['keg_decorated','crates_stacked','barrel_small'],['box_stacked','barrel_large','box_large']];
+  VD.rooms.forEach((r,ri)=>{if(ri===0&&VD.rooms.length>2)return;const nb=(r.w*r.h)>40?2:1;let done=0;const cs=[[r.x,r.y,-1,-1],[r.x+r.w-1,r.y,1,-1],[r.x,r.y+r.h-1,-1,1],[r.x+r.w-1,r.y+r.h-1,1,1]];
+   const st=(hr(ri,3,61)*4)|0;for(let j=0;j<4&&done<nb;j++){const[x,y,ox,oy]=cs[(st+j)%4];if(!isF(x,y)||VD.map[y*Wd+x]!==1||isF(x+ox,y)||isF(x,y+oy)||busy.has(y*Wd+x))continue;
+    if(Math.abs(VD.stairs.x-x)+Math.abs(VD.stairs.y-y)<3||Math.abs(VD.merch.x-x-.5)+Math.abs(VD.merch.y-y-.5)<2)continue;
+    const L=PILE[((hr(ri,j,62)*PILE.length)|0)],cx=x+.5+ox*.3,cz=y+.5+oy*.3;
+    [[L[0],0,0,PH[L[0]]||.7],[L[1],-ox*.5,oy*.04,(PH[L[1]]||.5)*.8],[L[2],ox*.06,-oy*.5,(PH[L[2]]||.5)*.85]].forEach(([nm,dx,dz,h],k)=>{if(!K.piece[nm])return;const o=fitH(piece(nm,1),h);{const bb=new THREE.Box3().setFromObject(o),w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),lim=k?.42:.55;if(w>lim)o.scale.multiplyScalar(lim/w);}
+     o.rotation.y=hr(ri,j*5+k,63)*TAU;o.position.set(cx+dx,0,cz+dz);o.userData.kind='encombrement';addP(o,x,y);});mark(x,y);done++;}});}
+}
 function eqOf(h){const arm=h.eq.armure,w=h.eq.arme,ATN=['Tunique','Brigandine','Cotte de mailles',"Plastron d'acier","Armure d'écailles",'Harnois runique'];return{at:arm?Math.max(0,ATN.indexOf(arm.bn)):0,ar:Math.max(arm?arm.rar:0,w?w.rar:0),wr:w?w.rar:0};}
 function makeObj(o){const g=new THREE.Group();g.position.set(o.x,0,o.y);
  if(K.ok&&o.t==='brk'){const b=fitH(piece(o.k==='tonneau'?'barrel_large':'barrel_small',1),o.k==='tonneau'?.55:.42);b.rotation.y=(o.x*7.3+o.y*3.1)%TAU;g.add(b);}
@@ -362,9 +384,11 @@ function updExplo(VD,dt,t,dirty){if(!EX.floor&&!EX.fog)return;const P=VD.P;
   for(const[o,g]of EX.objs){if(g.userData.openT)continue;g.visible=VD.obj.includes(o)&&!!sv(o.x,o.y);if(!VD.obj.includes(o)&&g.parent){if(g.userData.lidP){g.userData.openT=.001;g.visible=true;}else{scW.remove(g);purgeObj(g);EX.objs.delete(o);}}}
   for(const e of VD.E)if(!EX.packs.has(e))addPackModel(e);
   for(const[e,R]of EX.packs){R.root.visible=VD.E.includes(e)&&!!vv(e.x,e.y);if(!VD.E.includes(e)){scW.remove(R.root);purgeObj(R.root);EX.packs.delete(e);}}}
+ // flaques de lumière : vacillement accordé à la flamme
+ EX.torches.forEach((g,i)=>{if(g.visible&&g.userData.pools){const f=flick(t,i+3);g.userData.pools.forEach(o=>o.material.opacity=o.userData.op*(.55+.45*f/.94));}});
  // torches les plus proches
  const near=EX.torches.filter(g=>g.visible).map(g=>({g,d:(g.position.x-P.x)**2+(g.position.z-P.y)**2})).sort((a,b)=>a.d-b.d).slice(0,EX.tpool.length);
- EX.tpool.forEach((l,i)=>{const n=near[i];if(!n){l.intensity=0;return;}const fl=flick(t,i);l.position.set(n.g.position.x,n.g.position.y+.35,n.g.position.z+(n.g.userData.l.k==='torch'?.25:0));l.color.setHex(BIO[EX.tier].light);l.intensity=(n.g.userData.l.k==='torch'?5:6.5)*fl;l.distance=n.g.userData.l.k==='torch'?6.5:8;
+ EX.tpool.forEach((l,i)=>{const n=near[i];if(!n){l.intensity=0;return;}const fl=flick(t,i);l.position.set(n.g.position.x,n.g.position.y+.35,n.g.position.z+(n.g.userData.l.k==='torch'?.25:0));l.color.setHex(BIO[EX.tier].light);l.intensity=(n.g.userData.l.k==='torch'?6:7.5)*fl;l.distance=n.g.userData.l.k==='torch'?7:8.5;
   if(Math.random()<dt*(n.g.userData.l.k==='torch'?1.2:2.5))smoke({x:n.g.position.x+(Math.random()-.5)*.08,y:n.g.position.y+(n.g.userData.l.k==='torch'?.45:.95),z:n.g.position.z+(n.g.userData.l.k==='torch'?.15:0),vy:.35+Math.random()*.2,vx:(Math.random()-.5)*.08,life:2.2,size:.25,grow:.35,a:.3,col:new THREE.Color(0x1c1814)});
   n.g.userData.f.scale.y=(n.g.userData.l.k==='torch'?(K.ok?.42:.55):.9)*fl;if(Math.random()<.15)part({x:n.g.position.x+(Math.random()-.5)*.1,y:n.g.position.y+.3,z:n.g.position.z,vy:.8+Math.random(),vx:(Math.random()-.5)*.2,life:.8,size:.06,col:new THREE.Color(0xffa040),g:0,tile:5});});
  // groupe

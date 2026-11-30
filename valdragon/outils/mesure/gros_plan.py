@@ -1,6 +1,6 @@
 # Gros plan haute définition d'une scène d'exploration, éventuellement centré sur un élément précis.
 # usage : python3 gros_plan.py étage sortie.png [zoom=1.6] [niveau=2] [cible]
-#   cible : statue | lave | glace | marchand | escalier | coffre | <nom de pièce> (ex. barrel_large, rubble_half)
+#   cible : statue | lave | glace | marchand | escalier | coffre | torche | encombrement | <nom de pièce> (ex. barrel_large, rubble_half)
 #   l'outil cherche le premier élément de ce type sur l'étage, place le groupe à côté et masque l'interface.
 import asyncio,sys
 from playwright.async_api import async_playwright
@@ -9,7 +9,7 @@ SK="()=>{const s=document.getElementById('story');if(s&&s.style.display==='block
 FIND="""(cible)=>{const d=G3._d(),E=d.EX;let c=null;
  if(cible==='marchand')c=[VD.merch.x|0,VD.merch.y|0];else if(cible==='escalier')c=[VD.stairs.x,VD.stairs.y];
  else if(cible==='coffre'){const o=VD.obj.find(o=>o.t==='chest');if(o)c=[o.x|0,o.y|0];}
- else{const all=[...(E.pills||[]),...(E.props||[]),...(E.kprops||[])];
+ else{const all=[...(E.pills||[]),...(E.props||[]),...(E.kprops||[]),...(E.torches||[])];
   const o=all.find(o=>o.userData.kind===cible)||all.find(o=>{let f=false;o.traverse(m=>{if(m.name===cible||(m.parent&&m.parent.name===cible))f=true;});return f;});if(o)c=o.userData.c;}
  if(!c)return 'introuvable';const [x,y]=c;for(const[dx,dy]of[[0,1],[1,1],[-1,1],[0,2],[1,0],[-1,0],[0,-1]]){const v=VD.at(x+dx,y+dy);if(v===1||v===2){VD.P.x=x+dx+.5;VD.P.y=y+dy+.5;return 'ok '+c;}}return 'pas de case libre';}"""
 async def main():

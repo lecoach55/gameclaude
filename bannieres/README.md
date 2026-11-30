@@ -93,3 +93,9 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **Grille de combat gravée** (façon Heroes) : trait sombre plus marqué (.22 → .44) + reflet clair décalé d'un pixel, tracés en un seul chemin (avant : 165 tracés par image).
 - **Nouvelle partie au téléphone** : choix à 44 px sous le doigt (`pointer:coarse`), « Impitoyables » ne déborde plus (< 440 px de large).
 - Planche : `mesures/planche_30nov_passe2.jpg` ; références carte/combat refaites.
+
+### Carte : lumières chaudes et nuit sous le brouillard (30/11, passe 3 — références vidéo Heroes Olden Era)
+- **Flaques de lumière chaude** au sol autour des feux de camp, autels, entrées de mine (sauf scieries), villes et en bordure de lave : texture `CHAUD` (8 px par case, radiale, redessinée seulement quand une source apparaît ou disparaît, `sigChaud`) lue une fois dans `matSol` ; lumière ajoutée en émissif proportionnelle à la couleur du sol (orange, vacille), cachée par le brouillard de guerre. Aussi en Économie (une lecture de texture).
+- **Halo de flamme** additif qui vacille au-dessus des feux de camp et des autels (`haloFeu`, `animHalo`, sprite sans lumière en plus).
+- **Brouillard de guerre** en ciel de nuit bleu sombre avec nuées bleu-gris (au lieu du gris violacé), fond de scène assorti.
+

@@ -231,3 +231,12 @@
 {"quand": "2026-11-30 13:05", "jeu": "couronnes-et-lignees", "etape": "verif · Captures 3D avant/après", "commande": "python3 outils-communs/captures.py couronnes-et-lignees/outils/vues3d.json /tmp/cl2/v3d/captures-3d-avant-apres --strict --avant arrivee", "secondes": 24.5, "code": 0}
 {"quand": "2026-11-30 13:06", "jeu": "couronnes-et-lignees", "etape": "verif · Construction", "commande": "cd couronnes-et-lignees/jeu && python3 build.py", "secondes": 0.1, "code": 0}
 {"quand": "2026-11-30 13:06", "jeu": "couronnes-et-lignees", "etape": "verif · Captures 3D avant/après", "commande": "python3 outils-communs/captures.py couronnes-et-lignees/outils/vues3d.json /tmp/cl2/v3d/captures-3d-avant-apres --strict --avant arrivee", "secondes": 21.7, "code": 1}
+{"quand": "2026-11-30 16:22", "jeu": "bannieres", "etape": "verif · Construction", "commande": "python3 bannieres/jeu/build.py", "secondes": 0.3, "code": 0}
+{"quand": "2026-11-30 16:22", "jeu": "bannieres", "etape": "verif · Parcours 6 jours carte 2D + sauvegarde", "commande": "ATELIER_PARAMS=v3d=0 python3 bannieres/outils/parcours.py 6", "secondes": 20.6, "code": 0}
+{"quand": "2026-11-30 16:22", "jeu": "bannieres", "etape": "verif · Scénarios siège, Graal, victoire", "commande": "ATELIER_PARAMS=v3d=0 python3 bannieres/outils/scen.py", "secondes": 15.5, "code": 0}
+{"quand": "2026-11-30 16:23", "jeu": "bannieres", "etape": "verif · Singe téléphone carte 2D", "commande": "V3D=0 python3 bannieres/outils/monkey.py 45 390 844 1", "secondes": 50.0, "code": 0}
+{"quand": "2026-11-30 16:23", "jeu": "bannieres", "etape": "verif · Page publiée hors ligne", "commande": "python3 bannieres/outils/hors_ligne.py", "secondes": 13.9, "code": 0}
+{"quand": "2026-11-30 16:24", "jeu": "bannieres", "etape": "verif · Construction", "commande": "python3 bannieres/jeu/build.py", "secondes": 0.3, "code": 0}
+{"quand": "2026-11-30 16:24", "jeu": "bannieres", "etape": "verif · Singe ordinateur carte 3D", "commande": "Q3D=0 python3 bannieres/outils/monkey.py 45 1280 800 2", "secondes": 50.8, "code": 0}
+{"quand": "2026-11-30 16:25", "jeu": "bannieres", "etape": "verif · Parcours 1 jour carte 3D", "commande": "python3 bannieres/outils/parcours.py 1", "secondes": 48.5, "code": 0}
+{"quand": "2026-11-30 16:32", "jeu": "bannieres", "etape": "verif · Banc avant/après", "commande": "python3 outils-communs/banc.py bannieres/outils/banc.json /tmp/verif-ban3-3d/banc-avant-apres/banc.json --strict --avant arrivee --attente-navigateurs 300", "secondes": 395.8, "code": 0}

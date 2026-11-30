@@ -36,5 +36,8 @@ Cible : le Mac Intel de Victor (Iris Plus) en qualité Haute, avec la baisse aut
 ### Passe du 30/11 (2e) — finitions carte et combat
 - Sous-bois sous les forêts de la carte (ombre douce au pied des arbres, reste de l'axe 1 « ombre au pied des forêts »), grille de combat gravée, écran Nouvelle partie au téléphone. Voir README.
 
+### Passe du 30/11 (3e) — références vidéo Olden Era
+- Lumières chaudes au sol (feux, autels, mines, villes, lave), halo de flamme vacillant, brouillard de guerre en nuit bleue nuageuse. Restent vus dans les références : reliefs rocheux gris plus marqués (nos montagnes sont des imposteurs brun clair partagés avec les arbres), objets de décor plus denses.
+
 ## Passe suivante
 Axe 2, suite : **refaire dans Blender les bêtes les plus visibles** (griffon, loup des chevaucheurs, cheval des cavaliers et des héros, centaure), avec la même chaîne (`creature.py` + recette, ou pack CC0 de Victor s'il arrive). Puis les bâtiments KayKit avec occlusion cuite. Restes de l'axe 1 à glisser au passage : nuit de la Nécropole, ombre au pied des forêts.

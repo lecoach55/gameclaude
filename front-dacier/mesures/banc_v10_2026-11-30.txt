@@ -1,0 +1,37 @@
+⏳ banc : des robots tournent (robot python3 captures.py vues_passe3_tmp.json (pid 2767, 12 s)) : le banc attend leur fin, les nouveaux robots attendent derrière lui ; attente pour ne pas fausser les mesures (0 s ; --sans-verrou pour passer outre)
+⏳ banc : des robots tournent (robot python3 captures.py vues_passe3_tmp.json (pid 2767, 1 min 12 s)) : le banc attend leur fin, les nouveaux robots attendent derrière lui ; attente pour ne pas fausser les mesures (1 min 00 s ; --sans-verrou pour passer outre)
+⏳ banc : des robots tournent (robot python3 captures.py vues_passe3_tmp.json (pid 2767, 2 min 12 s)) : le banc attend leur fin, les nouveaux robots attendent derrière lui ; attente pour ne pas fausser les mesures (2 min 00 s ; --sans-verrou pour passer outre)
+   … verrou libre après 2 min 28 s
+   (charge 0.51 par cœur au départ : en partie héritée du banc précédent, moyenne sur 1 min)
+  révision 0ceebb7 extraite en 0.8 s (dépôt complet)
+Banc front-dacier · 4 scènes · ordinateur · 2 tour(s) · temps figé, préparation réelle : coût réel par image, GPU compris
+mesures au fil de l'eau : /tmp/banc-front-dacier.partiel.json
+  tour 1/2 · avant
+    ordinateur bataille            622.52 ms/img     1.6 img/s  1 % bas    1.2  pire  815.3 ms   [1/16, reste ≈ 7 min 14 s]
+    ordinateur bataille_proche     561.91 ms/img     1.8 img/s  1 % bas    1.6  pire  633.7 ms   [2/16, reste ≈ 5 min 46 s]
+    ordinateur combat              506.76 ms/img     2.0 img/s  1 % bas    1.4  pire  690.8 ms   [3/16, reste ≈ 5 min 01 s]
+    ordinateur campagne            465.84 ms/img     2.1 img/s  1 % bas    2.0  pire  507.6 ms   [4/16, reste ≈ 4 min 44 s]
+  tour 1/2 · apres
+    ordinateur bataille            621.27 ms/img     1.6 img/s  1 % bas    1.5  pire  676.3 ms   [5/16, reste ≈ 4 min 31 s]
+    ordinateur bataille_proche     590.17 ms/img     1.7 img/s  1 % bas    1.5  pire  666.0 ms   [6/16, reste ≈ 3 min 59 s]
+    ordinateur combat              500.67 ms/img     2.0 img/s  1 % bas    1.8  pire  559.9 ms   [7/16, reste ≈ 3 min 30 s]
+    ordinateur campagne            476.20 ms/img     2.1 img/s  1 % bas    1.8  pire  546.7 ms   [8/16, reste ≈ 3 min 08 s]
+  tour 2/2 · apres
+    ordinateur bataille            628.74 ms/img     1.6 img/s  1 % bas    1.4  pire  704.6 ms   [9/16, reste ≈ 2 min 48 s]
+    ordinateur bataille_proche     579.89 ms/img     1.7 img/s  1 % bas    1.6  pire  644.2 ms   [10/16, reste ≈ 2 min 22 s]
+    ordinateur combat              491.46 ms/img     2.0 img/s  1 % bas    1.8  pire  554.0 ms   [11/16, reste ≈ 1 min 57 s]
+    ordinateur campagne            474.87 ms/img     2.1 img/s  1 % bas    2.0  pire  505.6 ms   [12/16, reste ≈ 1 min 34 s]
+  tour 2/2 · avant
+    ordinateur bataille            626.52 ms/img     1.6 img/s  1 % bas    1.5  pire  678.1 ms   [13/16, reste ≈ 1 min 11 s]
+    ordinateur bataille_proche     577.61 ms/img     1.7 img/s  1 % bas    1.5  pire  659.1 ms   [14/16, reste ≈ 47 s]
+    ordinateur combat              483.14 ms/img     2.1 img/s  1 % bas    1.8  pire  561.2 ms   [15/16, reste ≈ 23 s]
+    ordinateur campagne            471.76 ms/img     2.1 img/s  1 % bas    1.9  pire  513.7 ms   [16/16]
+
+appareil   scène                      avant     après    écart  bruit  verdict   (ms par image en moyenne, plus bas = mieux)
+ordinateur bataille                  624.52    625.00    +0.1%    1 %  égal (bruit)
+ordinateur bataille_proche           569.76    585.03    +2.7%    3 %  égal (bruit)
+ordinateur combat                    494.95    496.06    +0.2%    5 %  égal (bruit)
+ordinateur campagne                  468.80    475.53    +1.4%    1 %  égal (bruit)
+
+Aucun ralentissement au-delà de 10 % et du bruit.
+durée : 378 s

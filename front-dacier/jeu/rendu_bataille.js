@@ -282,7 +282,7 @@ FDA.RB = (function () {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vHaut;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vHaut);');
     };
     var m = new THREE.Mesh(g, mat); m.frustumCulled = false; scene.add(m);
-    return { maj: function (t) { if (!R) return; UH.uC.value.set(R.cible.x, R.cible.z, 0); UH.uT.value = t; m.visible = R.dist < 520; } };
+    return { maj: function (t) { if (!R) return; UH.uC.value.set(R.cible.x, R.cible.z, 0); UH.uT.value = t; m.visible = R.dist < 280; } };
   }
 
   // ---------- ligne électrique le long de la route : poteaux en bois et fils qui pendent ----------

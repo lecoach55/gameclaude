@@ -250,33 +250,73 @@ def helico():
         boite(0.04, 0.18, 1.3, (0.12, 7.6, 2.7), FONCE(), A, rot=('X', k * 90))
     return {'rotor_pivot': (0, 0.6, 3.35), 'anticouple_pivot': (0.12, 7.6, 2.7), 'vol': 1}
 
-def soldat():
-    # fantassin en marche, fusil d'assaut tenu en travers (proportions adultes, ≈ 1,80 m)
+def soldat(pose='marche'):
+    """Fantassin (≈ 1,80 m) : poses 'marche' (fusil en travers), 'genou' (épaulé), 'couche' (à plat ventre, épaulé)."""
     def membre(p0, p1, r, m):
         p0, p1 = V(p0), V(p1); d = p1 - p0; L = d.length
         o = cyl(r, L, (0, 0, 0), 'Z', m, 'corps', 8, r * 0.85)
         o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); o.location = (p0 + p1) / 2
         bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = M.Identity(4)
         return o
-    for s in (-1, 1):
-        membre((s * 0.11, 0.0, 0.95), (s * 0.12, -0.08 * s, 0.5), 0.085, P())          # cuisses
-        membre((s * 0.12, -0.08 * s, 0.5), (s * 0.12, 0.02 * s, 0.1), 0.07, P())        # jambes
-        boite(0.12, 0.27, 0.11, (s * 0.12, -0.04 + 0.02 * s, 0.055), CAOUT(), chanfrein=0.02)  # rangers
-        membre((s * 0.21, 0.0, 1.42), (s * 0.24, -0.08, 1.15), 0.06, P())              # bras
-    membre((0.24, -0.08, 1.15), (0.08, -0.32, 1.12), 0.05, P())                       # avant-bras droit
-    membre((-0.24, -0.08, 1.15), (-0.02, -0.42, 1.2), 0.05, P())                      # avant-bras gauche
-    boite(0.38, 0.24, 0.5, (0, 0, 1.22), P(), haut=0.92, chanfrein=0.05)               # torse
-    boite(0.42, 0.3, 0.32, (0, -0.01, 1.28), FONCE(), chanfrein=0.04)                  # gilet pare-balles
-    boite(0.36, 0.22, 0.14, (0, 0, 0.95), FONCE(), chanfrein=0.03)                     # ceinturon
-    for k in (-1, 0, 1): boite(0.08, 0.05, 0.12, (k * 0.1, -0.17, 1.22), P(), chanfrein=0.01)  # porte-chargeurs
-    cyl(0.05, 0.1, (0, 0, 1.52), 'Z', PEAU(), 'corps', 8)                              # cou
-    sphere(0.1, (0, -0.01, 1.64), PEAU(), sz=1.15, n=10)                                # tête
-    sphere(0.13, (0, 0.0, 1.69), P(), sz=0.72, n=12)                                    # casque
-    boite(0.1, 0.05, 0.03, (0, -0.1, 1.64), FONCE(), chanfrein=0)                      # lunettes
-    boite(0.32, 0.18, 0.4, (0, 0.2, 1.25), P(), chanfrein=0.04)                        # sac
-    boite(0.045, 0.78, 0.07, (0.03, -0.34, 1.16), FONCE(), rot=('Z', 12), chanfrein=0)  # fusil
-    boite(0.04, 0.08, 0.16, (0.06, -0.3, 1.07), FONCE(), chanfrein=0)                  # chargeur
+    def haut_du_corps(dz, vise, bras=True):
+        boite(0.38, 0.24, 0.5, (0, 0, 1.22 + dz), P(), haut=0.92, chanfrein=0.05)              # torse
+        boite(0.42, 0.3, 0.32, (0, -0.01, 1.28 + dz), FONCE(), chanfrein=0.04)                 # gilet porte-plaques
+        boite(0.36, 0.22, 0.14, (0, 0, 0.95 + dz), FONCE(), chanfrein=0.03)                    # ceinturon
+        for k in (-1, 0, 1): boite(0.08, 0.05, 0.12, (k * 0.1, -0.17, 1.22 + dz), P(), chanfrein=0.01)
+        cyl(0.05, 0.1, (0, 0, 1.52 + dz), 'Z', PEAU(), 'corps', 8)
+        sphere(0.1, (0, -0.01, 1.64 + dz), PEAU(), sz=1.15, n=10)
+        sphere(0.135, (0, 0.0, 1.69 + dz), P(), sz=0.72, n=12)                                 # casque à couvre-casque
+        boite(0.27, 0.05, 0.04, (0, -0.11, 1.71 + dz), FONCE(), chanfrein=0)                   # bandeau / lunettes
+        boite(0.32, 0.2, 0.42, (0, 0.21, 1.24 + dz), P(), chanfrein=0.05)                      # sac
+        boite(0.22, 0.14, 0.14, (0, 0.24, 1.5 + dz), FONCE(), chanfrein=0.03)                  # tapis de sol roulé
+        if not bras: return
+        if not vise:
+            for s in (-1, 1): membre((s * 0.21, 0.0, 1.42 + dz), (s * 0.24, -0.08, 1.15 + dz), 0.06, P())
+            membre((0.24, -0.08, 1.15 + dz), (0.08, -0.32, 1.12 + dz), 0.05, P())
+            membre((-0.24, -0.08, 1.15 + dz), (-0.02, -0.42, 1.2 + dz), 0.05, P())
+            boite(0.045, 0.78, 0.07, (0.03, -0.34, 1.16 + dz), FONCE(), rot=('Z', 12), chanfrein=0)
+            boite(0.04, 0.08, 0.16, (0.06, -0.3, 1.07 + dz), FONCE(), chanfrein=0)
+        else:  # fusil épaulé, canon vers l'avant
+            z = 1.47 + dz
+            membre((0.21, 0.0, 1.42 + dz), (0.2, -0.22, 1.3 + dz), 0.06, P()); membre((0.2, -0.22, 1.3 + dz), (0.07, -0.2, z - 0.04), 0.05, P())
+            membre((-0.21, 0.0, 1.42 + dz), (-0.18, -0.3, 1.33 + dz), 0.06, P()); membre((-0.18, -0.3, 1.33 + dz), (0.03, -0.5, z - 0.06), 0.05, P())
+            boite(0.05, 0.9, 0.08, (0.05, -0.38, z), FONCE(), chanfrein=0)
+            boite(0.04, 0.08, 0.17, (0.05, -0.38, z - 0.11), FONCE(), chanfrein=0)
+            boite(0.05, 0.12, 0.05, (0.05, -0.3, z + 0.07), FONCE(), chanfrein=0)                # lunette
+    if pose == 'marche':
+        for s in (-1, 1):
+            membre((s * 0.11, 0.0, 0.95), (s * 0.12, -0.08 * s, 0.5), 0.085, P())
+            membre((s * 0.12, -0.08 * s, 0.5), (s * 0.12, 0.02 * s, 0.1), 0.07, P())
+            boite(0.12, 0.27, 0.11, (s * 0.12, -0.04 + 0.02 * s, 0.055), CAOUT(), chanfrein=0.02)
+        haut_du_corps(0, False)
+    elif pose == 'genou':
+        dz = -0.42
+        membre((-0.11, 0.0, 0.53), (-0.13, -0.42, 0.5), 0.085, P()); membre((-0.13, -0.42, 0.5), (-0.13, -0.4, 0.1), 0.07, P())
+        boite(0.12, 0.27, 0.11, (-0.13, -0.44, 0.055), CAOUT(), chanfrein=0.02)
+        membre((0.11, 0.0, 0.53), (0.13, -0.12, 0.09), 0.085, P()); membre((0.13, -0.12, 0.09), (0.13, 0.32, 0.08), 0.07, P())
+        boite(0.12, 0.11, 0.24, (0.13, 0.42, 0.1), CAOUT(), chanfrein=0.02)
+        haut_du_corps(dz, True)
+    else:  # couché : on construit debout puis on bascule le corps vers l'avant (à plat ventre)
+        avant = set(bpy.context.scene.objects)
+        for s in (-1, 1):
+            membre((s * 0.11, 0.0, 0.95), (s * 0.16, 0.0, 0.5), 0.085, P())
+            membre((s * 0.16, 0.0, 0.5), (s * 0.2, 0.05, 0.1), 0.07, P())
+            boite(0.12, 0.11, 0.27, (s * 0.2, 0.12, 0.08), CAOUT(), chanfrein=0.02)
+        haut_du_corps(0, False, False)
+        # retire les bras « marche » et les refait tendus vers l'avant une fois couché
+        objs = [o for o in bpy.context.scene.objects if o not in avant]
+        for o in objs:
+            o.data.transform(M.Translation((0, 0, 0.16)) @ M.Rotation(math.radians(88), 4, 'X'))
+        z = 0.32
+        for s, d in ((1, 0.1), (-1, 0.0)):
+            membre((s * 0.21, -1.4, 0.3), (s * 0.24, -1.55, 0.1), 0.06, P()); membre((s * 0.24, -1.55, 0.1), (0.04 + d * 0, -1.75 - d * 2, z - 0.05), 0.05, P())
+        boite(0.05, 0.9, 0.08, (0.05, -1.95, z), FONCE(), chanfrein=0)
+        boite(0.05, 0.12, 0.05, (0.05, -1.85, z + 0.07), FONCE(), chanfrein=0)
+        cyl(0.012, 0.3, (0.0, -2.3, 0.15), 'Z', FONCE(), 'corps', 4); cyl(0.012, 0.3, (0.1, -2.3, 0.15), 'Z', FONCE(), 'corps', 4)  # bipied
     return {}
+
+def soldat_genou(): return soldat('genou')
+def soldat_couche(): return soldat('couche')
 
 def drone():
     # drone armé à voilure fixe (MALE), envergure 12 m
@@ -292,7 +332,7 @@ def drone():
     cyl(0.1, 0.25, (0, 3.5, 1.6), 'Y', ACIER(), 'corps', 8)
     return {'rotor_pivot': (0, 3.6, 1.6), 'vol': 1, 'helice': 1}
 
-UNITES = {'char': char, 'vbci': vbci, 'artillerie': artillerie, 'dca': dca, 'reco': reco, 'helico': helico, 'soldat': soldat, 'drone': drone}
+UNITES = {'char': char, 'vbci': vbci, 'artillerie': artillerie, 'dca': dca, 'reco': reco, 'helico': helico, 'soldat': soldat, 'soldat_genou': soldat_genou, 'soldat_couche': soldat_couche, 'drone': drone}
 
 # ---------- cuisson et export ----------
 def cuire(objs, dist, ech=24):
@@ -392,7 +432,7 @@ def fabriquer(table, noms, ao_dist=None):
     t = time.time(); vider(); MATS.clear()
     meta = table[nom]() or {}
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
-    cuire(objs, ao_dist or (1.2 if nom != 'soldat' else 0.3))
+    cuire(objs, ao_dist or (1.2 if not nom.startswith('soldat') else 0.3))
     tri = exporter(nom, objs, meta)
     vignette(nom, objs)
     print(f'✓ {nom} : {tri} triangles, {time.time() - t:.1f} s', flush=True)

@@ -275,6 +275,7 @@ FDA.RB = (function () {
   // ---------- unités ----------
   function matUnite(sansCamo) {
     var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: sansCamo ? 0.9 : 0.82, metalness: sansCamo ? 0 : 0.05 });
+    m.customProgramCacheKey = function () { return sansCamo ? 'decor' : 'unite'; }; // sinon three réutilise le même programme pour les deux variantes
     m.onBeforeCompile = function (sh) {
       sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', [
         '#if defined( USE_COLOR_ALPHA )',
@@ -287,7 +288,7 @@ FDA.RB = (function () {
         '#endif',
         'vObj = position;', 'vVar = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);'].join('\n')).replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj; varying float vVar;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj; varying float vVar;\nfloat hC(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat nC(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hC(i),hC(i+vec3(1,0,0)),f.x),mix(hC(i+vec3(0,1,0)),hC(i+vec3(1,1,0)),f.x),f.y),mix(mix(hC(i+vec3(0,0,1)),hC(i+vec3(1,0,1)),f.x),mix(hC(i+vec3(0,1,1)),hC(i+vec3(1,1,1)),f.x),f.y),f.z);}')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nif(vMasque>0.5 && ' + (sansCamo ? 'false' : 'true') + '){ float n=nC(vObj*0.7)*0.65+nC(vObj*1.9)*0.35; diffuseColor.rgb *= n<0.42 ? vec3(0.55,0.55,0.5) : n>0.6 ? vec3(1.0,0.9,0.72) : vec3(1.0); }' + (sansCamo ? '\nif(vMasque<0.5) diffuseColor.rgb *= mix(vec3(0.72,0.78,0.86), vec3(1.15,1.0,0.88), vVar);' : ''));
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif(vMasque>0.5 && ' + (sansCamo ? 'false' : 'true') + '){ float n=nC(vObj*0.38+vVar*7.0)*0.5+nC(vObj*2.4)*0.5; vec3 base=diffuseColor.rgb; diffuseColor.rgb = n<0.43 ? base*vec3(0.38,0.4,0.33) : n>0.57 ? vec3(0.25,0.2,0.13)*(0.85+0.3*vVar) : base; }' + (sansCamo ? '' : '\nfloat sale=smoothstep(1.3,0.15,vObj.y)*(0.35+0.3*nC(vObj*3.1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2,0.17,0.12), sale);') + (sansCamo ? '\nif(vMasque<0.5) diffuseColor.rgb *= mix(vec3(0.72,0.78,0.86), vec3(1.15,1.0,0.88), vVar);' : ''));
     };
     return m;
   }
@@ -295,7 +296,7 @@ FDA.RB = (function () {
   function preparerUnites(B, scene) {
     // un InstancedMesh par (modèle, partie) pour toutes les unités des deux camps
     var parModele = {};
-    B.unites.forEach(function (U) { var m = U.s.modele; parModele[m] = (parModele[m] || 0) + U.el.length; });
+    B.unites.forEach(function (U) { var m = U.s.modele; parModele[m] = (parModele[m] || 0) + U.el.length; if (m === 'soldat') ['soldat_genou', 'soldat_couche'].forEach(function (q) { parModele[q] = (parModele[q] || 0) + U.el.length; }); });
     var mat = matUnite(), MOD = {};
     var pr = Object.keys(parModele).map(function (nom) {
       return D.res.modele(nom).then(function (md) {
@@ -316,13 +317,16 @@ FDA.RB = (function () {
     Object.keys(MOD).forEach(function (k) { cpt[k] = 0; });
     var joueur = R.camp, t = R.horloge;
     B.unites.forEach(function (U) {
-      var mo = MOD[U.s.modele]; if (!mo) return;
+      var mo0 = MOD[U.s.modele]; if (!mo0) return;
       var visible = U.camp === joueur || D.estVu(B, joueur, U) || B.fin;
       var fac = D.FACTIONS[U.fac], pe = fac.peinture;
       U.el.forEach(function (e, ei) {
         if (!visible && e.vivant) return;
         if (!e.vivant && U.s.classe === 'inf' && (e.tMort || 0) + 40 < t) return;
-        var k = cpt[U.s.modele]++;
+        // fantassins : debout en marche, à genou ou couchés à l'arrêt (couchés aussi quand ils tombent)
+        var nomM = U.s.modele;
+        if (nomM === 'soldat' && MOD.soldat_genou && MOD.soldat_couche) nomM = !e.vivant ? 'soldat_couche' : e.bouge ? 'soldat' : (U.sup > 0.3 || ei % 3 === 0) ? 'soldat_couche' : 'soldat_genou';
+        var mo = MOD[nomM], k = cpt[nomM]++;
         // inclinaison sur la pente
         var lisse = e.rd == null ? (e.rd = e.dir) : (e.rd += Math.atan2(Math.sin(e.dir - e.rd), Math.cos(e.dir - e.rd)) * Math.min(1, dt * 8));
         var yaw = -lisse + Math.PI / 2;
@@ -331,16 +335,16 @@ FDA.RB = (function () {
         if (U.s.classe === 'inf' && e.vivant && e.bouge) bob = Math.abs(Math.sin(t * 9 + ei)) * 0.08;
         if (U.s.classe === 'air') y += Math.sin(t * 1.3 + ei) * 0.6;
         if (!e.vivant) {
-          if (U.s.classe === 'inf') { _E.set(-Math.PI / 2, yaw, 0, 'YXZ'); _Q.setFromEuler(_E); y += 0.15; }
+          if (U.s.classe === 'inf' && nomM !== 'soldat_couche') { _E.set(-Math.PI / 2, yaw, 0, 'YXZ'); _Q.setFromEuler(_E); y += 0.15; }
           else if (U.s.classe === 'air') { y = D.hauteur(B, e.x, e.z) + 0.3; _E.set(0.25, yaw, 0.5, 'YXZ'); _Q.setFromEuler(_E); }
         } else if (U.s.classe === 'veh') {
           var h1 = D.hauteur(B, e.x + Math.cos(e.dir) * 3, e.z + Math.sin(e.dir) * 3), h0 = D.hauteur(B, e.x - Math.cos(e.dir) * 3, e.z - Math.sin(e.dir) * 3);
           _E.set(-Math.atan2(h1 - h0, 6), yaw, 0, 'YXZ'); _Q.setFromEuler(_E);
         } else if (U.s.classe === 'air' && e.bouge) { _E.set(0.12, yaw, 0, 'YXZ'); _Q.setFromEuler(_E); }
         _V.set(e.x, y + bob, e.z);
-        var ek = U.s.classe === 'inf' ? 1.7 : 1.45; _S.set(ek, ek, ek);
+        var ek = U.s.classe === 'inf' ? 1.3 : 1.45; _S.set(ek, ek, ek);
         _M.compose(_V, _Q, _S);
-        if (!e.vivant) _C.setRGB(0.05, 0.05, 0.05); else _C.setRGB(pe[0] * 1.1, pe[1] * 1.1, pe[2] * 1.1);
+        if (!e.vivant) _C.setRGB(0.05, 0.05, 0.05); else _C.setRGB(pe[0] * 0.95, pe[1] * 0.95, pe[2] * 0.95);
         mo.im.forEach(function (o) {
           var p = o.part, piv = p.pivot;
           _M2.makeTranslation(piv[0], piv[1], piv[2]);
@@ -450,7 +454,7 @@ FDA.RB = (function () {
     var qNiv = qChoix === 'auto' ? (+(localStorage.getItem('fda-q-auto') || 2)) : +qChoix; if (leger) qNiv = Math.min(qNiv, 1);
     rd.setPixelRatio(ratioQualite(qNiv));
     rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false;
-    rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.05; rd.outputColorSpace = THREE.SRGBColorSpace;
+    rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 0.95; rd.outputColorSpace = THREE.SRGBColorSpace;
     var scene = new THREE.Scene();
     var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#b9c6cf', f0: 900, f1: 3600, teinte: [1, 1, 1] },
       aube: { sol: [-0.75, 0.2, 0.62], cs: '#ffc48e', is: 2.4, ih: 0.85, brume: '#d4bfa6', f0: 600, f1: 3000, teinte: [1.05, 0.9, 0.78] },

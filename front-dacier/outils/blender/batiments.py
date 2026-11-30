@@ -131,7 +131,7 @@ def pales():
 
 def poteau():
     # poteau électrique en bois (9 m), traverse et trois isolateurs
-    P_BOIS = lambda: mat('poteau', (0.2, 0.15, 0.1), rough=0.9)
+    P_BOIS = lambda: mat('poteau', (0.11, 0.08, 0.055), rough=0.9)
     cyl(0.14, 9.0, (0, 0, 4.5), 'Z', P_BOIS(), 'corps', 8, 0.11)
     boite(1.8, 0.12, 0.12, (0, 0, 8.5), P_BOIS(), chanfrein=0)
     for x in (-0.8, 0.0, 0.8): cyl(0.05, 0.25, (x, 0, 8.7 + (0.25 if x == 0 else 0)), 'Z', mat('isolateur', (0.55, 0.6, 0.6), rough=0.3), 'corps', 6)

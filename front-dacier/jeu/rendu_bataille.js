@@ -548,7 +548,7 @@ FDA.RB = (function () {
     var bord = new THREE.Mesh(new THREE.PlaneGeometry(3200, 3200), new THREE.MeshStandardMaterial({ color: '#56653a', roughness: 1 }));
     bord.rotation.x = -Math.PI / 2; bord.position.set(B.W / 2, hmin - 1.2, B.H / 2); if (B.terrain !== 'cote') scene.add(bord);
     var puff = texPuff();
-    R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
+    R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], tousCrat: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 430 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.66,
       fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true, qNiv: qNiv, qChoix: qChoix, tImg: [], nImgO: 0 };
     R.arbres = arbres(B, scene, qNiv >= 1); R.maisons = village(B, scene); fortifications(B, scene); R.eol = eoliennes(B, scene); ligneElectrique(B, scene); if (qNiv >= 2) { try { R.herbe = herbe(B, scene, ter.userData.U); } catch (e) { R.herbe = null; } }
@@ -566,6 +566,17 @@ FDA.RB = (function () {
     // cratères (décalcomanies)
     R.cratereIM = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: canvasTex(64, 64, function (g) { var d = g.createRadialGradient(32, 32, 2, 32, 32, 31); d.addColorStop(0, 'rgba(20,16,12,.85)'); d.addColorStop(.6, 'rgba(50,40,30,.5)'); d.addColorStop(1, 'rgba(60,50,40,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), 400);
     R.cratereIM.count = 0; R.cratereIM.frustumCulled = false; scene.add(R.cratereIM);
+    // cicatrices des batailles précédentes dans cette province : cratères et carcasses restent (comme dans Regiments)
+    if (B.cicatrices) {
+      (B.cicatrices.cr || []).forEach(function (c) { R.crateres.push([c[0], c[1]]); });
+      var parM = {}; (B.cicatrices.ep || []).forEach(function (e) { (parM[e[3]] = parM[e[3]] || []).push(e); });
+      var mE = matUnite(true);
+      Object.keys(parM).forEach(function (nom) { D.res.modele(nom).then(function (md) { md.parts.forEach(function (p) {
+        var L = parM[nom], im = new THREE.InstancedMesh(p.geo, mE, L.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(1.45, 1.45, 1.45);
+        L.forEach(function (e, k) { Q.setFromAxisAngle(Y, -e[2] + Math.PI / 2); M.compose(new THREE.Vector3(e[0], D.hauteur(B, e[0], e[1]), e[1]), Q, S); M.multiply(new THREE.Matrix4().makeTranslation(p.pivot[0], p.pivot[1], p.pivot[2])); im.setMatrixAt(k, M); im.setColorAt(k, new THREE.Color(0.07, 0.065, 0.06)); });
+        im.castShadow = im.receiveShadow = true; scene.add(im);
+      }); }).catch(function () {}); });
+    }
     // traces au sol
     R.nTraces = 0;
     R.tracesIM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: canvasTex(32, 32, function (g) { g.fillStyle = 'rgba(40,32,24,.0)'; g.fillRect(0, 0, 32, 32); var gr = g.createLinearGradient(0, 0, 32, 0); [[0, 0], [0.12, .22], [0.32, .22], [0.42, 0], [0.58, 0], [0.68, .22], [0.88, .22], [1, 0]].forEach(function (q) { gr.addColorStop(q[0], 'rgba(48,38,28,' + q[1] + ')'); }); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), 1500);
@@ -676,7 +687,7 @@ FDA.RB = (function () {
     // poussière des véhicules en mouvement
     if (dt > 0) B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; if (U.camp !== R.camp && !D.estVu(B, R.camp, U)) return; U.el.forEach(function (e) { if (e.vivant && e.bouge && Math.random() < dt * 5) R.fx.fumee.emettre(e.x - Math.cos(e.dir) * 4, e.y + 0.5, e.z - Math.sin(e.dir) * 4, { vy: 1.2, vie: 2.5, t0: 2, t1: 8, coul: 0.4, a: 0.3, pous: 1 }); }); });
     if (R.lueurT > 0) { R.lueurT = Math.max(0, R.lueurT - dtr * 3.5); R.lueur.intensity = R.lueurT * R.lueurT * 3000 * R.lueurF; }
-    while (R.crateres.length) { var c = R.crateres.shift(), M4 = new THREE.Matrix4(), s2 = 5 + Math.random() * 3; M4.makeScale(s2, 1, s2); M4.setPosition(c[0], D.hauteur(B, c[0], c[1]) + 0.3, c[1]); R.nCrat = (R.nCrat || 0) + 1; R.cratereIM.setMatrixAt((R.nCrat - 1) % 400, M4); R.cratereIM.count = Math.min(400, R.nCrat); R.cratereIM.instanceMatrix.needsUpdate = true; }
+    while (R.crateres.length) { var c = R.crateres.shift(), M4 = new THREE.Matrix4(), s2 = 5 + Math.random() * 3; M4.makeScale(s2, 1, s2); M4.setPosition(c[0], D.hauteur(B, c[0], c[1]) + 0.3, c[1]); R.nCrat = (R.nCrat || 0) + 1; R.tousCrat.push([Math.round(c[0]), Math.round(c[1])]); R.cratereIM.setMatrixAt((R.nCrat - 1) % 400, M4); R.cratereIM.count = Math.min(400, R.nCrat); R.cratereIM.instanceMatrix.needsUpdate = true; }
     R.fx.fumee.maj(dtr * (dt > 0 ? R.vitesse : 0.15)); R.fx.feu.maj(dtr * (dt > 0 ? R.vitesse : 0.15)); R.fx.traits.maj(dt);
     majUnites(dtr);
     majAnneaux();
@@ -839,7 +850,13 @@ FDA.RB = (function () {
     R.rd.renderLists.dispose(); R.rd.dispose(); R = null;
   }
 
-  return { qualite: function (choix) { if (!R) return; R.qChoix = choix; try { localStorage.setItem('fda-q', choix); } catch (e) {} qualite(choix === 'auto' ? 2 : +choix); return choix === 'auto' ? 'Auto' : NOMS_Q[+choix]; }, nomsQ: NOMS_Q, ouvrir: ouvrir, fermer: fermer, clavier: clavier, etat: function () { return R; }, ecran: function (x, y, z) { return R ? ecran(x, y, z) : null; },
+  function cicatrices() {
+    if (!R) return null; var ep = [];
+    R.B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; U.el.forEach(function (e) { if (!e.vivant) ep.push([Math.round(e.x), Math.round(e.z), Math.round(e.dir * 100) / 100, U.s.modele]); }); });
+    var anc = R.B.cicatrices || {};
+    return { cr: (anc.cr || []).concat(R.tousCrat.filter(function (c, i) { return i >= (anc.cr || []).length; })).slice(-120), ep: (anc.ep || []).concat(ep).slice(-24) };
+  }
+  return { cicatrices: cicatrices, qualite: function (choix) { if (!R) return; R.qChoix = choix; try { localStorage.setItem('fda-q', choix); } catch (e) {} qualite(choix === 'auto' ? 2 : +choix); return choix === 'auto' ? 'Auto' : NOMS_Q[+choix]; }, nomsQ: NOMS_Q, ouvrir: ouvrir, fermer: fermer, clavier: clavier, etat: function () { return R; }, ecran: function (x, y, z) { return R ? ecran(x, y, z) : null; },
     selectionner: function (L, a) { if (R) selectionner(L, a); }, centrer: function (U) { var c = D.centre(U); if (c && R) R.cible.set(c.x, 0, c.z); },
     ordreAller: function (p, d) { if (R) ordreAller(p, d); } };
 })();

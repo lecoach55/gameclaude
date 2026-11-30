@@ -7,9 +7,10 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
   D.PREC = 0.42; // précision générale : règle la durée des batailles (≈ 5-10 min)
 
   D.creerBataille = function (o) {
-    var r = D.rng(o.graine || 1), W = 2400, H = 1800, T = D.TERRAINS[o.terrain] || D.TERRAINS.plaine;
+    var gt = o.graineTerrain || o.graine || 1; // terrain : graine propre à la province (même carte à chaque bataille) ; combat : o.graine
+    var r = D.rng(gt), W = 2400, H = 1800, T = D.TERRAINS[o.terrain] || D.TERRAINS.plaine;
     var nx = W / CEL + 1, nz = H / CEL + 1, haut = new Float32Array(nx * nz), couv = new Uint8Array(nx * nz);
-    var bh = D.bruit((o.graine || 1) * 7 + 3), bf = D.bruit((o.graine || 1) * 13 + 5);
+    var bh = D.bruit(gt * 7 + 3), bf = D.bruit(gt * 13 + 5);
     var obj = { x: W / 2 + (r() - 0.5) * 300 + (o.terrain === 'cote' ? 250 : 0), z: H * 0.36 + (r() - 0.5) * 120 };
     var route = { x0: r() * W * 0.3 + W * 0.35, x1: r() * W * 0.3 + W * 0.35 }; // route nord-sud passant par l'objectif
     var routeX = function (z) { var t = z / H; return z < obj.z ? route.x0 + (obj.x - route.x0) * (z / obj.z) : obj.x + (route.x1 - obj.x) * ((z - obj.z) / (H - obj.z)); };
@@ -29,7 +30,8 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     }
     var B = { W: W, H: H, nx: nx, nz: nz, haut: haut, couv: couv, obj: obj, terrain: D.TERRAINS[o.terrain] ? o.terrain : 'plaine', t: 0, fin: null, duree: o.duree || 1200,
       unites: [], evts: [], obus: [], r: r, cpt: 0, ctrl: 0, ctrlCamp: null, fort: !!o.fort, camps: { att: o.att.fac, def: o.def.fac },
-      ia: o.ia || { att: true, def: true }, graine: o.graine || 1, routeX: routeX };
+      ia: o.ia || { att: true, def: true }, graine: gt, routeX: routeX, cicatrices: o.cicatrices || null };
+    if (o.graineTerrain) B.r = D.rng((o.graine || 1) * 3 + 11);
     var occ = []; B.pris = function (x, z) { return occ.some(function (p) { return Math.hypot(p[0] - x, p[1] - z) < 60; }); }; B.prendre = function (x, z) { occ.push([x, z]); };
     deployer(B, 'att', o.att.unites, o.att.fac, o.att.gen, o.att.tech);
     deployer(B, 'def', o.def.unites, o.def.fac, o.def.gen, o.def.tech);

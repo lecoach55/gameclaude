@@ -202,7 +202,7 @@
     }
     setTimeout(suivante, 30);
   };
-  function optsBataille(bt) { return { graine: G.graine + G.tour * 131 + bt.prov.id * 7 + Math.floor(Math.random() * 1000), terrain: bt.prov.terrain, fort: !!bt.prov.bat.defenses, att: { fac: bt.att.fac, unites: bt.att.unites, gen: bt.att.gen, tech: G.tech && G.tech[bt.att.fac] }, def: { fac: bt.def.fac, unites: bt.def.unites, gen: bt.def.gen, tech: G.tech && G.tech[bt.def.fac] } }; }
+  function optsBataille(bt) { var ci = bt.prov.cicatrices; return { graine: G.graine + G.tour * 131 + bt.prov.id * 7 + Math.floor(Math.random() * 1000), graineTerrain: G.graine + bt.prov.id * 7919 + 13, cicatrices: ci && G.tour - ci.tour <= 12 ? ci : null, terrain: bt.prov.terrain, fort: !!bt.prov.bat.defenses, att: { fac: bt.att.fac, unites: bt.att.unites, gen: bt.att.gen, tech: G.tech && G.tech[bt.att.fac] }, def: { fac: bt.def.fac, unites: bt.def.unites, gen: bt.def.gen, tech: G.tech && G.tech[bt.def.fac] } }; }
   function lancerBataille(A, P, auto) {
     var res = D.deplacer(G, A, P.id);
     if (res.err) { toast(res.err); return; }
@@ -221,6 +221,7 @@
     D.RC.fermer();
     o.ia = { att: camp !== 'att', def: camp !== 'def' };
     bataille(D.creerBataille(o), camp, function (B) {
+      try { var ci = D.RB.cicatrices(); if (ci) { ci.tour = G.tour; bt.prov.cicatrices = ci; } } catch (e) {}
       var r = D.bilan(B); D.appliquerBataille(G, bt, r); batEnCours = null;
       campagne(); sauver(); D.RC.centrer(bt.prov);
       suite && suite();
@@ -246,6 +247,7 @@
     $('bDrapA').setAttribute('style', drap(A)); $('bDrapD').setAttribute('style', drap(Df));
     $('bNomA').textContent = D.FACTIONS[A].court + (camp === 'att' ? ' (vous)' : ''); $('bNomD').textContent = D.FACTIONS[Df].court + (camp === 'def' ? ' (vous)' : '');
     $('deploiement').style.display = 'flex'; $('annonces').innerHTML = ''; try { var qc = localStorage.getItem('fda-q') || 'auto'; $('bQual').textContent = qc === 'auto' ? 'Auto' : D.RB.nomsQ[+qc]; } catch (e) {}
+    if (B.cicatrices) setTimeout(function () { annonce('Le terrain garde les traces des combats du tour ' + B.cicatrices.tour + ' : cratères et carcasses.'); }, 1500);
     var v0 = { att: D.valeur(B, 'att'), def: D.valeur(B, 'def') };
     cartesBataille(B, camp);
     D.RB.ouvrir(B, {

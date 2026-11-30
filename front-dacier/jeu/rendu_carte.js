@@ -153,8 +153,8 @@ FDA.RC = (function () {
       var bord3 = !bord && !bord2 && P.prop !== 'neu' && ((x2 < w - 4 && ids[k + 4] !== id) || (y2 < h - 4 && ids[k + 4 * w] !== id) || (x2 > 3 && ids[k - 4] !== id) || (y2 > 3 && ids[k - 4 * w] !== id));
       var autreProp = bord && [k + 1, k + w, k - 1, k - w].some(function (q) { var v = ids[q]; return v >= 0 && G.provinces[v] && G.provinces[v].prop !== P.prop; });
       if (bord) { d[o] = autreProp ? cc[0] * 0.7 : 30; d[o + 1] = autreProp ? cc[1] * 0.7 : 30; d[o + 2] = autreProp ? cc[2] * 0.7 : 30; d[o + 3] = autreProp ? 235 : 110; }
-      else if (bord2) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 200; }
-      else if (bord3) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 95; }
+      else if (bord2) { d[o] = cc[0] * 0.85 + 30; d[o + 1] = cc[1] * 0.85 + 30; d[o + 2] = cc[2] * 0.85 + 30; d[o + 3] = 150; }
+      else if (bord3) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 60; }
       else { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = a * 255; }
       if (R.sel === id) { // sélection façon Crusader Kings : liseré blanc lumineux, intérieur à peine éclairci
         var bS = bord || (x2 < w - 2 && ids[k + 2] !== id) || (y2 < h - 2 && ids[k + 2 * w] !== id) || (x2 > 1 && ids[k - 2] !== id) || (y2 > 1 && ids[k - 2 * w] !== id);

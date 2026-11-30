@@ -37,7 +37,14 @@ FDA.RB = (function () {
     g.computeVertexNormals();
     // carte du couvert (R bois, G village, B route) lissée
     var n = B.nx * B.nz, data = new Uint8Array(n * 4);
-    for (var k = 0; k < n; k++) { var c = B.couv[k]; data[k * 4] = c === 1 ? 255 : 0; data[k * 4 + 1] = c === 2 ? 255 : 0; data[k * 4 + 2] = c === 3 ? 255 : 0; data[k * 4 + 3] = 255; }
+    // canal alpha : creux et crêtes (hauteur moins la moyenne à ~70 m) → fonds de vallon plus sombres, crêtes plus claires
+    var hc = new Float32Array(n); for (var k0 = 0; k0 < n; k0++) hc[k0] = D.hauteur(B, (k0 % B.nx) * 20, Math.floor(k0 / B.nx) * 20);
+    for (var k = 0; k < n; k++) {
+      var c = B.couv[k]; data[k * 4] = c === 1 ? 255 : 0; data[k * 4 + 1] = c === 2 ? 255 : 0; data[k * 4 + 2] = c === 3 ? 255 : 0;
+      var ci = k % B.nx, cj = Math.floor(k / B.nx), sm = 0, nb = 0;
+      for (var dj = -3; dj <= 3; dj++) for (var di = -3; di <= 3; di++) { var ii = ci + di, jj = cj + dj; if (ii < 0 || jj < 0 || ii >= B.nx || jj >= B.nz) continue; sm += hc[jj * B.nx + ii]; nb++; }
+      data[k * 4 + 3] = Math.max(0, Math.min(255, 128 + (hc[k] - sm / nb) * 9));
+    }
     var tc = new THREE.DataTexture(data, B.nx, B.nz); tc.magFilter = tc.minFilter = THREE.LinearFilter; tc.needsUpdate = true; tc.flipY = false;
     // champs : motif de parcelles (voronoï grossier)
     var r = D.rng(B.graine * 3 + 1), bn = 160, dn = new Uint8Array(bn * bn * 4), pts = [], champs = [];
@@ -84,7 +91,7 @@ FDA.RB = (function () {
       'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.5+0.75) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
       'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
       'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
-      'sol *= macro;'].join('\n');
+      'sol *= macro; sol *= 1.0 + (cv.a - 0.5) * 0.55;'].join('\n');
     var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps;';
     var mCuit = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: entete + '\nvarying vec2 vUv;\nvoid main(){ vec3 vMonde = vec3(vUv.x*taille.x, 0., vUv.y*taille.y);\n' + peinture + '\ngl_FragColor = vec4(sol, cv.g < .3 && cv.r < .3 && haie < .5 ? (ch >= 0.8 ? 1. : ch >= 0.48 ? 0.5 : 0.) : 0.); }' });

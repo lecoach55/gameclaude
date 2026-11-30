@@ -1,0 +1,717 @@
+{
+ "jeu": "front-dacier",
+ "date": "2026-11-30T11:56:36",
+ "plafond": false,
+ "tours": 1,
+ "cpu": null,
+ "duree_s": 414,
+ "charge": {
+  "debut": 0.61,
+  "fin": 0.61,
+  "heritee": true
+ },
+ "attente_verrou_s": 85,
+ "attente_navigateurs_s": 73,
+ "appareils": {
+  "ordinateur": {
+   "scenes": {
+    "bataille": {
+     "fps": 1,
+     "bas1": 1,
+     "pire": 1042.7,
+     "ms": 962.85,
+     "med": 949.7,
+     "p95": 1042.7,
+     "n": 13,
+     "bruit": null,
+     "valeurs": [
+      962.846
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 123888,
+      "programmes": 13,
+      "textures": 19
+     },
+     "profil": {
+      "images": 6,
+      "dessin_une_image_sur": 1,
+      "base": {
+       "ms": 998.9,
+       "appels": 38,
+       "triangles": 123888
+      },
+      "moteurs": 1,
+      "scenes": [
+       {
+        "nom": "Scene",
+        "enfants": 44,
+        "rendus_par_image": 1,
+        "appels": 38,
+        "triangles": 123888
+       }
+      ],
+      "variantes": [
+       {
+        "nom": "Mesh·MeshStandard·Plane",
+        "type": "objets",
+        "objets": 3,
+        "triangles_vus": 21604,
+        "ms": 198.2,
+        "appels": 35,
+        "triangles": 102284,
+        "ref_ms": 994.7,
+        "gain_ms": 796.5,
+        "gain_pct": 80.1,
+        "appels_en_moins": 3,
+        "triangles_en_moins": 21604
+       },
+       {
+        "nom": "résolution ½ (4× moins de pixels)",
+        "type": "reglage",
+        "ms": 440.9,
+        "appels": 38,
+        "triangles": 123888,
+        "ref_ms": 967.35,
+        "gain_ms": 526.45,
+        "gain_pct": 54.4,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshLambert·Plane",
+        "type": "objets",
+        "objets": 6,
+        "triangles_vus": 33494,
+        "ms": 890.7,
+        "appels": 32,
+        "triangles": 90394,
+        "ref_ms": 994.7,
+        "gain_ms": 104,
+        "gain_pct": 10.5,
+        "appels_en_moins": 6,
+        "triangles_en_moins": 33494
+       },
+       {
+        "nom": "Mesh·MeshStandard",
+        "type": "objets",
+        "objets": 19,
+        "triangles_vus": 64636,
+        "ms": 921.4,
+        "appels": 19,
+        "triangles": 59252,
+        "ref_ms": 994.7,
+        "gain_ms": 73.3,
+        "gain_pct": 7.4,
+        "appels_en_moins": 19,
+        "triangles_en_moins": 64636
+       },
+       {
+        "nom": "sans ombres (1 lumière(s) qui en projettent)",
+        "type": "reglage",
+        "ms": 940.3,
+        "appels": 38,
+        "triangles": 123888,
+        "ref_ms": 988.75,
+        "gain_ms": 48.45,
+        "gain_pct": 4.9,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshBasic·Plane",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 2,
+        "ms": 937.1,
+        "appels": 38,
+        "triangles": 123888,
+        "remis_par_le_jeu": 1,
+        "ref_ms": 978.95,
+        "gain_ms": 41.85,
+        "gain_pct": 4.3,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "sans brouillard",
+        "type": "reglage",
+        "ms": 970.3,
+        "appels": 38,
+        "triangles": 123888,
+        "ref_ms": 988.75,
+        "gain_ms": 18.45,
+        "gain_pct": 1.9,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "sans lumières ponctuelles/projecteurs (1)",
+        "type": "reglage",
+        "ms": 977.6,
+        "appels": 38,
+        "triangles": 123888,
+        "ref_ms": 988.75,
+        "gain_ms": 11.15,
+        "gain_pct": 1.1,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Object3D",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 0,
+        "ms": 969.9,
+        "appels": 38,
+        "triangles": 123888,
+        "ref_ms": 978.95,
+        "gain_ms": 9.05,
+        "gain_pct": 0.9,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·Shader·Sphere",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 960,
+        "ms": 960.1,
+        "appels": 37,
+        "triangles": 122928,
+        "ref_ms": 962.25,
+        "gain_ms": 2.15,
+        "gain_pct": 0.2,
+        "appels_en_moins": 1,
+        "triangles_en_moins": 960
+       },
+       {
+        "nom": "Points·Shader",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 3500,
+        "ms": 977.6,
+        "appels": 36,
+        "triangles": 123888,
+        "ref_ms": 962.25,
+        "gain_ms": -15.35,
+        "gain_pct": -1.6,
+        "appels_en_moins": 2,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshBasic·Ring",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 3072,
+        "ms": 992.6,
+        "appels": 36,
+        "triangles": 120816,
+        "ref_ms": 962.25,
+        "gain_ms": -30.35,
+        "gain_pct": -3.2,
+        "appels_en_moins": 2,
+        "triangles_en_moins": 3072
+       },
+       {
+        "nom": "Mesh·MeshBasic·Circle",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 0,
+        "ms": 1011.4,
+        "appels": 38,
+        "triangles": 123888,
+        "ref_ms": 978.95,
+        "gain_ms": -32.45,
+        "gain_pct": -3.3,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "LineSegments·LineBasic",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 520,
+        "ms": 987.6,
+        "appels": 36,
+        "triangles": 123888,
+        "ref_ms": 947,
+        "gain_ms": -40.6,
+        "gain_pct": -4.3,
+        "appels_en_moins": 2,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshStandard·Ring",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 96,
+        "ms": 1001.6,
+        "appels": 37,
+        "triangles": 123792,
+        "ref_ms": 947,
+        "gain_ms": -54.6,
+        "gain_pct": -5.8,
+        "appels_en_moins": 1,
+        "triangles_en_moins": 96
+       },
+       {
+        "nom": "Mesh·MeshStandard·Cylinder",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 24,
+        "ms": 1007.2,
+        "appels": 37,
+        "triangles": 123864,
+        "ref_ms": 947,
+        "gain_ms": -60.2,
+        "gain_pct": -6.4,
+        "appels_en_moins": 1,
+        "triangles_en_moins": 24
+       }
+      ],
+      "base_fin_ms": 955.1,
+      "bases_ms": [
+       998.9,
+       990.5,
+       934,
+       960,
+       997.9,
+       979.6,
+       955.1
+      ],
+      "base_ref_ms": 979.6,
+      "bruit_pct": 5.8
+     }
+    },
+    "combat": {
+     "fps": 1.3,
+     "bas1": 1.2,
+     "pire": 825.3,
+     "ms": 756.2,
+     "med": 767,
+     "p95": 825.3,
+     "n": 16,
+     "bruit": null,
+     "valeurs": [
+      756.2
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 164918,
+      "t": 61,
+      "fin": false,
+      "lueur": 0
+     },
+     "profil": {
+      "images": 6,
+      "dessin_une_image_sur": 1,
+      "base": {
+       "ms": 744.9,
+       "appels": 38,
+       "triangles": 165854
+      },
+      "moteurs": 1,
+      "scenes": [
+       {
+        "nom": "Scene",
+        "enfants": 44,
+        "rendus_par_image": 1,
+        "appels": 38,
+        "triangles": 164934
+       }
+      ],
+      "variantes": [
+       {
+        "nom": "Mesh·MeshStandard·Plane",
+        "type": "objets",
+        "objets": 3,
+        "triangles_vus": 21604,
+        "ms": 192.8,
+        "appels": 35,
+        "triangles": 144250,
+        "ref_ms": 750.9,
+        "gain_ms": 558.1,
+        "gain_pct": 74.3,
+        "appels_en_moins": 3,
+        "triangles_en_moins": 21604
+       },
+       {
+        "nom": "résolution ½ (4× moins de pixels)",
+        "type": "reglage",
+        "ms": 360.5,
+        "appels": 38,
+        "triangles": 165854,
+        "ref_ms": 767.75,
+        "gain_ms": 407.25,
+        "gain_pct": 53,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "sans ombres (1 lumière(s) qui en projettent)",
+        "type": "reglage",
+        "ms": 670,
+        "appels": 38,
+        "triangles": 165854,
+        "ref_ms": 767.55,
+        "gain_ms": 97.55,
+        "gain_pct": 12.7,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshStandard",
+        "type": "objets",
+        "objets": 19,
+        "triangles_vus": 106212,
+        "ms": 686.6,
+        "appels": 19,
+        "triangles": 58733,
+        "ref_ms": 750.9,
+        "gain_ms": 64.3,
+        "gain_pct": 8.6,
+        "appels_en_moins": 19,
+        "triangles_en_moins": 107121
+       },
+       {
+        "nom": "Mesh·MeshLambert·Plane",
+        "type": "objets",
+        "objets": 6,
+        "triangles_vus": 33494,
+        "ms": 697.3,
+        "appels": 32,
+        "triangles": 132360,
+        "ref_ms": 750.9,
+        "gain_ms": 53.6,
+        "gain_pct": 7.1,
+        "appels_en_moins": 6,
+        "triangles_en_moins": 33494
+       },
+       {
+        "nom": "Mesh·Shader·Sphere",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 960,
+        "ms": 698.3,
+        "appels": 37,
+        "triangles": 164894,
+        "ref_ms": 749.55,
+        "gain_ms": 51.25,
+        "gain_pct": 6.8,
+        "appels_en_moins": 1,
+        "triangles_en_moins": 960
+       },
+       {
+        "nom": "Mesh·MeshBasic·Circle",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 432,
+        "ms": 729.1,
+        "appels": 37,
+        "triangles": 165406,
+        "ref_ms": 750.85,
+        "gain_ms": 21.75,
+        "gain_pct": 2.9,
+        "appels_en_moins": 1,
+        "triangles_en_moins": 448
+       },
+       {
+        "nom": "sans brouillard",
+        "type": "reglage",
+        "ms": 756.5,
+        "appels": 38,
+        "triangles": 165854,
+        "ref_ms": 767.55,
+        "gain_ms": 11.05,
+        "gain_pct": 1.4,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "sans lumières ponctuelles/projecteurs (1)",
+        "type": "reglage",
+        "ms": 757.4,
+        "appels": 38,
+        "triangles": 165854,
+        "ref_ms": 767.55,
+        "gain_ms": 10.15,
+        "gain_pct": 1.3,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "LineSegments·LineBasic",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 520,
+        "ms": 742.5,
+        "appels": 36,
+        "triangles": 165854,
+        "ref_ms": 750.85,
+        "gain_ms": 8.35,
+        "gain_pct": 1.1,
+        "appels_en_moins": 2,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Points·Shader",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 3500,
+        "ms": 745.1,
+        "appels": 36,
+        "triangles": 165854,
+        "ref_ms": 749.55,
+        "gain_ms": 4.45,
+        "gain_pct": 0.6,
+        "appels_en_moins": 2,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Object3D",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 0,
+        "ms": 767,
+        "appels": 38,
+        "triangles": 165854,
+        "ref_ms": 760.35,
+        "gain_ms": -6.65,
+        "gain_pct": -0.9,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshBasic·Plane",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 0,
+        "ms": 772.8,
+        "appels": 38,
+        "triangles": 165854,
+        "ref_ms": 760.35,
+        "gain_ms": -12.45,
+        "gain_pct": -1.6,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshBasic·Ring",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 2112,
+        "ms": 769.9,
+        "appels": 36,
+        "triangles": 163742,
+        "ref_ms": 749.55,
+        "gain_ms": -20.35,
+        "gain_pct": -2.7,
+        "appels_en_moins": 2,
+        "triangles_en_moins": 2112
+       },
+       {
+        "nom": "Mesh·MeshStandard·Cylinder",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 24,
+        "ms": 781.5,
+        "appels": 37,
+        "triangles": 165830,
+        "ref_ms": 760.35,
+        "gain_ms": -21.15,
+        "gain_pct": -2.8,
+        "appels_en_moins": 1,
+        "triangles_en_moins": 24
+       },
+       {
+        "nom": "Mesh·MeshStandard·Ring",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 96,
+        "ms": 780.7,
+        "appels": 37,
+        "triangles": 165758,
+        "ref_ms": 750.85,
+        "gain_ms": -29.85,
+        "gain_pct": -4,
+        "appels_en_moins": 1,
+        "triangles_en_moins": 96
+       }
+      ],
+      "base_fin_ms": 761.6,
+      "bases_ms": [
+       744.9,
+       756.9,
+       742.2,
+       759.5,
+       761.2,
+       773.9,
+       761.6
+      ],
+      "base_ref_ms": 759.5,
+      "bruit_pct": 2.3
+     }
+    },
+    "campagne": {
+     "fps": 2.1,
+     "bas1": 2,
+     "pire": 507.6,
+     "ms": 467.16,
+     "med": 461.8,
+     "p95": 492.1,
+     "n": 26,
+     "bruit": null,
+     "valeurs": [
+      467.158
+     ],
+     "infos": {
+      "appels": 11,
+      "triangles": 341330,
+      "programmes": 9
+     },
+     "profil": {
+      "images": 6,
+      "dessin_une_image_sur": 1,
+      "base": {
+       "ms": 445.8,
+       "appels": 11,
+       "triangles": 341330
+      },
+      "moteurs": 2,
+      "scenes": [
+       {
+        "nom": "Scene",
+        "enfants": 11,
+        "rendus_par_image": 1,
+        "appels": 11,
+        "triangles": 341330
+       }
+      ],
+      "variantes": [
+       {
+        "nom": "Mesh·MeshStandard·Plane",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 140802,
+        "ms": 73.2,
+        "appels": 9,
+        "triangles": 200528,
+        "ref_ms": 449.25,
+        "gain_ms": 376.05,
+        "gain_pct": 83.7,
+        "appels_en_moins": 2,
+        "triangles_en_moins": 140802
+       },
+       {
+        "nom": "résolution ½ (4× moins de pixels)",
+        "type": "reglage",
+        "ms": 237.2,
+        "appels": 11,
+        "triangles": 341330,
+        "ref_ms": 460.8,
+        "gain_ms": 223.6,
+        "gain_pct": 48.5,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshStandard",
+        "type": "objets",
+        "objets": 2,
+        "triangles_vus": 191960,
+        "ms": 420.3,
+        "appels": 9,
+        "triangles": 149370,
+        "ref_ms": 449.25,
+        "gain_ms": 28.95,
+        "gain_pct": 6.4,
+        "appels_en_moins": 2,
+        "triangles_en_moins": 191960
+       },
+       {
+        "nom": "sans ombres (1 lumière(s) qui en projettent)",
+        "type": "reglage",
+        "ms": 440.5,
+        "appels": 11,
+        "triangles": 341330,
+        "ref_ms": 463.8,
+        "gain_ms": 23.3,
+        "gain_pct": 5,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "Mesh·MeshLambert·Plane",
+        "type": "objets",
+        "objets": 3,
+        "triangles_vus": 5626,
+        "ms": 457.9,
+        "appels": 8,
+        "triangles": 335704,
+        "ref_ms": 463.8,
+        "gain_ms": 5.9,
+        "gain_pct": 1.3,
+        "appels_en_moins": 3,
+        "triangles_en_moins": 5626
+       },
+       {
+        "nom": "Group/Group",
+        "type": "objets",
+        "objets": 4,
+        "triangles_vus": 11768,
+        "ms": 443.5,
+        "appels": 7,
+        "triangles": 338388,
+        "ref_ms": 449.25,
+        "gain_ms": 5.75,
+        "gain_pct": 1.3,
+        "appels_en_moins": 4,
+        "triangles_en_moins": 2942
+       },
+       {
+        "nom": "Object3D",
+        "type": "objets",
+        "objets": 1,
+        "triangles_vus": 0,
+        "ms": 474.7,
+        "appels": 11,
+        "triangles": 341330,
+        "ref_ms": 463.8,
+        "gain_ms": -10.9,
+        "gain_pct": -2.4,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       },
+       {
+        "nom": "sans brouillard",
+        "type": "reglage",
+        "ms": 474.7,
+        "appels": 11,
+        "triangles": 341330,
+        "ref_ms": 460.8,
+        "gain_ms": -13.9,
+        "gain_pct": -3,
+        "appels_en_moins": 0,
+        "triangles_en_moins": 0
+       }
+      ],
+      "base_fin_ms": 446.7,
+      "bases_ms": [
+       445.8,
+       452.7,
+       474.9,
+       446.7
+      ],
+      "base_ref_ms": 449.7,
+      "bruit_pct": 6.3
+     }
+    }
+   },
+   "chronos": {},
+   "chargement_ms": 535,
+   "erreurs": []
+  }
+ },
+ "profil": true
+}

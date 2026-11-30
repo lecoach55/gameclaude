@@ -1,0 +1,161 @@
+{
+ "jeu": "front-dacier",
+ "date": "2026-11-30T11:59:35",
+ "plafond": false,
+ "tours": 1,
+ "cpu": null,
+ "duree_s": 179,
+ "charge": {
+  "debut": 0.61,
+  "fin": 0.56,
+  "heritee": true
+ },
+ "attente_verrou_s": 65,
+ "appareils": {
+  "ordinateur": {
+   "scenes": {
+    "bataille": {
+     "fps": 1,
+     "bas1": 1,
+     "pire": 1042,
+     "ms": 987.01,
+     "med": 1006.5,
+     "p95": 1042,
+     "n": 10,
+     "bruit": null,
+     "valeurs": [
+      987.01
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 123888,
+      "programmes": 13,
+      "textures": 19
+     }
+    },
+    "x_sans_bord_jupe": {
+     "fps": 1.1,
+     "bas1": 1,
+     "pire": 1026.6,
+     "ms": 950.86,
+     "med": 951.5,
+     "p95": 1026.6,
+     "n": 10,
+     "bruit": null,
+     "valeurs": [
+      950.86
+     ],
+     "infos": {
+      "appels": 36,
+      "triangles": 123790
+     }
+    },
+    "x_sans_terrain": {
+     "fps": 5.4,
+     "bas1": 4.3,
+     "pire": 232.6,
+     "ms": 186.74,
+     "med": 180.3,
+     "p95": 232.6,
+     "n": 12,
+     "bruit": null,
+     "valeurs": [
+      186.742
+     ],
+     "infos": {
+      "appels": 35,
+      "triangles": 102190
+     }
+    },
+    "x_ombres_figees": {
+     "fps": 1.1,
+     "bas1": 1,
+     "pire": 998.1,
+     "ms": 952.34,
+     "med": 955.7,
+     "p95": 998.1,
+     "n": 10,
+     "bruit": null,
+     "valeurs": [
+      952.34
+     ],
+     "infos": {
+      "appels": 36,
+      "triangles": 123790
+     }
+    },
+    "x_ombres_pcf1024": {
+     "fps": 1,
+     "bas1": 1,
+     "pire": 1017,
+     "ms": 972.63,
+     "med": 975.6,
+     "p95": 1017,
+     "n": 10,
+     "bruit": null,
+     "valeurs": [
+      972.63
+     ],
+     "infos": {
+      "appels": 36,
+      "triangles": 123790
+     }
+    },
+    "x_sans_lueur": {
+     "fps": 1.1,
+     "bas1": 1,
+     "pire": 954.6,
+     "ms": 927.27,
+     "med": 926.2,
+     "p95": 954.6,
+     "n": 10,
+     "bruit": null,
+     "valeurs": [
+      927.27
+     ],
+     "infos": {
+      "appels": 36,
+      "triangles": 123790
+     }
+    },
+    "x_ratio_075": {
+     "fps": 1.4,
+     "bas1": 1.3,
+     "pire": 773,
+     "ms": 701.23,
+     "med": 705.2,
+     "p95": 773,
+     "n": 12,
+     "bruit": null,
+     "valeurs": [
+      701.225
+     ],
+     "infos": {
+      "appels": 36,
+      "triangles": 123790
+     }
+    },
+    "x_ratio_15": {
+     "fps": 0.6,
+     "bas1": 0.6,
+     "pire": 1801.1,
+     "ms": 1674.16,
+     "med": 1665.1,
+     "p95": 1801.1,
+     "n": 8,
+     "bruit": null,
+     "valeurs": [
+      1674.162
+     ],
+     "infos": {
+      "appels": 36,
+      "triangles": 123790
+     }
+    }
+   },
+   "chronos": {},
+   "chargement_ms": 493,
+   "erreurs": []
+  }
+ }
+}

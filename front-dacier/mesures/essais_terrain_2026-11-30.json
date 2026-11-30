@@ -1,0 +1,99 @@
+{
+ "jeu": "front-dacier",
+ "date": "2026-11-30T12:02:49",
+ "plafond": false,
+ "tours": 1,
+ "cpu": null,
+ "duree_s": 74,
+ "charge": {
+  "debut": 0.78,
+  "fin": 0.59,
+  "heritee": true
+ },
+ "attente_verrou_s": 103,
+ "appareils": {
+  "ordinateur": {
+   "scenes": {
+    "bataille": {
+     "fps": 1,
+     "bas1": 1,
+     "pire": 992.8,
+     "ms": 970.88,
+     "med": 974.4,
+     "p95": 992.8,
+     "n": 10,
+     "bruit": null,
+     "valeurs": [
+      970.88
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 123888,
+      "programmes": 13,
+      "textures": 19
+     }
+    },
+    "y_terrain_standard_simple": {
+     "fps": 2.9,
+     "bas1": 2.7,
+     "pire": 368.1,
+     "ms": 342.23,
+     "med": 342.2,
+     "p95": 368.1,
+     "n": 12,
+     "bruit": null,
+     "valeurs": [
+      342.225
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 123888,
+      "programmes": 14,
+      "textures": 19
+     }
+    },
+    "y_terrain_lambert_simple": {
+     "fps": 2.9,
+     "bas1": 2.5,
+     "pire": 392.7,
+     "ms": 348.2,
+     "med": 348.8,
+     "p95": 392.7,
+     "n": 12,
+     "bruit": null,
+     "valeurs": [
+      348.2
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 123888,
+      "programmes": 15,
+      "textures": 19
+     }
+    },
+    "y_terrain_peint_remis": {
+     "fps": 1,
+     "bas1": 0.9,
+     "pire": 1064.4,
+     "ms": 1017,
+     "med": 1015.6,
+     "p95": 1064.4,
+     "n": 9,
+     "bruit": null,
+     "valeurs": [
+      1017
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 123888,
+      "programmes": 15,
+      "textures": 19
+     }
+    }
+   },
+   "chronos": {},
+   "chargement_ms": 563,
+   "erreurs": []
+  }
+ }
+}

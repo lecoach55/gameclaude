@@ -4,12 +4,22 @@ FDA.RC = (function () {
   var D = FDA, R = null, CW = D.CARTE.CW, CH = D.CARTE.CH, K = 10; // 1 case = 10 unités
   var SOL = new THREE.Vector3(-0.5, 0.75, 0.35).normalize();
 
+  // poids de relief par case (montagne, colline, terre/mer), lissés pour que les provinces se fondent sans falaise
+  function poids(G) {
+    if (R.poids) return R.poids;
+    var m = new Float32Array(CW * CH), c = new Float32Array(CW * CH), t = new Float32Array(CW * CH);
+    for (var k = 0; k < CW * CH; k++) { var P = G.cases[k]; if (P < 0) { t[k] = 0; continue; } t[k] = 1; var tt = G.provinces[P].terrain; m[k] = tt === 'montagne' ? 1 : 0; c[k] = tt === 'colline' ? 1 : 0; }
+    function flou(a, r) { for (var pass = 0; pass < 3; pass++) { var b = new Float32Array(CW * CH); for (var y = 0; y < CH; y++) for (var x = 0; x < CW; x++) { var s = 0, n = 0; for (var d = -r; d <= r; d++) { var X = x + d; if (X >= 0 && X < CW) { s += a[y * CW + X]; n++; } } b[y * CW + x] = s / n; } var c2 = new Float32Array(CW * CH); for (var y2 = 0; y2 < CH; y2++) for (var x2 = 0; x2 < CW; x2++) { var s2 = 0, n2 = 0; for (var d2 = -r; d2 <= r; d2++) { var Y = y2 + d2; if (Y >= 0 && Y < CH) { s2 += b[Y * CW + x2]; n2++; } } c2[y2 * CW + x2] = s2 / n2; } a = c2; } return a; }
+    R.poids = { m: flou(m, 3), c: flou(c, 3), t: flou(t, 1) };
+    return R.poids;
+  }
+  function bil(a, x, y) { x = Math.max(0, Math.min(CW - 1.001, x)); y = Math.max(0, Math.min(CH - 1.001, y)); var i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; return a[j * CW + i] * (1 - u) * (1 - v) + a[j * CW + i + 1] * u * (1 - v) + a[(j + 1) * CW + i] * (1 - u) * v + a[(j + 1) * CW + i + 1] * u * v; }
   function haut(G, x, y) { // x,y en cases
-    var br = R.br, P = provAt(G, x, y), n = br(x / 14, y / 14, 5);
-    if (P < 0) return -6 - n * 6;
-    var t = G.provinces[P].terrain, h = 3 + n * 10;
-    if (t === 'montagne') h += Math.pow(br(x / 6 + 3, y / 6, 4), 1.5) * 70;
-    else if (t === 'colline') h += br(x / 5, y / 5 + 9, 3) * 20;
+    var br = R.br, W = poids(G), n = br(x / 14, y / 14, 5), terre = bil(W.t, x, y);
+    var h = 3 + n * 10;
+    h += Math.pow(br(x / 6 + 3, y / 6, 4), 1.5) * 70 * bil(W.m, x, y);
+    h += br(x / 5, y / 5 + 9, 3) * 20 * bil(W.c, x, y);
+    h = h * Math.min(1, terre * 1.6) - (1 - Math.min(1, terre * 2)) * (6 + n * 6);
     var bd = Math.min(x, CW - x, y, CH - y) + (br(x / 7 + 40, y / 7, 2) - 0.5) * 4; if (bd < 5) h = h * Math.max(0, bd) / 5 - (5 - bd) * 1.6;
     return h;
   }
@@ -51,7 +61,20 @@ FDA.RC = (function () {
     };
     R.ter = new THREE.Mesh(g, mat); R.ter.receiveShadow = true; scene.add(R.ter);
     // mer
-    var eau = new THREE.Mesh(new THREE.PlaneGeometry(CW * K * 3, CH * K * 3), new THREE.MeshStandardMaterial({ color: '#2c5262', roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.88 }));
+    // mer : hauts-fonds clairs près des côtes, bleu profond au large (masque des terres flouté)
+    var pr = new Float32Array(CW * CH); for (var q = 0; q < CW * CH; q++) pr[q] = G.cases[q] >= 0 ? 1 : 0;
+    for (var pass = 0; pass < 4; pass++) { var nv = new Float32Array(CW * CH); for (var yy = 0; yy < CH; yy++) for (var xx = 0; xx < CW; xx++) { var sm = 0, nn = 0; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var X = xx + dx, Y = yy + dy; if (X < 0 || Y < 0 || X >= CW || Y >= CH) { nn++; continue; } sm += pr[Y * CW + X]; nn++; } nv[yy * CW + xx] = Math.max(pr[yy * CW + xx] * 0, sm / nn); } pr = nv; }
+    var pd = new Uint8Array(CW * CH * 4); for (var q2 = 0; q2 < CW * CH; q2++) { pd[q2 * 4] = Math.min(255, pr[q2] * 400); pd[q2 * 4 + 3] = 255; }
+    var tPr = new THREE.DataTexture(pd, CW, CH); tPr.magFilter = tPr.minFilter = THREE.LinearFilter; tPr.needsUpdate = true;
+    var matEau = new THREE.MeshStandardMaterial({ color: '#1f4656', roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.9 });
+    var UE = { tPr: { value: tPr }, tailleC: { value: new THREE.Vector2(CW * K, CH * K) } }; matEau.userData.uniforms = UE;
+    matEau.onBeforeCompile = function (sh) {
+      Object.assign(sh.uniforms, UE);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMe;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMe=(modelMatrix*vec4(transformed,1.)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMe; uniform sampler2D tPr; uniform vec2 tailleC;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nvec2 uvE = vMe.xz/tailleC; float pres = (uvE.x<0.||uvE.y<0.||uvE.x>1.||uvE.y>1.) ? 0. : texture2D(tPr, uvE).r; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36,.6,.6), smoothstep(.05,.6,pres)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8,.85,.8), smoothstep(.62,.8,pres)*0.5);');
+    };
+    var eau = new THREE.Mesh(new THREE.PlaneGeometry(CW * K * 3, CH * K * 3), matEau);
     eau.rotation.x = -Math.PI / 2; eau.position.set(CW * K / 2, 0.8, CH * K / 2); scene.add(eau);
     villesEtForets(G, scene);
     R.armeesObj = new THREE.Group(); scene.add(R.armeesObj);

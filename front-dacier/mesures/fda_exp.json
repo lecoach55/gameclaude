@@ -1,0 +1,69 @@
+{
+ "jeu": "front-dacier",
+ "_note": "Banc commun : python3 outils-communs/banc.py front-dacier/outils/banc.json [--avant HEAD] ; profil : outils-communs/profil3d.py front-dacier/outils/banc.json. Terrain imposé (#terrain=foret : bois + village + haies), graine fixe, intro de caméra coupée (sinon la caméra bouge pendant 3,2 s). bataille = vue de jeu après l'intro (430 m), bataille_proche = 200 m, combat = 60 s de simulation jouées d'avance puis vue sur l'objectif (fumées, traçantes, explosions, lueur), campagne = carte attendue 7 s (ombres refaites 6 s après l'ouverture).",
+ "dossier": "front-dacier/jeu",
+ "page": "index.html#terrain=foret",
+ "graine": 7,
+ "appareils": {
+  "ordinateur": {
+   "largeur": 1280,
+   "hauteur": 800,
+   "cpu": 1
+  }
+ },
+ "pret": "typeof FDA_UI!=='undefined'",
+ "pret_ms": 1000,
+ "preparation": "reelle",
+ "images": 12,
+ "budget_ms": 9000,
+ "scenes": [
+  {
+   "nom": "bataille",
+   "js": "FDA_UI.batailleRapide();const R=FDA.RB.etat();R.intro=null;R.dist=430;R.tang=.66;",
+   "attente_ms": 7000,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles,programmes:i.programs.length,textures:i.memory.textures}})()"
+  },
+  {
+   "nom": "x_sans_bord_jupe",
+   "js": "const R=FDA.RB.etat();R.scene.children.filter(o=>o.isMesh&&o!==R.ter&&o.geometry&&(o.geometry.type==='RingGeometry'&&o.geometry.parameters.innerRadius===1500||o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===3200)).forEach(o=>o.visible=false);",
+   "attente_ms": 600,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles}})()"
+  },
+  {
+   "nom": "x_sans_terrain",
+   "js": "const R=FDA.RB.etat();R.ter.visible=false;",
+   "attente_ms": 600,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles}})()"
+  },
+  {
+   "nom": "x_ombres_figees",
+   "js": "const R=FDA.RB.etat();R.ter.visible=true;R.rd.shadowMap.autoUpdate=false;R.rd.shadowMap.needsUpdate=true;",
+   "attente_ms": 600,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles}})()"
+  },
+  {
+   "nom": "x_ombres_pcf1024",
+   "js": "const R=FDA.RB.etat();R.rd.shadowMap.autoUpdate=true;R.rd.shadowMap.type=THREE.PCFShadowMap;R.sol.shadow.map&&R.sol.shadow.map.dispose();R.sol.shadow.map=null;R.sol.shadow.mapSize.set(1024,1024);R.scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});",
+   "attente_ms": 2500,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles}})()"
+  },
+  {
+   "nom": "x_sans_lueur",
+   "js": "const R=FDA.RB.etat();R.rd.shadowMap.type=THREE.PCFSoftShadowMap;R.sol.shadow.map&&R.sol.shadow.map.dispose();R.sol.shadow.map=null;R.sol.shadow.mapSize.set(2048,2048);R.scene.remove(R.lueur);R.scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});",
+   "attente_ms": 2500,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles}})()"
+  },
+  {
+   "nom": "x_ratio_075",
+   "js": "const R=FDA.RB.etat();R.scene.add(R.lueur);R.scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});R.rd.setPixelRatio(0.75);R.rd.setSize(1280,800,false);",
+   "attente_ms": 2500,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles}})()"
+  },
+  {
+   "nom": "x_ratio_15",
+   "js": "const R=FDA.RB.etat();R.rd.setPixelRatio(1.5);R.rd.setSize(1280,800,false);",
+   "attente_ms": 800,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles}})()"
+  }
+ ]
+}

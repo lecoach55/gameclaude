@@ -1,0 +1,113 @@
+{
+ "jeu": "front-dacier",
+ "date": "2026-11-30T11:47:49",
+ "plafond": false,
+ "tours": 1,
+ "cpu": null,
+ "duree_s": 410,
+ "charge": {
+  "debut": 0.67,
+  "fin": 1.05,
+  "heritee": true
+ },
+ "attente_verrou_s": 131,
+ "navigateurs_hors_verrou": {
+  "debut": [],
+  "fin": [
+   {
+    "pid": 16946,
+    "lanceur": "python3 -u -I shot.py /tmp/bn_attente 1000",
+    "cpu": 34.9
+   }
+  ],
+  "pendant": [
+   "mesure/ordinateur : python3 -u -I shot.py /tmp/bn_attente 1000 (pid 16933, 96 % cpu)"
+  ]
+ },
+ "passes_refaites": [
+  "mesure/ordinateur tour 1"
+ ],
+ "appareils": {
+  "ordinateur": {
+   "scenes": {
+    "bataille": {
+     "fps": 1,
+     "bas1": 0.9,
+     "pire": 1108.7,
+     "ms": 987.21,
+     "med": 982,
+     "p95": 1108.7,
+     "n": 13,
+     "bruit": null,
+     "valeurs": [
+      987.208
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 123888,
+      "programmes": 13,
+      "textures": 19
+     }
+    },
+    "bataille_proche": {
+     "fps": 1,
+     "bas1": 1,
+     "pire": 1034.5,
+     "ms": 973.53,
+     "med": 986.1,
+     "p95": 1034.5,
+     "n": 13,
+     "bruit": null,
+     "valeurs": [
+      973.531
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 123888
+     }
+    },
+    "combat": {
+     "fps": 1.3,
+     "bas1": 1.1,
+     "pire": 869.7,
+     "ms": 751.08,
+     "med": 741.2,
+     "p95": 869.7,
+     "n": 16,
+     "bruit": null,
+     "valeurs": [
+      751.075
+     ],
+     "infos": {
+      "appels": 38,
+      "triangles": 164918,
+      "t": 61,
+      "fin": false,
+      "lueur": 0
+     }
+    },
+    "campagne": {
+     "fps": 2,
+     "bas1": 1.6,
+     "pire": 626,
+     "ms": 510.52,
+     "med": 508.3,
+     "p95": 576.8,
+     "n": 24,
+     "bruit": null,
+     "valeurs": [
+      510.517
+     ],
+     "infos": {
+      "appels": 11,
+      "triangles": 341330,
+      "programmes": 9
+     }
+    }
+   },
+   "chronos": {},
+   "chargement_ms": 492,
+   "erreurs": []
+  }
+ }
+}

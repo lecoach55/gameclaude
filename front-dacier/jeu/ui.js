@@ -215,7 +215,7 @@
     var A = B.camps.att, Df = B.camps.def;
     $('bDrapA').setAttribute('style', drap(A)); $('bDrapD').setAttribute('style', drap(Df));
     $('bNomA').textContent = D.FACTIONS[A].court + (camp === 'att' ? ' (vous)' : ''); $('bNomD').textContent = D.FACTIONS[Df].court + (camp === 'def' ? ' (vous)' : '');
-    $('deploiement').style.display = 'flex'; $('annonces').innerHTML = '';
+    $('deploiement').style.display = 'flex'; $('annonces').innerHTML = ''; try { var qc = localStorage.getItem('fda-q') || 'auto'; $('bQual').textContent = qc === 'auto' ? 'Auto' : D.RB.nomsQ[+qc]; } catch (e) {}
     var v0 = { att: D.valeur(B, 'att'), def: D.valeur(B, 'def') };
     cartesBataille(B, camp);
     D.RB.ouvrir(B, {
@@ -236,6 +236,7 @@
     var R = D.RB.etat(); if (!R || R.B.fin) return;
     modal('<h2>Ordonner la retraite ?</h2><p>La bataille est perdue, mais les unités encore debout se replient.</p>', [{ t: 'Continuer le combat' }, { t: 'Retraite', c: 'or', f: function () { var B = R.B; B.fin = { vainqueur: R.camp === 'att' ? 'def' : 'att', raison: 'Vous avez ordonné la retraite.', t: B.t }; R.fini = true; finBataille(B, R.camp, R.opts.finCb); } }]);
   };
+  $('bQual').onclick = function () { var ordre = ['auto', '2', '1', '0'], c = 'auto'; try { c = localStorage.getItem('fda-q') || 'auto'; } catch (e) {} var n = ordre[(ordre.indexOf(c) + 1) % 4]; $('bQual').textContent = D.RB.qualite(n); };
   $('bSon').onclick = function () { $('bSon').textContent = D.sons.basculer() ? '🔊' : '🔇'; };
   function annonce(t, cl) { var d = document.createElement('div'); d.className = cl || ''; d.textContent = t; $('annonces').prepend(d); setTimeout(function () { d.remove(); }, 6100); while ($('annonces').children.length > 5) $('annonces').lastChild.remove(); }
   function cartesBataille(B, camp) {

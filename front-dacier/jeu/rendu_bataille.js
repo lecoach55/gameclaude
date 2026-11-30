@@ -1,7 +1,7 @@
 // Front d'Acier — rendu 3D d'une bataille (Three.js r160) et commandes du joueur.
 'use strict';
 FDA.RB = (function () {
-  var D = FDA, R = null, R_haies = null, R_champsRT = null; // état du rendu courant
+  var D = FDA, R = null, R_haies = null, R_champsRT = null, R_solRT = null; // état du rendu courant
   var SOLEIL = new THREE.Vector3(-0.55, 0.62, 0.42).normalize();
 
   // ---------- textures dessinées ----------
@@ -47,7 +47,6 @@ FDA.RB = (function () {
       var o = (y * bn + x) * 4; dn[o] = v * 255; dn[o + 1] = Math.max(0, 255 - (m2 - m) * 120); dn[o + 3] = 255;
     }
     R_haies = { d: dn, n: bn };
-    var tb = new THREE.DataTexture(dn, bn, bn); tb.needsUpdate = true;
     var rt = new THREE.WebGLRenderTarget(2048, 1536, { type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     var mC = new THREE.ShaderMaterial({ uniforms: { champs: { value: champs }, echC: { value: B.W / bn }, taille: { value: new THREE.Vector2(B.W, B.H) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
@@ -61,38 +60,56 @@ FDA.RB = (function () {
     mC.dispose(); qC.geometry.dispose();
     R_champsRT = rt;
     var mat = new THREE.MeshStandardMaterial({ map: D.res.texture('pre', 1), roughness: 0.95, metalness: 0 });
-    var U = { tCouv: { value: tc }, tChamps: { value: tb }, tTerre: { value: D.res.texture('terre', 1) }, tForet: { value: D.res.texture('foret', 1) },
+    // peinture du sol cuite UNE fois dans une texture (champs, haies, bois, village, variations) : le shader par pixel reste léger
+    var rtSol = new THREE.WebGLRenderTarget(2048, 1536, { type: (rd.extensions.has('EXT_color_buffer_float') || rd.extensions.has('EXT_color_buffer_half_float')) ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false });
+    R_solRT = rtSol;
+    var U = { tCouv: { value: tc }, tTerre: { value: D.res.texture('terre', 1) }, tForet: { value: D.res.texture('foret', 1) },
       tRoute: { value: D.res.texture('route', 1) }, tBeton: { value: D.res.texture('beton', 1) }, tPre: { value: D.res.texture('herbe', 1) }, taille: { value: new THREE.Vector2(B.W, B.H) },
-      ville: { value: B.terrain === 'ville' ? 1 : 0 }, uTemps: { value: 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture } };
+      uTemps: { value: 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture }, tSol: { value: rtSol.texture }, map: { value: D.res.texture('pre', 1) } };
+    var peinture = [
+      'vec2 uvM = vMonde.xz/taille; vec2 uvT = vMonde.xz/22.0;',
+      'vec4 cv = texture2D(tCouv, uvM);',
+      'vec2 fc = texture2D(tChamps2, uvM).rg; float ch = fc.r; float haie = fc.g;',
+      'vec3 herbe = texture2D(map, uvT).rgb; vec3 pre = texture2D(tPre, uvT*0.8).rgb; vec3 terre = texture2D(tTerre, uvT*0.9).rgb;',
+      'float det = dot(herbe, vec3(.3,.59,.11))/0.27; det = mix(1.0, det, 0.7); float det2 = dot(pre, vec3(.3,.59,.11))/0.25;',
+      'float sillons = 0.5;',
+      'vec3 sol;',
+      'if(ch<0.3) sol = vec3(.20,.27,.10)*det;',
+      'else if(ch<0.48) sol = vec3(.30,.35,.15)*mix(1.,det2,.6);',
+      'else if(ch<0.62) sol = vec3(.40,.38,.20)*det*(0.93+0.07*sillons);',
+      'else if(ch<0.8) sol = vec3(.50,.42,.22)*det*(0.85+0.15*sillons);',
+      'else sol = mix(terre, vec3(dot(terre,vec3(.33))), .45)*vec3(.82,.76,.68)*(0.7+0.3*sillons);',
+      'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.5+0.75) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
+      'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
+      'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
+      'sol *= macro;'].join('\n');
+    var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps;';
+    var mCuit = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+      fragmentShader: entete + '\nvarying vec2 vUv;\nvoid main(){ vec3 vMonde = vec3(vUv.x*taille.x, 0., vUv.y*taille.y);\n' + peinture + '\ngl_FragColor = vec4(sol, ch >= 0.8 && cv.g < .3 && cv.r < .3 ? 1. : 0.); }' });
+    var cuire = function () {
+      var sC2 = new THREE.Scene(), q2 = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mCuit); q2.frustumCulled = false; sC2.add(q2);
+      var av = rd.getRenderTarget(); rd.setRenderTarget(rtSol); rd.render(sC2, new THREE.Camera()); rd.setRenderTarget(av); q2.geometry.dispose();
+    };
+    cuire();
+    Promise.all(['pre', 'herbe', 'terre', 'foret', 'beton'].map(function (n) { return D.res.image('tex/' + n + '.jpg'); })).then(function () { setTimeout(function () { if (R_solRT === rtSol) { cuire(); mCuit.dispose(); } }, 30); });
     mat.userData.uniforms = U;
     mat.onBeforeCompile = function (sh) {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm;')
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMonde = (modelMatrix*vec4(transformed,1.0)).xyz; vNorm = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm; uniform sampler2D tCouv,tChamps,tTerre,tForet,tRoute,tBeton,tPre; uniform vec2 taille; uniform float ville; uniform sampler2D tChamps2; uniform vec4 route; uniform float uTemps;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm; ' + entete.replace(',map;', ';'))
         .replace('#include <map_fragment>', [
           'vec2 uvM = vMonde.xz/taille; vec2 uvT = vMonde.xz/22.0;',
-          'vec4 cv = texture2D(tCouv, uvM);',
-          'vec2 fc = texture2D(tChamps2, uvM).rg; float ch = fc.r; float haie = fc.g;',
-          'vec3 herbe = texture2D(map, uvT).rgb; vec3 pre = texture2D(tPre, uvT*0.8).rgb; vec3 terre = texture2D(tTerre, uvT*0.9).rgb;',
-          'float bidon = 0.;',
-          'float det = dot(herbe, vec3(.3,.59,.11))/0.27; det = mix(1.0, det, 0.7); float det2 = dot(pre, vec3(.3,.59,.11))/0.25;',
-          'float loin = 1.0 - smoothstep(120., 520., distance(cameraPosition, vMonde)); float sillons = mix(0.5, 0.5+0.5*sin(dot(vMonde.xz, ch>0.5? vec2(0.9,0.35):vec2(0.35,-0.9))*1.6), loin);',
-          'vec3 sol;',
-          'if(ch<0.3) sol = vec3(.20,.27,.10)*det;',
-          'else if(ch<0.48) sol = vec3(.30,.35,.15)*mix(1.,det2,.6);',
-          'else if(ch<0.62) sol = vec3(.40,.38,.20)*det*(0.93+0.07*sillons);',
-          'else if(ch<0.8) sol = vec3(.50,.42,.22)*det*(0.85+0.15*sillons);',
-          'else sol = mix(terre, vec3(dot(terre,vec3(.33))), .45)*vec3(.82,.76,.68)*(0.7+0.3*sillons);',
-          'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.5+0.75) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
-          'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
-          'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
+          'vec4 bk = texture2D(tSol, uvM); vec3 herbe = texture2D(map, uvT).rgb; vec3 terre = texture2D(tTerre, uvT*0.9).rgb;',
+          'vec3 sol = bk.rgb * mix(1.0, dot(herbe, vec3(.3,.59,.11))/0.27, 0.35);',
+          'float loin = 1.0 - smoothstep(120., 520., distance(cameraPosition, vMonde));',
+          'if (bk.a > 0.5 && loin > 0.0) sol *= mix(1.0, (0.7+0.3*(0.5+0.5*sin(dot(vMonde.xz, vec2(0.35,-0.9))*1.6)))/0.85, loin);',
           'float rx = vMonde.z < route.z ? mix(route.x, route.y, vMonde.z/route.z) : mix(route.y, route.w, (vMonde.z-route.z)/(taille.y-route.z));',
           'float dr = abs(vMonde.x - rx); vec3 rt = texture2D(tRoute, uvT*2.0).rgb*0.85;',
           'sol = mix(sol, terre*0.9, (1.-smoothstep(5.,7.,dr))*0.45); sol = mix(sol, rt, 1.-smoothstep(4.,5.,dr));',
-          'sol = mix(sol, vec3(.85,.83,.75), (1.-smoothstep(.12,.3,abs(dr-3.4)))*step(.5,fract(vMonde.z/12.))*0.0 + (1.-smoothstep(.1,.25,abs(dr-3.6)))*0.6);',
+          'sol = mix(sol, vec3(.85,.83,.75), (1.-smoothstep(.1,.25,abs(dr-3.6)))*0.6);',
           'float pente = 1.0-vNorm.y; sol = mix(sol, terre*0.85, smoothstep(.12,.3,pente));',
-          'float nuage = smoothstep(.45,.75, texture2D(tTerre, (vMonde.xz + vec2(uTemps*6., uTemps*2.5))/900.).r); diffuseColor.rgb *= sol*macro*(1.0 - 0.28*nuage);'].join('\n'));
+          'float nuage = smoothstep(.45,.75, texture2D(tTerre, (vMonde.xz + vec2(uTemps*6., uTemps*2.5))/900.).r); diffuseColor.rgb *= sol*(1.0 - 0.28*nuage);'].join('\n'));
     };
     var m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.userData.U = U;
     return m;
@@ -367,8 +384,10 @@ FDA.RB = (function () {
     var cv = document.getElementById('cvBataille');
     var rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     var leger = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-    rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, leger ? 1 : (opts.ratioMax || 1.5)));
-    rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap;
+    var qChoix = 'auto'; try { qChoix = localStorage.getItem('fda-q') || 'auto'; } catch (e) {}
+    var qNiv = qChoix === 'auto' ? (+(localStorage.getItem('fda-q-auto') || 2)) : +qChoix; if (leger) qNiv = Math.min(qNiv, 1);
+    rd.setPixelRatio(ratioQualite(qNiv));
+    rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap; rd.shadowMap.autoUpdate = false;
     rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.05; rd.outputColorSpace = THREE.SRGBColorSpace;
     var scene = new THREE.Scene();
     var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#b9c6cf', f0: 900, f1: 3600, teinte: [1, 1, 1] },
@@ -402,7 +421,7 @@ FDA.RB = (function () {
     var puff = texPuff();
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 430 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.66,
-      fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true };
+      fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true, qNiv: qNiv, qChoix: qChoix, tImg: [], nImgO: 0 };
     R.arbres = arbres(B, scene); R.maisons = village(B, scene); fortifications(B, scene);
     R.U = preparerUnites(B, scene);
     // objectif : drapeau + cercle
@@ -448,7 +467,8 @@ FDA.RB = (function () {
     var t0 = performance.now();
     function boucle(now) {
       if (!R || R.rd !== rd) return;
-      var dtr = Math.min(0.1, (now - t0) / 1000); t0 = now;
+      var dtr0 = (now - t0) / 1000, dtr = Math.min(0.1, dtr0); t0 = now;
+      if (!document.hidden && dtr0 < 1 && !R.intro) { R.tImg.push(dtr0 * 1000); if (R.tImg.length >= 90) { var t2 = R.tImg.slice().sort(function (a, b) { return a - b; }), med = t2[45]; R.tImg = []; if (R.qChoix === 'auto' && med > 27 && R.qNiv > 0) { qualite(R.qNiv - 1, true); R.annonce('Qualité graphique abaissée : ' + NOMS_Q[R.qNiv] + ' (fluidité)', ''); } else if (R.qChoix === 'auto' && med < 13 && R.qNiv < 2 && !R.qMonte) { R.qMonte = 1; qualite(R.qNiv + 1, true); } } }
       image(dtr);
       R.raf = requestAnimationFrame(boucle);
     }
@@ -456,6 +476,12 @@ FDA.RB = (function () {
     return R;
   }
 
+  function ratioQualite(n) { var dpr = window.devicePixelRatio || 1; return n >= 2 ? Math.min(dpr, 1.5) : n === 1 ? Math.min(dpr, 1) : Math.min(dpr, 0.75); }
+  var NOMS_Q = ['Économie', 'Normale', 'Haute'];
+  function qualite(n, auto) {
+    if (!R) return; R.qNiv = Math.max(0, Math.min(2, n)); R.rd.setPixelRatio(ratioQualite(R.qNiv)); redim();
+    try { if (auto) localStorage.setItem('fda-q-auto', R.qNiv); } catch (e) {}
+  }
   function redim() {
     if (!R) return;
     var cv = R.rd.domElement, w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
@@ -527,6 +553,7 @@ FDA.RB = (function () {
     R.zone.visible = R.deploiement;
     if (R.gouttes) { var G2 = R.gouttes, gp2 = G2.p, cx = R.cible.x, cy = R.cible.y, cz = R.cible.z; for (var q = 0; q < G2.n; q++) { var o = q * 6, y = gp2[o + 1] - dtr * 70; if (y < 0) y += 220; gp2[o + 1] = y; gp2[o + 3] = gp2[o] + 0.6; gp2[o + 4] = y + 3.2; gp2[o + 5] = gp2[o + 2]; } G2.l.position.set(cx, cy, cz); G2.g.attributes.position.needsUpdate = true; }
     if (!(R.nImg = (R.nImg || 0) + 1) || R.nImg % 8 === 0) miniCarte();
+    R.nImgO++; R.rd.shadowMap.needsUpdate = R.nImgO < 30 || ((R.pause || R.deploiement) ? R.nImgO % 15 === 0 : R.nImgO % 2 === 0);
     R.rd.render(R.scene, R.cam);
     if (R.opts.image) R.opts.image(R);
   }
@@ -674,12 +701,13 @@ FDA.RB = (function () {
     cancelAnimationFrame(R.raf); window.removeEventListener('resize', redim);
     D.res.liberer(R.scene);
     if (R_champsRT) { R_champsRT.dispose(); R_champsRT = null; }
+    if (R_solRT) { R_solRT.dispose(); R_solRT = null; }
     var cv = R.rd.domElement; ['oncontextmenu', 'onpointerdown', 'onpointermove', 'onpointerup', 'onwheel', 'onpointerleave'].forEach(function (k) { cv[k] = null; });
     var mc = document.getElementById('miniCarte'); if (mc) mc.onclick = null;
     R.rd.renderLists.dispose(); R.rd.dispose(); R = null;
   }
 
-  return { ouvrir: ouvrir, fermer: fermer, clavier: clavier, etat: function () { return R; }, ecran: function (x, y, z) { return R ? ecran(x, y, z) : null; },
+  return { qualite: function (choix) { if (!R) return; R.qChoix = choix; try { localStorage.setItem('fda-q', choix); } catch (e) {} qualite(choix === 'auto' ? 2 : +choix); return choix === 'auto' ? 'Auto' : NOMS_Q[+choix]; }, nomsQ: NOMS_Q, ouvrir: ouvrir, fermer: fermer, clavier: clavier, etat: function () { return R; }, ecran: function (x, y, z) { return R ? ecran(x, y, z) : null; },
     selectionner: function (L, a) { if (R) selectionner(L, a); }, centrer: function (U) { var c = D.centre(U); if (c && R) R.cible.set(c.x, 0, c.z); },
     ordreAller: function (p, d) { if (R) ordreAller(p, d); } };
 })();

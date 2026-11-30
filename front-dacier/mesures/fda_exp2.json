@@ -1,0 +1,45 @@
+{
+ "jeu": "front-dacier",
+ "_note": "Banc commun : python3 outils-communs/banc.py front-dacier/outils/banc.json [--avant HEAD] ; profil : outils-communs/profil3d.py front-dacier/outils/banc.json. Terrain imposé (#terrain=foret : bois + village + haies), graine fixe, intro de caméra coupée (sinon la caméra bouge pendant 3,2 s). bataille = vue de jeu après l'intro (430 m), bataille_proche = 200 m, combat = 60 s de simulation jouées d'avance puis vue sur l'objectif (fumées, traçantes, explosions, lueur), campagne = carte attendue 7 s (ombres refaites 6 s après l'ouverture).",
+ "dossier": "front-dacier/jeu",
+ "page": "index.html#terrain=foret",
+ "graine": 7,
+ "appareils": {
+  "ordinateur": {
+   "largeur": 1280,
+   "hauteur": 800,
+   "cpu": 1
+  }
+ },
+ "pret": "typeof FDA_UI!=='undefined'",
+ "pret_ms": 1000,
+ "preparation": "reelle",
+ "images": 12,
+ "budget_ms": 9000,
+ "scenes": [
+  {
+   "nom": "bataille",
+   "js": "FDA_UI.batailleRapide();const R=FDA.RB.etat();R.intro=null;R.dist=430;R.tang=.66;",
+   "attente_ms": 7000,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles,programmes:i.programs.length,textures:i.memory.textures}})()"
+  },
+  {
+   "nom": "y_terrain_standard_simple",
+   "js": "const R=FDA.RB.etat();R.m0=R.ter.material;R.ter.material=new THREE.MeshStandardMaterial({map:R.m0.map,roughness:.95});",
+   "attente_ms": 2500,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles,programmes:i.programs.length,textures:i.memory.textures}})()"
+  },
+  {
+   "nom": "y_terrain_lambert_simple",
+   "js": "const R=FDA.RB.etat();R.ter.material=new THREE.MeshLambertMaterial({map:R.m0.map});",
+   "attente_ms": 2500,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles,programmes:i.programs.length,textures:i.memory.textures}})()"
+  },
+  {
+   "nom": "y_terrain_peint_remis",
+   "js": "const R=FDA.RB.etat();R.ter.material=R.m0;",
+   "attente_ms": 1500,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles,programmes:i.programs.length,textures:i.memory.textures}})()"
+  }
+ ]
+}

@@ -488,7 +488,7 @@ cabane_fouille: { t: [
   'narr|Dans le poêle, des cendres. Et des pages qui n\'ont pas fini de brûler.',
 ], fx: { i: ['loic'] }, o: [
   { t: 'Examiner les gants.', go: 'cabane_gants', une: 1 },
-  { t: 'Sortir les pages du poêle.', chk: { c: 'reflexes', d: 9, ok: 'cabane_pages', ko: 'cabane_pages_ko' }, une: 1 },
+  { t: 'Sortir les pages du poêle.', chk: { c: 'reflexes', d: 9, rouge: 1, ok: 'cabane_pages', ko: 'cabane_pages_ko' }, une: 1 },
   { t: 'Partir avant son retour.', go: 'fin' }] },
 cabane_gants: { t: ['narr|De la graisse noire, épaisse. La même que sur la manivelle du cabestan.'], fx: { i: ['gants_gras'], xp: 15 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },
 cabane_pages: { t: ['narr|Tu te brûles les doigts mais tu sauves trois feuillets roussis. Papier à en-tête de la Compagnie des Bassins, service technique.', 'narr|« Inspection de l\'écluse n°3. Portes amont et aval : bois pourri à cœur, crapaudines fendues. Risque de rupture. Remplacement urgent. — G. Leduc, contremaître. 14 mars 1976. »', 'narr|En travers, à l\'encre rouge : « Classer. Pas de budget. H.C. »', 'deduction|Mars 1976. Loïc est mort en 1977, écrasé par une porte qui a cédé. La Compagnie savait. Leduc savait. Et il a vendu son silence pendant un an.'], fx: { i: ['rapport_brule'], xp: 25 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },

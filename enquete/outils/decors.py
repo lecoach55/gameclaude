@@ -350,7 +350,7 @@ def scene_chambre():
     for v in o.data.vertices:
         dx, dy = v.co.x - 1.6, v.co.y - .5
         bord = max(0, abs(dx) - .95) * 1.6
-        v.co.z = .76 + .12 * math.sin(dx * 5 + dy * 3) * .5 + .08 * math.sin(dy * 7) - bord * .9 + random.uniform(-.01, .01)
+        v.co.z = .86 + .05 * math.sin(dx * 5 + dy * 3) + .04 * math.sin(dy * 7) - bord * .9 + random.uniform(-.01, .01)
     bpy.ops.object.shade_smooth()
     _fin(o, mat('couverture', (.42, .16, .13), rugo=.95), 'couverture')
     # table de nuit, bouteilles vides
@@ -396,7 +396,7 @@ def scene_bar():
     # tables rondes et chaises
     for (x, y) in ((-3.5, -1.5), (-.5, -2.5), (3, -1), (-3.8, 1.8)):
         cyl('pied', .06, .75, (x, y, .375), mat('fonte', (.05, .05, .055)))
-        cyl('table', .6, .05, (x, y, .77), mat('marbre', (.8, .78, .72), rugo=.3))
+        cyl('table', .6, .05, (x, y, .77), mat('marbre', (.52, .5, .46), rugo=.35))
         for a in (0, 2.2, 4.2):
             boite('tabouret', (.38, .38, .06), (x + math.cos(a) * .9, y + math.sin(a) * .9, .45), bois)
             cyl('pied_t', .03, .45, (x + math.cos(a) * .9, y + math.sin(a) * .9, .22), bois)
@@ -405,7 +405,7 @@ def scene_bar():
         cyl('verre', .05, .14, (x, y, .87), mat('verre_b', (.6, .5, .2), rugo=.05))
     # suspension de lampes
     for x in (-2.5, 1.5, 4.5):
-        sphere('abat', .25, (x, 0, 3.0), mat('abat', (.75, .5, .25), emission=1.8), sz=.6)
+        sphere('abat', .25, (x, 0, 3.0), mat('abat', (.6, .38, .18), emission=.7), sz=.6)
         lampe('l', (x, 0, 2.8), 120, (1, .7, .4), .3)
     # grande vitrine sur le mur gauche (soir bleu)
     boite('vitrine', (.05, 4, 2), (-5.86, -1, 1.6), mat('soir', (.25, .35, .55), emission=2.2))

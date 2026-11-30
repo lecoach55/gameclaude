@@ -171,12 +171,12 @@ function optionsDe(id) {
 }
 function choisit(x) {
   const { o, cle } = x;
-  if (o.une) G.une[cle] = 1;
+  if (o.une && !(o.chk && !o.chk.rouge)) G.une[cle] = 1;   // test blanc « une fois » : consommé seulement s'il réussit
   ajouteFil({ t: 'choix', txt: o.t });
   avanceTemps(o.temps || 3);
   if (o.fx) appliqueFx(o.fx);
   if (G.fin) return;
-  if (o.chk) return jet(o.chk, cle);
+  if (o.chk) return jet(o.chk, cle, o.une);
   ouvre(o.go);
 }
 function modsDe(chk) {
@@ -184,13 +184,13 @@ function modsDe(chk) {
   for (const [e, v, lib] of chk.mod || []) if (evalue(e)) out.push([lib, v]);
   return out;
 }
-function jet(chk, cle) {
+function jet(chk, cle, une) {
   const v = val(chk.c), mods = modsDe(chk), tot = v + mods.reduce((s, m) => s + m[1], 0);
   const a = 1 + Math.floor(hasard.r() * 6), b = 1 + Math.floor(hasard.r() * 6);
   const ok = !(a === 1 && b === 1) && ((a === 6 && b === 6) || a + b + tot >= chk.d);
   G.stats.jets++; if (ok) G.stats.reussis++;
   if (chk.rouge) G.une[cle] = 1;
-  else if (!ok) G.blanc[cle] = tot; else delete G.blanc[cle];
+  else if (!ok) G.blanc[cle] = tot; else { delete G.blanc[cle]; if (une) G.une[cle] = 1; }
   son('des');
   ajouteFil({ t: 'jet', c: chk.c, d: chk.d, a, b, v, mods, ok, rouge: !!chk.rouge });
   if (ok) gagneXp(chk.rouge ? 15 : 10);
@@ -260,7 +260,7 @@ function dessineScene() {
   const tri = L.zones.slice().sort((a, b) => b.l * b.h - a.l * a.h);   // les petites zones par-dessus les grandes
   for (const z of tri) {
     if (!evalue(z.si)) continue;
-    const b = el('button', 'zone' + (z.sortie ? ' sortie' : '') + (z.perso ? ' perso' : ''));
+    const b = el('button', 'zone' + (z.sortie ? ' sortie' : '') + (z.perso ? ' perso' : '') + (z.x < 12 ? ' g' : z.x + z.l > 88 ? ' d' : '') + (z.y < 6 ? ' bas' : ''));
     b.style.left = z.x + '%'; b.style.top = z.y + '%'; b.style.width = z.l + '%'; b.style.height = z.h + '%';
     b.dataset.zone = z.id;
     b.innerHTML = '<span>' + esc(z.t) + '</span>';
@@ -464,11 +464,10 @@ function menu() {
     '<button id="m-signaler">Signaler un problème à Claude</button><button class="fermer">Reprendre</button></div><p class="sous">La partie est enregistrée automatiquement dans ce navigateur.</p>';
   $('#m-son').onclick = () => { basculeSon(); menu(); };
   $('#m-aide').onclick = aide;
-  $('#m-recommencer').onclick = () => { if (confirmer('Effacer l\'enquête en cours et recommencer ?')) { try { localStorage.removeItem(CLE); } catch (e) {} location.reload(); } };
+  $('#m-recommencer').onclick = e => { const b = e.currentTarget; if (b.dataset.sur || window.__autoOui) { try { localStorage.removeItem(CLE); } catch (x) {} location.reload(); } else { b.dataset.sur = 1; b.textContent = 'Sûr ? Cliquer encore pour tout effacer'; } };
   $('#m-signaler').onclick = async () => { if (TK) { const ok = await TK.signaler(); $('#m-signaler').textContent = ok ? 'Envoyé, merci !' : 'Envoi impossible (rapport ouvert)'; if (!ok && TK.dernier) TK.rapport(TK.dernier, 'Signalement'); } };
   m.querySelector('.fermer').onclick = ferme;
 }
-function confirmer(t) { return window.__autoOui || window.confirm(t); }
 function aide() {
   const m = modal('aide');
   m.innerHTML = '<h2>Comment jouer</h2><ul>' +

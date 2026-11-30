@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Écluse n°3</title>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -49,6 +49,7 @@ select{background:#2a2420;color:var(--encre);border:1px solid #6a5a44;font:inher
 #zones{position:absolute;inset:0}
 .zone{position:absolute;background:transparent;border:0;padding:0;border-radius:4px}
 .zone span{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);white-space:nowrap;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;background:rgba(15,12,10,.82);color:#efe4cf;padding:3px 8px;border-left:2px solid var(--or);opacity:0;transition:opacity .15s;pointer-events:none}
+.zone.g span{left:0;transform:translate(0,-100%)}.zone.d span{left:auto;right:0;transform:translate(0,-100%)}.zone.bas span{top:auto;bottom:-4px;transform:translate(-50%,100%)}.zone.g.bas span{transform:translate(0,100%)}.zone.d.bas span{transform:translate(0,100%)}
 .zone:hover span,.zones.montrer .zone span,#zones.montrer .zone span{opacity:1}
 .zone:hover{box-shadow:inset 0 0 0 1px rgba(240,194,122,.55),0 0 24px rgba(240,194,122,.25)}
 #zones.montrer .zone{box-shadow:inset 0 0 0 1px rgba(240,194,122,.4)}

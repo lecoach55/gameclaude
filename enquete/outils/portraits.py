@@ -57,7 +57,7 @@ P = {
                   yeux=(.2, .15, .1), rouge=.3, traits={'machoire': 1.2, 'menton': .5, 'nez_l': .8, 'nez': .3, 'arcade': 1.2, 'joues': .3}),
     'castagne': dict(cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .7},
                      peau=(.88, .7, .6), cheveux=('tire', (.72, .58, .38)), habit=((.45, .45, .47), (.92, .9, .86)),
-                     yeux=(.25, .4, .45), levres=(.55, .15, .18), traits={'nez': .5, 'nez_l': -.5, 'machoire': -.3, 'joues': -.8, 'menton': .3, 'long': .5, 'arcade': .3}),
+                     yeux=(.25, .4, .45), levres=(.5, .25, .25), traits={'nez': .5, 'nez_l': -.5, 'machoire': -.3, 'joues': -.8, 'menton': .3, 'long': .5, 'arcade': .3}),
     'marthe': dict(cibles={'caucasian-female-young': .8, 'universal-female-young-averagemuscle-maxweight': .7},
                    peau=(.8, .6, .5), cheveux=('foulard', (.18, .22, .3)), habit=((.2, .22, .2), (.5, .45, .4)),
                    yeux=(.35, .45, .5), age=1.0, traits={'joues': -1.2, 'affaisse': 1.5, 'nez': .7, 'machoire': -.2, 'long': .4, 'arcade': .6}),
@@ -135,7 +135,7 @@ def peau_couleurs(o, V, base, spec):
         cerne = math.exp(-(((abs(x) - .3) / .15) ** 2 + ((y - 7.17) / .06) ** 2 + ((z - 1.25) / .3) ** 2))
         c = c * (1 - .25 * cerne * spec.get('age', .4))
         if spec.get('barbe') and spec['barbe'][0] == 'courte':
-            b = min(1, max(0, (6.9 - y) / .12)) * min(1, max(0, (y - 6.2) / .1)) * min(1, max(0, (z - .5) / .3)) * (1 - math.exp(-((x / .22) ** 2 + ((y - 6.74) / .06) ** 2)) * (z > 1.3))
+            b = min(1, max(0, (6.78 - y) / .14)) * min(1, max(0, (y - 6.2) / .1)) * min(1, max(0, (z - .5) / .3)) * (1 - math.exp(-((x / .22) ** 2 + ((y - 6.74) / .06) ** 2)) * (z > 1.3))
             k = spec.get('barbe_force', .38) * b
             c = c * (1 - k) + np.array(spec['barbe'][1]) * k
         # sourcils (couleur des cheveux ou sombre), lèvres, narines
@@ -179,8 +179,8 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
     if bras:   # bras le long du corps : rotation autour de l'épaule, fondue près de l'aisselle
         for sx in (-1, 1):
             piv = np.array([sx * 1.45, 6.1, .15])
-            a = math.radians(-48) * sx
-            w = np.clip((sx * V[:, 0] - 1.2) / .5, 0, 1) * (V[:, 1] > 2.5)
+            a = math.radians(-26) * sx
+            w = np.clip((sx * V[:, 0] - 1.25) / .35, 0, 1) * (V[:, 1] > -1.5)
             dx, dyy = V[:, 0] - piv[0], V[:, 1] - piv[1]
             ang = a * w
             V[:, 0] = piv[0] + dx * np.cos(ang) - dyy * np.sin(ang)

@@ -122,3 +122,9 @@ Grande stratégie moderne façon Total War (créé le 29/11/2026) : campagne au 
 - Logique sous Node : `outils/sim_bataille.js` (batailles IA/IA), `outils/sim_campagne.js` (campagnes IA, 0 erreur) ; essai navigateur `outils/essai.py`.
 - Unités sculptées dans Blender cloud : `outils/blender/vehicules.py` → `jeu/mod/`. Voir `front-dacier/README.md`.
 - Sauvegarde locale `fda-v1` : tout nouveau champ doit être complété au chargement pour les anciennes campagnes.
+
+## Écluse n°3 (`enquete/`)
+Jeu de rôle d'enquête inspiré du système de Disco Elysium (créé le 30/11/2026) : 24 compétences-voix, tests passifs et 2d6 blancs/rouges, Grenier des pensées, 3 jours, décors 3D Blender repeints « huile ». Une page hors ligne. Artefact : slug `61b4d81a-2739-40a1-b8a0-8442a73a91d8` (sans capacité : sauvegarde locale `ecluse3-v1`).
+- Construire : `python3 enquete/jeu/build.py`, publier `enquete/build/ecluse3.html` en `index.html` (publish_files).
+- Contenu (`jeu/contenu.js`) vérifié par `node enquete/outils/verif_contenu.js` ; robot `python3 enquete/outils/parcours.py` (scénario jusqu'à la meilleure fin + sauvegarde + singe).
+- Images : `enquete/outils/images.py` (decors.py, portraits.py, peinture.py ; zones cliquables projetées par `decors.py zones <scène>`). Voir `enquete/README.md`.

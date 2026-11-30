@@ -87,3 +87,9 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Villes : créatures du niveau 3 écartées du puits (grands elfes cachés) et du niveau 6 décalées vers le centre (pégases derrière les licornes) : `villes_clics.py … tout` = 28/28 créatures visibles et cliquables. Une ville ouverte avant la fin du chargement des maisons rendues dans Blender affichait les bâtiments de repli (colombages partout) et les gardait en mémoire : le panorama est maintenant refait dès que tout est chargé (`VI.provisoire`). `villes_clics.py` attend ce chargement (`R3.pret()`), PORT réglable.
 - Icônes au trait ✂ Diviser et ⛏ Creuser (Lucide `scissors`, `pickaxe`).
 - Téléphone : date abrégée « M1 · S1 · J3 » dans la barre (date complète en infobulle) ; file d'initiative en fondu au bord quand elle déborde.
+
+### Carte et combat, finitions (30/11, passe 2)
+- **Sous-bois** : le masque du sol (`masquesSol`, canal bleu, libre jusque-là) reçoit le pied de chaque case de forêt, flouté ; dans `matSol` le sol y devient plus sombre et brun (−50 % de lumière au cœur, désaturé vers l'humus), avec une ombre douce qui déborde d'environ ¼ de case sur l'herbe. Aucune lecture de texture en plus (le masque était déjà lu), aussi en Économie. `ponts()` ne lit que le rouge et le vert.
+- **Grille de combat gravée** (façon Heroes) : trait sombre plus marqué (.22 → .44) + reflet clair décalé d'un pixel, tracés en un seul chemin (avant : 165 tracés par image).
+- **Nouvelle partie au téléphone** : choix à 44 px sous le doigt (`pointer:coarse`), « Impitoyables » ne déborde plus (< 440 px de large).
+- Planche : `mesures/planche_30nov_passe2.jpg` ; références carte/combat refaites.

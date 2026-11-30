@@ -33,5 +33,8 @@ Cible : le Mac Intel de Victor (Iris Plus) en qualité Haute, avec la baisse aut
 - Studio : relecteur VERT (réserves : béhémoth ≈ 2× plus haut sur la carte, mer pas recompilée après baisse auto de qualité, ancien défaut) ; graphiste ORANGE → corrigé (béhémoth plus sombre, redressé, en garde ; mer moins pâle, vagues plus larges) ; technicien fluidité VERT ; testeur ORANGE (tous robots 0 erreur, ancienne sauvegarde OK ; scénario exact du bug non reproduit).
 - Reste de la passe : centaure (export GLB cassé, à refaire dans Blender), quadrupèdes encore « jouets » (cheval, loup, griffon) à refaire dans Blender.
 
+### Passe du 30/11 (2e) — finitions carte et combat
+- Sous-bois sous les forêts de la carte (ombre douce au pied des arbres, reste de l'axe 1 « ombre au pied des forêts »), grille de combat gravée, écran Nouvelle partie au téléphone. Voir README.
+
 ## Passe suivante
 Axe 2, suite : **refaire dans Blender les bêtes les plus visibles** (griffon, loup des chevaucheurs, cheval des cavaliers et des héros, centaure), avec la même chaîne (`creature.py` + recette, ou pack CC0 de Victor s'il arrive). Puis les bâtiments KayKit avec occlusion cuite. Restes de l'axe 1 à glisser au passage : nuit de la Nécropole, ombre au pied des forêts.

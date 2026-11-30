@@ -179,3 +179,6 @@ h1 span{color:#e8b850;font-style:italic}
 #combat.on.fondu,#ville.on.fondu{animation:entreeEcran .55s ease-out}
 @keyframes entreeEcran{from{filter:brightness(.15) saturate(.6)}to{filter:none}}
 .bul-cre{float:left;width:44px;height:44px;margin:0 8px 0 0;border:1px solid #8a6420;border-radius:3px}
+/* 30/11 : écran Nouvelle partie au téléphone — choix à 44 px sous le doigt, « Impitoyables » en gras ne déborde plus */
+@media (pointer:coarse){.choix button{min-height:44px}}
+@media (max-width:440px){.choix button{font-size:13px;padding:7px 2px;letter-spacing:-.2px}}

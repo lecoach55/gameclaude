@@ -79,13 +79,15 @@ FDA.RB = (function () {
       'else if(ch<0.62) sol = vec3(.40,.38,.20)*det*(0.93+0.07*sillons);',
       'else if(ch<0.8) sol = vec3(.50,.42,.22)*det*(0.85+0.15*sillons);',
       'else sol = mix(terre, vec3(dot(terre,vec3(.33))), .45)*vec3(.82,.76,.68)*(0.7+0.3*sillons);',
+      'float varC = texture2D(tPre, vMonde.xz/380. + vec2(ch*5.3, ch*2.1)).g; sol *= 0.84 + 0.32*smoothstep(0.15, 0.65, varC);',
+      'sol = mix(sol, vec3(.33,.38,.17)*det, smoothstep(.3,.55,haie)*(1.-smoothstep(.55,.9,haie))*0.55*(1.-cv.g));',
       'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.5+0.75) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
       'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
       'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
       'sol *= macro;'].join('\n');
     var entete = 'uniform sampler2D tCouv,tTerre,tForet,tRoute,tBeton,tPre,tChamps2,tSol,map; uniform vec2 taille; uniform vec4 route; uniform float uTemps;';
     var mCuit = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-      fragmentShader: entete + '\nvarying vec2 vUv;\nvoid main(){ vec3 vMonde = vec3(vUv.x*taille.x, 0., vUv.y*taille.y);\n' + peinture + '\ngl_FragColor = vec4(sol, ch >= 0.8 && cv.g < .3 && cv.r < .3 ? 1. : 0.); }' });
+      fragmentShader: entete + '\nvarying vec2 vUv;\nvoid main(){ vec3 vMonde = vec3(vUv.x*taille.x, 0., vUv.y*taille.y);\n' + peinture + '\ngl_FragColor = vec4(sol, cv.g < .3 && cv.r < .3 && haie < .5 ? (ch >= 0.8 ? 1. : ch >= 0.48 ? 0.5 : 0.) : 0.); }' });
     var cuire = function () {
       var sC2 = new THREE.Scene(), q2 = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mCuit); q2.frustumCulled = false; sC2.add(q2);
       var av = rd.getRenderTarget(); rd.setRenderTarget(rtSol); rd.render(sC2, new THREE.Camera()); rd.setRenderTarget(av); q2.geometry.dispose();
@@ -103,7 +105,9 @@ FDA.RB = (function () {
           'vec4 bk = texture2D(tSol, uvM); vec3 herbe = texture2D(map, uvT).rgb; vec3 terre = texture2D(tTerre, uvT*0.9).rgb;',
           'vec3 sol = bk.rgb * mix(1.0, dot(herbe, vec3(.3,.59,.11))/0.27, 0.35);',
           'float loin = 1.0 - smoothstep(120., 520., distance(cameraPosition, vMonde));',
-          'if (bk.a > 0.5 && loin > 0.0) sol *= mix(1.0, (0.7+0.3*(0.5+0.5*sin(dot(vMonde.xz, vec2(0.35,-0.9))*1.6)))/0.85, loin);',
+          'float chP = texture2D(tChamps2, uvM).r; vec2 dirS = vec2(cos(chP*41.), sin(chP*41.));',
+          'if (bk.a > 0.75 && loin > 0.0) sol *= mix(1.0, (0.7+0.3*(0.5+0.5*sin(dot(vMonde.xz, dirS)*1.6)))/0.85, loin);',
+          'else if (bk.a > 0.25 && loin > 0.0) sol *= mix(1.0, 0.93+0.14*smoothstep(-0.3,0.6,sin(dot(vMonde.xz, dirS)*1.15)), loin);',
           'float rx = vMonde.z < route.z ? mix(route.x, route.y, vMonde.z/route.z) : mix(route.y, route.w, (vMonde.z-route.z)/(taille.y-route.z));',
           'float dr = abs(vMonde.x - rx); vec3 rt = texture2D(tRoute, uvT*2.0).rgb*0.85;',
           'sol = mix(sol, terre*0.9, (1.-smoothstep(5.,7.,dr))*0.45); sol = mix(sol, rt, 1.-smoothstep(4.,5.,dr));',

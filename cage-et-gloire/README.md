@@ -105,3 +105,9 @@ Construction : `npm i` à la racine du dossier (three 0.160, esbuild, @fontsourc
 - **Garde serrée** : `GARDE_MH` (coudes rentrés, poings devant le menton) remplace les bras de `garde()` pour ce corps seulement.
 - Fichier : `jeu/perso_mh.glb` 206 Kio (11 028 sommets). Captures de comparaison : outils/studio.py accepte `Q='?perso=mh'`.
 - Reste : version femme (mêmes os, cibles femme), coupes de cheveux variées (le cuir chevelu est encore peint), peau (relief, sueur) ; mesure 🧪 sur le Mac avant d'en faire le défaut.
+
+## Ambiance de retransmission (passe du 30/11, références vidéo d'un jeu de MMA récent)
+- Tapis (`texSol`) : toile plus claire et plus froide, grande ligne de repère octogonale sombre peinte, 4 grandes inscriptions de sponsors **fictifs** en couleur (bleu, rouge, noir) + 4 plus petites au bord, gouttelettes sombres et éraflures claires par-dessus la peinture. Aucune marque réelle.
+- Grillage noir (`#3a3d44`) au lieu d'argent ; rembourrages des poteaux avec le sigle de l'organisation en blanc à la verticale (texture `tPad`, qualité ≥ Moyenne).
+- Salle : foule bleutée et plus sombre vers le haut (émissif 0,3 → 0,25), rampes de lumière bleues sur les gradins (un seul objet de plus, `mRampe`), ambiance 0,32 → 0,22 et appoint 0,7 → 0,55 : la lumière zénithale domine. Appels : 25-26.
+- Planche : `mesures/passe2_arene_avant_apres.jpg`.

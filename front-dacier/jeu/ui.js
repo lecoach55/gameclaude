@@ -28,7 +28,7 @@
 
   // ---------- accueil ----------
   function accueil() {
-    ecran('accueil');
+    ecran('accueil'); D.sons.musique('campagne');
     var s = charger(); $('bContinuer').style.display = s && !s.fini ? '' : 'none';
     if (s) $('bContinuer').textContent = 'Continuer — ' + D.FACTIONS[s.joueur].court + ', tour ' + s.tour;
     D.res.image('img/accueil.jpg').then(function (im) { if (im) document.querySelector('.fond-acc').style.backgroundImage = 'linear-gradient(90deg,rgba(10,12,14,.92) 0%,rgba(10,12,14,.55) 45%,rgba(10,12,14,.1) 75%),url(' + im.src + ')'; $('vitrine').style.display = 'none'; });
@@ -65,7 +65,7 @@
 
   // ---------- campagne ----------
   function campagne() {
-    ecran('campagne'); provSel = null; armSel = null;
+    ecran('campagne'); provSel = null; armSel = null; D.sons.musique('campagne');
     D.RC.ouvrir(G, { clicProvince: clicProvince, clicArmee: clicArmee });
     var cap = G.provinces.filter(function (P) { return P.capitale === G.joueur; })[0] || G.provinces.filter(function (P) { return P.prop === G.joueur; })[0];
     if (cap) D.RC.centrer({ cx: cap.cx * 0.65 + D.CARTE.CW * 0.35 / 2, cy: cap.cy * 0.65 + D.CARTE.CH * 0.35 / 2 });
@@ -203,7 +203,7 @@
     bataille(B, 'att', function (B2) { accueil(); });
   }
   function bataille(B, camp, fin) {
-    ecran('bataille');
+    ecran('bataille'); D.sons.musique('bataille');
     var A = B.camps.att, Df = B.camps.def;
     $('bDrapA').setAttribute('style', drap(A)); $('bDrapD').setAttribute('style', drap(Df));
     $('bNomA').textContent = D.FACTIONS[A].court + (camp === 'att' ? ' (vous)' : ''); $('bNomD').textContent = D.FACTIONS[Df].court + (camp === 'def' ? ' (vous)' : '');
@@ -290,7 +290,7 @@
     else if (ECRAN === 'campagne') D.RC.clavier(e, true);
   });
   addEventListener('keyup', function (e) { D.RB.clavier(e, false); D.RC.clavier(e, false); });
-  addEventListener('pointerdown', function () { D.sons.init(); }, { once: true });
+  addEventListener('pointerdown', function () { D.sons.init(); });
   addEventListener('visibilitychange', function () { if (document.hidden && G && !TEST && NUAGE) NUAGE.push(true); });
 
   // ---------- trousse de test ----------

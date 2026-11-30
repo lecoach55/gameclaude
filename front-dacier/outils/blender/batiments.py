@@ -113,7 +113,23 @@ def herisson():
         else: o.rotation_euler = (math.radians(90), 0, math.radians(45)); o.location = (0, 0, 0.5)
         import bpy as _b; _b.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = V.M.Identity(4)
 
-BATIMENTS = {'maison': maison, 'pavillon': pavillon, 'immeuble': immeuble, 'grange': grange, 'eglise': eglise, 'hangar': hangar, 'silo': silo, 'sacs': sacs, 'herisson': herisson}
+BLANC = lambda: mat('blanc', (0.78, 0.79, 0.78), rough=0.45)
+def eolienne():
+    # mât conique de 80 m, nacelle ; les pales sont un modèle à part (« pales ») qui tourne dans le jeu
+    cyl(2.2, 80, (0, 0, 40), 'Z', BLANC(), 'corps', 16, 1.3)
+    cyl(3.2, 1.2, (0, 0, 0.6), 'Z', BETON(), 'corps', 16)
+    boite(3.0, 9.0, 3.4, (0, 1.5, 81.6), BLANC(), chanfrein=0.4)
+    cyl(1.6, 2.2, (0, -3.9, 81.6), 'Y', BLANC(), 'corps', 12, 0.5)
+
+def pales():
+    # trois pales de 38 m autour du moyeu (origine), dans le plan XZ, axe de rotation Y
+    import bpy as _b
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        o = V.prisme([(0, 1.2), (0.9, 2.4), (2.6, 2.6), (38, 0.6), (38, 0.1), (2.6, -0.3), (0, -0.8)], 0.35, axe='Z', loc=(0, 0, 0), m=BLANC(), chanfrein=0)
+        o.data.transform(V.M.Rotation(-a, 4, 'Y') @ V.M.Rotation(math.pi / 2, 4, 'X'))
+
+BATIMENTS = {'eolienne': eolienne, 'pales': pales, 'maison': maison, 'pavillon': pavillon, 'immeuble': immeuble, 'grange': grange, 'eglise': eglise, 'hangar': hangar, 'silo': silo, 'sacs': sacs, 'herisson': herisson}
 if __name__ == '__main__':
     V.sortie(sys.argv[1] if len(sys.argv) > 1 else '/tmp/fda_bat')
     V.fabriquer(BATIMENTS, sys.argv[2:] or list(BATIMENTS), ao_dist=2.5)

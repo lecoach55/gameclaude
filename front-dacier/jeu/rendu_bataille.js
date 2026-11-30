@@ -193,6 +193,42 @@ FDA.RB = (function () {
     return out;
   }
 
+  // ---------- éoliennes : une rangée sur une hauteur à l'écart du combat, pales qui tournent ----------
+  function eoliennes(B, scene) {
+    var r = D.rng(B.graine * 23 + 9), L = [];
+    if (B.terrain === 'ville' || r() < 0.3) return null;
+    var best = null, bh = -1e9;
+    for (var t = 0; t < 40; t++) {
+      var x = r() < 0.5 ? 330 + r() * 300 : B.W - 330 - r() * 300, z = 450 + r() * (B.H - 900), ok = true;
+      for (var q = 0; q < 3; q++) { var zz = z + (q - 1) * 190; if (D.couvert(B, x, zz) !== 0 || Math.abs(x - B.routeX(zz)) < 60 || Math.hypot(x - B.obj.x, zz - B.obj.z) < 450) ok = false; }
+      var h = D.hauteur(B, x, z); if (ok && h > bh) { bh = h; best = [x, z]; }
+    }
+    if (!best) return null;
+    var cap = r() * 6.28;
+    for (var q2 = 0; q2 < 3; q2++) { var z2 = best[1] + (q2 - 1) * 190 + (r() - 0.5) * 30, x2 = best[0] + (r() - 0.5) * 40; L.push({ x: x2, y: D.hauteur(B, x2, z2) - 0.5, z: z2, a: r() * 6.28, v: 1.3 + r() * 0.4 }); }
+    var E = { L: L, cap: cap, pales: [] }, mat = matUnite(true), Y = new THREE.Vector3(0, 1, 0);
+    D.res.modele('eolienne').then(function (md) { md.parts.forEach(function (p) {
+      var im = new THREE.InstancedMesh(p.geo, mat, L.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
+      L.forEach(function (o, k) { Q.setFromAxisAngle(Y, cap); M.compose(new THREE.Vector3(o.x, o.y, o.z), Q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(k, M); im.setColorAt(k, new THREE.Color(1, 1, 1)); });
+      im.castShadow = true; im.receiveShadow = true; scene.add(im);
+    }); }).catch(function () {});
+    D.res.modele('pales').then(function (md) { md.parts.forEach(function (p) {
+      var im = new THREE.InstancedMesh(p.geo, mat, L.length); L.forEach(function (o, k) { im.setColorAt(k, new THREE.Color(1, 1, 1)); });
+      im.castShadow = true; scene.add(im); E.pales.push(im); E.maj(0);
+    }); }).catch(function () {});
+    var M2 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1), P = new THREE.Vector3(), U1 = new THREE.Vector3(1, 1, 1);
+    E.maj = function (dt) {
+      if (!E.pales.length) return;
+      Q1.setFromAxisAngle(Y, cap);
+      L.forEach(function (o, k) {
+        o.a += o.v * dt; Q2.setFromAxisAngle(Z, o.a);
+        P.set(0, 81.6, 5.3).applyQuaternion(Q1).add(new THREE.Vector3(o.x, o.y, o.z));
+        M2.compose(P, Q1.clone().multiply(Q2), U1); E.pales.forEach(function (im) { im.setMatrixAt(k, M2); im.instanceMatrix.needsUpdate = true; });
+      });
+    };
+    return E;
+  }
+
   // ---------- ligne fortifiée (province avec « defenses ») : sacs de sable et hérissons ----------
   function fortifications(B, scene) {
     if (!B.fort) return;
@@ -422,7 +458,7 @@ FDA.RB = (function () {
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
       cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 430 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.66,
       fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true, qNiv: qNiv, qChoix: qChoix, tImg: [], nImgO: 0 };
-    R.arbres = arbres(B, scene); R.maisons = village(B, scene); fortifications(B, scene);
+    R.arbres = arbres(B, scene); R.maisons = village(B, scene); fortifications(B, scene); R.eol = eoliennes(B, scene);
     R.U = preparerUnites(B, scene);
     // objectif : drapeau + cercle
     var anneau = new THREE.Mesh(new THREE.RingGeometry(146, 152, 64), new THREE.MeshBasicMaterial({ color: '#f3d27a', transparent: true, opacity: 0.55, depthWrite: false }));
@@ -535,6 +571,7 @@ FDA.RB = (function () {
       else if (!I.touche || I.cible !== 'inf') { for (var q = 0; q < 2; q++) R.fx.fumee.emettre(I.x, I.y, I.z, { vy: 2, vie: 0.8, t0: 1, t1: 3, coul: 0.4, a: 0.5, pous: 1 }); if (I.cible !== 'inf' && I.touche) R.fx.feu.emettre(I.x, I.y, I.z, { vie: 0.08, t0: 1.5, t1: 2, coul: 0.6, a: 1 }); }
     }
     // épaves qui brûlent
+    if (R.eol && dt > 0) R.eol.maj(dt);
     R.epaves.forEach(function (E) { if (E.t > 0 && dt > 0) { E.t -= dt; if (Math.random() < dt * 6) R.fx.fumee.emettre(E.x + (Math.random() - .5) * 2, E.y, E.z + (Math.random() - .5) * 2, { vy: 4, vx: 1.5, vie: 6, t0: 3, t1: 16, coul: 0.05, a: 0.55, mont: 1 }); if (E.t > 50 && Math.random() < dt * 8) R.fx.feu.emettre(E.x, E.y, E.z, { vy: 3, vie: 0.5, t0: 2, t1: 4, coul: 0.8, a: 0.8 }); } });
     // traces de chenilles et de roues (décalcomanies qui s'effacent)
     if (dt > 0) B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; U.el.forEach(function (e) {

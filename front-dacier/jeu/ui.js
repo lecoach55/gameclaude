@@ -147,7 +147,8 @@
       });
     } else {
       var def = D.defenseurs(G, P);
-      h += '<h4>Défenseurs connus</h4><div>' + resume(def.unites) + '</div>' + (P.bat.defenses ? '<p style="margin-top:6px;color:var(--or)">Ligne fortifiée</p>' : '');
+      var vu = D.provVisibles(G)[P.id];
+      h += vu ? '<h4>Défenseurs connus</h4><div>' + resume(def.unites) + '</div>' : '<h4>Défenseurs</h4><div style="color:var(--doux)">Inconnus : la province est dans le brouillard de guerre.</div>' + (P.bat.defenses ? '<p style="margin-top:6px;color:var(--or)">Ligne fortifiée</p>' : '');
       if (P.prop !== 'neu') h += '<h4>Diplomatie</h4><div style="color:var(--doux);font-size:13px">' + D.FACTIONS[P.prop].nom + ' · force ' + Math.round(D.forceTotale(G, P.prop)) + ' (vous : ' + Math.round(D.forceTotale(G, G.joueur)) + ')' + (D.enPaix(G, G.joueur, P.prop) ? '<br><b style="color:var(--vert)">Cessez-le-feu jusqu\'au tour ' + G.paix[[G.joueur, P.prop].sort().join('-')] + '</b>' : '') + '</div>' + (D.enPaix(G, G.joueur, P.prop) ? '' : '<button class="btn mini" id="bPaix" style="margin-top:6px">Proposer un cessez-le-feu</button>');
     }
     p.innerHTML = h; p.style.display = 'block';
@@ -221,7 +222,7 @@
     D.RC.fermer();
     o.ia = { att: camp !== 'att', def: camp !== 'def' };
     bataille(D.creerBataille(o), camp, function (B) {
-      try { var ci = D.RB.cicatrices(); if (ci) { ci.tour = G.tour; bt.prov.cicatrices = ci; } } catch (e) {}
+      try { var ci = D.RB.cicatrices(); if (ci && ci.cr.length + ci.ep.length > 0) { ci.tour = G.tour; bt.prov.cicatrices = ci; } } catch (e) {}
       var r = D.bilan(B); D.appliquerBataille(G, bt, r); batEnCours = null;
       campagne(); sauver(); D.RC.centrer(bt.prov);
       suite && suite();

@@ -64,6 +64,7 @@ function* buildMapGen() {
   pid[i] = bp;
   tex[i] = 0.9 + fbm(px * 0.045, py * 0.045) * 0.13 + (hash2(px, py) - 0.5) * 0.045;
  }
+ yield* reliefGen(pid, tex);
  // adjacence, centres
  const adj = {}; PROVS.forEach(p => adj[p.id] = new Set());
  const sx = new Float64Array(PROVS.length), sy = new Float64Array(PROVS.length), cnt = new Int32Array(PROVS.length);
@@ -99,6 +100,76 @@ function* buildMapGen() {
  MAP.sea = sd; MAP.pid = pid; MAP.tex = tex;
  const cv = document.getElementById('map'); MAP.ctx = cv.getContext('2d'); MAP.img = MAP.ctx.createImageData(W, H);
  MAP.ready = true;
+}
+/* ---------- Relief (v20) : chaînes de montagnes réelles + ombrage venu du nord-ouest, façon carte en relief.
+   Déterministe (bruit à hachage, aucun Math.random) : la partie ne change pas. ---------- */
+const RELIEF = [ // [largeur px, hauteur, lat, lon, lat, lon…]
+ [26, 1, 44.1, 7.0, 45.9, 7.4, 46.4, 9.0, 46.9, 11.0, 47.2, 13.0, 47.6, 15.6], // Alpes
+ [15, .8, 43.3, -1.8, 42.8, 0.3, 42.5, 2.9], // Pyrénées
+ [13, .6, 43.05, -7.0, 43.05, -4.2, 42.9, -2.6], // monts Cantabriques
+ [12, .5, 40.2, -7.0, 40.5, -4.6, 41.0, -2.8], // système Central
+ [10, .55, 37.4, -4.2, 37.1, -3.0, 37.2, -2.0], // sierra Nevada
+ [14, .65, 44.3, 8.2, 44.2, 10.5, 43.1, 12.7, 41.9, 13.8, 40.7, 15.5, 39.6, 16.2, 38.4, 16.0], // Apennins
+ [17, .75, 49.5, 18.8, 49.2, 21.5, 48.2, 24.2, 47.2, 25.4, 45.7, 25.8, 45.4, 23.2, 44.7, 22.3], // Carpates
+ [18, .75, 46.1, 14.6, 44.6, 16.6, 43.2, 18.8, 42.2, 20.3, 40.6, 21.2, 39.2, 21.8, 38.4, 22.2], // Dinariques, Pinde
+ [11, .55, 43.4, 22.6, 42.8, 25.0, 42.7, 27.3], // Balkan
+ [10, .5, 41.7, 23.4, 41.6, 24.8], // Rhodopes
+ [9, .5, 50.4, 12.3, 50.7, 14.0, 50.7, 16.0], // monts de Bohême
+ [12, .4, 45.6, 2.7, 44.8, 3.4], // Massif central
+ [10, .45, 56.8, -5.4, 57.4, -3.5], // Highlands
+ [9, .35, 54.6, -2.4, 53.6, -2.0], // Pennines
+ [20, .7, 61.8, 7.0, 60.3, 7.3, 59.0, 7.0], // Alpes scandinaves (sud)
+ [18, .9, 43.6, 39.6, 42.8, 43.5, 41.8, 46.8], // Caucase
+ [20, .75, 36.7, 29.8, 37.2, 32.6, 37.4, 35.0, 38.0, 37.6, 38.6, 40.0], // Taurus
+ [16, .5, 40.5, 35.5, 39.6, 39.5, 39.6, 43.5], // plateau d'Anatolie orientale
+ [8, .45, 33.4, 35.6, 34.6, 36.3], // Liban
+ [20, .85, 30.8, -9.6, 31.8, -6.4, 33.0, -4.4, 34.3, -1.6, 35.2, 1.5, 36.3, 4.8, 36.6, 7.6], // Atlas
+ [10, .5, 35.2, 8.4, 35.6, 9.6], // Aurès, dorsale
+ [9, .45, 37.7, 14.2, 37.75, 15.0], // Sicile (Etna)
+ [10, .4, 40.1, 9.0, 40.6, 9.4], // Sardaigne, Corse
+ [8, .4, 41.9, 9.0, 42.5, 9.1],
+];
+function* reliefGen(pid, tex) {
+ const W = MW, H = MH, S2 = 2, GW = W / S2 + 1, GH = H / S2 + 1, msk = new Float32Array(GW * GH);
+ for (const r of RELIEF) {
+  const w = r[0], amp = r[1];
+  for (let k = 2; k + 3 < r.length; k += 2) {
+   const [x0, y0] = proj(r[k], r[k + 1]), [x1, y1] = proj(r[k + 2], r[k + 3]);
+   const dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1;
+   const gx0 = Math.max(0, Math.floor((Math.min(x0, x1) - w) / S2)), gx1 = Math.min(GW - 1, Math.ceil((Math.max(x0, x1) + w) / S2));
+   const gy0 = Math.max(0, Math.floor((Math.min(y0, y1) - w) / S2)), gy1 = Math.min(GH - 1, Math.ceil((Math.max(y0, y1) + w) / S2));
+   for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+    const px = gx * S2, py = gy * S2; let t = ((px - x0) * dx + (py - y0) * dy) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    // largeur qui ondule le long de la chaîne
+    const ww = w * (0.7 + 0.6 * vnoise(px * 0.03 + 91, py * 0.03 + 17));
+    const d = Math.hypot(px - x0 - dx * t, py - y0 - dy * t) / ww; if (d >= 1) continue;
+    const m = amp * (1 - d * d) * (1 - d * d), j = gy * GW + gx; if (m > msk[j]) msk[j] = m;
+   }
+  }
+ }
+ yield;
+ const hh = new Float32Array(GW * GH);
+ for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+  const px = gx * S2, py = gy * S2, j = gy * GW + gx, m = msk[j];
+  // collines partout, crêtes acérées dans les chaînes
+  let h = fbm(px * 0.022 + 300, py * 0.022 + 300) * 0.16;
+  if (m > 0) { const r1 = 1 - Math.abs(2 * vnoise(px * 0.11, py * 0.11) - 1), r2 = 1 - Math.abs(2 * vnoise(px * 0.17 + 5, py * 0.17 + 9) - 1); h += m * (0.35 + 0.45 * r1 * r1 + 0.2 * r2); }
+  hh[j] = h;
+ }
+ yield;
+ const N = W * H;
+ for (let i = 0; i < N; i++) {
+  if (i % 48000 === 0 && i) yield;
+  if (pid[i] < 0) continue;
+  const px = i % W, py = (i / W) | 0, fx = px / S2, fy = py / S2, gx = fx | 0, gy = fy | 0, ax = fx - gx, ay = fy - gy;
+  const g = (x, y) => hh[Math.min(GH - 1, Math.max(0, y)) * GW + Math.min(GW - 1, Math.max(0, x))];
+  const h00 = g(gx, gy), h10 = g(gx + 1, gy), h01 = g(gx, gy + 1), h11 = g(gx + 1, gy + 1);
+  const sx = (h10 - h00) * (1 - ay) + (h11 - h01) * ay, sy = (h01 - h00) * (1 - ax) + (h11 - h10) * ax;
+  // lumière venue du nord-ouest : versant éclairé plus clair, versant à l'ombre plus sombre
+  let sh = 1 - (sx + sy) * 3.4; sh = sh < 0.62 ? 0.62 : sh > 1.32 ? 1.32 : sh;
+  const hv = h00 + (h10 - h00) * ax; // sommets légèrement plus clairs (roche, neige)
+  tex[i] *= sh * (1 + Math.max(0, hv - 0.62) * 0.5);
+ }
 }
 // termine la carte tout de suite (avant de commencer une partie : le moteur a besoin des voisinages)
 function mapPret() {
@@ -137,6 +208,7 @@ function provColor(p) {
  if (m === 'investitures') return lerpC(hexRgb('#6a3a7a'), hexRgb('#e2b53e'), R.invest / 100);
  return C_NEU;
 }
+const TQ0 = 0.6, TQS = 0.82; // plage de lumière de la carte (relief compris), en 32 niveaux
 function prepRaster() {
  // pré-calcul unique : pixels de terre, niveau de texture, voisins de province, motifs
  const W = MW, N = W * MH, pid = MAP.pid, tex = MAP.tex; const land = [];
@@ -144,7 +216,7 @@ function prepRaster() {
  for (let i = 0; i < N; i++) {
   const p = pid[i]; if (p < 0) continue; land.push(i);
   const px = i % W, py = (i / W) | 0;
-  tq[i] = Math.max(0, Math.min(15, Math.round((tex[i] - 0.84) / 0.26 * 15)));
+  tq[i] = Math.max(0, Math.min(31, Math.round((tex[i] - TQ0) / TQS * 31)));
   const rr = px < W - 1 ? pid[i + 1] : p, ll = px > 0 ? pid[i - 1] : p, dd = i + W < N ? pid[i + W] : p, uu = i >= W ? pid[i - W] : p;
   if (rr < 0 || ll < 0 || dd < 0 || uu < 0) { kind[i] = 1; continue; }
   for (const q of [rr, ll, dd, uu]) if (q !== p) { if (nb1[i] < 0) nb1[i] = q; else if (q !== nb1[i]) nb2[i] = q; }
@@ -161,31 +233,57 @@ function renderMapCanvas() {
  if (key === MAP.lastKey) return; MAP.lastKey = key;
  if (!MAP.R) prepRaster();
  const R = MAP.R, out = R.out32, hatch = MAP.mode !== 'royaumes' && MAP.mode !== 'religions';
- const P = PROVS.length, oid = owner.map(o => o), lut = new Uint32Array(P * 128);
+ const P = PROVS.length, oid = owner.map(o => o), lut = new Uint32Array(P * 256);
  for (let p = 0; p < P; p++) {
   const c = pc[p], ow = owner[p], nc = hatch && S.realms[ow].relig !== 'catholique' && ow !== 'etats', et = ow === 'etats', sl = sel && ow === sel;
-  for (let l = 0; l < 16; l++) for (let pb = 0; pb < 2; pb++) for (let pt = 0; pt < 4; pt++) {
-   let t = (0.84 + l / 15 * 0.26) * (pb ? 0.8 : 1) * ((pt & 1) && nc ? 0.86 : 1) * ((pt & 2) && et ? 1.06 : 1) * (sl ? 1.1 : 1);
-   const r = Math.min(255, c[0] * t) | 0, g = Math.min(255, c[1] * t) | 0, b = Math.min(255, c[2] * t) | 0;
-   lut[((p * 16 + l) * 2 + pb) * 4 + pt] = (255 << 24 | b << 16 | g << 8 | r) >>> 0;
+  // pigments un peu rabattus (royaumes, confessions) : moins « feutre », plus enluminure
+  const dz = hatch ? 0 : 0.16, lum = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, c0 = [c[0] + (lum * 1.02 - c[0]) * dz, c[1] + (lum - c[1]) * dz, c[2] + (lum * 0.9 - c[2]) * dz];
+  for (let l = 0; l < 32; l++) for (let pb = 0; pb < 2; pb++) for (let pt = 0; pt < 4; pt++) {
+   const sh = TQ0 + l / 31 * TQS;
+   let t = sh * (pb ? 0.86 : 1) * ((pt & 1) && nc ? 0.86 : 1) * ((pt & 2) && et ? 1.06 : 1) * (sl ? 1.1 : 1);
+   let r = c0[0] * t, g = c0[1] * t, b = c0[2] * t;
+   if (sh > 1.12) { const k = (sh - 1.12) * 1.6; r += (250 - r) * k; g += (246 - g) * k; b += (236 - b) * k; } // crêtes claires
+   r = Math.min(255, r) | 0; g = Math.min(255, g) | 0; b = Math.min(255, b) | 0;
+   lut[((p * 32 + l) * 2 + pb) * 4 + pt] = (255 << 24 | b << 16 | g << 8 | r) >>> 0;
   }
  }
  out.set(R.sea32);
  const COAST = (255 << 24 | 24 << 16 | 38 << 8 | 52) >>> 0, BORD = (255 << 24 | 18 << 16 | 30 << 8 | 46) >>> 0, GOLD = (255 << 24 | 70 << 16 | 196 << 8 | 240) >>> 0;
  const pid = MAP.pid, land = R.land, kind = R.kind, nb1 = R.nb1, nb2 = R.nb2, tq = R.tq, pat = R.pat;
  const own = new Int16Array(P); const ids = {}; let n = 0; for (let p = 0; p < P; p++) { const o = owner[p]; own[p] = ids[o] != null ? ids[o] : (ids[o] = n++); }
- const selId = sel && ids[sel] != null ? ids[sel] : -1;
+ const selId = sel && ids[sel] != null ? ids[sel] : -1, etId = ids.etats != null ? ids.etats : -1;
+ // liseré lumineux (v20) : contour du royaume choisi (blanc) et du Patrimoine de saint Pierre (or), comme les frontières de CK3
+ if (!MAP.gImg) MAP.gImg = new ImageData(MW, MH);
+ const g32 = new Uint32Array(MAP.gImg.data.buffer); g32.fill(0);
+ const GW_ = 0xffe0f6ff >>> 0, GG_ = 0xff5ad2ff >>> 0; let ng = 0, gx0 = MW, gx1 = 0, gy0 = MH, gy1 = 0;
+ const gB = i => { const x = i % MW, y = (i / MW) | 0; if (x < gx0) gx0 = x; if (x > gx1) gx1 = x; if (y < gy0) gy0 = y; if (y > gy1) gy1 = y; };
  for (let k = 0, L = land.length; k < L; k++) {
   const i = land[k], p = pid[i], kd = kind[i];
-  if (kd === 1) { out[i] = COAST; continue; }
+  if (kd === 1) { out[i] = COAST; const ow = own[p]; if (ow === selId) { g32[i] = GW_; ng++; gB(i); } else if (ow === etId) { g32[i] = GG_; ng++; gB(i); } continue; }
   const a = nb1[i];
-  if (a >= 0) { const ow = own[p]; if (own[a] !== ow || (nb2[i] >= 0 && own[nb2[i]] !== ow)) { out[i] = ow === selId ? GOLD : BORD; continue; } }
-  out[i] = lut[((p * 16 + tq[i]) * 2 + (kd === 3 ? 1 : 0)) * 4 + pat[i]];
+  if (a >= 0) { const ow = own[p]; if (own[a] !== ow || (nb2[i] >= 0 && own[nb2[i]] !== ow)) { out[i] = ow === selId ? GOLD : BORD; if (ow === selId) { g32[i] = GW_; ng++; gB(i); } else if (ow === etId) { g32[i] = GG_; ng++; gB(i); } continue; } }
+  out[i] = lut[((p * 32 + tq[i]) * 2 + (kd === 3 ? 1 : 0)) * 4 + pat[i]];
  }
  MAP.ctx.putImageData(MAP.img, 0, 0);
+ drawGlow(ng, [gx0, gy0, gx1, gy1]);
  const hc = document.getElementById('hl'); if (hc) { hc.getContext('2d').clearRect(0, 0, MW, MH); MAP.hlP = null; }
 }
 
+function drawGlow(ng, bb) {
+ const gc = document.getElementById('gl'); if (!gc) return; const x = gc.getContext('2d');
+ if (MAP.gBB) { const o = MAP.gBB; x.clearRect(o[0], o[1], o[2], o[3]); } MAP.gBB = null; if (!ng) return;
+ // seul le rectangle qui contient les contours est retravaillé (le flou coûte cher sur tout le canevas)
+ const M = 14, X = Math.max(0, bb[0] - M), Y = Math.max(0, bb[1] - M), W = Math.min(MW, bb[2] + M + 1) - X, H = Math.min(MH, bb[3] + M + 1) - Y;
+ MAP.gBB = [X, Y, W, H];
+ const m = MAP.gMask || (MAP.gMask = document.createElement('canvas')); if (m.width !== MW) { m.width = MW; m.height = MH; }
+ m.getContext('2d').putImageData(MAP.gImg, 0, 0, X, Y, W, H);
+ // trait épaissi (≈ 3 px), puis : ombre sombre (contraste sur les terres claires), halo clair, trait net
+ const t = MAP.gThick || (MAP.gThick = document.createElement('canvas')); if (t.width !== MW) { t.width = MW; t.height = MH; } const tx = t.getContext('2d'); tx.clearRect(X, Y, W, H);
+ for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) tx.drawImage(m, X, Y, W, H, X + dx, Y + dy, W, H);
+ x.save(); x.shadowColor = 'rgba(25,12,4,.75)'; x.shadowBlur = 5; x.drawImage(t, X, Y, W, H, X, Y, W, H);
+ x.shadowColor = 'rgba(255,246,215,1)'; x.shadowBlur = 8; x.drawImage(t, X, Y, W, H, X, Y, W, H); x.restore();
+ x.drawImage(m, X, Y, W, H, X, Y, W, H);
+}
 /* ---------- Calque vectoriel ---------- */
 function mapName(r) {
  const sp = { teutons: 'Ordre teutonique', balkans: 'Serbie · Bulgarie', rus: 'Rus’', empire: 'Saint-Empire', outremer: RL('outremer').name.replace(/^Royaume de /, ''), etats: 'Patrimoine de saint Pierre', turcs: RL('turcs').name };

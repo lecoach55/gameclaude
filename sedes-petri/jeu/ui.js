@@ -88,7 +88,7 @@ function startScreen() {
  </div>
  ${hof().length ? `<div class="st-hof"><h2>Les plus glorieuses lignées</h2>${hof().slice(0, 5).map((h, i) => `<div><b>${i + 1}.</b> ${fmt(h.g)} points · ${SCEN[h.s] ? SCEN[h.s].tag : h.s} → ${h.y} · ${h.p} papes · ${h.a} hauts faits${h.r === 'ruine' ? ' · <i>effondrement</i>' : ''}</div>`).join('')}</div>` : ''}
  <div class="st-go"><button class="big" id="stStart">Coiffer la tiare</button>${hasSave() ? '<button class="big ghost" id="stLoad">Reprendre la partie</button>' : ''}<span id="stCloud"></span><button class="ghost" id="stImport">Importer un code</button><button class="ghost" data-guide="1">Comment jouer</button><button class="ghost" id="stTest" title="Partie séparée : mesure la fluidité sur cet appareil, sans toucher à vos sauvegardes">🧪 Mode test</button></div>
- <p class="st-cred">Polices : Cinzel, Cinzel Decorative, EB Garamond (SIL OFL), intégrées pour jouer hors ligne.</p>
+ <p class="st-cred">Polices : Cinzel, Cinzel Decorative, EB Garamond (SIL OFL), intégrées pour jouer hors ligne. Cuir de la barre : Poly Haven (CC0).</p>
  </div>`;
 }
 function cloudOffer() {

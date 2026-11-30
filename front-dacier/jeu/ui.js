@@ -66,6 +66,11 @@
   $('bLancer').onclick = function () { TEST = false; G = D.nouvelleCampagne({ joueur: choixFac, diff: choixDiff }); sauver(); campagne(); };
 
   // ---------- campagne ----------
+  // un événement tiré reste en attente dans la sauvegarde jusqu'au choix (recharger la page ne permet plus de l'esquiver)
+  function montrerEvenement(ev) {
+    if (!ev) return;
+    modal('<h2>' + ev.e.titre + '</h2><p>' + ev.texte + '</p>', ev.e.choix.map(function (c, i) { return { t: c.t, c: i === 0 ? 'or' : '', f: function () { delete G.evtAttente; c.f(G, ev.P); D.journal(G, ev.e.titre + ' : ' + c.t.split(' (')[0] + '.', G.joueur); barre(); sauver(); if (armSel) panneauArmee(armSel); if (provSel != null) panneauProvince(G.provinces[provSel]); } }; }));
+  }
   function campagne() {
     ecran('campagne'); provSel = null; armSel = null; D.sons.musique('campagne');
     D.RC.ouvrir(G, { clicProvince: clicProvince, clicArmee: clicArmee });
@@ -73,6 +78,7 @@
     if (cap) D.RC.centrer({ cx: cap.cx * 0.65 + D.CARTE.CW * 0.35 / 2, cy: cap.cy * 0.65 + D.CARTE.CH * 0.35 / 2 });
     barre(); $('panProv').style.display = 'none'; $('panArmee').style.display = 'none';
     if (G.fini) finCampagne();
+    else if (G.evtAttente) { var E = D.EVENEMENTS.filter(function (e) { return e.id === G.evtAttente.id; })[0], PE = G.provinces[G.evtAttente.prov]; if (E && PE) montrerEvenement({ e: E, P: PE, texte: E.texte.replace('{p}', PE.nom) }); else delete G.evtAttente; }
     else if (G.tour === 1 && !G.guideVu) {
       G.guideVu = 1;
       var A0 = G.armees.filter(function (a) { return a.fac === G.joueur; })[0], P0 = A0 && G.provinces[A0.prov];
@@ -113,7 +119,7 @@
       if (!el.isConnected) return;
       try {
         if (!B) { o.graine = g0 + i * 977; B = D.creerBataille(Object.assign({}, o, { ia: { att: true, def: true } })); }
-        for (var q = 0; q < 120 && !B.fin; q++) { D.pas(B, 0.25); B.evts.length = 0; }
+        var t0 = performance.now(); while (!B.fin && performance.now() - t0 < 8) { D.pas(B, 0.25); B.evts.length = 0; }
         if (!B.fin) { setTimeout(un, 0); return; } // bataille découpée en tranches pour ne pas figer la page
         var r = D.bilan(B), att = r.att, s = 0, k = 0; B = null; if (r.vainqueur === 'att') v++; for (var j in att) { s += att[j].ef; k++; } pe += k ? 1 - s / k : 0;
       } catch (e) { el.textContent = 'estimation indisponible'; return; }
@@ -174,16 +180,17 @@
     var file = G.ordre.filter(function (f) { return f !== G.joueur; }).slice();
     var nb = 0;
     function suivante() {
-      if (!file.length) { enFinTour = false; var nouv = G.journal.filter(function (e) { return e.tour === G.tour; }); nouv = nouv.filter(function (e) { return e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0; }).concat(nouv.filter(function (e) { return !(e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0); })).slice(0, 10); G.tour++; $('bFinTour').disabled = false; var ev = D.tirerEvenement(G); var montrerEv = function () { if (!ev) return; modal('<h2>' + ev.e.titre + '</h2><p>' + ev.texte + '</p>', ev.e.choix.map(function (c, i) { return { t: c.t, c: i === 0 ? 'or' : '', f: function () { c.f(G, ev.P); D.journal(G, ev.e.titre + ' : ' + c.t.split(' (')[0] + '.', G.joueur); barre(); sauver(); } }; })); };
-        if (nouv.length) modal('<h2>Rapport du tour ' + (G.tour - 1) + '</h2>' + nouv.map(function (e) { var moi = e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0; return '<p' + (moi ? ' style="color:#f0dca0"' : '') + '>' + e.t + '</p>'; }).join(''), [{ t: 'Tour suivant', c: 'or', f: montrerEv }]); else montrerEv(); armSel = null; D.RC.selection(null, null); barre(); sauver(); toast('Tour ' + G.tour + ' — budget ' + meur(G.budget[G.joueur])); if (G.fini) finCampagne(); return; }
+      if (!file.length) { enFinTour = false; var nouv = G.journal.filter(function (e) { return e.tour === G.tour; }); nouv = nouv.filter(function (e) { return e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0; }).concat(nouv.filter(function (e) { return !(e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0); })).slice(0, 10); G.tour++; $('bFinTour').disabled = false; var ev = D.tirerEvenement(G); if (ev) G.evtAttente = { id: ev.e.id, prov: ev.P.id }; var montrerEv = function () { montrerEvenement(ev); };
+        if (nouv.length) modal('<h2>Rapport du tour ' + (G.tour - 1) + '</h2>' + nouv.map(function (e) { var moi = e.fac === G.joueur || e.t.indexOf(D.FACTIONS[G.joueur].court) >= 0; return '<p' + (moi ? ' style="color:#f0dca0"' : '') + '>' + e.t + '</p>'; }).join(''), [{ t: 'Tour suivant', c: 'or', f: montrerEv }]); else montrerEv(); armSel = null; provSel = null; $('panArmee').style.display = 'none'; $('panProv').style.display = 'none'; D.RC.selection(null, null); barre(); sauver(); toast('Tour ' + G.tour + ' — budget ' + meur(G.budget[G.joueur])); if (G.fini) finCampagne(); return; }
       var f = file.shift(), bs = D.tourIA(G, f);
       (function bataille() {
         if (!bs.length) { D.finTourFaction(G, f); D.RC.peindre(); setTimeout(suivante, 60); return; }
         var bt = D.revaliderBataille(G, bs.shift()); nb++; if (!bt) { bataille(); return; }
         var fa = D.force(G, bt.att.unites, bt.att.fac), fd = D.force(G, bt.def.unites, bt.def.fac) * (bt.prov.bat.defenses ? 1.3 : 1);
-        if (bt.def.fac === G.joueur && (fa > fd * 4 || fd > fa * 4)) { // issue certaine : réglée sans interrompre le joueur, mentionnée au rapport
+        var tient = bt.att.unites.some(function (u) { return u.t === 'inf' || u.t === 'vbci'; });
+        if (bt.def.fac === G.joueur && ((fa > fd * 4 && tient) || fd > fa * 4)) { // issue certaine : réglée sans interrompre le joueur, mentionnée au rapport
           var r0 = D.resoudre(optsBataille(bt)); D.appliquerBataille(G, bt, r0);
-          G.journal[0].t += ' (issue certaine : résolution automatique)';
+          G.journal[0].t += ' (rapport de forces écrasant : résolution automatique)';
           bataille(); return;
         }
         if (bt.def.fac === G.joueur) {

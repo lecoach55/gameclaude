@@ -48,7 +48,7 @@ h1,h2,h3,.btn,.barre-haut b,.temps{font-family:'Barlow Condensed','Barlow',sans-
 .barre-haut .lab,.barre-haut #cTour{font-size:12px;color:var(--doux);text-transform:uppercase;letter-spacing:.08em}
 .barre-haut .delta{font-size:13px;color:var(--vert)}
 .esp{flex:1}
-.panneau{position:absolute;right:10px;top:70px;width:340px;max-height:calc(100% - 200px);overflow:auto;background:var(--panneau);border:1px solid var(--bord);padding:14px;z-index:4;display:none}
+.panneau{position:absolute;right:10px;top:70px;width:340px;max-height:calc(100% - 250px);overflow:auto;background:var(--panneau);border:1px solid var(--bord);padding:14px;z-index:4;display:none}
 .panneau h3{font-size:24px;display:flex;gap:8px;align-items:center}
 .panneau .sous{color:var(--doux);font-size:13px;margin-bottom:10px}
 .panneau h4{font-family:'Barlow Condensed';text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--or);margin:12px 0 6px}

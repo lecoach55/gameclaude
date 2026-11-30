@@ -39,7 +39,7 @@ var FDA = typeof FDA !== 'undefined' ? FDA : {};
       armes: [{ nom: 'Missiles guidés légers', ap: 6, at: 34, portee: 1100, cad: 16, prec: 0.6, n: 1 }],
       cout: 120, entr: 9, req: 'usine', taille: 1.6, desc: "Œil volant qui voit à 1 500 m pour toute l'armée, et frappe trois fois. Fragile face à la défense antiaérienne." }
   };
-  D.ROLE = { inf: ['infanterie, depuis bois et maisons ; tient l\'objectif', 'chars, artillerie'], at: ['chars, blindés', 'infanterie, artillerie'], reco: ['repérer pour l\'artillerie', 'tout ce qui tire'], drone: ['repérer, frapper les blindés', 'antiaérien'],
+  D.ROLE = { inf: ['infanterie, depuis bois et maisons ; tient l\'objectif', 'chars, artillerie'], at: ['chars, blindés', 'infanterie, artillerie'], reco: ['véhicules légers (et il guide l\'artillerie)', 'tout ce qui tire'], drone: ['blindés, qu\'il repère de loin', 'antiaérien'],
     vbci: ['infanterie, véhicules légers', 'chars, antichars'], char: ['blindés, infanterie à découvert', 'antichars embusqués, hélicoptères'], art: ['tout ce qui est repéré', 'contre-attaques rapides'], dca: ['hélicoptères, drones', 'chars, infanterie'], helico: ['chars (ne tient pas l\'objectif)', 'antiaérien'] };
   D.ORDRE_UNITES = ['inf', 'at', 'reco', 'drone', 'vbci', 'char', 'art', 'dca', 'helico'];
 

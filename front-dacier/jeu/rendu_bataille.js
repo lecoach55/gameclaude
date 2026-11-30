@@ -63,13 +63,13 @@ FDA.RB = (function () {
     var mat = new THREE.MeshStandardMaterial({ map: D.res.texture('pre', 1), roughness: 0.95, metalness: 0 });
     var U = { tCouv: { value: tc }, tChamps: { value: tb }, tTerre: { value: D.res.texture('terre', 1) }, tForet: { value: D.res.texture('foret', 1) },
       tRoute: { value: D.res.texture('route', 1) }, tBeton: { value: D.res.texture('beton', 1) }, tPre: { value: D.res.texture('herbe', 1) }, taille: { value: new THREE.Vector2(B.W, B.H) },
-      ville: { value: B.terrain === 'ville' ? 1 : 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture } };
+      ville: { value: B.terrain === 'ville' ? 1 : 0 }, uTemps: { value: 0 }, route: { value: new THREE.Vector4(B.routeX(0), B.obj.x, B.obj.z, B.routeX(B.H)) }, tChamps2: { value: rt.texture } };
     mat.userData.uniforms = U;
     mat.onBeforeCompile = function (sh) {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm;')
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMonde = (modelMatrix*vec4(transformed,1.0)).xyz; vNorm = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm; uniform sampler2D tCouv,tChamps,tTerre,tForet,tRoute,tBeton,tPre; uniform vec2 taille; uniform float ville; uniform sampler2D tChamps2; uniform vec4 route;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying vec3 vNorm; uniform sampler2D tCouv,tChamps,tTerre,tForet,tRoute,tBeton,tPre; uniform vec2 taille; uniform float ville; uniform sampler2D tChamps2; uniform vec4 route; uniform float uTemps;')
         .replace('#include <map_fragment>', [
           'vec2 uvM = vMonde.xz/taille; vec2 uvT = vMonde.xz/22.0;',
           'vec4 cv = texture2D(tCouv, uvM);',
@@ -77,14 +77,14 @@ FDA.RB = (function () {
           'vec3 herbe = texture2D(map, uvT).rgb; vec3 pre = texture2D(tPre, uvT*0.8).rgb; vec3 terre = texture2D(tTerre, uvT*0.9).rgb;',
           'float bidon = 0.;',
           'float det = dot(herbe, vec3(.3,.59,.11))/0.27; det = mix(1.0, det, 0.7); float det2 = dot(pre, vec3(.3,.59,.11))/0.25;',
-          'float sillons = 0.5+0.5*sin(dot(vMonde.xz, ch>0.5? vec2(0.9,0.35):vec2(0.35,-0.9))*1.6);',
+          'float loin = 1.0 - smoothstep(120., 520., distance(cameraPosition, vMonde)); float sillons = mix(0.5, 0.5+0.5*sin(dot(vMonde.xz, ch>0.5? vec2(0.9,0.35):vec2(0.35,-0.9))*1.6), loin);',
           'vec3 sol;',
           'if(ch<0.3) sol = vec3(.20,.27,.10)*det;',
           'else if(ch<0.48) sol = vec3(.30,.35,.15)*mix(1.,det2,.6);',
           'else if(ch<0.62) sol = vec3(.40,.38,.20)*det*(0.93+0.07*sillons);',
           'else if(ch<0.8) sol = vec3(.50,.42,.22)*det*(0.85+0.15*sillons);',
-          'else sol = terre*vec3(.85,.78,.7)*(0.62+0.4*sillons);',
-          'sol *= 1.6; float macro = texture2D(tTerre, uvM*7.0).g*0.5+0.75;',
+          'else sol = mix(terre, vec3(dot(terre,vec3(.33))), .45)*vec3(.82,.76,.68)*(0.7+0.3*sillons);',
+          'sol *= 1.6; float macro = (texture2D(tTerre, uvM*7.0).g*0.5+0.75) * (0.88 + 0.24*texture2D(tPre, vMonde.xz/260.).g);',
           'sol = mix(sol, vec3(.16,.22,.08)*det, smoothstep(.55,.9,haie)*(1.-cv.g));', 'vec3 foret = mix(texture2D(tForet, uvT*1.3).rgb*0.6, vec3(.09,.14,.05)*det*1.6, .65); sol = mix(sol, foret, smoothstep(.25,.7,cv.r));',
           'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
           'float rx = vMonde.z < route.z ? mix(route.x, route.y, vMonde.z/route.z) : mix(route.y, route.w, (vMonde.z-route.z)/(taille.y-route.z));',
@@ -92,23 +92,23 @@ FDA.RB = (function () {
           'sol = mix(sol, terre*0.7, (1.-smoothstep(5.5,8.5,dr))*0.8); sol = mix(sol, rt, 1.-smoothstep(4.,5.,dr));',
           'sol = mix(sol, vec3(.85,.83,.75), (1.-smoothstep(.12,.3,abs(dr-3.4)))*step(.5,fract(vMonde.z/12.))*0.0 + (1.-smoothstep(.1,.25,abs(dr-3.6)))*0.6);',
           'float pente = 1.0-vNorm.y; sol = mix(sol, terre*0.85, smoothstep(.12,.3,pente));',
-          'diffuseColor.rgb *= sol*macro;'].join('\n'));
+          'float nuage = smoothstep(.45,.75, texture2D(tTerre, (vMonde.xz + vec2(uTemps*6., uTemps*2.5))/900.).r); diffuseColor.rgb *= sol*macro*(1.0 - 0.28*nuage);'].join('\n'));
     };
-    var m = new THREE.Mesh(g, mat); m.receiveShadow = true;
+    var m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.userData.U = U;
     return m;
   }
 
   // ---------- arbres (imposteurs Poly Haven pré-rendus, toujours face à la caméra) ----------
   function arbres(B, scene) {
-    var types = ['feuillu_a_h', 'feuillu_b_h', 'sapin_a_h', 'sapin_b_h', 'jeune_a_h'], r = D.rng(B.graine * 5 + 2), pos = types.map(function () { return []; });
+    var types = ['feuillu_a_h', 'feuillu_b_h', 'sapin_a_h', 'sapin_b_h', 'jeune_a_h', 'arbuste_a_h'], r = D.rng(B.graine * 5 + 2), pos = types.map(function () { return []; });
     for (var j = 0; j < B.nz; j++) for (var i = 0; i < B.nx; i++) {
       var c = B.couv[j * B.nx + i];
       var hv = 0; if (R_haies && c === 0) { var hx = Math.floor(i * 20 / B.W * R_haies.n), hz = Math.floor(j * 20 / B.H * R_haies.n); hv = R_haies.d[(Math.min(R_haies.n - 1, hz) * R_haies.n + Math.min(R_haies.n - 1, hx)) * 4 + 1]; }
-      var n = c === 1 ? 4 : (c === 0 && hv > 150 && r() < 0.55) ? 2 : (c === 0 && r() < 0.012) ? 1 : (c === 2 && r() < 0.15) ? 1 : 0;
+      var n = c === 1 ? 4 : (c === 0 && hv > 150) ? 3 : (c === 0 && r() < 0.012) ? 1 : (c === 2 && r() < 0.15) ? 1 : 0;
       for (var k = 0; k < n; k++) {
         var x = i * 20 + (r() - 0.5) * 20, z = j * 20 + (r() - 0.5) * 20;
         if (Math.abs(x - B.routeX(z)) < 14) continue;
-        var t = c === 1 ? Math.floor(r() * 4) : hv > 150 ? (r() < 0.6 ? 0 : r() < 0.5 ? 1 : 4) : (r() < 0.5 ? 4 : 0);
+        var t = c === 1 ? Math.floor(r() * 4) : hv > 150 ? (r() < 0.5 ? 5 : r() < 0.6 ? 0 : 4) : (r() < 0.5 ? 4 : 0);
         pos[t].push([x, D.hauteur(B, x, z) - 0.4, z, 0.85 + r() * 0.5]);
       }
     }
@@ -178,7 +178,7 @@ FDA.RB = (function () {
 
   // ---------- unités ----------
   function matUnite(sansCamo) {
-    var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: sansCamo ? 0.9 : 0.75, metalness: sansCamo ? 0 : 0.15 });
+    var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: sansCamo ? 0.9 : 0.82, metalness: sansCamo ? 0 : 0.05 });
     m.onBeforeCompile = function (sh) {
       sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', [
         '#if defined( USE_COLOR_ALPHA )',
@@ -244,7 +244,7 @@ FDA.RB = (function () {
         _V.set(e.x, y + bob, e.z);
         var ek = U.s.classe === 'inf' ? 1.7 : 1.45; _S.set(ek, ek, ek);
         _M.compose(_V, _Q, _S);
-        if (!e.vivant) _C.setRGB(0.05, 0.05, 0.05); else _C.setRGB(pe[0] * 2.2, pe[1] * 2.2, pe[2] * 2.2);
+        if (!e.vivant) _C.setRGB(0.05, 0.05, 0.05); else _C.setRGB(pe[0] * 1.1, pe[1] * 1.1, pe[2] * 1.1);
         mo.im.forEach(function (o) {
           var p = o.part, piv = p.pivot;
           _M2.makeTranslation(piv[0], piv[1], piv[2]);
@@ -383,7 +383,7 @@ FDA.RB = (function () {
     bord.rotation.x = -Math.PI / 2; bord.position.set(B.W / 2, hmin - 1.2, B.H / 2); if (B.terrain !== 'cote') scene.add(bord);
     var puff = texPuff();
     R = { B: B, rd: rd, scene: scene, cam: cam, sol: sol, dome: dome, ter: ter, camp: opts.camp, opts: opts, horloge: 0, vitesse: 1, pause: false, sel: [], missiles: [], impacts: [], epaves: [], crateres: [], fini: false,
-      cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 620 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.95,
+      cible: new THREE.Vector3(B.W / 2, 0, opts.camp === 'att' ? B.H - 420 : B.obj.z + 200), dist: 1700, intro: { t: 0, d0: 1700, d1: 430 }, yaw: opts.camp === 'att' ? 0 : Math.PI, tang: 0.66,
       fx: { fumee: Particules(scene, 2600, false, puff), feu: Particules(scene, 900, true, puff), traits: Traits(scene, 260) }, cles: {}, deploiement: true };
     R.arbres = arbres(B, scene); R.maisons = village(B, scene);
     R.U = preparerUnites(B, scene);
@@ -402,10 +402,10 @@ FDA.RB = (function () {
     R.cratereIM.count = 0; R.cratereIM.frustumCulled = false; scene.add(R.cratereIM);
     // traces au sol
     R.nTraces = 0;
-    R.tracesIM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: canvasTex(32, 32, function (g) { g.fillStyle = 'rgba(40,32,24,.0)'; g.fillRect(0, 0, 32, 32); g.fillStyle = 'rgba(45,36,26,.32)'; g.fillRect(2, 0, 9, 32); g.fillRect(21, 0, 9, 32); g.fillStyle = 'rgba(30,24,18,.25)'; for (var y = 0; y < 32; y += 4) { g.fillRect(2, y, 9, 1.5); g.fillRect(21, y, 9, 1.5); } }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), 1500);
+    R.tracesIM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: canvasTex(32, 32, function (g) { g.fillStyle = 'rgba(40,32,24,.0)'; g.fillRect(0, 0, 32, 32); var gr = g.createLinearGradient(0, 0, 32, 0); [[0, 0], [0.12, .22], [0.32, .22], [0.42, 0], [0.58, 0], [0.68, .22], [0.88, .22], [1, 0]].forEach(function (q) { gr.addColorStop(q[0], 'rgba(48,38,28,' + q[1] + ')'); }); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), 1500);
     R.tracesIM.count = 0; R.tracesIM.frustumCulled = false; scene.add(R.tracesIM);
     // anneaux de sélection
-    R.anneaux = new THREE.InstancedMesh(new THREE.RingGeometry(0.8, 1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, depthTest: false }), 400);
+    R.anneaux = new THREE.InstancedMesh(new THREE.RingGeometry(0.88, 1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false, depthTest: false }), 400);
     R.anneaux.count = 0; R.anneaux.renderOrder = 5; R.anneaux.frustumCulled = false; scene.add(R.anneaux);
     R.ligne = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#cfe6ff', transparent: true, opacity: 0.7, depthTest: false }));
     R.ligne.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(400 * 6), 3)); R.ligne.geometry.setDrawRange(0, 0);
@@ -470,7 +470,7 @@ FDA.RB = (function () {
       var n = Math.ceil(dt / 0.1); for (var i = 0; i < n; i++) D.pas(B, dt / n);
       if (B.fin && !R.fini) { R.fini = true; setTimeout(function () { R && R.opts.fin && R.opts.fin(B); }, 1800); }
     }
-    R.horloge += dt;
+    R.horloge += dt; if (R.ter.userData.U) R.ter.userData.U.uTemps.value += dtr;
     effets(dt);
     // missiles et impacts
     for (var m = R.missiles.length - 1; m >= 0; m--) {
@@ -540,7 +540,7 @@ FDA.RB = (function () {
       var sel = R.sel.indexOf(U) >= 0, survol = R.survol === U;
       if (!sel && !survol && !(mien && R.deploiement)) return;
       var r = U.s.classe === 'inf' ? 1.6 : U.s.classe === 'air' ? 9 : 5.5;
-      col.set(mien ? (sel ? '#ffe9a8' : '#bcd6ff') : '#ff6b5b');
+      col.set(mien ? (sel ? '#ffe39a' : '#7fb0e8') : '#ff6b5b');
       U.el.forEach(function (e) { if (!e.vivant || k >= 400) return; M4.makeScale(r, 1, r); M4.setPosition(e.x, D.hauteur(B, e.x, e.z) + 0.6, e.z); R.anneaux.setMatrixAt(k, M4); R.anneaux.setColorAt(k, col); k++; });
       if (sel && mien && U.ordre.k === 'aller') { var c = D.centre(U); if (c) pos.push(c.x, D.hauteur(B, c.x, c.z) + 2, c.z, U.ordre.x, D.hauteur(B, U.ordre.x, U.ordre.z) + 2, U.ordre.z); }
     });

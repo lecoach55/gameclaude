@@ -25,7 +25,7 @@ FDA.RC = (function () {
     var sol = new THREE.DirectionalLight('#fff0d8', 2.4); sol.position.copy(SOL).multiplyScalar(1500).add(new THREE.Vector3(800, 0, 550)); sol.target.position.set(800, 0, 550);
     sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); var sc = sol.shadow.camera; sc.left = -1000; sc.right = 1000; sc.top = 800; sc.bottom = -800; sc.far = 4000; sol.shadow.bias = -0.0008;
     scene.add(sol, sol.target);
-    R = { ombresJusqua: performance.now() + 6000, G: G, rd: rd, scene: scene, cam: cam, br: D.bruit(G.graine + 99), opts: opts, cible: new THREE.Vector3(800, 0, 550), dist: 1100, yaw: 0, sel: null, armSel: null, etq: [], cles: {} };
+    R = { ombresJusqua: performance.now() + 6000, G: G, rd: rd, scene: scene, cam: cam, br: D.bruit(G.graine + 99), opts: opts, cible: new THREE.Vector3(800, 0, 550), dist: 820, yaw: 0, sel: null, armSel: null, etq: [], cles: {} };
     // relief
     var g = new THREE.PlaneGeometry(CW * K, CH * K, CW * 2, CH * 2); g.rotateX(-Math.PI / 2); g.translate(CW * K / 2, 0, CH * K / 2);
     var p = g.attributes.position;
@@ -83,7 +83,7 @@ FDA.RC = (function () {
     function inst(geo, mat, L, f) { if (!L.length) return; var im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach(function (o, i) { f(o, i, im); im.setMatrixAt(i, M); }); im.castShadow = im.receiveShadow = true; scene.add(im); return im; }
     // maisons et immeubles sculptés dans Blender, à l'échelle de la carte
     var matB = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
-    [['maison', maisons, 0.42], ['immeuble', tours, 0.32]].forEach(function (d) {
+    [['maison', maisons, 0.55], ['immeuble', tours, 0.42]].forEach(function (d) {
       if (!d[1].length) return;
       D.res.modele(d[0]).then(function (md) {
         md.parts.forEach(function (p) {
@@ -107,7 +107,7 @@ FDA.RC = (function () {
           sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', ['vec3 cI = (instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float sI = length(instanceMatrix[0].xyz);', 'vec3 camR = normalize(vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]));', 'vec3 wp = cI + camR*position.x*sI + vec3(0.,1.,0.)*position.y*sI;', 'vec4 mvPosition = viewMatrix*vec4(wp,1.0); gl_Position = projectionMatrix*mvPosition;'].join('\n'));
         };
         var im = new THREE.InstancedMesh(geo, mat, L.length);
-        L.forEach(function (o, i) { var s = 0.8 + o[3] * 0.6; M.makeScale(s, s, s); M.setPosition(o[0], o[1] - 0.3, o[2]); im.setMatrixAt(i, M); C.setHSL(0.25, 0.1, 0.7 + o[3] * 0.3); im.setColorAt(i, C); });
+        L.forEach(function (o, i) { var s = 0.65 + o[3] * 0.5; M.makeScale(s, s, s); M.setPosition(o[0], o[1] - 0.3, o[2]); im.setMatrixAt(i, M); C.setHSL(0.22, 0.12, 0.45 + o[3] * 0.2); im.setColorAt(i, C); });
         im.frustumCulled = false; scene.add(im);
       });
     });
@@ -122,10 +122,12 @@ FDA.RC = (function () {
     if (!ids) { ids = R.ids = new Int16Array(w * h); for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var j = (R.br(x / 9, y / 9, 2) - 0.5) * 2.2; ids[y * w + x] = provAt(G, x / 4 - 0.5 + j, y / 4 - 0.5 + j * 0.7); } }
     for (var y2 = 0; y2 < h; y2++) for (var x2 = 0; x2 < w; x2++) {
       var k = y2 * w + x2, id = ids[k], o = k * 4; if (id < 0) { d[o + 3] = 0; continue; }
-      var P = G.provinces[id], cc = coul[P.prop], a = P.prop === 'neu' ? 0.1 : 0.42;
+      var P = G.provinces[id], cc = coul[P.prop], a = P.prop === 'neu' ? 0.06 : 0.27;
       var bord = (x2 < w - 1 && ids[k + 1] !== id) || (y2 < h - 1 && ids[k + w] !== id) || (x2 > 0 && ids[k - 1] !== id) || (y2 > 0 && ids[k - w] !== id);
+      var bord2 = !bord && P.prop !== 'neu' && ((x2 < w - 2 && ids[k + 2] !== id) || (y2 < h - 2 && ids[k + 2 * w] !== id) || (x2 > 1 && ids[k - 2] !== id) || (y2 > 1 && ids[k - 2 * w] !== id));
       var autreProp = bord && [k + 1, k + w, k - 1, k - w].some(function (q) { var v = ids[q]; return v >= 0 && G.provinces[v] && G.provinces[v].prop !== P.prop; });
       if (bord) { d[o] = autreProp ? cc[0] * 0.7 : 30; d[o + 1] = autreProp ? cc[1] * 0.7 : 30; d[o + 2] = autreProp ? cc[2] * 0.7 : 30; d[o + 3] = autreProp ? 235 : 110; }
+      else if (bord2) { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = 170; }
       else { d[o] = cc[0]; d[o + 1] = cc[1]; d[o + 2] = cc[2]; d[o + 3] = a * 255; }
       if (R.sel === id && !bord) { d[o] = d[o] * 0.5 + 255 * 0.5; d[o + 1] = d[o + 1] * 0.5 + 235 * 0.5; d[o + 2] = d[o + 2] * 0.5 + 170 * 0.5; d[o + 3] = 120; }
       if (cibles[id] && !bord) { var ennemi = P.prop !== R.armSel.fac; d[o] = ennemi ? 235 : 150; d[o + 1] = ennemi ? 120 : 210; d[o + 2] = ennemi ? 90 : 140; d[o + 3] = 120 + 50 * Math.sin((x2 + y2) * 0.5) * 0; }
@@ -139,8 +141,8 @@ FDA.RC = (function () {
       var Q = G.provinces[v], x0 = (P.cx + 0.5) * 4, y0 = (P.cy + 0.5) * 4, x1 = (Q.cx + 0.5) * 4, y1 = (Q.cy + 0.5) * 4;
       var mx = (x0 + x1) / 2 + (rr() - 0.5) * 24, my = (y0 + y1) / 2 + (rr() - 0.5) * 24;
       var autoroute = P.capitale || Q.capitale;
-      g.strokeStyle = 'rgba(40,32,22,.55)'; g.lineWidth = autoroute ? 3.2 : 2.2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
-      g.strokeStyle = autoroute ? 'rgba(225,210,170,.85)' : 'rgba(200,180,140,.6)'; g.lineWidth = autoroute ? 1.6 : 1; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+      g.strokeStyle = 'rgba(40,32,22,.35)'; g.lineWidth = autoroute ? 2.2 : 1.5; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+      g.strokeStyle = autoroute ? 'rgba(150,135,105,.75)' : 'rgba(130,115,90,.5)'; g.lineWidth = autoroute ? 1.1 : 0.7; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
     }); });
     R.texCalque.needsUpdate = true;
     etiquettes();
@@ -203,7 +205,7 @@ FDA.RC = (function () {
     if (c.ArrowLeft || c.KeyA) R.cible.addScaledVector(dd, -v); if (c.ArrowRight || c.KeyD) R.cible.addScaledVector(dd, v);
     if (c.KeyQ) R.yaw -= dt; if (c.KeyE) R.yaw += dt;
     R.cible.x = Math.max(0, Math.min(CW * K, R.cible.x)); R.cible.z = Math.max(0, Math.min(CH * K, R.cible.z));
-    var ang = 0.55 + 0.5 * Math.min(1, R.dist / 1800);
+    var ang = 0.48 + 0.55 * Math.min(1, Math.max(0, (R.dist - 300) / 1800));
     R.cam.position.set(R.cible.x - Math.sin(R.yaw) * Math.cos(ang) * R.dist, Math.sin(ang) * R.dist, R.cible.z + Math.cos(R.yaw) * Math.cos(ang) * R.dist);
     R.cam.lookAt(R.cible);
     var bouge = performance.now() < (R.ombresJusqua || 0);

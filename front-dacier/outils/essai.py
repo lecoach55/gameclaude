@@ -42,6 +42,7 @@ async def main():
         await pg.evaluate("()=>{FDA.RB.fermer();}")
         await pg.goto(base + '/' + f); await pg.wait_for_timeout(1500)
         await pg.click('#bNouvelle'); await pg.click('#bLancer'); await pg.wait_for_timeout(6000)
+        if await pg.evaluate("()=>document.querySelector('#modal').classList.contains('on')"): await pg.click('#modal button')
         await pg.screenshot(path=OUT + '/5_campagne.jpg', quality=80)
         await pg.click('#bFinTour'); await pg.wait_for_timeout(5000)
         await pg.screenshot(path=OUT + '/6_tour2.jpg', quality=80)

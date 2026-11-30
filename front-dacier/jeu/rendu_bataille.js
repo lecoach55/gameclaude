@@ -399,6 +399,10 @@ FDA.RB = (function () {
     // cratères (décalcomanies)
     R.cratereIM = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: canvasTex(64, 64, function (g) { var d = g.createRadialGradient(32, 32, 2, 32, 32, 31); d.addColorStop(0, 'rgba(20,16,12,.85)'); d.addColorStop(.6, 'rgba(50,40,30,.5)'); d.addColorStop(1, 'rgba(60,50,40,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), 400);
     R.cratereIM.count = 0; R.cratereIM.frustumCulled = false; scene.add(R.cratereIM);
+    // traces au sol
+    R.nTraces = 0;
+    R.tracesIM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: canvasTex(32, 32, function (g) { g.fillStyle = 'rgba(40,32,24,.0)'; g.fillRect(0, 0, 32, 32); g.fillStyle = 'rgba(45,36,26,.32)'; g.fillRect(2, 0, 9, 32); g.fillRect(21, 0, 9, 32); g.fillStyle = 'rgba(30,24,18,.25)'; for (var y = 0; y < 32; y += 4) { g.fillRect(2, y, 9, 1.5); g.fillRect(21, y, 9, 1.5); } }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), 1500);
+    R.tracesIM.count = 0; R.tracesIM.frustumCulled = false; scene.add(R.tracesIM);
     // anneaux de sélection
     R.anneaux = new THREE.InstancedMesh(new THREE.RingGeometry(0.8, 1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, depthTest: false }), 400);
     R.anneaux.count = 0; R.anneaux.renderOrder = 5; R.anneaux.frustumCulled = false; scene.add(R.anneaux);
@@ -478,6 +482,12 @@ FDA.RB = (function () {
     }
     // épaves qui brûlent
     R.epaves.forEach(function (E) { if (E.t > 0 && dt > 0) { E.t -= dt; if (Math.random() < dt * 6) R.fx.fumee.emettre(E.x + (Math.random() - .5) * 2, E.y, E.z + (Math.random() - .5) * 2, { vy: 4, vx: 1.5, vie: 6, t0: 3, t1: 16, coul: 0.05, a: 0.55, mont: 1 }); if (E.t > 50 && Math.random() < dt * 8) R.fx.feu.emettre(E.x, E.y, E.z, { vy: 3, vie: 0.5, t0: 2, t1: 4, coul: 0.8, a: 0.8 }); } });
+    // traces de chenilles et de roues (décalcomanies qui s'effacent)
+    if (dt > 0) B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; U.el.forEach(function (e) {
+      if (!e.vivant || !e.bouge) return; if (e.dTrace != null && Math.hypot(e.x - e.tx0, e.z - e.tz0) < 3.5) return;
+      e.tx0 = e.x; e.tz0 = e.z; var k = R.nTraces++ % 1500, M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -e.dir + Math.PI / 2);
+      M4.compose(new THREE.Vector3(e.x, D.hauteur(B, e.x, e.z) + 0.12, e.z), Q4, new THREE.Vector3(U.t === 'char' || U.t === 'dca' ? 3.4 : 2.6, 1, 4)); R.tracesIM.setMatrixAt(k, M4); e.dTrace = 1;
+      R.tracesIM.count = Math.min(1500, R.nTraces); R.tracesIM.instanceMatrix.needsUpdate = true; }); });
     // poussière des véhicules en mouvement
     if (dt > 0) B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; if (U.camp !== R.camp && !D.estVu(B, R.camp, U)) return; U.el.forEach(function (e) { if (e.vivant && e.bouge && Math.random() < dt * 5) R.fx.fumee.emettre(e.x - Math.cos(e.dir) * 4, e.y + 0.5, e.z - Math.sin(e.dir) * 4, { vy: 1.2, vie: 2.5, t0: 2, t1: 8, coul: 0.4, a: 0.3, pous: 1 }); }); });
     R.crateres.forEach(function (c, i) { if (i < R.cratereIM.count) return; var M4 = new THREE.Matrix4(), s2 = 5 + Math.random() * 3; M4.makeScale(s2, 1, s2); M4.setPosition(c[0], D.hauteur(B, c[0], c[1]) + 0.3, c[1]); R.cratereIM.setMatrixAt(i % 400, M4); });

@@ -128,7 +128,19 @@ FDA.RC = (function () {
       if (R.sel === id && !bord) { d[o] = d[o] * 0.5 + 255 * 0.5; d[o + 1] = d[o + 1] * 0.5 + 235 * 0.5; d[o + 2] = d[o + 2] * 0.5 + 170 * 0.5; d[o + 3] = 120; }
       if (cibles[id] && !bord) { var ennemi = P.prop !== R.armSel.fac; d[o] = ennemi ? 235 : 150; d[o + 1] = ennemi ? 120 : 210; d[o + 2] = ennemi ? 90 : 140; d[o + 3] = 120 + 50 * Math.sin((x2 + y2) * 0.5) * 0; }
     }
-    g.putImageData(img, 0, 0); R.texCalque.needsUpdate = true;
+    g.putImageData(img, 0, 0);
+    // routes entre les villes voisines (courbes douces), dessinées par-dessus
+    var fait = {}, rr = D.rng(G.graine + 3);
+    g.lineCap = 'round';
+    G.provinces.forEach(function (P) { P.voisins.forEach(function (v) {
+      var k = Math.min(P.id, v) + '-' + Math.max(P.id, v); if (fait[k]) return; fait[k] = 1;
+      var Q = G.provinces[v], x0 = (P.cx + 0.5) * 4, y0 = (P.cy + 0.5) * 4, x1 = (Q.cx + 0.5) * 4, y1 = (Q.cy + 0.5) * 4;
+      var mx = (x0 + x1) / 2 + (rr() - 0.5) * 24, my = (y0 + y1) / 2 + (rr() - 0.5) * 24;
+      var autoroute = P.capitale || Q.capitale;
+      g.strokeStyle = 'rgba(40,32,22,.55)'; g.lineWidth = autoroute ? 3.2 : 2.2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+      g.strokeStyle = autoroute ? 'rgba(225,210,170,.85)' : 'rgba(200,180,140,.6)'; g.lineWidth = autoroute ? 1.6 : 1; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+    }); });
+    R.texCalque.needsUpdate = true;
     etiquettes();
   }
 

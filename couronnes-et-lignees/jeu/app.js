@@ -716,7 +716,7 @@ const MAP2 = (() => {
     }
     for (const pts of rivers) {
       const d = 'M' + pts.map(p => F(p[0]) + ' ' + F(p[1])).join(' L');
-      under += `<path d="${d}" fill="none" stroke="#5f7f8e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="${d}" fill="none" stroke="#9fc0c8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      under += `<path d="${d}" fill="none" stroke="#5f7f8e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="${d}" fill="none" stroke="#9fc0c8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e6f4f4" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
     }
     // reliefs, forêts, marais, champs par terre
     g.cells.forEach((c, i) => {
@@ -1027,23 +1027,41 @@ const P2 = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
 const pathPoly = poly => 'M' + poly.map(P2).join(' L') + ' Z';
 function ownerArms(o) { return o === 'me' ? S.house : o === 'rival' ? S.rival : o; }
 function nestedShield(house, x, y, w) { return A.shieldSVG(house, w).replace('<svg ', `<svg x="${x - w / 2}" y="${y - w * 0.6}" `); }
-// carte 3D : la couleur des Maisons est dans le terrain (rendu3d.js) ; ici seulement des frontières fines,
-// liseré clair + trait à la couleur de la Maison autour du royaume et du rival, pointillé discret entre seigneurs
+// carte 3D : la couleur des Maisons est dans le terrain (rendu3d.js, bande douce le long des frontières) ; ici les frontières
+// en liseré lumineux (réf. Crusader Kings III) : blanc autour de votre royaume, couleur de la Maison pour les autres — chaque
+// côté d'une frontière porte la couleur de son seigneur (trait large découpé par ses propres terres) —, pointillé fin entre terres d'un même seigneur
+let B3C = null; // cache : les frontières ne changent qu'avec les propriétaires (render() est appelé souvent)
 function borders3d(g, own, robe) {
+  const key = S.seed + '|' + robe + '|' + g.cells.map((c, i) => own(i)).join('|');
+  if (B3C && B3C.key === key) return B3C.svg;
+  const svg = borders3dDraw(g, own, robe); B3C = { key, svg }; return svg;
+}
+function borders3dDraw(g, own, robe) {
   const near = (p, q) => Math.abs(p[0] - q[0]) < 0.6 && Math.abs(p[1] - q[1]) < 0.6;
-  let inner = '', realm = '', riv = '';
-  g.cells.forEach((c, i) => c.poly.forEach((p, k) => {
+  const realm = [], side = {}, cells = {};
+  let inner = '';
+  g.cells.forEach((c, i) => { const oi = own(i); (cells[oi] = cells[oi] || []).push(i); c.poly.forEach((p, k) => {
     const q = c.poly[(k + 1) % c.poly.length];
     const j = g.adj[i].find(j => g.cells[j].poly.some(u => near(u, p)) && g.cells[j].poly.some(u => near(u, q)));
     if (j == null) return; // côte : déjà dessinée
-    const d = MAP2.wpath([p, q]), oi = own(i), oj = own(j);
-    if (oi === 'me' && oj !== 'me') realm += d;
-    else if (oi === 'rival' && oj !== 'rival') riv += d;
-    else if (j > i && oi !== 'me' && oj !== 'me' && !(oi === 'rival' && oj === 'rival')) inner += d;
-  }));
-  return `<g pointer-events="none" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${inner}" stroke="#2b2216" stroke-width=".7" stroke-dasharray="2.4 2" opacity=".55"/>`
-    + `<path d="${riv}" stroke="#f3e6c6" stroke-width="2.2" opacity=".35"/><path d="${riv}" stroke="#5a140b" stroke-width="1" opacity=".9"/>`
-    + `<path d="${realm}" stroke="#f6ecd2" stroke-width="2.6" opacity=".55"/><path d="${realm}" stroke="${robe}" stroke-width="1.2"/></g>`;
+    const oj = own(j);
+    if (oi === oj) { if (j > i && oi !== 'me') inner += MAP2.wpath([p, q]); return; }
+    if (j < i) return; // chaque frontière une seule fois, tracée pour les deux seigneurs
+    const d = MAP2.wpath([p, q]);
+    if (oi === 'me' || oj === 'me') realm.push(d);
+    for (const o of [oi, oj]) if (o !== 'me') (side[o] = side[o] || []).push(d);
+  }); });
+  let s = `<g pointer-events="none" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${inner}" stroke="#2b2216" stroke-width=".6" stroke-dasharray="2.4 2" opacity=".45"/>`;
+  let k = 0;
+  for (const o in side) { // liseré à la couleur du seigneur, seulement de son côté de la frontière
+    const id = 'bz' + (k++), col = o === 'rival' ? '#8e2416' : A.arms(o).robe, d = side[o].join('');
+    s += `<clipPath id="${id}"><path d="${cells[o].map(i => MAP2.wpath(g.cells[i].poly)).join('')}"/></clipPath>`
+      + `<g clip-path="url(#${id})"><path d="${d}" stroke="${col}" stroke-width="6" opacity=".22"/><path d="${d}" stroke="${col}" stroke-width="3" opacity=".75"/><path d="${d}" stroke="#fff6e0" stroke-width="1" opacity=".55"/></g>`;
+  }
+  const R = realm.join('');
+  if (cells.me) s += `<clipPath id="bzme"><path d="${cells.me.map(i => MAP2.wpath(g.cells[i].poly)).join('')}"/></clipPath><g clip-path="url(#bzme)"><path d="${R}" stroke="${robe}" stroke-width="7" opacity=".35"/></g>`;
+  s += `<path d="${R}" stroke="#ffffff" stroke-width="3.2" opacity=".32"/><path d="${R}" stroke="#fffdf4" stroke-width="1.5"/>`;
+  return s + '</g>';
 }
 function boardSVG() {
   const g = D.mapGeom(S.seed), me = A.arms(S.house);
@@ -1080,7 +1098,10 @@ function boardSVG() {
   });
   s += V3 ? '</g>' : `</g><g filter="url(#paper)" pointer-events="none"><path d="${coastD}" fill="#fff" fill-opacity=".01"/></g><g pointer-events="none">${dec.under}</g>`;
   // frontières : fines entre seigneurs, épaisses autour du royaume
-  if (V3) s += borders3d(g, own, me.robe);
+  if (V3) { // rivières : fil d'eau lisse et brillant par-dessus le lit creusé dans le relief (le bord du lit suit la grille du terrain)
+    const rv = dec.rv3 || (dec.rv3 = dec.rivers.map(pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')).join(''));
+    s += `<g pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#landClip)"><path d="${rv}" stroke="#3f7590" stroke-width="3.6" opacity=".55"/><path d="${rv}" stroke="#8cc4d8" stroke-width="1.7" opacity=".9"/><path d="${rv}" stroke="#eaf8fb" stroke-width=".6" opacity=".8"/></g>`;
+    s += borders3d(g, own, me.robe); }
   else g.cells.forEach((c, i) => { s += `<path d="${MAP2.wpath(c.poly)}" fill="none" stroke="#6b5230" stroke-width=".9" stroke-dasharray="${own(i) === 'me' ? '' : '2.5 2'}" opacity=".75" pointer-events="none"/>`; });
   if (!V3) g.cells.forEach((c, i) => { if (own(i) === 'me') s += `<path d="${MAP2.wpath(c.poly)}" fill="none" stroke="${me.robe}" stroke-width="3" opacity=".55" pointer-events="none" clip-path="url(#landClip)"/>`; });
   // routes entre vos châteaux
@@ -1155,7 +1176,7 @@ function viewPlateau() {
   return `<div class="imm">
    <div class="mapv" id="mapv">${boardSVG()}</div>
    <div class="ovl top">
-    <button class="me" onclick="setTab('cour')" aria-label="La cour">${mini(r, 44)}<span><b class="frak">Maison ${esc(S.house)}</b><i>${esc(r.title)}${r.epithet ? ' ' + esc(r.epithet) : ''}, an ${ROMAN(S.year)}</i></span></button>
+    <button class="me" onclick="setTab('cour')" aria-label="La cour">${mini(r, 44)}<span><b class="frak">Maison ${esc(S.house)}</b><i>${esc(r.title)}${r.epithet ? ' ' + esc(r.epithet) : ''}, an ${ROMAN(S.year)}</i><small class="sub">${ANS(D.age(S, r))}${r.traits.length ? ' · ' + r.traits.map(t => esc(D.TRAITS[t].n)).join(', ') : ''}</small></span></button>
     <div class="res">
      <div class="chip" title="Or : revenu des terres, du commerce et des édifices, moins l'entretien de l'armée">${A.icon('or', 18)}<b data-k="gold" class="${S.gold < 0 ? 'neg' : ''}">${S.gold}</b></div>
      <div class="chip" title="Soldats : défendent contre les invasions et mènent vos guerres">${A.icon('armee', 18)}<b data-k="army">${S.army}</b></div>

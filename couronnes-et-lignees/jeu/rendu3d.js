@@ -46,7 +46,7 @@ const R3 = (() => {
     const step = quality >= 2 ? 2.5 : 3.2, x0 = -70, y0 = -70, nx = Math.ceil((g.W + 140) / step), ny = Math.ceil((g.H + 140) / step);
     const pos = new Float32Array((nx + 1) * (ny + 1) * 3), uv = new Float32Array((nx + 1) * (ny + 1) * 2), spl = new Float32Array((nx + 1) * (ny + 1) * 4), col = new Float32Array((nx + 1) * (ny + 1) * 3);
     const rivers = (dec && dec.rivers) || [];
-    const H = new Float32Array((nx + 1) * (ny + 1)), CI = new Int16Array((nx + 1) * (ny + 1)).fill(-1), ED = new Float32Array((nx + 1) * (ny + 1)), NB = new Int16Array((nx + 1) * (ny + 1)).fill(-1), CD = new Uint8Array((nx + 1) * (ny + 1));
+    const H = new Float32Array((nx + 1) * (ny + 1)), CI = new Int16Array((nx + 1) * (ny + 1)).fill(-1), ED = new Float32Array((nx + 1) * (ny + 1)), NB = new Int16Array((nx + 1) * (ny + 1)).fill(-1), CD = new Uint8Array((nx + 1) * (ny + 1)), RV = new Uint8Array((nx + 1) * (ny + 1));
     // voisin de chaque côté de cellule (deux sommets communs), -1 = la mer
     const near = (p, q) => Math.abs(p[0] - q[0]) < 0.6 && Math.abs(p[1] - q[1]) < 0.6;
     const side = g.cells.map((c, i) => c.poly.map((p, k) => { const q = c.poly[(k + 1) % c.poly.length]; for (const j of g.adj[i]) { const P = g.cells[j].poly; if (P.some(u => near(u, p)) && P.some(u => near(u, q))) return j; } return -1; }));
@@ -66,7 +66,8 @@ const R3 = (() => {
         if (t === 3) h = Math.min(h, 0.9 + n);
         // rivières : lit creusé
         let rd = 1e9; for (const pts of rivers) for (let q = 0; q + 1 < pts.length; q++) rd = Math.min(rd, distSeg(x, y, pts[q], pts[q + 1]));
-        if (rd < 4) h = Math.min(h, 0.15 + rd * 0.12);
+        if (rd < 5) h = Math.min(h, 0.05 + rd * 0.09); // lit un peu plus large : l'eau s'y voit sur ≈ 6 unités
+        if (rd < 6) RV[k] = Math.round(255 * (1 - rd / 6));
         const sand = Math.max(0, 1 - cd / (7 + fbm(x * 0.06, y * 0.06, 5) * 6)) * 1.6, rock = t === 2 ? Math.min(1, Math.max(0, (h - 5) / 6)) : 0, forest = t === 1 ? 0.75 : 0.12 * fbm(x * 0.05, y * 0.05, 11), marsh = t === 3 ? 0.8 : 0;
         w = [1, forest, rock, Math.max(sand, marsh * 0.6)];
         if (marsh) w[3] = 0; spl[k * 4 + 3] = 0;
@@ -101,18 +102,25 @@ const R3 = (() => {
     const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true;
     // mer
     const wgeo = new THREE.PlaneGeometry(g.W + 3000, g.H + 3000, 8, 8); wgeo.translate(g.W / 2, g.H / 2, 0.35);
-    const mask = new THREE.DataTexture(CD, nx + 1, ny + 1, THREE.RedFormat, THREE.UnsignedByteType); mask.magFilter = mask.minFilter = THREE.LinearFilter; mask.unpackAlignment = 1; mask.needsUpdate = true;
+    const M4 = new Uint8Array(CD.length * 4); for (let k = 0; k < CD.length; k++) { M4[k * 4] = CD[k]; M4[k * 4 + 1] = RV[k]; M4[k * 4 + 3] = 255; } // r = distance à la côte, g = rivière (RGBA : marche aussi en WebGL 1)
+    const mask = new THREE.DataTexture(M4, nx + 1, ny + 1, THREE.RGBAFormat, THREE.UnsignedByteType); mask.magFilter = mask.minFilter = THREE.LinearFilter; mask.unpackAlignment = 1; mask.needsUpdate = true;
     const wmat = new THREE.MeshLambertMaterial({ color: 0x3f6f86, transparent: true, opacity: 1, depthWrite: false });
     wmat.onBeforeCompile = sh => {
       sh.uniforms.tM = { value: mask }; sh.uniforms.mO = { value: new THREE.Vector4(x0, y0, nx * step, ny * step) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position.xy;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tM; uniform vec4 mO; varying vec2 vWp;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec2 mu = (vWp - mO.xy) / mO.zw; float cd = (mu.x < 0.0 || mu.y < 0.0 || mu.x > 1.0 || mu.y > 1.0) ? 1.0 : texture2D(tM, mu).r; // distance à la côte (0 = côte, 1 ≈ 64 unités)
+          vec2 mu = (vWp - mO.xy) / mO.zw; bool outM = mu.x < 0.0 || mu.y < 0.0 || mu.x > 1.0 || mu.y > 1.0; vec4 mk = outM ? vec4(1.0, 0.0, 0.0, 1.0) : texture2D(tM, mu);
+          float cd = mk.r, rvG = mk.g; // distance à la côte (0 = côte, 1 ≈ 64 unités) ; rivière (1 = au milieu du lit)
           float dp = smoothstep(0.0, 0.32, cd);
-          diffuseColor.rgb = mix(vec3(0.36, 0.58, 0.6), diffuseColor.rgb, dp); diffuseColor.a = mix(0.45, 1.0, dp);`);
+          // dégradé de profondeur : hauts-fonds clairs, eaux moyennes, large plus sombre
+          vec3 wc = mix(vec3(0.38, 0.62, 0.62), diffuseColor.rgb, dp); wc = mix(wc, diffuseColor.rgb * vec3(0.58, 0.66, 0.74), smoothstep(0.38, 1.0, cd));
+          wc = mix(wc, vec3(0.22, 0.44, 0.58), clamp(rvG * 1.6, 0.0, 1.0)); // rivières claires
+          diffuseColor.rgb = wc; diffuseColor.a = mix(0.45, 1.0, dp);`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          totalEmissiveRadiance += vec3(0.05, 0.085, 0.10) * smoothstep(0.3, 0.95, rvG); // reflet du ciel : les rivières brillent`);
     };
-    wmat.customProgramCacheKey = () => 'mer2';
+    wmat.customProgramCacheKey = () => 'mer3';
     const water = new THREE.Mesh(wgeo, wmat); water.renderOrder = 1;
     water.receiveShadow = false;
     // teinte des terres selon leur seigneur : couleur de la Maison, plus forte près des frontières du royaume
@@ -123,7 +131,7 @@ const R3 = (() => {
     const paint = (ownOf, colOf) => { const a = tintA.array, cc = {};
       for (let k = 0; k < CI.length; k++) { const ci = CI[k]; if (ci < 0) { a[k * 4 + 3] = 0; continue; }
         const o = ownOf(ci), c = cc[o] || (cc[o] = vive(colOf(o))), nb = NB[k];
-        const base = o === 'me' ? 0.38 : o === 'rival' ? 0.3 : 0.1, edge = nb >= 0 && ownOf(nb) !== o ? Math.pow(Math.max(0, 1 - ED[k] / 10), 1.5) * (o === 'me' || o === 'rival' ? 0.45 : 0.28) : 0;
+        const base = o === 'me' ? 0.24 : o === 'rival' ? 0.2 : 0.06, edge = nb >= 0 && ownOf(nb) !== o ? Math.pow(Math.max(0, 1 - ED[k] / 15), 1.6) * (o === 'me' || o === 'rival' ? 0.6 : 0.46) : 0; // bande douce le long des frontières (réf. Crusader Kings III), à-plat léger au cœur
         a[k * 4] = c.r; a[k * 4 + 1] = c.g; a[k * 4 + 2] = c.b; a[k * 4 + 3] = base + edge; }
       tintA.needsUpdate = true; };
     return { mesh, water, paint, height: (x, y) => { const i = Math.round((x - x0) / step), j = Math.round((y - y0) / step); if (i < 0 || j < 0 || i > nx || j > ny) return 0; return Math.max(0.35, H[j * (nx + 1) + i]); } };

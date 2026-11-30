@@ -117,9 +117,12 @@ const R3 = (() => {
     water.receiveShadow = false;
     // teinte des terres selon leur seigneur : couleur de la Maison, plus forte près des frontières du royaume
     const tintA = geo.attributes.tint;
+    // couleur vive pour la teinte du sol : une robe sombre (rouge bordeaux…) mêlée à l'herbe tirait sur le brun ; on garde la teinte,
+    // on relève saturation et clarté (les couleurs presque grises — Maisons noires, blanches — restent neutres)
+    const vive = hex => { const k = new THREE.Color(hex), h = {}; k.getHSL(h); if (h.s > 0.18) k.setHSL(h.h, Math.max(h.s, 0.65), Math.min(0.48, Math.max(h.l, 0.4))); return k.convertSRGBToLinear(); };
     const paint = (ownOf, colOf) => { const a = tintA.array, cc = {};
       for (let k = 0; k < CI.length; k++) { const ci = CI[k]; if (ci < 0) { a[k * 4 + 3] = 0; continue; }
-        const o = ownOf(ci), c = cc[o] || (cc[o] = new THREE.Color(colOf(o)).convertSRGBToLinear()), nb = NB[k];
+        const o = ownOf(ci), c = cc[o] || (cc[o] = vive(colOf(o))), nb = NB[k];
         const base = o === 'me' ? 0.38 : o === 'rival' ? 0.3 : 0.1, edge = nb >= 0 && ownOf(nb) !== o ? Math.pow(Math.max(0, 1 - ED[k] / 10), 1.5) * (o === 'me' || o === 'rival' ? 0.45 : 0.28) : 0;
         a[k * 4] = c.r; a[k * 4 + 1] = c.g; a[k * 4 + 2] = c.b; a[k * 4 + 3] = base + edge; }
       tintA.needsUpdate = true; };

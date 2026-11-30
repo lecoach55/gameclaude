@@ -1,5 +1,5 @@
 """Atelier 3D : rend les scènes d'événements de Couronnes & Lignées en WebP.
-Usage : python3 rendre.py [scènes séparées par des virgules] [--ages] [--apercu]
+Usage : python3 rendre.py [scènes séparées par des virgules] [--ages] [--apercu] [--anciennes (figures géométriques d'avant)]
 Sortie : couronnes-et-lignees/jeu/scenes3d/<scène>_<âge>.webp + flags.json, puis jeu/scenes3d.js (embarqué par build.py)."""
 import os, sys, json, base64, io, time
 from playwright.sync_api import sync_playwright
@@ -28,7 +28,10 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 800, 'height': 600}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
     pg.add_init_script("localStorage.setItem('cl_3d','0');localStorage.setItem('cl_guide','1')")
     pg.goto('file://' + os.path.abspath(os.path.join(JEU, 'index.html'))); pg.wait_for_timeout(800)
+    # figures Mixamo (figures.py, studio de Bannières) ; arbres Poly Haven déjà dans la page (TEX3D.arbres)
+    if '--anciennes' not in sys.argv: pg.add_script_tag(path=os.path.join(ICI, 'figures.js'))
     pg.add_script_tag(path=os.path.join(ICI, 'scenes3d.js'))
+    print('chargé :', pg.evaluate('ATELIER.charger()'))
     kinds = args[0].split(',') if args else pg.evaluate('ATELIER.KINDS')
     for k in kinds:
         for era in ([0] if k in UNIQUE else AGES):

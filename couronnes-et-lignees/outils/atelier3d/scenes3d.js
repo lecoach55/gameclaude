@@ -74,6 +74,24 @@ window.ATELIER = (() => {
     return hgt;
   }
   function trees(scene, pts, era) {
+    if (ARBRES) return treesPH(scene, pts, era);
+    return treesAncien(scene, pts, era);
+  }
+  // arbres photographiques (imposteurs Poly Haven CC0 de la carte 3D, TEX3D.arbres) : cartes verticales face à la caméra
+  function treesPH(scene, pts, era) {
+    const AM = TEX3D_META.arbres, kinds = { feuillu: ['feuillu_a', 'feuillu_b', 'jeune_a'], sapin: ['sapin_a', 'sapin_b', 'sapin_c'] };
+    const tint = era === 2 ? 0xb8b49a : era === 1 ? 0xfff0d0 : 0xffffff;
+    const mat = TREEMAT[tint] || (TREEMAT[tint] = new T.MeshStandardMaterial({ map: ARBRES, color: tint, alphaTest: 0.45, side: T.DoubleSide, roughness: 1, emissive: 0xffffff, emissiveMap: ARBRES, emissiveIntensity: 0.22 }));
+    const geos = {};
+    const geo = nm => { if (geos[nm]) return geos[nm]; const m = AM[nm], w = m.larg * 1.75, S = w * m.asp, zb = -m.pied * S, g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute([-w / 2, 0, zb, w / 2, 0, zb, w / 2, 0, zb + S, -w / 2, 0, zb + S], 3));
+      g.setAttribute('normal', new T.Float32BufferAttribute([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], 3));
+      g.setAttribute('uv', new T.Float32BufferAttribute([m.u0, m.v0, m.u1, m.v0, m.u1, m.v1, m.u0, m.v1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return geos[nm] = g; };
+    for (const q of pts) { const arr = kinds[q[4] ? 'sapin' : 'feuillu'], nm = arr[Math.abs((q[0] * 13 + q[1] * 7) | 0) % arr.length]; if (!AM[nm]) continue;
+      const g = new T.Group(); g.position.set(q[0], q[1], q[2] + 0.2); g.scale.setScalar(q[3]); scene.add(g);
+      const m = new T.Mesh(geo(nm), mat); m.castShadow = true; m.receiveShadow = true; g.add(m); FIGS.push({ g, m }); }
+  }
+  function treesAncien(scene, pts, era) {
     const trunk = new T.CylinderGeometry(0.25, 0.4, 2.4, 6); trunk.rotateX(Math.PI / 2); trunk.translate(0, 0, 1.2);
     const leaf = new T.IcosahedronGeometry(2.2, 2); { const p = leaf.attributes.position, r = rngOf(5); for (let i = 0; i < p.count; i++) { const k = 0.82 + r() * 0.3; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k * 1.15); } leaf.computeVertexNormals(); leaf.translate(0, 0, 4); }
     const pine = new T.ConeGeometry(1.8, 6.5, 8); pine.rotateX(Math.PI / 2); pine.translate(0, 0, 5);
@@ -100,7 +118,67 @@ window.ATELIER = (() => {
     return m;
   }
   function pole(grp, x, y, z, h, col, who, s, rotZ) { K.add(grp, K.cyl(0.08 * s, h, 6), M.bois, x, y, z, 2); flag(grp, x, y, z + h - 0.1 * s, 2.6 * s, 1.5 * s, col, who, rotZ); }
+  // ---------- figures Mixamo pré-rendues (chaîne de Bannières : figures.py → figures.js, SPRCL) ----------
+  // Chaque personnage est une carte verticale (image 3D détourée), tournée vers la caméra en fin de construction,
+  // retournée en miroir si la figure « regarde » vers la gauche (rotation.z ≈ π demandée par la scène).
+  const SP = () => (typeof SPRCL !== 'undefined' ? SPRCL : {});
+  const SPRT = {}, FGEO = {}, FMAT = {}, FIGS = [], TREEMAT = {};
+  let ARBRES = null;
+  function charger() {
+    const jobs = [];
+    const img = (src, cb) => jobs.push(new Promise(res => { const im = new Image(); im.onload = () => { cb(im); res(); }; im.onerror = () => res(); im.src = src; }));
+    for (const id in SP()) img(SP()[id].img, im => { const t = new T.Texture(im); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; SPRT[id] = t; });
+    if (typeof TEX3D !== 'undefined' && TEX3D.arbres && typeof TEX3D_META !== 'undefined' && TEX3D_META.arbres) img(TEX3D.arbres, im => { const t = new T.Texture(im); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; ARBRES = t; });
+    return Promise.all(jobs).then(() => ({ figures: Object.keys(SPRT).length, arbres: !!ARBRES }));
+  }
+  const FIGK = 1.0; // un personnage Mixamo ≈ 1,65 unité, comme les anciennes figures (1,64 × s)
+  function figGeo(id, k, mir) {
+    const key = id + k + (mir ? 'm' : ''); if (FGEO[key]) return FGEO[key];
+    const D = SP()[id], tot = Object.values(D.n).reduce((a, b) => a + b, 0), e = FIGK / D.pxu, sx = mir ? -1 : 1;
+    const x0 = -D.ax * e * sx, x1 = (D.w - D.ax) * e * sx, zb = -(D.h - D.ay) * e, zt = D.ay * e, u0 = k * D.w / (tot * D.w), u1 = (k + 1) * D.w / (tot * D.w);
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute([x0, 0, zb, x1, 0, zb, x1, 0, zt, x0, 0, zt], 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute([u0, 0, u1, 0, u1, 1, u0, 1], 2)); g.setIndex(mir ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]);
+    return FGEO[key] = g;
+  }
+  function figMat(id, tint) {
+    const key = id + ':' + tint; if (FMAT[key]) return FMAT[key];
+    const c = new T.Color(0xffffff).lerp(new T.Color(tint).offsetHSL(0, 0.1, 0.18), 0.5); // habits teints aux couleurs de la scène (le modèle reste lisible)
+    return FMAT[key] = new T.MeshStandardMaterial({ map: SPRT[id], color: c, alphaTest: 0.5, side: T.DoubleSide, roughness: 0.85, emissive: c, emissiveMap: SPRT[id], emissiveIntensity: 0.32 });
+  }
+  function fig(grp, x, y, z, id, s, col, frame) {
+    const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(s || 1); grp.add(g);
+    const D = SP()[id], n = D.n.idle || 1, k = (frame == null ? Math.abs((x * 7.3 + y * 3.1) | 0) : frame) % n;
+    const m = new T.Mesh(figGeo(id, k, false), figMat(id, col == null ? 0xffffff : col)); m.castShadow = true; m.receiveShadow = false; g.add(m);
+    g.userData.id = id; FIGS.push({ g, m, id, k }); return g;
+  }
+  const redish = c => { const k = new T.Color(c); return k.r > k.b * 1.4 && k.r > k.g * 1.2; };
+  const CIVILS = ['cl_bourgeois', 'cl_bourgeoise', 'archer', 'cl_dame_b', 'cl_bourgeois', 'cl_noble', 'cl_bourgeoise', 'cl_dame'];
+  const pick = (l, x, y) => l[Math.abs((x * 13.7 + y * 5.3) | 0) % l.length];
+  function figId(x, y, col, o) {
+    if (o.spear || o.helm) return redish(col) ? 'cl_noble_r' : 'croise';
+    if (o.crown) { const k = new T.Color(col); return k.r + k.g + k.b > 2.2 ? 'cl_dame' : 'cl_noble'; }
+    if (o.hood) return pick(['cl_pretre', 'cl_pretre', 'archer'], x, y);
+    return pick(CIVILS, x, y);
+  }
+  // fin de construction : chaque figure (et arbre) face à la caméra ; miroir si la scène l'a tournée vers l'arrière
+  function facer(scene, cam) {
+    scene.updateMatrixWorld(true); const p = new T.Vector3(), q = new T.Quaternion(), e = new T.Euler();
+    for (const f of FIGS) {
+      if (f.id) { const mir = Math.cos(f.g.rotation.z) < -0.05; f.m.geometry = figGeo(f.id, f.k, mir); }
+      f.g.getWorldPosition(p); let py = 0; if (f.g.parent) { f.g.parent.getWorldQuaternion(q); py = e.setFromQuaternion(q, 'ZYX').z; }
+      f.g.rotation.set(0, 0, Math.atan2(cam.position.x - p.x, -(cam.position.y - p.y)) - py);
+    }
+  }
   function person(grp, x, y, z, col, s, r, o) {
+    o = o || {};
+    if (SPRT.croise) { const g = fig(grp, x, y, z, figId(x, y, col, o), (s || 1) * (0.94 + ((x * 31 + y * 17) % 1 + 1) % 1 * 0.12), col); g.rotation.z = r ? r() * 6.28 : 0;
+      if (o.crown) { const c = new T.Mesh(new T.CylinderGeometry(0.15, 0.14, 0.12, 10, 1, true), M.or); c.rotation.x = Math.PI / 2; const D = SP()[g.userData.id]; c.position.z = D.ay / D.pxu * FIGK - 0.05; g.add(c); }
+      return g; }
+    return personAncien(grp, x, y, z, col, s, r, o);
+  }
+  function personAncien(grp, x, y, z, col, s, r, o) {
     o = o || {}; s = s || 1; const g = new T.Group(); g.position.set(x, y, z); g.rotation.z = r ? r() * 6.28 : 0; g.scale.setScalar(s); grp.add(g);
     if (!BODY) { BODY = new T.LatheGeometry([[0, 0], [0.44, 0], [0.38, 0.35], [0.3, 0.8], [0.26, 1.1], [0.3, 1.2], [0.24, 1.3], [0.1, 1.34], [0, 1.34]].map(([r, y]) => new T.Vector2(r, y)), 12); BODY.rotateX(Math.PI / 2); BODY.computeVertexNormals();
       ARM = new T.CapsuleGeometry(0.075, 0.5, 3, 6); }
@@ -114,6 +192,10 @@ window.ATELIER = (() => {
     return g;
   }
   function horse(grp, x, y, z, col, s, rot, rider, lance) {
+    if (SPRT.cavalier) { const red = redish(rider || 0x2c4f8a), g = fig(grp, x, y, z, red ? 'h_chevalier' : 'cavalier', (s || 1) * 1.05, red ? 0xb04030 : 0xffffff, 1); g.rotation.z = rot || 0; return g; }
+    return horseAncien(grp, x, y, z, col, s, rot, rider, lance);
+  }
+  function horseAncien(grp, x, y, z, col, s, rot, rider, lance) {
     const g = new T.Group(); g.position.set(x, y, z); g.rotation.z = rot || 0; g.scale.setScalar(s || 1); grp.add(g);
     const mat = std(col), cap = std(rider || 0x2c4f8a);
     const body = new T.Mesh(new T.CapsuleGeometry(0.42, 1.3, 4, 10), mat); body.rotation.z = Math.PI / 2; body.position.z = 1.35; g.add(body);
@@ -121,7 +203,7 @@ window.ATELIER = (() => {
     const hd = new T.Mesh(new T.CapsuleGeometry(0.17, 0.45, 4, 8), mat); hd.position.set(1.3, 0, 2.05); hd.rotation.y = 1.2; g.add(hd);
     for (const [dx, dy] of [[0.6, 0.22], [0.6, -0.22], [-0.6, 0.22], [-0.6, -0.22]]) { const l = new T.Mesh(new T.CylinderGeometry(0.08, 0.07, 1.15, 6), mat); l.rotation.x = Math.PI / 2; l.position.set(dx, dy, 0.58); g.add(l); }
     const capa = new T.Mesh(new T.CylinderGeometry(0.62, 0.7, 1.9, 12, 1, true, 0, Math.PI), cap); capa.rotation.z = Math.PI / 2; capa.position.z = 1.15; capa.material.side = T.DoubleSide; g.add(capa);
-    const kn = person(g, -0.1, 0, 1.55, rider || 0x2c4f8a, 0.9, null, { helm: true }); kn.rotation.z = 0;
+    const kn = personAncien(g, -0.1, 0, 1.55, rider || 0x2c4f8a, 0.9, null, { helm: true }); kn.rotation.z = 0;
     if (lance) { const l = new T.Mesh(new T.CylinderGeometry(0.04, 0.07, 4.5, 6), std(0xe8dcc0)); l.rotation.z = Math.PI / 2; l.rotation.y = 0.12; l.position.set(1.6, 0.35, 2.55); g.add(l); }
     g.traverse(m => { if (m.isMesh) m.castShadow = true; });
     return g;
@@ -329,7 +411,7 @@ window.ATELIER = (() => {
     if (!renderer) { renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; document.body.appendChild(renderer.domElement); }
     renderer.toneMappingExposure = kind === 'nuit' ? 1.5 : kind === 'cour' || kind === 'couronnement' ? 1.45 : 1.3;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
-    cur = SC[kind]({ era }); curCam.aspect = w / h; curCam.updateProjectionMatrix(); return true;
+    FIGS.length = 0; cur = SC[kind]({ era }); curCam.aspect = w / h; curCam.updateProjectionMatrix(); facer(cur, curCam); return true;
   }
   function shot() {
     renderer.render(cur, curCam); cur.updateMatrixWorld(true);
@@ -338,5 +420,5 @@ window.ATELIER = (() => {
     return { url: renderer.domElement.toDataURL('image/png'), flags };
   }
   function dispose() { cur.traverse(o => { if (o.geometry) o.geometry.dispose(); }); cur = null; }
-  return { SC, FLAGS, build, shot, dispose, KINDS: Object.keys(SC) };
+  return { SC, FLAGS, build, shot, dispose, charger, KINDS: Object.keys(SC) };
 })();

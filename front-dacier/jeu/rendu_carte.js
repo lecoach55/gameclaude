@@ -163,7 +163,7 @@ FDA.RC = (function () {
         else if (bS2) { d[o] = 245; d[o + 1] = 240; d[o + 2] = 215; d[o + 3] = 120; }
         else { d[o] = d[o] * 0.7 + 255 * 0.3; d[o + 1] = d[o + 1] * 0.7 + 245 * 0.3; d[o + 2] = d[o + 2] * 0.7 + 215 * 0.3; d[o + 3] = Math.max(d[o + 3], 60); }
       }
-      if (cibles[id] && !bord) { var ennemi = P.prop !== R.armSel.fac; d[o] = ennemi ? 235 : 150; d[o + 1] = ennemi ? 120 : 210; d[o + 2] = ennemi ? 90 : 140; d[o + 3] = 120 + 50 * Math.sin((x2 + y2) * 0.5) * 0; }
+      if (cibles[id] && !bord) { var ennemi = P.prop !== R.armSel.fac; d[o] = ennemi ? 235 : 150; d[o + 1] = ennemi ? 120 : 210; d[o + 2] = ennemi ? 90 : 140; d[o + 3] = 70; }
     }
     g.putImageData(img, 0, 0);
     // routes entre les villes voisines (courbes douces), dessinées par-dessus
@@ -177,6 +177,21 @@ FDA.RC = (function () {
       g.strokeStyle = 'rgba(40,32,22,.35)'; g.lineWidth = autoroute ? 2.2 : 1.5; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
       g.strokeStyle = autoroute ? 'rgba(150,135,105,.75)' : 'rgba(130,115,90,.5)'; g.lineWidth = autoroute ? 1.1 : 0.7; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
     }); });
+    // flèches de mouvement façon Total War : rouge = attaque, vert = déplacement
+    if (R.armSel && !R.armSel.bouge) {
+      var P0 = G.provinces[R.armSel.prov], sx = (P0.cx + 0.5) * 4, sy = (P0.cy + 0.5) * 4;
+      P0.voisins.forEach(function (v) {
+        var Q = G.provinces[v], ex = (Q.cx + 0.5) * 4, ey = (Q.cy + 0.5) * 4, dx = ex - sx, dy = ey - sy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+        var a0x = sx + ux * 14, a0y = sy + uy * 14, a1x = ex - ux * 16, a1y = ey - uy * 16, mx = (a0x + a1x) / 2 - uy * L * 0.12, my = (a0y + a1y) / 2 + ux * L * 0.12;
+        var hostile = Q.prop !== R.armSel.fac || D.armeesEn(G, v).some(function (x) { return x.fac !== R.armSel.fac; });
+        var paix = Q.prop !== R.armSel.fac && D.enPaix && D.enPaix(G, R.armSel.fac, Q.prop);
+        var coul = paix ? 'rgba(200,200,200,.55)' : hostile ? 'rgba(215,60,40,.92)' : 'rgba(110,200,110,.9)';
+        g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 7; g.beginPath(); g.moveTo(a0x, a0y); g.quadraticCurveTo(mx, my, a1x, a1y); g.stroke();
+        g.strokeStyle = coul; g.lineWidth = 4.5; g.beginPath(); g.moveTo(a0x, a0y); g.quadraticCurveTo(mx, my, a1x, a1y); g.stroke();
+        var tx = a1x - mx, ty = a1y - my, tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+        g.fillStyle = coul; g.beginPath(); g.moveTo(a1x + tx * 9, a1y + ty * 9); g.lineTo(a1x - ty * 7 - tx * 3, a1y + tx * 7 - ty * 3); g.lineTo(a1x + ty * 7 - tx * 3, a1y - tx * 7 - ty * 3); g.closePath(); g.fill();
+      });
+    }
     R.texCalque.needsUpdate = true;
     majNuages();
     etiquettes();

@@ -1,0 +1,63 @@
+# Méthode graphisme : aller plus vite et viser juste
+
+Rédigée le 30/11/2026 à partir de vidéos et de retours d'expérience « créer un jeu avec Claude », dont la vidéo de Thomas Berton
+envoyée par Victor (sources en bas). Elle complète `valdragon/outils/GRAPHISME.md` (technique 3D) et les rôles du Studio.
+Règle de Victor toujours valable (20/11) : une seule session à la fois, priorité à ce qui se voit dans le jeu.
+
+## 1. Avant de toucher au rendu : la bible de style du jeu (`<jeu>/ART.md`)
+Une page courte, lue au début de chaque passe graphique (comme CLAUDE.md pour le code) :
+- **Intention** en 3-5 mots-clés (ex. Bannières : « peint, chaud, lisible, Heroes 3 en 3D »).
+- **Chiffres cibles** de lumière et de couleur, mesurés sur les références (`video_refs.py --mesurer`) : luminance moyenne,
+  contraste, saturation, noirs et blancs (5 % / 95 %), 4-6 couleurs dominantes. Une passe vise ces chiffres au lieu d'adjectifs.
+- **Références** : chemins des images privées (`/home/claude/refs/<jeu>/`, jamais dans le dépôt) et ce qu'on y prend.
+- **Budgets** : triangles par type d'objet, taille des textures, ms par image sur le Mac de Victor (Iris Plus).
+- **Sources de ressources** déjà choisies (Poly Haven, Kenney, Quaternius, Blender) : on reste dans la même famille pour la cohérence.
+
+## 2. Références précises
+- Navigateur disponible : images d'une vidéo YouTube (méthode du 30/11 : `&t=` dans l'adresse, publicités passées, vidéo dessinée en plein cadre).
+- **Pas de navigateur** : Victor enregistre 1-2 min d'un jeu qui l'inspire (QuickTime > Nouvel enregistrement de l'écran, ou son
+  téléphone) et joint le fichier → `python3 outils-communs/video_refs.py video.mov /home/claude/refs/<jeu>/video1` : images clés aux
+  changements de plan, planche avec palette, chiffres de lumière (`refs.json`). C'est la méthode de la vidéo de Thomas Berton
+  (filmer une partie, la donner à Claude, répondre à ses questions).
+- Donner la source complète (vidéo, image, texte entier) plutôt qu'un résumé.
+
+## 3. La boucle courte (une passe = 2 à 4 tours)
+1. Une intention mesurable (« carte : luminance 0,32 → 0,36, saturation +10 %, ombres plus marquées sous les arbres »).
+2. Changer **une seule famille** de choses (lumière OU matériaux OU objets).
+3. Mêmes vues, même caméra, temps figé : `captures.py <vues.json> --avant arrivee --gros-plan` → verdict « ça se voit ? ».
+   « Discret » = soit assumer et aller plus loin, soit revenir en arrière ; jamais publier un changement que Victor ne verra pas.
+4. Comparer aux références (`video_refs.py --mesurer capture.png` contre les chiffres de `ART.md`).
+5. En fin de série de passes : `frise.py <vues.json> --vues carte,combat --n 5` = la même vue sur les N dernières versions
+   côte à côte (progrès lisible d'un coup d'œil, régressions repérées). C'est aussi la meilleure image pour le bilan à Victor.
+
+## 4. Produire des ressources
+- **Reprendre avant de fabriquer** : kits CC0 (Poly Haven, Kenney, Quaternius, ambientCG) puis ajuster. Blender sert à assembler,
+  éclairer, pré-rendre et convertir ; modéliser de zéro y est lent et rarement beau (constat partagé par les guides Blender MCP).
+- **Par lots d'une même catégorie** (tous les arbres, puis tous les rochers), avec la même source et le même éclairage.
+- **Chaque ressource vue seule avant d'entrer dans le jeu** : `planche_modeles.py` (taille, triangles, sous la même lumière),
+  puis gros plan dans le jeu. Un fichier mal formé ou une porte peinte sur un mur se voit là, pas après l'intégration.
+- **Point de contrôle** : valider une planche de style (une image) avant de produire en série ; refaire 30 modèles coûte bien plus
+  que refaire une image.
+- Générateurs d'images ou de modèles 3D par IA (PixelLab, Meshy, 3D AI Studio, Gemini…) : demandent un compte et une clé que
+  Victor créerait et saisirait lui-même. Non utilisés à ce jour ; à proposer seulement si un besoin précis le justifie.
+
+## 5. Effets et « sensations » (juice)
+Toujours écrits comme **déclencheur → effet, amplitude, durée** (ex. « coup critique → flash blanc 80 ms + secousse 4 px 150 ms +
+chiffre qui monte 0,8 s »), rangés dans une table de données du jeu, pas dans le code. « Rendre les coups plus percutants » ne se
+règle pas ; une ligne de la table, si.
+
+## 6. Travailler avec Victor
+- Ses retours numérotés et précis (« 1. arbres trop bleus sur la carte », « 2. … ») sont traités un par un et cochés dans le bilan.
+- Plan court avant une grosse passe ; à la fin, relire le plan contre le diff pour repérer ce qui a été oublié (cause n° 1 des
+  fonctionnalités perdues dans les retours d'expérience).
+- Ne pas déborder du périmètre demandé ni « nettoyer » le code voisin pendant une passe graphique.
+
+## Sources (30/11/2026)
+- Thomas Berton, « J'ai recréé un jeu vidéo entier avec Claude (en moins de 24 heures) ! », YouTube uH4L8zb_T4E (filmer une partie
+  avec OBS, Claude analyse la vidéo et pose des questions, puis V1 testée).
+- Clydiie, « I Spent 12 Days Making a Game With Claude… I Almost Quit », YouTube gxeMisB4J9E (page non lisible depuis la machine).
+- adventuremedia.ai, « I built a game in 24 hours with Claude Code » (même caméra re-rendue, chiffres plutôt qu'adjectifs, kits
+  achetés, ressources inspectées seules, overlay de fluidité).
+- cxyda.github.io, Project Aegis devlog (une phase par session, diff plan/fait, effets en déclencheur-amplitude-durée).
+- 3daistudio.com, guide « How to Make Game Assets With Claude Code » (planche de style validée d'abord, budgets, lots par catégorie).
+- Résumé de « AI Builds a Godot Game From Scratch » (bjamba.github.io) : boucle lancer → lire les erreurs → corriger.

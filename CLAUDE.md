@@ -19,6 +19,8 @@ Organisation complète : `studio/README.md`. Rôles (sous-agents, outil Agent, `
 - **Outils** : quand un outil est lent, casse, sonne une fausse alerte ou manque, le dire en une ligne : `python3 bureau/outils/bureau.py outil <dossier> "outil : problème"`. Pour les étapes longues, lancer avec `bureau.py chrono <dossier> "étape" -- commande`. L'équipe Outils (rôle `outilleur`, passage toutes les 4 h) s'en sert ; sa feuille de route est `studio/outils/FEUILLE_DE_ROUTE.md`. Avant de pousser un changement dans `outils-communs/`, `python3 outils-communs/tests/verifier_outils.py` doit être au vert.
 - Les demandes au bureau portent un `type` (`bug`, `art`, `perf`, `design`, `tache`) et une `priorite` (1 haute → 3 basse) : traiter d'abord les bugs bloquants et les priorités 1.
 
+**Graphismes : méthode commune `studio/METHODE_GRAPHISME.md`** (bible de style chiffrée par jeu, références vidéo `video_refs.py`, boucle captures + gros plan, frise des versions `frise.py`).
+
 ## Outils communs (`outils-communs/`)
 `testkit.js` (🐞 signalement, compteur d'img/s, banc, envoi en base ; jeux SVG : option `capture` + `svgCapture`), `sauvegarde-en-ligne.js` (grosses sauvegardes compressées et découpées, reprise sur un autre appareil), `atelier.py` (serveur, pages, mesures, captures), `compare.py`. À intégrer dans chaque nouveau jeu.
 

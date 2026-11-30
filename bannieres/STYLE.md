@@ -11,6 +11,17 @@ Il ne veut pas d'effet « jouet » (formes simples, propres et lisses). Il veut 
 
 Méthode : rendu dans Blender (Cycles, dans le cloud). Modèles Poly Haven CC0 ou relief procédural. Les images obtenues servent d'imposteurs sur la carte (`outils/blender/` : `imp_fort.py`, `montagnes.py`).
 
+## Chiffres de lumière et de couleur (30/11/2026, `outils-communs/video_refs.py --mesurer`)
+Pour viser des chiffres plutôt que des adjectifs (méthode : `studio/METHODE_GRAPHISME.md`). Mesures sur image entière, interface comprise.
+| Image | Luminance | Contraste | Saturation | Noirs 5 % | Blancs 95 % |
+|---|---|---|---|---|---|
+| Bannières, carte (version du 30/11) | 0,32 | 0,14 | 0,45 | 0,10 | 0,52 |
+| Bannières, combat (version du 30/11) | 0,32 | 0,10 | 0,51 | 0,15 | 0,46 |
+| Olden Era, gros plan de carte (référence privée, scène sombre) | 0,21 | 0,09 | 0,27 | 0,09 | 0,37 |
+Lecture : la référence Olden Era est plus sombre et moins saturée, avec des accents chauds (feux, lave) très lumineux sur un fond
+éteint ; notre combat est le moins contrasté des deux vues (0,10). Pistes chiffrables : contraste du combat ≥ 0,13, accents chauds
+localisés plutôt que saturation générale. Toujours refaire la mesure avec des références de même cadrage (vidéo : `video_refs.py`).
+
 ## Unités venues de Sketchfab (crédits obligatoires, CC BY 4.0)
 Chaîne : recherche et import dans le Blender du Mac de Victor (pont MCP, clé Sketchfab dans le module) → export GLB dans ~/Documents/claude_blender → récupération par le pont → `outils-communs/blender/planche_sprites.py modele.glb dossier --id <unité> --comme-bannieres` → `outils/studio/pack.py dossier jeu/sprites3d.js --fusion`.
 | Unité | Modèle | Auteur | Licence |

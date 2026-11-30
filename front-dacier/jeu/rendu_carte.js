@@ -172,17 +172,47 @@ FDA.RC = (function () {
       g.strokeStyle = autoroute ? 'rgba(150,135,105,.75)' : 'rgba(130,115,90,.5)'; g.lineWidth = autoroute ? 1.1 : 0.7; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
     }); });
     R.texCalque.needsUpdate = true;
+    majNuages();
     etiquettes();
+  }
+  // brouillard de guerre façon Rome II : des nuages couvrent ce que l'on ne voit pas
+  function majNuages() {
+    var G = R.G; R.vis = D.provVisibles ? D.provVisibles(G) : null; if (!R.vis) return;
+    if (!R.nuages) {
+      var c = document.createElement('canvas'); c.width = CW; c.height = CH; R.nuagesCv = c;
+      var t = new THREE.CanvasTexture(c); t.flipY = false; t.magFilter = t.minFilter = THREE.LinearFilter;
+      var nb = document.createElement('canvas'); nb.width = nb.height = 256; var ng = nb.getContext('2d'), nd = ng.createImageData(256, 256), br = D.bruit(G.graine + 555);
+      for (var yy = 0; yy < 256; yy++) for (var xx = 0; xx < 256; xx++) { var o2 = (yy * 256 + xx) * 4; nd.data[o2] = br(xx / 40, yy / 40, 5) * 255; nd.data[o2 + 1] = br(xx / 18 + 50, yy / 18, 4) * 255; nd.data[o2 + 2] = br(xx / 8 + 90, yy / 8, 3) * 255; nd.data[o2 + 3] = 255; }
+      ng.putImageData(nd, 0, 0); var tN = new THREE.CanvasTexture(nb); tN.wrapS = tN.wrapT = THREE.MirroredRepeatWrapping;
+      var U = { tVis: { value: t }, tBr: { value: tN }, uT: { value: 0 }, taille: { value: new THREE.Vector2(CW * K, CH * K) } };
+      var m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, fog: false,
+        vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+        fragmentShader: ['uniform sampler2D tVis, tBr; uniform float uT; uniform vec2 taille; varying vec3 vW;',
+          'void main(){ vec2 uv = vW.xz / taille; float cache = (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) ? 1. : 1. - texture2D(tVis, uv).r;',
+          ' vec2 q = vW.xz; float n = texture2D(tBr, q / 900. + vec2(uT * .004, uT * .002)).r * .55 + texture2D(tBr, q / 700. - vec2(uT * .006, 0.)).g * .3 + texture2D(tBr, q / 500. + vec2(0., uT * .008)).b * .15;',
+          ' n = smoothstep(.38, .66, n);',
+          ' float a = smoothstep(.12, .7, cache) * (.5 + .5 * n);',
+          ' vec3 col = mix(vec3(.50,.53,.58), vec3(.97,.96,.94), n);',
+          ' gl_FragColor = vec4(col, a * .95); }'].join('\n') });
+      var pl = new THREE.Mesh(new THREE.PlaneGeometry(CW * K * 3, CH * K * 3), m); pl.rotation.x = -Math.PI / 2; pl.position.set(CW * K / 2, 95, CH * K / 2); pl.renderOrder = 5;
+      m.userData.uniforms = { tVis: U.tVis, tBr: U.tBr }; R.scene.add(pl); R.nuages = { m: m, U: U, t: t };
+    }
+    var g = R.nuagesCv.getContext('2d'), img = g.createImageData(CW, CH);
+    for (var y = 0; y < CH; y++) for (var x = 0; x < CW; x++) { var id = G.cases[y * CW + x], o = (y * CW + x) * 4, v = id >= 0 && R.vis[id] ? 255 : 0; img.data[o] = img.data[o + 1] = img.data[o + 2] = v; img.data[o + 3] = 255; }
+    var tmp = document.createElement('canvas'); tmp.width = CW; tmp.height = CH; tmp.getContext('2d').putImageData(img, 0, 0);
+    g.clearRect(0, 0, CW, CH); g.filter = 'blur(3px)'; g.drawImage(tmp, 0, 0); g.filter = 'none';
+    R.nuages.t.needsUpdate = true;
   }
 
   function etiquettes() {
     var cont = document.getElementById('etiquettes'); cont.innerHTML = ''; R.etq = [];
     R.G.provinces.forEach(function (P) {
-      var e = document.createElement('div'); e.className = 'etq' + (P.capitale ? ' cap' : '');
+      var e = document.createElement('div'); e.className = 'etq' + (P.capitale ? ' cap' : ''); if (R.vis && !R.vis[P.id]) e.style.opacity = '.45';
       e.innerHTML = (P.capitale ? '★ ' : '') + P.nom + '<small>' + D.TERRAINS[P.terrain].nom + (P.constr ? ' · chantier' : '') + '</small>';
       cont.appendChild(e); R.etq.push({ el: e, x: (P.cx + 0.5) * K, z: (P.cy + 0.5) * K + 22, y: haut(R.G, P.cx, P.cy + 2) + 4 });
     });
     R.G.armees.forEach(function (A) {
+      if (R.vis && !R.vis[A.prov]) return;
       var P = R.G.provinces[A.prov], idx = R.G.armees.filter(function (B) { return B.prov === A.prov; }).indexOf(A);
       var e = document.createElement('div'); e.className = 'arm' + (R.armSel === A ? ' sel' : '');
       var f = D.FACTIONS[A.fac];
@@ -198,12 +228,13 @@ FDA.RC = (function () {
 
   function majArmees() {
     if (!R || !R.modeleChar) return;
-    var sig = R.G.armees.map(function (A) { return A.id + ':' + A.prov + ':' + A.fac; }).join('|');
+    var sig = R.G.armees.filter(function (A) { return !R.vis || R.vis[A.prov]; }).map(function (A) { return A.id + ':' + A.prov + ':' + A.fac; }).join('|');
     if (sig === R.sigArmees) return; R.sigArmees = sig; R.ombresJusqua = performance.now() + 1500;
     R.armeesObj.clear();
     R.partage = R.partage || { mats: {}, drapG: new THREE.PlaneGeometry(9, 6), matG: new THREE.CylinderGeometry(0.3, 0.3, 18, 5), matM: new THREE.MeshStandardMaterial({ color: '#ccc' }) };
     var PT = R.partage;
     R.G.armees.forEach(function (A) {
+      if (R.vis && !R.vis[A.prov]) return;
       var P = R.G.provinces[A.prov], idx = R.G.armees.filter(function (B) { return B.prov === A.prov; }).indexOf(A);
       var grp = new THREE.Group(), f = D.FACTIONS[A.fac];
       if (!PT.mats[A.fac]) PT.mats[A.fac] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, color: new THREE.Color(f.peinture[0] * 2.4, f.peinture[1] * 2.4, f.peinture[2] * 2.4) });
@@ -239,6 +270,7 @@ FDA.RC = (function () {
     R.armeesObj.children.forEach(function (g) { var c = g.userData.cible; if (c && g.position.distanceTo(c) > 0.5) { bouge = true; g.position.lerp(c, Math.min(1, dt * 1.6)); g.position.y = haut(R.G, g.position.x / K, g.position.z / K); } });
     R.armeesObj.children.forEach(function (g, i) { var m = g.children[g.children.length - 2]; if (m) m.rotation.y = Math.sin(performance.now() / 500 + i) * 0.25; });
     R.rd.shadowMap.needsUpdate = bouge;
+    if (R.nuages) R.nuages.U.uT.value = performance.now() / 1000;
     R.rd.render(R.scene, R.cam);
     var w = R.rd.domElement.clientWidth, h = R.rd.domElement.clientHeight, V = new THREE.Vector3();
     R.etq.forEach(function (e) { V.set(e.x, e.y, e.z).project(R.cam); var vis = V.z < 1 && V.x > -1.1 && V.x < 1.1 && V.y > -1.1 && V.y < 1.1; e.el.style.display = vis ? '' : 'none'; if (vis) { e.el.style.left = ((V.x + 1) / 2 * w) + 'px'; e.el.style.top = ((1 - V.y) / 2 * h) + 'px'; } });

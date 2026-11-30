@@ -100,7 +100,7 @@
   function clicProvince(P) {
     if (armSel && armSel.fac === G.joueur && G.provinces[armSel.prov].voisins.indexOf(P.id) >= 0) { envoyer(armSel, P); return; }
     provSel = P.id; armSel = null; D.RC.selection(P.id, null); panneauProvince(P);
-    var A = D.armeesEn(G, P.id)[0]; if (A) panneauArmee(A); else $('panArmee').style.display = 'none';
+    var vis = D.provVisibles(G), A = vis[P.id] ? D.armeesEn(G, P.id)[0] : null; if (A) panneauArmee(A); else $('panArmee').style.display = 'none';
   }
   function envoyer(A, P) {
     if (A.bouge) { toast('Cette armée a déjà bougé ce tour-ci.'); return; }

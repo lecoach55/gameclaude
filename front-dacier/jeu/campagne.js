@@ -208,6 +208,14 @@ var FDA = typeof FDA !== 'undefined' ? FDA : require('./donnees.js');
     if (gen.grade < 5 && gen.vic >= gen.grade * 2) { gen.grade++; if (f === G.joueur) journal(G, 'Le général ' + gen.nom + ' est promu (' + '★'.repeat(gen.grade) + ').', f); }
   }
   // anciennes campagnes : champs ajoutés depuis la v1
+  // brouillard de guerre : on voit ses provinces, leurs voisines et les alentours de ses armées
+  D.provVisibles = function (G, f) {
+    f = f || G.joueur; var v = G.provinces.map(function () { return false; });
+    function voir(P) { v[P.id] = true; P.voisins.forEach(function (i) { v[i] = true; }); }
+    G.provinces.forEach(function (P) { if (P.prop === f) voir(P); });
+    G.armees.forEach(function (A) { if (A.fac === f) voir(G.provinces[A.prov]); });
+    return v;
+  };
   D.completer = function (G) {
     (G.provinces || []).forEach(function (P) { if (P.cicatrices && G.tour - P.cicatrices.tour > 12) delete P.cicatrices; });
     G.armees.forEach(function (A) { if (!A.gen) A.gen = D.nouveauGeneral(D.rng(G.graine + A.id * 31)); });

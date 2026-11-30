@@ -89,7 +89,7 @@ FDA.RB = (function () {
           'vec3 beton = texture2D(tBeton, uvT*1.6).rgb*vec3(.92,.9,.86); sol = mix(sol, beton, smoothstep(.2,.6,cv.g)*0.85);',
           'float rx = vMonde.z < route.z ? mix(route.x, route.y, vMonde.z/route.z) : mix(route.y, route.w, (vMonde.z-route.z)/(taille.y-route.z));',
           'float dr = abs(vMonde.x - rx); vec3 rt = texture2D(tRoute, uvT*2.0).rgb*0.85;',
-          'sol = mix(sol, terre*0.7, (1.-smoothstep(5.5,8.5,dr))*0.8); sol = mix(sol, rt, 1.-smoothstep(4.,5.,dr));',
+          'sol = mix(sol, terre*0.9, (1.-smoothstep(5.,7.,dr))*0.45); sol = mix(sol, rt, 1.-smoothstep(4.,5.,dr));',
           'sol = mix(sol, vec3(.85,.83,.75), (1.-smoothstep(.12,.3,abs(dr-3.4)))*step(.5,fract(vMonde.z/12.))*0.0 + (1.-smoothstep(.1,.25,abs(dr-3.6)))*0.6);',
           'float pente = 1.0-vNorm.y; sol = mix(sol, terre*0.85, smoothstep(.12,.3,pente));',
           'float nuage = smoothstep(.45,.75, texture2D(tTerre, (vMonde.xz + vec2(uTemps*6., uTemps*2.5))/900.).r); diffuseColor.rgb *= sol*macro*(1.0 - 0.28*nuage);'].join('\n'));
@@ -374,8 +374,9 @@ FDA.RB = (function () {
     var AMB = { jour: { sol: [-0.55, 0.62, 0.42], cs: '#fff1dc', is: 2.6, ih: 1.1, brume: '#b9c6cf', f0: 900, f1: 3600, teinte: [1, 1, 1] },
       aube: { sol: [-0.75, 0.2, 0.62], cs: '#ffc48e', is: 2.4, ih: 0.85, brume: '#d4bfa6', f0: 600, f1: 3000, teinte: [1.05, 0.9, 0.78] },
       couvert: { sol: [-0.4, 0.8, 0.3], cs: '#d8dde0', is: 1.1, ih: 1.55, brume: '#a7aeb1', f0: 450, f1: 2600, teinte: [0.8, 0.84, 0.88] },
-      soir: { sol: [0.7, 0.18, -0.55], cs: '#ff9e63', is: 2.2, ih: 0.75, brume: '#c49a80', f0: 600, f1: 3000, teinte: [1.08, 0.82, 0.68] } };
-    var amb = AMB[opts.ambiance] || AMB[['jour', 'jour', 'aube', 'couvert', 'soir'][B.graine % 5]];
+      soir: { sol: [0.7, 0.18, -0.55], cs: '#ff9e63', is: 2.2, ih: 0.75, brume: '#c49a80', f0: 600, f1: 3000, teinte: [1.08, 0.82, 0.68] },
+      pluie: { sol: [-0.3, 0.85, 0.3], cs: '#c9d0d6', is: 0.7, ih: 1.35, brume: '#8f979b', f0: 250, f1: 1800, teinte: [0.62, 0.66, 0.7], pluie: 1 } };
+    var amb = AMB[opts.ambiance] || AMB[['jour', 'jour', 'aube', 'couvert', 'soir', 'pluie'][B.graine % 6]];
     SOLEIL = new THREE.Vector3().fromArray(amb.sol).normalize();
     var ciel = new THREE.Color(amb.brume); scene.background = ciel; scene.fog = new THREE.Fog(ciel, amb.f0, amb.f1);
     var cam = new THREE.PerspectiveCamera(45, 1, 2, 6000);
@@ -428,6 +429,12 @@ FDA.RB = (function () {
     R.ligne.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(400 * 6), 3)); R.ligne.geometry.setDrawRange(0, 0);
     R.ligne.renderOrder = 6; R.ligne.frustumCulled = false; scene.add(R.ligne);
     R.lueur = new THREE.PointLight('#ffb060', 0, 160, 1.6); scene.add(R.lueur);
+    if (amb.pluie) {
+      var ng = 2200, gp = new Float32Array(ng * 6), gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+      R.gouttes = { n: ng, p: gp, g: gg, l: new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: '#c8d2da', transparent: true, opacity: 0.35, depthWrite: false })) };
+      for (var q = 0; q < ng; q++) { gp[q * 6] = (Math.random() - 0.5) * 500; gp[q * 6 + 1] = Math.random() * 220; gp[q * 6 + 2] = (Math.random() - 0.5) * 500; }
+      R.gouttes.l.frustumCulled = false; scene.add(R.gouttes.l);
+    }
     R.explosion = function (x, y, z, f, pous) {
       if (f >= 0.9 && (!R.lueurT || R.lueurT < 0.3)) { R.lueur.position.set(x, y + 4, z); R.lueurT = 1; R.lueurF = f; }
       for (var i = 0; i < 10 * f; i++) R.fx.feu.emettre(x, y + 1, z, { vx: (Math.random() - 0.5) * 18 * f, vy: Math.random() * 14 * f, vz: (Math.random() - 0.5) * 18 * f, vie: 0.5 + Math.random() * 0.4, t0: 6 * f, t1: 14 * f, coul: 0.5 + Math.random() * 0.5, a: 0.9 });
@@ -518,6 +525,7 @@ FDA.RB = (function () {
     majAnneaux();
     if (R.drapeau) { R.drapeau.material.color.set(B.ctrl > 45 ? D.FACTIONS[B.camps.att].coul : D.FACTIONS[B.camps.def].coul); R.drapeau.rotation.y = Math.sin(R.horloge * 2) * 0.2; }
     R.zone.visible = R.deploiement;
+    if (R.gouttes) { var G2 = R.gouttes, gp2 = G2.p, cx = R.cible.x, cy = R.cible.y, cz = R.cible.z; for (var q = 0; q < G2.n; q++) { var o = q * 6, y = gp2[o + 1] - dtr * 70; if (y < 0) y += 220; gp2[o + 1] = y; gp2[o + 3] = gp2[o] + 0.6; gp2[o + 4] = y + 3.2; gp2[o + 5] = gp2[o + 2]; } G2.l.position.set(cx, cy, cz); G2.g.attributes.position.needsUpdate = true; }
     if (!(R.nImg = (R.nImg || 0) + 1) || R.nImg % 8 === 0) miniCarte();
     R.rd.render(R.scene, R.cam);
     if (R.opts.image) R.opts.image(R);

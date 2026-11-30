@@ -68,7 +68,7 @@
     ecran('campagne'); provSel = null; armSel = null;
     D.RC.ouvrir(G, { clicProvince: clicProvince, clicArmee: clicArmee });
     var cap = G.provinces.filter(function (P) { return P.capitale === G.joueur; })[0] || G.provinces.filter(function (P) { return P.prop === G.joueur; })[0];
-    if (cap) D.RC.centrer(cap);
+    if (cap) D.RC.centrer({ cx: cap.cx * 0.65 + D.CARTE.CW * 0.35 / 2, cy: cap.cy * 0.65 + D.CARTE.CH * 0.35 / 2 });
     barre(); $('panProv').style.display = 'none'; $('panArmee').style.display = 'none';
     if (G.fini) finCampagne();
     else if (G.tour === 1 && !G.guideVu) {

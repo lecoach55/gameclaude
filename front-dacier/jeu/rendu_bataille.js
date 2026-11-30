@@ -408,7 +408,9 @@ FDA.RB = (function () {
     R.anneaux.count = 0; R.anneaux.renderOrder = 5; R.anneaux.frustumCulled = false; scene.add(R.anneaux);
     R.ligne = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#cfe6ff', transparent: true, opacity: 0.7, depthTest: false }));
     R.ligne.renderOrder = 6; R.ligne.frustumCulled = false; scene.add(R.ligne);
+    R.lueur = new THREE.PointLight('#ffb060', 0, 160, 1.6); scene.add(R.lueur);
     R.explosion = function (x, y, z, f, pous) {
+      if (f >= 0.9 && (!R.lueurT || R.lueurT < 0.3)) { R.lueur.position.set(x, y + 4, z); R.lueurT = 1; R.lueurF = f; }
       for (var i = 0; i < 10 * f; i++) R.fx.feu.emettre(x, y + 1, z, { vx: (Math.random() - 0.5) * 18 * f, vy: Math.random() * 14 * f, vz: (Math.random() - 0.5) * 18 * f, vie: 0.5 + Math.random() * 0.4, t0: 6 * f, t1: 14 * f, coul: 0.5 + Math.random() * 0.5, a: 0.9 });
       for (var k = 0; k < 14 * f; k++) R.fx.fumee.emettre(x, y + 1, z, { vx: (Math.random() - 0.5) * 12 * f, vy: 3 + Math.random() * 8 * f, vz: (Math.random() - 0.5) * 12 * f, vie: 3 + Math.random() * 3, t0: 6 * f, t1: 26 * f, coul: pous ? 0.35 : 0.1 + Math.random() * 0.2, a: 0.6, pous: pous && Math.random() < 0.6, mont: 1.5 });
       var dc = Math.hypot(x - R.cible.x, z - R.cible.z); if (dc < 400 && f > 1) R.secousse = Math.max(R.secousse || 0, (1 - dc / 400) * 1.2);
@@ -490,6 +492,7 @@ FDA.RB = (function () {
       R.tracesIM.count = Math.min(1500, R.nTraces); R.tracesIM.instanceMatrix.needsUpdate = true; }); });
     // poussière des véhicules en mouvement
     if (dt > 0) B.unites.forEach(function (U) { if (U.s.classe !== 'veh') return; if (U.camp !== R.camp && !D.estVu(B, R.camp, U)) return; U.el.forEach(function (e) { if (e.vivant && e.bouge && Math.random() < dt * 5) R.fx.fumee.emettre(e.x - Math.cos(e.dir) * 4, e.y + 0.5, e.z - Math.sin(e.dir) * 4, { vy: 1.2, vie: 2.5, t0: 2, t1: 8, coul: 0.4, a: 0.3, pous: 1 }); }); });
+    if (R.lueurT > 0) { R.lueurT = Math.max(0, R.lueurT - dtr * 3.5); R.lueur.intensity = R.lueurT * R.lueurT * 3000 * R.lueurF; }
     R.crateres.forEach(function (c, i) { if (i < R.cratereIM.count) return; var M4 = new THREE.Matrix4(), s2 = 5 + Math.random() * 3; M4.makeScale(s2, 1, s2); M4.setPosition(c[0], D.hauteur(B, c[0], c[1]) + 0.3, c[1]); R.cratereIM.setMatrixAt(i % 400, M4); });
     R.cratereIM.count = Math.min(400, R.crateres.length); R.cratereIM.instanceMatrix.needsUpdate = true;
     R.fx.fumee.maj(dtr * (dt > 0 ? R.vitesse : 0.15)); R.fx.feu.maj(dtr * (dt > 0 ? R.vitesse : 0.15)); R.fx.traits.maj(dt);

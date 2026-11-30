@@ -10,6 +10,7 @@ FDA.RC = (function () {
     var t = G.provinces[P].terrain, h = 3 + n * 10;
     if (t === 'montagne') h += Math.pow(br(x / 6 + 3, y / 6, 4), 1.5) * 70;
     else if (t === 'colline') h += br(x / 5, y / 5 + 9, 3) * 20;
+    var bd = Math.min(x, CW - x, y, CH - y) + (br(x / 7 + 40, y / 7, 2) - 0.5) * 4; if (bd < 5) h = h * Math.max(0, bd) / 5 - (5 - bd) * 1.6;
     return h;
   }
   function provAt(G, x, y) { x = Math.max(0, Math.min(CW - 1, Math.round(x))); y = Math.max(0, Math.min(CH - 1, Math.round(y))); return G.cases[y * CW + x]; }

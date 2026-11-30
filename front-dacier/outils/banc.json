@@ -1,15 +1,45 @@
 {
  "jeu": "front-dacier",
- "_note": "Banc commun : python3 outils-communs/banc.py front-dacier/outils/banc.json [--avant HEAD] ; profil : outils-communs/profil3d.py front-dacier/outils/banc.json",
+ "_note": "Banc commun : python3 outils-communs/banc.py front-dacier/outils/banc.json [--avant HEAD] ; profil : outils-communs/profil3d.py front-dacier/outils/banc.json. Terrain imposé (#terrain=foret : bois + village + haies), graine fixe, intro de caméra coupée (sinon la caméra bouge pendant 3,2 s). bataille = vue de jeu après l'intro (430 m), bataille_proche = 200 m, combat = 60 s de simulation jouées d'avance puis vue sur l'objectif (fumées, traçantes, explosions, lueur), campagne = carte attendue 7 s (ombres refaites 6 s après l'ouverture).",
  "dossier": "front-dacier/jeu",
  "page": "index.html#terrain=foret",
- "appareils": {"ordinateur": {"largeur": 1280, "hauteur": 800, "cpu": 1}},
+ "graine": 7,
+ "appareils": {
+  "ordinateur": {
+   "largeur": 1280,
+   "hauteur": 800,
+   "cpu": 1
+  }
+ },
  "pret": "typeof FDA_UI!=='undefined'",
  "pret_ms": 1000,
  "preparation": "reelle",
+ "images": 60,
+ "budget_ms": 12000,
  "scenes": [
-  {"nom": "bataille", "js": "FDA_UI.batailleRapide();", "attente_ms": 6000},
-  {"nom": "bataille_proche", "js": "const R=FDA.RB.etat();R.intro=null;R.dist=200;R.tang=.6;", "attente_ms": 1500},
-  {"nom": "campagne", "js": "FDA.RB.fermer();FDA_UI.campagne(FDA.nouvelleCampagne({graine:7,joueur:'val'}));", "attente_ms": 5000}
+  {
+   "nom": "bataille",
+   "js": "FDA_UI.batailleRapide();const R=FDA.RB.etat();R.intro=null;R.dist=430;R.tang=.66;",
+   "attente_ms": 7000,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles,programmes:i.programs.length,textures:i.memory.textures}})()"
+  },
+  {
+   "nom": "bataille_proche",
+   "js": "const R=FDA.RB.etat();R.intro=null;R.dist=200;R.tang=.6;",
+   "attente_ms": 800,
+   "infos": "(()=>{const i=FDA.RB.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles}})()"
+  },
+  {
+   "nom": "combat",
+   "js": "const R=FDA.RB.etat();document.getElementById('bGo').click();for(let i=0;i<600&&!R.B.fin;i++)FDA.pas(R.B,0.1);R.intro=null;R.dist=430;R.tang=.66;R.cible.set(R.B.obj.x,0,R.B.obj.z+150);",
+   "attente_ms": 1500,
+   "infos": "(()=>{const R=FDA.RB.etat(),i=R.rd.info;return {appels:i.render.calls,triangles:i.render.triangles,t:Math.round(R.B.t),fin:!!R.B.fin,lueur:R.lueur.intensity}})()"
+  },
+  {
+   "nom": "campagne",
+   "js": "FDA.RB.fermer();FDA_UI.campagne(FDA.nouvelleCampagne({graine:7,joueur:'val'}));",
+   "attente_ms": 7000,
+   "infos": "(()=>{const i=FDA.RC.etat().rd.info;return {appels:i.render.calls,triangles:i.render.triangles,programmes:i.programs.length}})()"
+  }
  ]
 }

@@ -167,7 +167,7 @@ FDA.RB = (function () {
           types[t].forEach(function (b, k) {
             Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.rot); Vv.set(b.x, D.hauteur(B, b.x, b.z) - 0.3, b.z);
             M.compose(Vv, Q, S); M.multiply(new THREE.Matrix4().makeTranslation(p.pivot[0], p.pivot[1], p.pivot[2])); im.setMatrixAt(k, M);
-            C.set(t === 'hangar' || t === 'silo' ? '#b8b8b2' : murs[Math.floor(b.teinte * murs.length)]); C.multiplyScalar(1.15); im.setColorAt(k, C);
+            C.set(t === 'hangar' || t === 'silo' ? '#b8b8b2' : t === 'immeuble' ? ['#a9a59c', '#b9a58e', '#9c9f9f', '#b5aa98'][Math.floor(b.teinte * 4)] : murs[Math.floor(b.teinte * murs.length)]); C.multiplyScalar(t === 'immeuble' ? 0.95 : 1.1); im.setColorAt(k, C);
           });
           im.castShadow = im.receiveShadow = true; scene.add(im); out.push(im);
         });
@@ -189,9 +189,9 @@ FDA.RB = (function () {
         '  #endif',
         '  vMasque = color.a;',
         '#endif',
-        'vObj = position;'].join('\n')).replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj;\nfloat hC(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat nC(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hC(i),hC(i+vec3(1,0,0)),f.x),mix(hC(i+vec3(0,1,0)),hC(i+vec3(1,1,0)),f.x),f.y),mix(mix(hC(i+vec3(0,0,1)),hC(i+vec3(1,0,1)),f.x),mix(hC(i+vec3(0,1,1)),hC(i+vec3(1,1,1)),f.x),f.y),f.z);}')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nif(vMasque>0.5 && ' + (sansCamo ? 'false' : 'true') + '){ float n=nC(vObj*0.7)*0.65+nC(vObj*1.9)*0.35; diffuseColor.rgb *= n<0.42 ? vec3(0.55,0.55,0.5) : n>0.6 ? vec3(1.0,0.9,0.72) : vec3(1.0); }');
+        'vObj = position;', 'vVar = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);'].join('\n')).replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj; varying float vVar;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMasque; varying vec3 vObj; varying float vVar;\nfloat hC(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat nC(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hC(i),hC(i+vec3(1,0,0)),f.x),mix(hC(i+vec3(0,1,0)),hC(i+vec3(1,1,0)),f.x),f.y),mix(mix(hC(i+vec3(0,0,1)),hC(i+vec3(1,0,1)),f.x),mix(hC(i+vec3(0,1,1)),hC(i+vec3(1,1,1)),f.x),f.y),f.z);}')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif(vMasque>0.5 && ' + (sansCamo ? 'false' : 'true') + '){ float n=nC(vObj*0.7)*0.65+nC(vObj*1.9)*0.35; diffuseColor.rgb *= n<0.42 ? vec3(0.55,0.55,0.5) : n>0.6 ? vec3(1.0,0.9,0.72) : vec3(1.0); }' + (sansCamo ? '\nif(vMasque<0.5) diffuseColor.rgb *= mix(vec3(0.72,0.78,0.86), vec3(1.15,1.0,0.88), vVar);' : ''));
     };
     return m;
   }

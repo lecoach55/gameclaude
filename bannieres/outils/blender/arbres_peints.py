@@ -116,8 +116,9 @@ VERT2 = ((.015, .045, .01, 1), (.1, .2, .03, 1), (.3, .36, .07, 1))
 SAP = ((.008, .03, .015, 1), (.03, .1, .045, 1), (.09, .2, .07, 1))
 QUOI = os.environ.get('QUOI')
 if os.environ.get('GRAPPES') == '1':
+    SAP = ((.005, .016, .012, 1), (.025, .06, .04, 1), (.07, .13, .07, 1))
     VERT = ((.008, .02, .006, 1), (.045, .09, .025, 1), (.15, .2, .055, 1)); VERT2 = ((.01, .022, .008, 1), (.06, .1, .03, 1), (.2, .22, .07, 1))
 OR3 = ((.06, .03, .0, 1), (.45, .26, .02, 1), (.95, .7, .15, 1))
-for nom, f, g, t in [('feuillu_a', feuillu, 3, VERT), ('feuillu_b', feuillu, 11, VERT2)] if QUOI == 'feuillus' else [('arbre_or', feuillu, 7, OR3)] if QUOI == 'or' else [('arbuste_a', buisson, 21, VERT), ('arbuste_b', buisson, 25, VERT2), ('arbuste_c', buisson, 29, VERT), ('buisson_a', buisson, 33, VERT2), ('jeune_a', jeune, 41, VERT), ('jeune_b', jeune, 45, VERT2)] if QUOI == 'petits' else [
+for nom, f, g, t in [('feuillu_a', feuillu, 3, VERT), ('feuillu_b', feuillu, 11, VERT2)] if QUOI == 'feuillus' else [('sapin_a', sapin, 5, SAP), ('sapin_b', sapin, 8, SAP), ('sapin_c', sapin, 13, SAP)] if QUOI == 'sapins' else [('arbre_or', feuillu, 7, OR3)] if QUOI == 'or' else [('arbuste_a', buisson, 21, VERT), ('arbuste_b', buisson, 25, VERT2), ('arbuste_c', buisson, 29, VERT), ('buisson_a', buisson, 33, VERT2), ('jeune_a', jeune, 41, VERT), ('jeune_b', jeune, 45, VERT2)] if QUOI == 'petits' else [
     ('feuillu_a', feuillu, 3, VERT), ('feuillu_b', feuillu, 11, VERT2), ('sapin_a', sapin, 5, SAP), ('sapin_b', sapin, 8, SAP), ('sapin_c', sapin, 13, SAP)]:
     rendre(f(g, t), nom)

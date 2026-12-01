@@ -39,7 +39,7 @@ def relief_aiguilles(seed, pics):
         for cx, cy, a, rad in cs:
             r = math.hypot(x - cx, (y - cy) * 1.1); t = max(0, 1 - r / rad)
             h = max(h, a * 7.0 * t ** 1.15)
-        base = max(0, 1 - math.hypot(x / 5.4, y / 4.0)) ** .9 * 2.9
+        base = max(0, 1 - math.hypot(x / 4.6, y / 3.4)) ** 1.3 * 1.5  # socle bas : le dôme lisse gris autour des pics (« voile », revue graphiste) disparaît
         det = noise.fractal(Vector((x * 1.4, y * 1.4, 0)) + off, .6, 2.0, 5)
         fac = abs(noise.noise(Vector((x * 2.2, y * 2.2, 0)) + off))  # facettes : creux nets entre les arêtes
         h = max(h, base) + det * 1.1 * min(1, h / 1.5) - fac * .9 * min(1, h / 2)
@@ -117,9 +117,9 @@ for k, (seed, pics) in enumerate([(3, 2), (11, 3), (17, 1), (23, 2), (31, 3), (4
     pts = [o.matrix_world @ v.co for v in o.data.vertices if v.co.z > .3]
     larg = max(p.x for p in pts) - min(p.x for p in pts); prof = max(p.y for p in pts) - min(p.y for p in pts); haut = max(p.z for p in pts)
     d = Vector((-.75, -.45, .62)).normalized()
-    ld = bpy.data.lights.new('s', 'SUN'); ld.energy = 5.5; ld.color = (1, .87, .7); ld.angle = math.radians(3)
+    ld = bpy.data.lights.new('s', 'SUN'); ld.energy = 7.5 if AIGUILLES else 5.5; ld.color = (1, .84, .64) if AIGUILLES else (1, .87, .7); ld.angle = math.radians(3)
     lo = bpy.data.objects.new('s', ld); lo.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(lo)
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.62, .72, .9, 1); bg.inputs[1].default_value = .55
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.62, .72, .9, 1); bg.inputs[1].default_value = .28 if AIGUILLES else .55  # aiguilles : face au soleil chaude, ombres franches (revue graphiste)
     el = math.radians(52); cd = bpy.data.cameras.new('c'); cd.type = 'ORTHO'; cd.ortho_scale = 22
     cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
     cam.location = (0, -100 * math.cos(el), 100 * math.sin(el) + 2.5); cam.rotation_euler = (math.pi / 2 - el, 0, 0)

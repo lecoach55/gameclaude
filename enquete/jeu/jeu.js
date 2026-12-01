@@ -11,10 +11,10 @@ const hasard = { r: Math.random };
 function nouvellePartie(attrs, sig) {
   return { v: 1, attrs, sig, pts: {}, xp: 0, niv: 1, libres: 1, pv: 0, mo: 0, j: 1, h: 510, r: 0, lieu: 'chambre',
     f: {}, ind: {}, obj: {}, porte: {}, pens: {}, slots: 3, cv: { poing: 0, poigne: 0, marche: 0, mesure: 0 }, taches: {},
-    fil: [], dial: null, une: {}, blanc: {}, fin: null, vus: {}, stats: { jets: 0, reussis: 0 } };
+    fil: [], dial: null, une: {}, blanc: {}, fin: null, vus: {}, tags: {}, stats: { jets: 0, reussis: 0 } };
 }
 function completer(g) {   // anciennes sauvegardes : champs ajoutés plus tard
-  g.stats = g.stats || { jets: 0, reussis: 0 }; g.vus = g.vus || {}; g.blanc = g.blanc || {}; g.une = g.une || {};
+  g.stats = g.stats || { jets: 0, reussis: 0 }; g.tags = g.tags || {}; g.vus = g.vus || {}; g.blanc = g.blanc || {}; g.une = g.une || {};
   return g;
 }
 function sauver() { if (MODE_TEST || !G) return; try { localStorage.setItem(CLE, JSON.stringify(G)); } catch (e) {} }
@@ -80,6 +80,8 @@ function lisLigne(brut) {
 function appliqueFx(fx) {
   if (!fx) return;
   if (fx.f) for (const k in fx.f) G.f[k] = fx.f[k];
+  if (fx.plus) for (const k in fx.plus) G.f[k] = (G.f[k] || 0) + fx.plus[k];
+  if (fx.oublie) for (const k in G.une) if (k.startsWith(fx.oublie)) delete G.une[k];
   if (fx.i) for (const k of fx.i) if (!G.ind[k]) { G.ind[k] = G.h + G.j * 1440; ajouteFil({ t: 'note', txt: 'Nouvel indice : <b>' + esc(INDICES[k].t) + '</b>' }); gagneXp(5); }
   if (fx.obj) { G.obj[fx.obj] = (G.obj[fx.obj] || 0) + (fx.n || 1); ajouteFil({ t: 'note', txt: 'Objet : <b>' + esc(OBJETS[fx.obj].nom) + '</b>' + (fx.n > 1 ? ' ×' + fx.n : '') }); }
   if (fx.porte) { G.porte[fx.porte] = true; }
@@ -149,6 +151,7 @@ function ouvre(id, depuisZone) {
   ajouteFil({ t: 'sep' });
   for (const brut of n.t) {
     const l = lisLigne(brut); if (!l) continue;
+    if (typeof brut === 'object') { const m = /!f\.(mr_\w+)/.exec(brut.si || ''); if (m) G.f[m[1]] = 1; }   // remarque dite une seule fois
     if (l.test) {
       const ok = val(l.test.c) + 6 >= l.test.d;
       if (!ok) continue;
@@ -212,7 +215,7 @@ function lendemain() {
   G.j++; G.h = 8 * 60;
   const peniche = G.f.peniche; G.f.paye_j = 0; G.f.peniche = 0;
   G.pv = Math.min(pvMax(), G.pv + 1); G.mo = Math.min(moMax(), G.mo + 1);
-  G.lieu = peniche ? 'quai' : 'chambre';
+  G.lieu = peniche ? 'piquet' : 'chambre';
   ajouteFil({ t: 'jour', txt: 'JOUR ' + G.j + ' — ' + ['', 'mardi', 'mercredi', 'jeudi', 'vendredi'][G.j] });
   dessineScene();
   ouvre(G.j === 2 ? 'reve_2' : G.j === 3 ? 'reve_3' : 'fin');
@@ -224,7 +227,7 @@ function verifieHeure() {
 }
 function va(lieu) {
   if (lieu === G.lieu) return;
-  G.lieu = lieu; avanceTemps(lieu === 'syndicat' || G.lieu === 'syndicat' ? 15 : 6);
+  const de = G.lieu; G.lieu = lieu; avanceTemps(lieu === 'syndicat' || de === 'syndicat' ? 15 : (lieu === 'quai' && de === 'piquet') || (lieu === 'piquet' && de === 'quai') ? 3 : 6);
   ajouteFil({ t: 'lieu', txt: LIEUX[lieu].nom, desc: LIEUX[lieu].desc });
   dessineScene(); majChoix(); sauver(); son('pas'); ambiance(LIEUX[lieu].amb); verifieHeure();
 }
@@ -250,11 +253,12 @@ function img(nom) { return (typeof IMAGES !== 'undefined' && IMAGES[nom]) || ('i
 let montrerZones = false;
 function dessineScene() {
   const L = LIEUX[G.lieu], sc = $('#scene-img');
-  if (sc.dataset.lieu !== G.lieu) { sc.src = img(L.img); sc.dataset.lieu = G.lieu; $('#scene-flou').style.backgroundImage = 'url(' + img(L.img) + ')'; }
+  if (sc.dataset.lieu !== G.lieu) { sc.src = img(L.img); sc.dataset.lieu = G.lieu; $('#scene-flou').style.backgroundImage = 'url(' + img(L.img) + ')'; $('#col-flou').style.backgroundImage = 'url(' + img(L.img) + ')'; }
   const cq = $('#calques'); cq.innerHTML = '';
   for (const c of (typeof CALQUES !== 'undefined' && CALQUES[G.lieu]) || []) {
-    const z = L.zones.find(z => z.id === c.zone);
-    if (z && evalue(z.si)) { const im = el('img'); im.src = img(c.img); cq.appendChild(im); }
+    const z = c.zone && L.zones.find(z => z.id === c.zone);
+    const vis = c.zone ? (z && evalue(z.si)) : evalue(c.si);
+    if (vis) { const im = el('img'); im.src = img(c.img); im.dataset.calque = c.img; cq.appendChild(im); }
   }
   const zs = $('#zones'); zs.innerHTML = '';
   const tri = L.zones.slice().sort((a, b) => b.l * b.h - a.l * a.h);   // les petites zones par-dessus les grandes
@@ -301,7 +305,9 @@ function majHud() {
   }
   $('#b-fiche').classList.toggle('alerte', G.libres > 0);
   $('#b-grenier').classList.toggle('alerte', Object.values(G.pens).some(e => e.etat === 'dispo'));
-  const ir = $('#b-iris'); ir.hidden = !(G.f.iris && G.h >= 480 && G.h < 1320 && !G.fin);
+  const irisLa = !!(G.f.iris && G.h >= 480 && G.h < 1320 && !G.fin);
+  $('#iris-hud').hidden = !irisLa;
+  horloge();
 }
 function soigne(k) {
   if (!G.obj[k] || G.fin) return;
@@ -309,6 +315,21 @@ function soigne(k) {
   const s = OBJETS[k].soin; ajouteFil({ t: 'note', txt: 'Tu utilises : ' + esc(OBJETS[k].nom) });
   if (s.pv) blesse('pv', s.pv); if (s.mo) blesse('mo', s.mo);
   majHud(); sauver();
+}
+// Horloge de la Compagnie (façon « clocks » de Blades in the Dark) : 8 quartiers jusqu'au jour 3, 20 h
+function horloge() {
+  const total = 2 * 1440 + 1200 - 510, ecoule = Math.max(0, (G.j - 1) * 1440 + G.h - 510);
+  const n = 8, pleins = Math.min(n, Math.floor(ecoule / total * n + 1e-9));
+  let svg = '<svg viewBox="-12 -12 24 24" class="horl">';
+  for (let k = 0; k < n; k++) {
+    const a0 = (k / n) * 2 * Math.PI - Math.PI / 2, a1 = ((k + 1) / n) * 2 * Math.PI - Math.PI / 2;
+    const p = (a, r) => (Math.cos(a) * r).toFixed(2) + ' ' + (Math.sin(a) * r).toFixed(2);
+    svg += '<path d="M0 0 L' + p(a0, 10) + ' A10 10 0 0 1 ' + p(a1, 10) + 'Z" class="' + (k < pleins ? 'plein' : '') + '"/>';
+  }
+  svg += '</svg>';
+  const reste = Math.max(0, total - ecoule), hh = Math.floor(reste / 60);
+  const h = $('#horloge'); h.innerHTML = svg + '<span><b>La Compagnie reprend le quai</b><br>dans ' + (hh >= 24 ? Math.floor(hh / 24) + ' j ' + (hh % 24) + ' h' : hh + ' h ' + String(reste % 60).padStart(2, '0')) + '</span>';
+  h.classList.toggle('urgent', pleins >= 6);
 }
 let flashT = 0;
 function flash(k, n) { const e = $('#flash'); e.className = (n < 0 ? 'mal ' : 'bien ') + k; e.style.opacity = .55; clearTimeout(flashT); flashT = setTimeout(() => e.style.opacity = 0, 260); }
@@ -320,7 +341,7 @@ function dessineLigne(it, anime) {
   else if (it.t === 'ligne') {
     const p = parleur(it.qui);
     d = el('p', 'ligne' + (p.comp ? ' voix' : '') + (it.qui === 'narr' ? ' narr' : ''));
-    d.innerHTML = (p.nom ? '<b style="color:' + p.coul + '">' + esc(p.nom) + (it.passif ? ' <small>[' + esc(it.passif) + ' : réussite]</small>' : '') + '</b> — ' : '') + esc(it.txt);
+    d.innerHTML = (p.comp ? '<img class="cmini" src="' + img('c_' + it.qui) + '" alt="">' : '') + (p.nom ? '<b style="color:' + p.coul + '">' + esc(p.nom) + (it.passif ? ' <small>[' + esc(it.passif) + ' : réussite]</small>' : '') + '</b> — ' : '') + esc(it.txt);
   }
   else if (it.t === 'choix') { d = el('p', 'echo', '— ' + esc(it.txt)); }
   else if (it.t === 'jet') {
@@ -346,7 +367,18 @@ function de(n) {
   const P = { 1: [[5, 5]], 2: [[3, 3], [7, 7]], 3: [[3, 3], [5, 5], [7, 7]], 4: [[3, 3], [7, 3], [3, 7], [7, 7]], 5: [[3, 3], [7, 3], [5, 5], [3, 7], [7, 7]], 6: [[3, 3], [7, 3], [3, 5], [7, 5], [3, 7], [7, 7]] }[n];
   return '<svg viewBox="0 0 10 10" class="de"><rect x=".5" y=".5" width="9" height="9" rx="2"/>' + P.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1"/>').join('') + '</svg>';
 }
+function majDossier() {
+  const d = $('#dossier'); if (!d) return;
+  const en = G && G.dial && /^(rap_|rapport|marthe_aveu|marthe_nie)/.test(G.dial.id);
+  d.hidden = !en; if (!en) return;
+  const f = G.f, tr = n => n ? '|'.repeat(Math.min(n, 6)).split('').join(' ') : '—';
+  const L = [['Marthe Kerjean', f.m_marthe, 0], ['Bastien Morel', f.m_morel, f.morel_blanchi], ['Hélène Castagne', f.m_castagne, f.castagne_blanchie], ['Un accident', f.m_accident, 0]];
+  const faits = [[f.r_noyade, 'noyé, vivant'], [f.r_heure, '1 h 47'], [f.r_chaine, 'chaîne décrochée'], [f.r_vidange, 'sas vidé à la manivelle'], [f.r_loic, 'Loïc, le fils'], [f.r_silence, 'Leduc savait']].filter(x => x[0]).map(x => x[1]);
+  d.innerHTML = '<h4>RAPPORT — AFFAIRE LEDUC</h4>' + L.map(([n, v, b]) => '<div class="l' + (b ? ' barre' : '') + '"><span>' + n + '</span><span class="m">' + tr(v) + '</span></div>').join('') +
+    (faits.length ? '<div class="faits">Établi : ' + faits.join(' · ') + '</div>' : '');
+}
 function majChoix() {
+  majDossier();
   const ch = $('#choix'); ch.innerHTML = '';
   if (G.fin) { ch.appendChild(el('p', 'aide', 'L\'enquête est terminée.')); return; }
   if (!G.dial) {
@@ -402,7 +434,7 @@ function fiche() {
     h += '<div class="attr" style="--c:' + ATTRS[a].coul + '"><div class="anom"><b>' + ATTRS[a].nom + '</b> ' + G.attrs[a] + '<small>' + esc(ATTRS[a].desc) + '</small></div><div class="comps">';
     for (const k of ORDRE[a]) {
       const v = val(k), [b] = bonusDe(k), peut = G.libres > 0 && (G.pts[k] || 0) < G.attrs[a];
-      h += '<div class="comp' + (G.sig === k ? ' sig' : '') + '" title="' + esc(COMP[k].desc) + '"><span class="v">' + v + '</span><span class="cn">' + esc(COMP[k].nom) + (b ? ' <small>(' + (b > 0 ? '+' : '') + b + ')</small>' : '') + '</span>' +
+      h += '<div class="comp' + (G.sig === k ? ' sig' : '') + '" data-c="' + k + '" title="' + esc(COMP[k].desc) + '"><img class="cvig" src="' + img('c_' + k) + '" alt=""><span class="v">' + v + '</span><span class="cn">' + esc(COMP[k].nom) + (b ? ' <small>(' + (b > 0 ? '+' : '') + b + ')</small>' : '') + '</span>' +
         (peut ? '<button data-k="' + k + '">+</button>' : '') + '</div>';
     }
     h += '</div></div>';
@@ -417,6 +449,14 @@ function fiche() {
   m.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; G.pts[k] = (G.pts[k] || 0) + 1; G.libres--; if (k === 'endurance') G.pv++; if (k === 'volonte') G.mo++; sauver(); fiche(); });
   m.querySelectorAll('input[data-h]').forEach(c => c.onchange = () => { G.porte[c.dataset.h] = c.checked; G.pv = Math.min(G.pv, pvMax()); G.mo = Math.min(G.mo, moMax()); sauver(); fiche(); });
   m.querySelector('.fermer').onclick = ferme;
+  m.querySelectorAll('.comp[data-c]').forEach(c => c.onclick = e => { if (e.target.tagName !== 'BUTTON') carteComp(c.dataset.c); });
+}
+function carteComp(k) {
+  const C = COMP[k], A = ATTRS[C.a], [b, srcs] = bonusDe(k);
+  const m = modal('cartec');
+  m.innerHTML = '<div class="cartec" style="--c:' + A.coul + '"><img src="' + img('c_' + k) + '" alt=""><div><small>' + A.nom + '</small><h2>' + esc(C.nom) + ' <span>' + val(k) + '</span></h2><p>' + esc(C.desc) + '</p>' +
+    '<p class="sous">' + A.nom + ' ' + G.attrs[C.a] + (G.pts[k] ? ' · points investis +' + G.pts[k] : '') + (srcs.length ? ' · ' + srcs.map(x => esc(x[0]) + ' ' + (x[1] > 0 ? '+' : '') + x[1]).join(', ') : '') + (G.sig === k ? ' · compétence signature' : '') + '</p></div></div><div class="bts"><button class="retour">Retour</button></div>';
+  m.querySelector('.retour').onclick = fiche;
 }
 function grenier() {
   const m = modal('grenier');
@@ -447,16 +487,27 @@ function grenier() {
 }
 function carnet() {
   const m = modal('carnet');
+  G.tags = G.tags || {};
+  const SUS = { '': '—', marthe: 'Marthe', morel: 'Morel', castagne: 'Castagne', accident: 'Accident', autre: 'Autre piste' };
   let h = '<h2>Carnet</h2><h3>Tâches</h3>';
   const ts = Object.values(G.taches);
   h += ts.length ? '<ul>' + ts.map(t => '<li>' + esc(t.t) + '</li>').join('') + '</ul>' : '<p><i>Rien d\'écrit.</i></p>';
-  h += '<h3>Indices (' + Object.keys(G.ind).length + ')</h3>';
   const ids = Object.keys(G.ind).sort((a, b) => G.ind[a] - G.ind[b]);
-  h += ids.length ? ids.map(k => '<div class="ind"><b>' + esc(INDICES[k].t) + '</b><br>' + esc(INDICES[k].d) + '</div>').join('') : '<p><i>Aucun pour l\'instant.</i></p>';
+  // tableau en liège : tes propres rattachements (le jeu ne les juge pas)
+  const parSus = {};
+  for (const k of ids) { const t = G.tags[k]; if (t) (parSus[t] = parSus[t] || []).push(k); }
+  if (Object.keys(parSus).length) {
+    h += '<h3>Ton tableau</h3><div class="liege">' + Object.keys(SUS).filter(x => parSus[x]).map(x => '<div class="colonne"><b>' + SUS[x] + '</b>' +
+      parSus[x].map(k => '<span class="punaise">' + esc(INDICES[k].t) + '</span>').join('') + '</div>').join('') + '</div>';
+  }
+  h += '<h3>Indices (' + ids.length + ')</h3><p class="sous">Rattache chaque indice à une piste : c\'est ton tableau, le jeu ne te dit pas si tu as raison.</p>';
+  h += ids.length ? ids.map(k => '<div class="ind"><b>' + esc(INDICES[k].t) + '</b><br>' + esc(INDICES[k].d) +
+    '<br><label class="tag">Piste : <select data-tag="' + k + '">' + Object.entries(SUS).map(([v, n]) => '<option value="' + v + '"' + ((G.tags[k] || '') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>').join('') : '<p><i>Aucun pour l\'instant.</i></p>';
   const cv = Object.entries(G.cv).filter(([, v]) => v > 0);
   if (cv.length) h += '<h3>Convictions</h3><p>' + cv.map(([k, v]) => esc(CONVICTIONS[k]) + ' : ' + v).join(' · ') + '</p>';
   h += '<div class="bts"><button class="fermer">Fermer</button></div>';
   m.innerHTML = h; m.querySelector('.fermer').onclick = ferme;
+  m.querySelectorAll('select[data-tag]').forEach(sl => sl.onchange = () => { if (sl.value) G.tags[sl.dataset.tag] = sl.value; else delete G.tags[sl.dataset.tag]; sauver(); const y = m.scrollTop; carnet(); modalOuvert.querySelector('.modal').scrollTop = y; });
 }
 function menu() {
   const m = modal('menu');
@@ -483,7 +534,7 @@ function aide() {
 }
 
 // ------------------------------------------------------------------ couche vivante (pluie, brume, lueurs)
-const VIV = { quai: { pluie: 1, brume: .55, lueurs: [[31, 4.1, .8], [54.8, 14.6, 1], [65.9, 89.5, 1], [10.9, 51.8, .6], [95, 30, .6]] },
+const VIV = { quai: { pluie: 1, brume: .5, lueurs: [[73.8, 43.1, 1], [21.3, 99.3, .8]] }, piquet: { pluie: 1, brume: .5, lueurs: [[76.7, 41.1, 1.3], [12.8, 76.9, .8]] },
   chambre: { poussiere: 1, lueurs: [[53.7, 18.7, .6], [7.4, 24.1, .5]] }, bar: { poussiere: 1, lueurs: [[26.7, 22.6, .6], [54.2, 38.6, .8], [74.9, 50.6, .8], [28.4, 10, .5]] },
   syndicat: { poussiere: 1, lueurs: [[90.3, 23.5, .6], [40.3, 41, .7]] } };
 let parts = [], tPrec = 0, vivActif = true;
@@ -598,6 +649,7 @@ function lance(neuve) {
   $('#titre').hidden = true; $('#jeu').hidden = false;
   $('#fil').innerHTML = '';
   $('#moi').style.backgroundImage = 'url(' + img('p_heros') + ')';
+  $('#iris-hud').style.backgroundImage = 'url(' + img('p_iris') + ')';
   for (const it of G.fil.slice(-80)) dessineLigne(it, false);
   ajusteScene(); dessineScene();
   try { if (localStorage.getItem(CLE + '-son') === '1') { basculeSon(); } } catch (e) {}
@@ -632,6 +684,7 @@ function demarre() {
   $('#b-menu').onclick = () => G && menu();
   $('#b-zones').onclick = () => { montrerZones = !montrerZones; dessineScene(); };
   $('#b-iris').onclick = () => { if (G && !G.dial && !G.fin) ouvre('iris_conseil'); };
+  $('#iris-hud').onclick = () => { if (G && !G.dial && !G.fin) ouvre('iris_conseil'); };
   addEventListener('resize', () => { if (G) ajusteScene(); });
   addEventListener('keydown', e => {
     if (!G || $('#jeu').hidden) return;

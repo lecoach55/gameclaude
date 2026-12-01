@@ -49,8 +49,8 @@ const LIEUX = {
   bar: { nom: 'Le Phare Borgne — le bar', img: 'bar', amb: 'bar',
     desc: 'Du zinc, des tabourets, un juke-box qui ne joue qu\'un disque. Dehors, la grève fait un bruit de mer.',
     zones: [
-      { id: 'odile', t: 'Odile Ferrand', x: 66.9, y: 29.3, l: 8.7, h: 22.3, go: 'odile_1', perso: 'odile' },
-      { id: 'castagne', t: 'Hélène Castagne', x: 60.5, y: 60.0, l: 9.0, h: 22.4, go: 'castagne_1', perso: 'castagne', si: '(h>=480&&h<720)||(h>=1080&&h<1380)' },
+      { id: 'odile', t: 'Odile Ferrand', x: 67.3, y: 29, l: 7.9, h: 22.9, go: 'odile_1', perso: 'odile' },
+      { id: 'castagne', t: 'Hélène Castagne', x: 61.1, y: 59.5, l: 7.7, h: 23.6, go: 'castagne_1', perso: 'castagne', si: '(h>=480&&h<720)||(h>=1080&&h<1380)' },
       { id: 'iris_bar', t: 'Lt Iris Vannier', x: 9.7, y: 0.7, l: 5.8, h: 32.6, go: 'iris_rencontre', perso: 'iris', si: '!f.iris && h>=540' },
       { id: 'jukebox', t: 'Le juke-box', x: 25.3, y: 2.9, l: 8.9, h: 23.6, go: 'jukebox_1' },
       { id: 'escalier', t: 'Monter à la chambre', x: 84.2, y: 56.6, l: 15.8, h: 21.5, sortie: 'chambre' },
@@ -58,40 +58,53 @@ const LIEUX = {
       { id: 'sortie_quai2', t: 'Sortir sur le quai', x: 9.7, y: 0.7, l: 5.8, h: 32.6, go: 'sortie_sans_iris', si: '!f.iris' },
     ] },
   quai: { nom: 'Quai des Écluses — l\'écluse n°3', img: 'quai', amb: 'quai',
-    desc: 'Le sas de l\'écluse n°3, la péniche qui attend, l\'entrepôt de la Compagnie fermé par la grève. Le vent sent le gasoil et le varech.',
+    desc: 'La porte aval de l\'écluse n°3, sa passerelle de planches, le cabestan rouillé, la petite maison de l\'éclusière. Le vent sent le gasoil et le varech.',
     zones: [
-      { id: 'corps', t: 'La bâche', x: 51.6, y: 37.5, l: 12.4, h: 13.2, go: 'corps_1', si: '!(j>1||h>=1200)' },
-      { id: 'corps_vide', t: 'Là où était le corps', x: 51.6, y: 37.5, l: 12.4, h: 13.2, go: 'corps_parti', si: 'j>1||h>=1200' },
-      { id: 'passerelle', t: 'La passerelle', x: 44, y: 60, l: 16, h: 22, go: 'passerelle_1' },
-      { id: 'cabestan', t: 'Le cabestan aval', x: 73.5, y: 50.8, l: 5.0, h: 10.7, go: 'cabestan_1' },
-      { id: 'sas', t: 'Le sas', x: 30, y: 50, l: 16, h: 14, go: 'sas_1' },
-      { id: 'cabane', t: 'La maison de l\'éclusière', x: 82.4, y: 1.8, l: 17.6, h: 64.1, go: 'cabane_porte' },
-      { id: 'lulu', t: 'Lulu', x: 16.2, y: 67.8, l: 4.3, h: 16.5, go: 'lulu_1', perso: 'lulu', si: 'h>=540&&h<1260' },
-      { id: 'grevistes', t: 'Le piquet de grève', x: 3.8, y: 0, l: 33.1, h: 15.7, go: 'grevistes_1' },
-      { id: 'peniche', t: 'La péniche « Constance »', x: 0, y: 20, l: 26, h: 50, go: 'peniche_1' },
-      { id: 'vers_bar', t: 'Retourner au Phare Borgne', x: 0, y: 84, l: 14, h: 16, sortie: 'bar' },
-      { id: 'vers_syndicat', t: 'Aller à la Bourse du travail', x: 0, y: 0, l: 12, h: 16, sortie: 'syndicat', si: 'f.sait_morel' },
+      { id: 'corps', t: 'La bâche', x: 1, y: 27, l: 17, h: 16, go: 'corps_1', si: '!(j>1||h>=1200)' },
+      { id: 'corps_vide', t: 'Là où était le corps', x: 1, y: 27, l: 17, h: 16, go: 'corps_parti', si: 'j>1||h>=1200' },
+      { id: 'passerelle', t: 'La passerelle', x: 0, y: 52, l: 23, h: 30, go: 'passerelle_1' },
+      { id: 'cabestan', t: 'Le cabestan aval', x: 32.3, y: 43.4, l: 7.3, h: 15.4, go: 'cabestan_1' },
+      { id: 'sas', t: 'Le sas', x: 16, y: 82, l: 36, h: 18, go: 'sas_1' },
+      { id: 'cabane', t: 'La maison de l\'éclusière', x: 52, y: 6, l: 46, h: 56, go: 'cabane_porte' },
+      { id: 'vers_piquet', t: 'Vers l\'entrepôt et le piquet de grève', x: 0, y: 0, l: 14, h: 18, sortie: 'piquet' },
+      { id: 'vers_bar', t: 'Retourner au Phare Borgne', x: 86, y: 80, l: 14, h: 20, sortie: 'bar' },
+    ] },
+  piquet: { nom: 'Quai des Écluses — l\'entrepôt', img: 'piquet', amb: 'quai',
+    desc: 'L\'entrepôt de la Compagnie, fermé par la grève. Un brasero, une banderole, des hommes qui attendent. En contrebas, la péniche « Constance » dort dans le sas.',
+    zones: [
+      { id: 'grevistes', t: 'Le piquet de grève', x: 52, y: 22, l: 31, h: 35, go: 'grevistes_1' },
+      { id: 'lulu', t: 'Lulu', x: 74.1, y: 44.8, l: 4.9, h: 18.2, go: 'lulu_1', perso: 'lulu', si: 'h>=540&&h<1260' },
+      { id: 'peniche', t: 'La péniche « Constance »', x: 0, y: 55, l: 72, h: 45, go: 'peniche_1' },
+      { id: 'vers_ecluse', t: 'Vers l\'écluse et la passerelle', x: 86, y: 70, l: 14, h: 22, sortie: 'quai' },
+      { id: 'vers_syndicat', t: 'Aller à la Bourse du travail', x: 0, y: 0, l: 14, h: 18, sortie: 'syndicat', si: 'f.sait_morel' },
     ] },
   syndicat: { nom: 'Bourse du travail — local des dockers', img: 'syndicat', amb: 'interieur',
     desc: 'Des chaises, de la fumée, une banderole : « LES QUAIS SONT À CEUX QUI LES PORTENT ». Un poêle ronfle comme un vieux chien.',
     zones: [
-      { id: 'morel', t: 'Bastien Morel', x: 53.0, y: 27.6, l: 10.3, h: 28.6, go: 'morel_1', perso: 'morel', si: 'h>=480&&h<1260' },
+      { id: 'morel', t: 'Bastien Morel', x: 53.6, y: 28.3, l: 9.2, h: 27.3, go: 'morel_1', perso: 'morel', si: 'h>=480&&h<1260' },
       { id: 'registre', t: 'Le registre des assemblées', x: 36.0, y: 39.3, l: 17.3, h: 17.1, go: 'registre_1' },
       { id: 'tableau', t: 'Le tableau noir', x: 0.1, y: 0, l: 15.7, h: 31.8, go: 'tableau_1' },
-      { id: 'dockers', t: 'Deux dockers', x: 50.1, y: 71.8, l: 24.3, h: 26.2, go: 'dockers_1' },
+      { id: 'dockers', t: 'Deux dockers', x: 51.9, y: 72.6, l: 20.9, h: 24.7, go: 'dockers_1' },
       { id: 'poele', t: 'Le poêle', x: 89.3, y: 23.3, l: 10.1, h: 48.0, go: 'poele_1' },
-      { id: 'vers_quai', t: 'Retourner au quai', x: 86, y: 78, l: 14, h: 22, sortie: 'quai' },
+      { id: 'vers_quai', t: 'Retourner au quai', x: 86, y: 78, l: 14, h: 22, sortie: 'piquet' },
     ] },
 };
 
 // Personnages rendus à part, affichés quand ils sont là (même condition que leur zone)
-const CALQUES = { bar: [{ img: 'bar_castagne', zone: 'castagne' }], quai: [{ img: 'quai_lulu', zone: 'lulu' }] };
+const IRIS_LA = 'f.iris && h>=480 && h<1320';
+const CALQUES = {
+  chambre: [{ img: 'chambre_heros', si: 'true' }],
+  bar: [{ img: 'bar_castagne', zone: 'castagne' }, { img: 'bar_heros', si: 'true' }, { img: 'bar_iris', si: IRIS_LA }],
+  quai: [{ img: 'quai_heros', si: 'true' }, { img: 'quai_iris', si: IRIS_LA }],
+  piquet: [{ img: 'piquet_lulu', zone: 'lulu' }, { img: 'piquet_heros', si: 'true' }, { img: 'piquet_iris', si: IRIS_LA }],
+  syndicat: [{ img: 'syndicat_heros', si: 'true' }, { img: 'syndicat_iris', si: IRIS_LA }],
+};
 
 // Orbes : voix qui veulent parler d'un endroit (affichées si le test passif réussit)
 const ORBES = {
   chambre: [{ c: 'chimie', d: 8, x: 78, y: 62, go: 'orbe_chimie_chambre', une: 'orbe_cc' }, { c: 'frisson', d: 10, x: 7, y: 20, go: 'orbe_frisson_fenetre', une: 'orbe_ff' }],
-  quai: [{ c: 'brume', d: 10, x: 50, y: 66, go: 'orbe_brume_ecluse', une: 'orbe_be' }, { c: 'pave', d: 10, x: 27, y: 3, go: 'orbe_pave_quai', une: 'orbe_pq' },
-         { c: 'perception', d: 12, x: 73.6, y: 47, go: 'orbe_perception_cabestan', une: 'orbe_pc' }],
+  quai: [{ c: 'brume', d: 10, x: 14, y: 70, go: 'orbe_brume_ecluse', une: 'orbe_be' }, { c: 'perception', d: 12, x: 36, y: 41, go: 'orbe_perception_cabestan', une: 'orbe_pc' }],
+  piquet: [{ c: 'pave', d: 10, x: 60, y: 6, go: 'orbe_pave_quai', une: 'orbe_pq' }],
   bar: [{ c: 'chimie', d: 9, x: 58, y: 36, go: 'orbe_chimie_bar', une: 'orbe_cb' }],
   syndicat: [{ c: 'pave', d: 9, x: 52, y: 5, go: 'orbe_pave_syndicat', une: 'orbe_ps' }],
 };
@@ -182,6 +195,8 @@ orbe_frisson_fenetre: { t: ['frisson|Le vent passe sous la fenêtre avec un peti
 
 // ================================================================ BAR — ODILE
 odile_1: { t: [
+  { si: 'f.odile_vu && G.porte.cravate && !f.mr_odile_cravate', l: 'odile|Tiens, la cravate. Celle d\'hier soir. Vous l\'avez retrouvée sous le lit, j\'imagine. Elle sent encore le rhum.' },
+  { si: 'f.odile_vu && f.bu && !f.mr_odile_bu', l: 'odile|Vous avez déjà bu, vous. Ça se sent jusqu\'ici. À votre place, je mangerais quelque chose.' },
   { si: '!f.odile_vu', l: 'narr|Une femme d\'une soixantaine d\'années essuie un verre qui n\'en demande pas tant. Chignon roux, bras de lutteuse.' },
   { si: '!f.odile_vu', l: 'odile|Tiens. Le chanteur. Vous voulez votre note tout de suite ou après le café ?' },
   { si: 'f.odile_vu', l: 'odile|Encore vous. Il vous faut quoi ?' },
@@ -268,6 +283,9 @@ iris_mensonge_ok: { t: ['iris|Bien sûr. Moi aussi, je vous attendais. Depuis hu
 iris_mensonge_ko: { t: ['iris|Vous avez boutonné votre veston de travers et vous ne savez pas qui je suis. Je le vois à vos yeux.', 'iris|Ce n\'est pas grave. On fera avec ce qui reste de vous.'], fx: { f: { iris_sait: 1 }, mo: -1 }, o: [{ t: '« Allons voir le corps. »', go: 'iris_go' }] },
 iris_go: { t: ['iris|Je serai avec vous jusqu\'à ce soir. À dix heures, je rentre dormir : un de nous deux doit avoir les idées claires demain.'], o: [{ t: 'Sortir sur le quai.', go: '@quai' }] },
 iris_conseil: { t: [
+  { si: 'f.bu && !f.mr_iris_bu', l: 'iris|Vous sentez le rhum. Je ne dirai rien au préfet. Cette fois.' },
+  { si: 'G.porte.cravate && !f.mr_iris_cravate', l: 'iris|… Cette cravate. Non. Je n\'ai rien dit.' },
+  { si: 'f.voix_mort', l: 'iris|Tout à l\'heure, vous parliez au mort. À voix basse. Je l\'ai noté, mais je n\'ai pas su quoi écrire à côté.' },
   { si: '!i("noyade")', l: 'iris|Commençons par le corps. Un mort, ça ne ment pas, ça n\'a juste pas beaucoup de vocabulaire.' },
   { si: 'i("noyade") && !i("chaine")', l: 'iris|Il est tombé de quelque part. Regardez la passerelle et la chaîne de sécurité.' },
   { si: 'i("chaine") && !i("sas_nuit")', l: 'iris|L\'écluse elle-même m\'intrigue. Est-ce qu\'elle a servi cette nuit ? Regardez le niveau de l\'eau, les murs du sas.' },
@@ -276,7 +294,7 @@ iris_conseil: { t: [
   { si: 'i("lumiere") && (i("gants_gras")||i("rapport_brule"))', l: 'iris|Je crois que vous savez. Moi aussi. Quand vous serez prêt, faites-moi votre rapport.' },
   'iris|Et payez votre chambre. Je ne veux pas avoir à vous chercher sur la péniche.',
 ], o: [
-  { t: '« Faisons le point. » (accuser quelqu\'un)', go: 'accusation_1', si: 'i("noyade") && (i("chaine")||i("sas_nuit"))' },
+  { t: '« Faisons le point. » (le rapport)', go: 'rapport_debut', si: 'i("noyade")' },
   { t: '« Que pensez-vous de la grève ? »', go: 'iris_greve', une: 1 },
   { t: '« Qu\'est-ce que vous savez de moi ? »', go: 'iris_moi', une: 1 },
   { t: 'Merci, lieutenant.', go: 'fin' }] },
@@ -298,6 +316,7 @@ iris_moi: { t: [
 
 // ================================================================ CASTAGNE
 castagne_1: { t: [
+  { si: 'f.castagne_vue && G.porte.cravate && !f.mr_cast', l: 'castagne|Votre cravate est… audacieuse. Je suppose que la Préfecture maritime ne l\'a pas fournie.' },
   { si: '!f.castagne_vue', l: 'narr|Une femme en tailleur gris, cheveux blonds tirés, une tasse de thé qu\'elle ne boit pas. Devant elle, un journal plié au carré et un stylo-plume.' },
   { si: '!f.castagne_vue', l: 'castagne|Hélène Castagne, Compagnie des Bassins, service du contentieux. Vous devez être l\'inspecteur dont toute la pension parle. Asseyez-vous, si vous tenez assis.' },
   { si: 'f.castagne_vue', l: 'castagne|Inspecteur. Encore une question, je suppose.' },
@@ -443,11 +462,13 @@ orbe_brume_ecluse: { t: [
 orbe_pave_quai: { t: ['pave|La ville retient son souffle. Les dockers attendent que quelqu\'un paie pour Leduc — pas pour qu\'on venge le mouchard, mais pour qu\'on ne leur colle pas le mort sur le dos.', 'pave|Si tu accuses le syndicat, le quartier brûle. Si tu accuses la Compagnie, c\'est toi qui brûles.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
 peniche_1: { t: ['narr|La « Constance », péniche de charbon, coque noire, rouf blanc écaillé. Une lampe brûle dans le rouf : le marinier y vit avec un chat et une radio.', '?pave:10|Le marinier ne parlera pas aux flics. Mais il a dû entendre l\'eau bouger, cette nuit : sa coque a dû descendre de deux mètres.'], o: [
   { t: 'Frapper au rouf.', chk: { c: 'persuasion', d: 11, ok: 'peniche_ok', ko: 'peniche_ko' }, une: 1 }, { t: 'Revenir.', go: 'fin' }] },
-peniche_ok: { t: ['narr|Un vieux marinier en tricot entrouvre la porte. Le chat passe entre ses jambes.', 'narr|« Cette nuit ? Je dormais. Et puis le bateau s\'est mis à descendre, d\'un coup, et les amarres ont grincé comme des violons. J\'ai regardé l\'heure : deux heures moins le quart. J\'ai cru à une crue à l\'envers. »', 'narr|« Je suis pas sorti. On sort pas, la nuit, quand l\'écluse bouge toute seule. »'], fx: { i: ['sas_nuit'], xp: 15 }, o: [{ t: 'Le remercier.', go: 'fin' }] },
+peniche_ok: { t: ['narr|Un vieux marinier en tricot entrouvre la porte. Le chat passe entre ses jambes.', 'narr|« Cette nuit ? Je dormais. Et puis le bateau s\'est mis à descendre, d\'un coup, et les amarres ont grincé comme des violons. J\'ai regardé l\'heure : deux heures moins le quart. J\'ai cru à une crue à l\'envers. »', 'narr|« Je suis pas sorti. On sort pas, la nuit, quand l\'écluse bouge toute seule. »'], fx: { i: ['sas_nuit'], xp: 15, f: { marinier: 1 } }, o: [{ t: 'Le remercier.', go: 'fin' }] },
 peniche_ko: { t: ['narr|« Police ? J\'ai rien vu, j\'ai rien entendu, j\'ai un chat. Bonne journée. »', 'narr|La porte claque.'], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
 
 // ================================================================ LULU
 lulu_1: { t: [
+  { si: 'f.lulu_vu && G.pens.chanson && !f.mr_lulu', l: 'lulu|« Oh la fille de Brest, oh la fille de Brest… » Tout le quai la chante depuis hier, chef. T\'es célèbre.' },
+  { si: 'f.lulu_vu && G.porte.lunettes', l: 'lulu|Les lunettes de soleil, sous la pluie ? T\'as l\'air d\'un chanteur de bal, chef.' },
   { si: '!f.lulu_vu', l: 'narr|Un gamin de quinze ans, casquette trop grande, écharpe rouge, une pile de « Gazette du Port » sous le bras. Il te regarde de bas en haut, puis de haut en bas, et ricane.' },
   { si: '!f.lulu_vu', l: 'lulu|Hé, c\'est le flic qui chante ! « La fille de Brest, oh la fille de Brest »… T\'as une sale tête, chef. Tu veux le journal ? Y a ta photo nulle part dedans.' },
   { si: 'f.lulu_vu', l: 'lulu|Re-chef. La Gazette, c\'est toujours un demi-réal.' },
@@ -495,6 +516,7 @@ cabane_pages: { t: ['narr|Tu te brûles les doigts mais tu sauves trois feuillet
 cabane_pages_ko: { t: ['narr|Tu tends la main, une bûche s\'effondre, les pages partent en flammes devant toi. Il te reste un coin de papier : « …Leduc, contremaî… ».'], fx: { pv: -1, mo: -1 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },
 
 marthe_1: { t: [
+  { si: 'f.marthe_parle && G.pens.chanson', l: 'marthe|C\'est vous qui chantiez « La fille de Brest » au Phare ? Loïc la chantait aussi. Faux, comme vous.' },
   { si: '!f.marthe_parle', l: 'narr|Une femme maigre, la soixantaine, un foulard bleu sur les cheveux gris, un châle de laine. Ses mains sont noires jusqu\'aux poignets.' },
   { si: '!f.marthe_parle', l: 'marthe|Police. Je me disais bien. Entrez pas, j\'ai pas fait le ménage. Demandez ce que vous voulez, d\'ici.' },
   { si: 'f.marthe_parle', l: 'marthe|Encore vous.' },
@@ -522,6 +544,8 @@ grevistes_1: { t: ['narr|Une vingtaine de dockers autour d\'un brasero, sous la 
 grevistes_poing: { t: ['grevistes|… Un flic qui dit « camarades ». On aura tout vu.', 'narr|Quelqu\'un te tend un quart de café brûlant.'], fx: { cv: 'poing', mo: 1, f: { poing_dit: 1 } }, o: [{ t: '…', go: 'fin' }] },
 grevistes_poigne: { t: ['narr|Un crachat atterrit à vingt centimètres de ta chaussure. Il n\'était pas là par hasard.'], fx: { cv: 'poigne', mo: -1 }, o: [{ t: '…', go: 'fin' }] },
 morel_1: { t: [
+  { si: 'f.morel_vu && (G.cv.poing||0)>=2', l: 'morel|On m\'a dit qu\'un flic parlait de nous comme de « camarades ». Je voulais voir ça de près.' },
+  { si: 'f.morel_vu && (G.cv.poigne||0)>=2', l: 'morel|Il paraît que vous voulez « mettre fin au désordre ». Asseyez-vous loin du poêle, inspecteur. Il fait chaud pour les gens comme vous.' },
   { si: '!f.morel_vu', l: 'narr|Un colosse chauve à barbe noire, assis au bout de la table comme au bout du monde. Une tasse de café disparaît dans sa main.' },
   { si: '!f.morel_vu', l: 'morel|Bastien Morel, secrétaire du syndicat des dockers. Vous venez me mettre Leduc sur le dos, inspecteur ? Allez-y. Tout le monde attend que vous le fassiez.' },
   { si: 'f.morel_vu', l: 'morel|Inspecteur.' },
@@ -545,42 +569,91 @@ dockers_1: { t: ['narr|Deux dockers jouent aux cartes. Le plus large a les joint
 poele_1: { t: ['narr|Un poêle en fonte qui ronfle. Tu tends les mains. La chaleur remonte dans tes bras comme une bonne nouvelle.'], fx: { mo: 1 }, o: [{ t: '…', go: 'fin' }] },
 orbe_pave_syndicat: { t: ['pave|Ces hommes ont peur de toi, et ils ont raison : un flic peut finir leur grève en une phrase. « Le syndicat a tué Leduc. » Une phrase, et tout s\'effondre.', 'pave|Ils ont peur, mais ils te regardent quand même dans les yeux. Ce n\'est pas le regard de coupables.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
 
-// ================================================================ ACCUSATION
-accusation_1: { t: [
-  'iris|Bien. Faisons comme au commissariat : qui, comment, pourquoi. Prenez votre temps. Une fois qu\'on aura nommé quelqu\'un, on ne pourra plus revenir en arrière.',
-  'instinct|Elle a raison. Une accusation, c\'est une porte d\'écluse : une fois ouverte, l\'eau passe.',
+// ================================================================ LE RAPPORT À IRIS (façon Overboard : sujet par sujet, marques contre chacun)
+// Compteurs : f.m_marthe, f.m_morel, f.m_castagne, f.m_accident ; faits établis : f.r_noyade, r_heure, r_chaine, r_vidange, r_loic, r_silence.
+rapport_debut: { t: [
+  'iris|Bien. On fait comme au commissariat : je pose les sujets dans l\'ordre, vous me dites ce que vous en tirez, et je joue l\'avocat du diable.',
+  'iris|À la fin, je vous dirai si votre dossier tient debout. S\'il ne tient pas, on retournera chercher. Personne n\'est arrêté sur une intuition.',
+  'instinct|Elle ne te donnera pas la réponse. Elle va juste te regarder construire, pierre par pierre, et pousser sur celles qui bougent.',
+], fx: { f: { m_marthe: 0, m_morel: 0, m_castagne: 0, m_accident: 0, r_noyade: 0, r_heure: 0, r_chaine: 0, r_vidange: 0, r_loic: 0, r_silence: 0, morel_blanchi: 0, castagne_blanchie: 0 }, oublie: 'rap_' }, o: [
+  { t: 'Commencer.', go: 'rap_cause' }, { t: '« Pas encore. »', go: 'fin' }] },
+rap_cause: { t: ['iris|Un. Comment est-il mort ?'], o: [
+  { t: 'Noyé, et vivant en tombant : l\'écume aux lèvres, les doigts écorchés sur la pierre.', go: 'rap_cause_ok', si: 'i("noyade")', fx: { f: { r_noyade: 1 } } },
+  { t: 'Battu à mort, puis jeté à l\'eau.', go: 'rap_cause_coups_objection', si: 'i("ecchymoses") && i("noyade")' },
+  { t: 'Battu à mort, puis jeté à l\'eau.', go: 'rap_heure', si: 'i("ecchymoses") && !i("noyade")', fx: { plus: { m_morel: 1 } } },
+  { t: 'Il a glissé, saoul comme une barrique.', go: 'rap_heure', fx: { plus: { m_accident: 1 } } }] },
+rap_cause_ok: { t: ['iris|D\'accord. Un homme qui se noie, pas un cadavre qu\'on jette. Noté.'], o: [{ t: 'Continuer.', go: 'rap_heure' }] },
+rap_cause_coups_objection: { t: ['iris|L\'écume dit le contraire : il respirait sous l\'eau. Et les bleus avaient viré au jaune, ils datent de plusieurs heures.', 'iris|Les coups ne l\'ont pas tué. Je raye.', 'volonte|Elle a raison. Encaisse.'], fx: { f: { r_noyade: 1 } }, o: [{ t: 'Continuer.', go: 'rap_heure' }] },
+rap_heure: { t: ['iris|Deux. Quand ?'], o: [
+  { t: 'À 1 h 47 : sa montre s\'est arrêtée quand l\'eau y est entrée.', go: 'rap_coups', si: 'i("montre")', fx: { f: { r_heure: 1 } } },
+  { t: 'Peu après une heure : il a quitté le Phare Borgne vers une heure moins dix.', go: 'rap_coups', si: 'i("rapport") && !i("montre")', fx: { f: { r_heure: 1 } } },
+  { t: '« Je ne sais pas. Dans la nuit. »', go: 'rap_heure_flou' }] },
+rap_heure_flou: { t: ['iris|Sans heure, aucun alibi ne veut rien dire. Ni pour, ni contre. Retenez ça.'], o: [{ t: 'Continuer.', go: 'rap_coups' }] },
+rap_coups: { t: ['iris|Trois. Les bleus sur le corps. Quelqu\'un l\'a frappé, cette nuit-là.'], o: [
+  { t: 'Les dockers de Morel. Ils l\'ont secoué, et ils sont revenus finir le travail.', go: 'rap_coups_objection', si: '(i("passage_tabac")||i("ecchymoses")) && i("alibi_morel") && f.r_heure' },
+  { t: 'Les dockers de Morel. Ils l\'ont secoué, et ils sont revenus finir le travail.', go: 'rap_castagne', si: '(i("passage_tabac")||i("ecchymoses")) && !(i("alibi_morel") && f.r_heure)', fx: { plus: { m_morel: 2 } } },
+  { t: 'Une correction, pas un meurtre : à 1 h 47, Morel et ses hommes signaient le registre de la Bourse du travail.', go: 'rap_coups_blanchi', si: 'i("alibi_morel") && f.r_heure' },
+  { t: '« Je n\'en sais pas assez. Passons. »', go: 'rap_castagne' }] },
+rap_coups_objection: { t: ['iris|À 1 h 47, Fanch, Tonio et Morel signaient le registre de l\'assemblée, devant quarante personnes. C\'est vous qui me l\'avez appris.', 'iris|Une correction, d\'accord. Un meurtre, non. Je raye Morel.'], fx: { f: { morel_blanchi: 1 }, mo: -1 }, o: [{ t: 'Continuer.', go: 'rap_castagne' }] },
+rap_coups_blanchi: { t: ['iris|Bien vu. Un mouchard secoué à onze heures, des grévistes qui veillent ensemble jusqu\'à l\'aube. Morel a un mobile, pas d\'occasion.'], fx: { f: { morel_blanchi: 1 }, xp: 10 }, o: [{ t: 'Continuer.', go: 'rap_castagne' }] },
+rap_castagne: { t: ['iris|Quatre. La Compagnie. Mme Castagne n\'est pas ici pour la vue sur le port.'], o: [
+  { t: 'Elle le payait pour se taire. Elle l\'a fait taire pour de bon.', go: 'rap_castagne_objection', si: '(i("enveloppe")||i("calepin")) && i("alibi_castagne")' },
+  { t: 'Elle le payait pour se taire. Elle l\'a fait taire pour de bon.', go: 'rap_chute', si: '(i("enveloppe")||i("calepin")) && !i("alibi_castagne")', fx: { plus: { m_castagne: 2 } } },
+  { t: 'Elle avait besoin de lui vivant : il devait lui apporter ses « papiers » ce matin. Et à une heure, Odile l\'a enfermée.', go: 'rap_castagne_blanchie', si: 'i("alibi_castagne") && (f.castagne_papiers || i("enveloppe"))' },
+  { t: 'Elle n\'aurait pas sali ses gants elle-même. Elle a payé quelqu\'un.', go: 'rap_chute', si: 'f.castagne_vue', fx: { plus: { m_castagne: 1 } } },
+  { t: '« Passons. »', go: 'rap_chute' }] },
+rap_castagne_objection: { t: ['iris|Odile tire le verrou à une heure et monte la clef. Castagne a tapé à la machine jusqu\'à trois. Elle n\'a pas sauté par la fenêtre en tailleur.', 'iris|Elle est coupable de beaucoup de choses. Pas de celle-là. Je raye.'], fx: { f: { castagne_blanchie: 1 }, mo: -1 }, o: [{ t: 'Continuer.', go: 'rap_chute' }] },
+rap_castagne_blanchie: { t: ['iris|D\'accord. Un mort ne rend pas de papiers. Elle est la seule dans ce quartier à avoir perdu de l\'argent avec lui.'], fx: { f: { castagne_blanchie: 1 }, xp: 10 }, o: [{ t: 'Continuer.', go: 'rap_chute' }] },
+rap_chute: { t: ['iris|Cinq. Comment tombe-t-on d\'une passerelle qu\'on traverse depuis vingt ans ?'], o: [
+  { t: 'La chaîne de sécurité n\'a pas cassé : on l\'a décrochée, de la main.', go: 'rap_vidange', si: 'i("chaine")', fx: { f: { r_chaine: 1 } } },
+  { t: 'Il était ivre. Il a glissé.', go: 'rap_chute_accident' }] },
+rap_chute_accident: { t: ['iris|Peut-être. Mais un homme qui tombe dans un sas plein en ressort par l\'échelle. Il y en a tous les dix mètres.', 'iris|À moins qu\'on ne sache pas autre chose. Continuons.'], fx: { plus: { m_accident: 1 } }, o: [{ t: 'Continuer.', go: 'rap_qui' }] },
+rap_vidange: { t: ['iris|Une chaîne décrochée. Et ensuite ? Il aurait pu remonter.'], o: [
+  { t: 'Le sas a été vidé pendant qu\'il était dans l\'eau. L\'eau qui part fait un tourbillon contre les vannes.', go: 'rap_qui', si: 'i("sas_nuit")||f.theorie_vidange', fx: { f: { r_vidange: 1 }, xp: 10 } },
+  { t: '« Je ne sais pas. »', go: 'rap_qui' }] },
+rap_qui: { t: [{ si: 'f.r_vidange', l: 'iris|Six. Vider une écluse de nuit, en une minute, sans lumière dans le quartier : qui sait faire ça ?' }, { si: '!f.r_vidange', l: 'iris|Six. Qui était sur ce quai à 1 h 47 ?' }], o: [
+  { t: 'La manivelle du cabestan aval a été graissée de frais. Quelqu\'un s\'en est servi cette nuit.', go: 'rap_qui_note', si: 'i("graisse")', une: 1, fx: { plus: { m_marthe: 1 } } },
+  { t: 'Les gants de Marthe Kerjean sont pleins de cette même graisse.', go: 'rap_qui_note', si: 'i("gants_gras")', une: 1, fx: { plus: { m_marthe: 1 } } },
+  { t: 'Lulu a vu de la lumière chez l\'éclusière à deux heures, et un châle au cabestan.', go: 'rap_qui_note', si: 'i("lumiere")', une: 1, fx: { plus: { m_marthe: 1 } } },
+  { t: 'Le marinier de la « Constance » a senti son bateau descendre vers deux heures moins le quart.', go: 'rap_qui_note', si: 'i("sas_nuit") && f.marinier', une: 1 },
+  { t: 'Un docker de Morel. Ils connaissent tous les écluses.', go: 'rap_qui_objection_morel', si: 'f.morel_blanchi', une: 1 },
+  { t: 'Un docker de Morel. Ils connaissent tous les écluses.', go: 'rap_qui_note', si: '!f.morel_blanchi', une: 1, fx: { plus: { m_morel: 1 } } },
+  { t: 'C\'est tout pour ce point.', go: 'rap_mobile' }] },
+rap_qui_note: { t: ['narr|Iris écrit. Elle souligne quelque chose deux fois.'], o: [{ t: 'Continuer.', go: 'rap_qui' }] },
+rap_qui_objection_morel: { t: ['iris|On vient de dire que les hommes de Morel étaient à la Bourse du travail. Ne revenez pas en arrière parce que ça vous arrange.'], fx: { mo: -1 }, o: [{ t: 'Continuer.', go: 'rap_qui' }] },
+rap_mobile: { t: ['iris|Sept. Pourquoi ? Un meurtre comme ça, ça se prépare. Il faut une raison qui tienne des mois.'], o: [
+  { t: 'Le fils de Marthe, Loïc, est mort l\'an dernier sous une porte de cette écluse.', go: 'rap_mobile_note', si: 'i("loic")', une: 1, fx: { plus: { m_marthe: 1 }, f: { r_loic: 1 } } },
+  { t: 'Leduc savait que les portes allaient céder un an avant l\'accident, et il s\'est tu contre l\'argent de la Compagnie.', go: 'rap_mobile_note', si: 'i("rapport_brule")||(i("calepin") && i("loic"))', une: 1, fx: { plus: { m_marthe: 1 }, f: { r_silence: 1 } } },
+  { t: 'Leduc vendait les noms des grévistes à la Compagnie.', go: 'rap_mobile_note', si: 'f.leduc_mouchard', une: 1, fx: { plus: { m_morel: 1 } } },
+  { t: 'Leduc faisait chanter la Compagnie avec ses vieux papiers.', go: 'rap_mobile_note', si: 'f.castagne_papiers||i("calepin")', une: 1, fx: { plus: { m_castagne: 1 } } },
+  { t: 'C\'est tout.', go: 'rap_verdict' }] },
+rap_mobile_note: { t: ['narr|Iris tourne une page de son carnet.'], o: [{ t: 'Continuer.', go: 'rap_mobile' }] },
+rap_verdict: { t: [
+  'iris|Bien. Je relis.',
+  { si: 'f.r_noyade', l: 'iris|Il s\'est noyé, vivant.' },
+  { si: 'f.r_heure', l: 'iris|On a une heure.' },
+  { si: 'f.morel_blanchi', l: 'iris|Morel a frappé, il n\'a pas tué.' },
+  { si: 'f.castagne_blanchie', l: 'iris|Castagne a payé, elle n\'a pas tué.' },
+  { si: 'f.r_chaine && f.r_vidange', l: 'iris|Quelqu\'un a décroché la chaîne et vidé le sas pendant qu\'il traversait.' },
+  { si: 'f.m_marthe>=2', l: 'iris|Et tout ce qui touche à la manivelle et au mobile mène à la même porte : celle de l\'éclusière.' },
+  { si: 'f.m_marthe>=3 && f.r_vidange && (f.r_loic||f.r_silence) && f.m_marthe>(f.m_morel||0) && f.m_marthe>(f.m_castagne||0)', l: 'iris|… Ça tient. Je n\'aime pas ça, mais ça tient.' },
+  { si: '!(f.m_marthe>=3 && f.r_vidange && (f.r_loic||f.r_silence)) && (f.m_morel||0)>=2 && !f.morel_blanchi && (f.m_morel||0)>=(f.m_castagne||0)', l: 'iris|Votre dossier pointe vers Morel. Des coups, un mobile. Mais pas d\'heure, pas de méthode. Je vous préviens : c\'est ce que la Compagnie veut entendre.' },
+  { si: '!(f.m_marthe>=3 && f.r_vidange && (f.r_loic||f.r_silence)) && (f.m_castagne||0)>=2 && !f.castagne_blanchie && (f.m_castagne||0)>(f.m_morel||0)', l: 'iris|Votre dossier pointe vers Castagne. Un mobile, de l\'argent. Pas une preuve qu\'elle était sur ce quai.' },
 ], o: [
-  { t: 'Bastien Morel et ses dockers.', go: 'acc_qui', fx: { f: { acc: 'morel' } } },
-  { t: 'Hélène Castagne, pour la Compagnie.', go: 'acc_qui', fx: { f: { acc: 'castagne' } } },
-  { t: 'Marthe Kerjean, l\'éclusière.', go: 'acc_qui', fx: { f: { acc: 'marthe' } }, si: 'f.marthe_vue' },
-  { t: 'Personne. C\'était un accident.', go: 'fin_accident' },
-  { t: '« Pas encore. J\'ai besoin de plus. »', go: 'fin' }] },
-acc_qui: { t: ['iris|Comment est-il mort, exactement ?'], o: [
-  { t: 'Battu, puis jeté à l\'eau.', go: 'acc_comment', fx: { f: { acc_c: 'battu' } } },
-  { t: 'Poussé de la passerelle.', go: 'acc_comment', fx: { f: { acc_c: 'pousse' } } },
-  { t: 'On a décroché la chaîne, puis vidé l\'écluse pendant qu\'il traversait.', go: 'acc_comment', fx: { f: { acc_c: 'vidange' } }, si: 'i("chaine") && (i("sas_nuit")||f.theorie_vidange)' }] },
-acc_comment: { t: ['iris|Et pourquoi ?'], o: [
-  { t: 'Parce que c\'était un mouchard.', go: 'acc_verdict', fx: { f: { acc_p: 'mouchard' } } },
-  { t: 'Pour récupérer l\'argent ou les papiers qu\'il avait sur lui.', go: 'acc_verdict', fx: { f: { acc_p: 'papiers' } } },
-  { t: 'Pour Loïc : Leduc savait que les portes allaient céder, et il s\'est tu contre de l\'argent.', go: 'acc_verdict', fx: { f: { acc_p: 'loic' } }, si: 'i("loic") && (i("rapport_brule")||i("calepin"))' }] },
-acc_verdict: { t: [], o: [
-  { t: '…', go: 'acc_morel', si: 'f.acc=="morel"' },
-  { t: '…', go: 'acc_castagne', si: 'f.acc=="castagne"' },
-  { t: '…', go: 'acc_marthe', si: 'f.acc=="marthe"' }] },
-acc_morel: { t: [
-  { si: 'i("alibi_morel")', l: 'iris|Morel présidait une assemblée de quarante-six personnes et a signé un registre. Vous êtes sûr de vous ?' },
-  { si: '!i("alibi_morel")', l: 'iris|Morel. C\'est ce que la Compagnie veut entendre. Vous êtes sûr de vous ?' },
-], o: [{ t: '« Sûr. Arrêtons-le. »', go: 'fin_morel' }, { t: '« Non. Attendez. »', go: 'fin' }] },
-acc_castagne: { t: [
-  { si: 'i("alibi_castagne")', l: 'iris|Castagne était enfermée dans la pension à une heure, et la logeuse l\'a entendue taper à la machine jusqu\'à trois. Vous êtes sûr ?' },
-  { si: '!i("alibi_castagne")', l: 'iris|Accuser la Compagnie. Avec ce qu\'on a ? Vous êtes sûr de vous ?' },
-], o: [{ t: '« Sûr. »', go: 'fin_castagne' }, { t: '« Non. Attendez. »', go: 'fin' }] },
-acc_marthe: { t: [
-  'narr|Iris se tait un long moment.',
-  'iris|… Allons lui parler. Ensemble.',
-], o: [{ t: 'Aller frapper chez Marthe.', go: 'marthe_aveu', si: 'f.acc_c=="vidange" && f.acc_p=="loic" && (i("lumiere")||i("gants_gras")||i("graisse"))' },
-       { t: 'Aller frapper chez Marthe.', go: 'marthe_nie', si: '!(f.acc_c=="vidange" && f.acc_p=="loic" && (i("lumiere")||i("gants_gras")||i("graisse")))' }] },
-marthe_nie: { t: ['marthe|Moi ? Une vieille femme ? Vous avez des preuves, ou juste votre mal de tête ?', { si: 'f.acc_p!="loic"', l: 'marthe|Et pourquoi j\'aurais fait ça, hein ? Pour de l\'argent ? Regardez ma maison.' }, 'iris|Elle a raison. Il nous manque quelque chose : le comment, le pourquoi, ou quelqu\'un qui l\'a vue. On reviendra.', 'volonte|Ça fait mal. Mais ce n\'est pas fini.'], fx: { mo: -2, f: { marthe_nie: 1 } }, o: [{ t: 'Repartir.', go: 'fin' }] },
+  { t: 'Aller frapper chez Marthe. Ensemble.', go: 'marthe_aveu', si: 'f.m_marthe>=3 && f.r_vidange && (f.r_loic||f.r_silence) && f.m_marthe>(f.m_morel||0) && f.m_marthe>(f.m_castagne||0)' },
+  { t: 'Aller frapper chez Marthe quand même.', go: 'marthe_nie', si: 'f.m_marthe>=1 && !(f.m_marthe>=3 && f.r_vidange && (f.r_loic||f.r_silence) && f.m_marthe>(f.m_morel||0) && f.m_marthe>(f.m_castagne||0))' },
+  { t: 'Arrêter Bastien Morel.', go: 'fin_morel', si: '(f.m_morel||0)>=2 && !f.morel_blanchi' },
+  { t: 'Accuser Hélène Castagne.', go: 'fin_castagne', si: '(f.m_castagne||0)>=2 && !f.castagne_blanchie' },
+  { t: 'Conclure à un accident.', go: 'fin_accident' },
+  { t: '« Le dossier est trop mince. Je retourne chercher. »', go: 'rap_retour' }] },
+rap_retour: { t: [
+  'iris|Bonne décision. Je garde mes notes.',
+  { si: '!i("chaine")', l: 'iris|Regardez la passerelle. La chaîne.' },
+  { si: 'i("chaine") && !(i("sas_nuit")||f.theorie_vidange)', l: 'iris|Le sas lui-même : est-ce qu\'il a servi cette nuit ?' },
+  { si: 'f.r_vidange && !(i("graisse")||i("gants_gras")||i("lumiere"))', l: 'iris|Il nous faut quelqu\'un à la manivelle. Une trace, un témoin.' },
+  { si: '(i("graisse")||i("lumiere")) && !(i("loic") && (i("rapport_brule")||i("calepin")))', l: 'iris|Il nous manque le pourquoi. Les gens du quartier savent des choses sur cette écluse.' },
+], o: [{ t: 'Retourner enquêter.', go: 'fin' }] },
+marthe_nie: { t: ['marthe|Moi ? Une vieille femme ? Vous avez des preuves, ou juste votre mal de tête ?', { si: '!(f.r_loic||f.r_silence)', l: 'marthe|Et pourquoi j\'aurais fait ça, hein ? Pour de l\'argent ? Regardez ma maison.' }, 'iris|Elle a raison. Il nous manque quelque chose : le comment, le pourquoi, ou quelqu\'un qui l\'a vue. On reviendra.', 'volonte|Ça fait mal. Mais ce n\'est pas fini.'], fx: { mo: -2, f: { marthe_nie: 1 } }, o: [{ t: 'Repartir.', go: 'fin' }] },
 marthe_aveu: { t: [
   'narr|Marthe ouvre avant que tu frappes. Elle a mis son plus beau foulard. Elle a l\'air de quelqu\'un qui attendait le car.',
   'toi|Vous avez décroché la chaîne. Vous avez attendu qu\'il traverse, avec son dossier et son argent. Et vous avez tourné la manivelle.',

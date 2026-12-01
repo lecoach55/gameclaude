@@ -34,7 +34,7 @@ for (const [id, n] of Object.entries(D)) {
 for (const [l, L] of Object.entries(LIEUX)) for (const z of L.zones) { exprOk(z.si, l + '/' + z.id); if (z.go) { cible(z.go, l + '/' + z.id); atteint.add(z.go); } if (z.sortie && !LIEUX[z.sortie]) err.push(l + '/' + z.id + ' : sortie ' + z.sortie); }
 for (const [l, os] of Object.entries(ORBES)) for (const o of os) { if (!COMP[o.c]) err.push('orbe ' + l + ' ' + o.c); cible(o.go, 'orbe ' + l); atteint.add(o.go); }
 for (const id in D) if (!atteint.has(id)) av.push('nœud jamais atteint : ' + id);
-for (const [l, cs] of Object.entries(CALQUES || {})) for (const c of cs) if (!LIEUX[l].zones.find(z => z.id === c.zone)) err.push('calque ' + l + ' : zone ' + c.zone);
+for (const [l, cs] of Object.entries(CALQUES || {})) for (const c of cs) { if (!LIEUX[l]) err.push('calque : lieu ' + l); else if (c.zone && !LIEUX[l].zones.find(z => z.id === c.zone)) err.push('calque ' + l + ' : zone ' + c.zone); if (c.si) exprOk(c.si, 'calque ' + l); }
 console.log(Object.keys(D).length + ' nœuds, ' + Object.keys(INDICES).length + ' indices, ' + Object.keys(PENSEES).length + ' pensées');
 for (const a of av) console.log('  avertissement : ' + a);
 for (const e of err) console.log('  ERREUR : ' + e);

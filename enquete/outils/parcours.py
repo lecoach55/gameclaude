@@ -30,11 +30,14 @@ ROUTE = [  # (zone | 'opt:texte' | 'btn:#id')
     'zone:passerelle', 'opt:Examiner la chaîne', 'opt:Revenir', 'opt:Reconstituer', 'opt:Revenir', 'opt:Revenir',
     'zone:cabestan', 'opt:Examiner la manivelle', 'opt:Revenir', 'opt:Revenir',
     'zone:sas', 'opt:Regarder les murs', 'opt:Revenir', 'opt:Revenir',
-    'zone:lulu', 'opt:étais où', 'opt:Revenir', 'opt:Qui tient', 'opt:Revenir', 'opt:Dis-moi', 'opt:Je comprends', 'opt:Le laisser',
-    'zone:cabane', 'opt:Frapper', 'opt:Je peux entrer', 'opt:Regarder la pièce', 'opt:Examiner les gants', 'opt:Revenir',
+    'zone:vers_piquet', 'zone:lulu', 'opt:étais où', 'opt:Revenir', 'opt:Qui tient', 'opt:Revenir', 'opt:Dis-moi', 'opt:Je comprends', 'opt:Le laisser',
+    'zone:vers_ecluse', 'zone:cabane', 'opt:Frapper', 'opt:Je peux entrer', 'opt:Regarder la pièce', 'opt:Examiner les gants', 'opt:Revenir',
     'opt:Sortir les pages', 'opt:Revenir', 'opt:Partir',
-    'btn:#b-iris', 'opt:Faisons le point', 'opt:Marthe Kerjean', 'opt:vidé l\'écluse', 'opt:Pour Loïc', 'opt:…',
-    'opt:Aller frapper', 'opt:faire publier',
+    'btn:#iris-hud', 'opt:Faisons le point', 'opt:Commencer', 'opt:Noyé, et vivant', 'opt:Continuer', 'opt:À 1 h 47',
+    'opt:Passons', 'opt:Passons', 'opt:La chaîne de sécurité', 'opt:Le sas a été vidé',
+    'opt:La manivelle', 'opt:Continuer', 'opt:Les gants', 'opt:Continuer', 'opt:Lulu a vu', 'opt:Continuer', 'opt:C\'est tout pour ce point',
+    'opt:Le fils de Marthe', 'opt:Continuer', 'opt:Leduc savait', 'opt:Continuer', 'opt:C\'est tout.',
+    'opt:Aller frapper chez Marthe. Ensemble', 'opt:faire publier',
 ]
 
 
@@ -78,7 +81,7 @@ async def scenario(pg, err):
             await pg.click(x); await pg.wait_for_timeout(80)
         else:
             await clic_option(pg, x, typ == 'opt?')
-        if k in (3, 21, 30, 70):
+        if k in (3, 21, 30, 70, 74, 85, 92):
             await pg.screenshot(path=os.path.join(A.captures, 'route_%02d.png' % k))
     await pg.wait_for_timeout(1500)
     fin = await pg.evaluate('window.__jeu.G.fin')
@@ -148,8 +151,8 @@ async def singe(pg, graine, err):
             b = pg.locator('.modal button[data-k]')
             if await b.count(): await b.nth(rng.randrange(await b.count())).click()
             await pg.keyboard.press('Escape')
-        elif r < .12 and await pg.locator('#b-iris:not([hidden])').count():
-            await pg.click('#b-iris')
+        elif r < .12 and await pg.locator('#iris-hud:not([hidden])').count():
+            await pg.click('#iris-hud')
         else:
             await zs.nth(rng.randrange(z)).click(force=True)
         await pg.wait_for_timeout(30)

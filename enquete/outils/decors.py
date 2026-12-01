@@ -207,14 +207,14 @@ def silhouette(nom, pos, couleur_manteau=(.2, .2, .22), h=1.75, chapeau=False, r
 
 
 # ---------------------------------------------------------------- scènes
-def scene_quai():
+def scene_quai(vue='ecluse'):
     pave = mat('pave', (.62, .6, .58), 'cobblestone_floor_04', .45, rugo=.45)
     pierre = mat('pierre', (.55, .55, .52), 'concrete_block_wall', .5)
     brique = mat('brique', (.7, .55, .48), 'brick_4', .45)
     brique_peinte = mat('brique_p', (.72, .78, .8), 'painted_worn_brick', .5)
     bois_sombre = mat('bois_s', (.5, .42, .35), 'dark_wooden_planks', .8)
     tole = mat('tole', (.6, .45, .35), 'rusty_corrugated_iron', .6, metal=.2)
-    eau = mat('eau', (.06, .13, .12), rugo=.12)
+    eau = mat('eau', (.1, .2, .19), rugo=.18)
     # péniche « La Constance » amarrée dans le sas (coque, rouf, bâche de cale)
     coque = mat('coque', (.12, .16, .2), 'rusty_metal_02', 1.2, metal=.3)
     boite('coque', (13, 4.2, 1.4), (-6.5, -1.5, -1.7), coque)
@@ -318,7 +318,9 @@ def scene_quai():
     ciel((.16, .2, .28), .4)
     soleil((60, 0, 200), .55, (.6, .7, .95))
     lampe('appoint', (-4, -2, 12), 500, (.5, .6, .85), 6)
-    return camera((4.0, 2.2, 0), 60, 19.5, angle_z=38, angle_x=55)
+    if vue == 'piquet':   # l'entrepôt, le piquet de grève et la péniche
+        return camera((-7.2, 4.0, 0), 60, 15, angle_z=38, angle_x=55)
+    return camera((10.2, 5.6, 0), 60, 13.5, angle_z=38, angle_x=55)   # l'écluse : passerelle, bâche, cabestan, maison
 
 
 def piece(largeur, profondeur, hauteur, sol, mur, plinthe=(.12, .09, .07)):
@@ -478,7 +480,14 @@ def scene_syndicat():
     return camera((0, .6, 1), 40, 12.5, angle_z=40, angle_x=56)
 
 
-CALQUES = {'bar': [('castagne', (3.3, -.4), 200)], 'quai': [('lulu', (3.2, -7.0), 150)]}
+# Personnages rendus seuls (décor en holdout), affichés selon l'heure : (qui, position, rotation en degrés)
+CALQUES = {
+    'chambre': [('heros', (-.6, -.9), 20)],
+    'bar': [('castagne', (3.3, -.4), 200), ('heros', (-3.4, .3), 30), ('iris', (-2.6, 1.0), 40)],
+    'quai': [('heros', (7.6, 5.4), 25), ('iris', (8.6, 6.0), 45)],
+    'piquet': [('lulu', (-2.9, 4.9), 200), ('heros', (-8.3, 4.6), 20), ('iris', (-7.4, 4.0), 40)],
+    'syndicat': [('heros', (-1.6, -2.4), 30), ('iris', (-.7, -2.8), 40)],
+}
 
 # zones cliquables : objets (préfixe du nom) dont on projette la boîte englobante dans l'image
 ZONES = {
@@ -486,12 +495,13 @@ ZONES = {
                 'fenetre': ['fenetre'], 'lit': ['matelas', 'tete_lit', 'oreiller'], 'porte': ['porte']},
     'bar': {'odile': ['perso_odile'], 'castagne': ['perso_castagne'], 'jukebox': ['jukebox'], 'escalier': ['escalier'], 'sortie_quai': ['porte_rue'],
             'iris_bar': ['porte_rue']},
-    'quai': {'corps': ['bache', 'chaussure'], 'passerelle': ['passerelle'], 'cabestan': ['cabestan_aval'], 'cabane': ['maison', 'toit', 'porte_maison'],
-             'lulu': ['perso_lulu'], 'grevistes': ['perso_docker1', 'perso_docker2', 'perso_habitue', 'banderole'], 'peniche': ['coque', 'rouf', 'cale']},
+    'quai': {'corps': ['bache', 'chaussure'], 'passerelle': ['passerelle'], 'cabestan': ['cabestan_aval'], 'cabane': ['maison', 'toit', 'porte_maison']},
+    'piquet': {'lulu': ['perso_lulu'], 'grevistes': ['perso_docker1', 'perso_docker2', 'perso_habitue', 'banderole', 'brasero'], 'peniche': ['coque', 'rouf', 'cale'],
+               'entrepot': ['porte_entrepot']},
     'syndicat': {'morel': ['perso_morel'], 'registre': ['papier'], 'tableau': ['tableau'], 'dockers': ['perso_docker1', 'perso_docker2', 'table_cartes'], 'poele': ['poele', 'tuyau']},
 }
 
-SCENES = {'quai': scene_quai, 'chambre': scene_chambre, 'bar': scene_bar, 'syndicat': scene_syndicat}
+SCENES = {'quai': scene_quai, 'piquet': lambda: scene_quai('piquet'), 'chambre': scene_chambre, 'bar': scene_bar, 'syndicat': scene_syndicat}
 
 
 def rendre(nom, dossier, largeur=1600, echantillons=48):
@@ -516,10 +526,13 @@ def rendre(nom, dossier, largeur=1600, echantillons=48):
         for o in list(bpy.data.objects):
             if o.type == 'MESH':
                 o.is_holdout = True
+        avant = set(bpy.data.objects)
         figure(qui, pos, math.radians(rot), .95 if qui == 'lulu' else 1.0)
         sc.render.film_transparent = True
         sc.render.filepath = os.path.join(dossier, nom + '_' + qui + '.png')
         bpy.ops.render.render(write_still=True)
+        for o in set(bpy.data.objects) - avant:   # un calque par personnage
+            bpy.data.objects.remove(o, do_unlink=True)
 
 
 def zones(nom):
@@ -529,7 +542,8 @@ def zones(nom):
     sc = vider()
     cam = SCENES[nom]()
     for qui, pos, rot in CALQUES.get(nom, []):
-        figure(qui, pos, math.radians(rot), .95 if qui == 'lulu' else 1.0)
+        if qui not in ('heros', 'iris'):
+            figure(qui, pos, math.radians(rot), .95 if qui == 'lulu' else 1.0)
     bpy.context.view_layer.update()
     sc.render.resolution_x, sc.render.resolution_y = 1600, 1000
     out = {}

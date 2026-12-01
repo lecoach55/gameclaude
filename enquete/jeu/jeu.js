@@ -556,7 +556,7 @@ function carnet() {
   let h = '<h2>Carnet</h2>';
   const ps = (typeof PISTES !== 'undefined' ? PISTES : []).filter(p => G.pistes && G.pistes[p.id]);
   if (ps.length) h += '<h3>Pistes</h3><ul class="pistes">' + ps.sort((a, b) => G.pistes[a.id].fait - G.pistes[b.id].fait).map(p => '<li class="' + (G.pistes[p.id].fait ? 'faite' : '') + '">' + esc(p.t) + '</li>').join('') + '</ul>';
-  h += '<h3>Tâches</h3>';
+  h += '%%REC%%<h3>Tâches</h3>';
   const ts = Object.values(G.taches);
   h += ts.length ? '<ul>' + ts.map(t => '<li>' + esc(t.t) + '</li>').join('') + '</ul>' : '<p><i>Rien d\'écrit.</i></p>';
   const ids = Object.keys(G.ind).sort((a, b) => G.ind[a] - G.ind[b]);
@@ -565,16 +565,51 @@ function carnet() {
   for (const k of ids) { const t = G.tags[k]; if (t) (parSus[t] = parSus[t] || []).push(k); }
   if (Object.keys(parSus).length) {
     h += '<h3>Ton tableau</h3><div class="liege">' + Object.keys(SUS).filter(x => parSus[x]).map(x => '<div class="colonne"><b>' + SUS[x] + '</b>' +
-      parSus[x].map(k => '<span class="punaise">' + esc(INDICES[k].t) + '</span>').join('') + '</div>').join('') + '</div>';
+      parSus[x].map(k => '<span class="punaise' + (G.tagsOk && G.tagsOk[k] ? ' sure' : '') + '">' + esc(INDICES[k].t) + '</span>').join('') + '</div>').join('') + '</div>';
+    if (G.tagsOk && Object.keys(G.tagsOk).length) h += '<p class="sous">Punaises rouges : rattachements confirmés (le carnet les confirme trois par trois, sans dire lesquels étaient faux).</p>';
   }
-  h += '<h3>Indices (' + ids.length + ')</h3><p class="sous">Rattache chaque indice à une piste : c\'est ton tableau, le jeu ne te dit pas si tu as raison.</p>';
+  h += '<h3>Indices (' + ids.length + ')</h3><p class="sous">Rattache chaque indice à la personne qu\'il concerne vraiment. Quand trois rattachements de plus sont justes, ils sont confirmés — sans te dire lesquels.</p>';
   h += ids.length ? ids.map(k => '<div class="ind"><b>' + esc(INDICES[k].t) + '</b><br>' + esc(INDICES[k].d) +
-    '<br><label class="tag">Piste : <select data-tag="' + k + '">' + Object.entries(SUS).map(([v, n]) => '<option value="' + v + '"' + ((G.tags[k] || '') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>').join('') : '<p><i>Aucun pour l\'instant.</i></p>';
+    '<br><label class="tag">Piste : <select data-tag="' + k + '"' + (G.tagsOk && G.tagsOk[k] ? ' disabled' : '') + '>' + Object.entries(SUS).map(([v, n]) => '<option value="' + v + '"' + ((G.tags[k] || '') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>').join('') : '<p><i>Aucun pour l\'instant.</i></p>';
+  // reconstitution à trous (affichée juste après les pistes)
+  let recH = '';
+  if (G.f.corps_vu && typeof RECONST !== 'undefined') {
+    G.rec = G.rec || {};
+    const dispo = RECONST.mots.filter(w => evalue(w.par));
+    let txt = esc(RECONST.texte).replace(/\{(\d)\}/g, (_, n) => {
+      const opts = dispo.filter(w => w.type === RECONST.types[n]);
+      if (G.f.reconst_ok) return '<b class="trou ok">' + esc(RECONST.juste[n]) + '</b>';
+      return '<select class="trou" data-trou="' + n + '"><option value="">……</option>' + opts.map(w => '<option' + (G.rec[n] === w.m ? ' selected' : '') + '>' + esc(w.m) + '</option>').join('') + '</select>';
+    });
+    recH = '<h3>Reconstitution</h3><div class="reconst' + (G.f.reconst_ok ? ' tient' : '') + '"><p>' + txt + '</p>' +
+      (G.f.reconst_ok ? '<div class="tampon">ÇA TIENT</div>' : '<p class="sous">Chaque indice te donne des mots — et des fausses pistes. Vérifier coûte dix minutes de réflexion.</p><div class="bts"><button id="b-verif">Vérifier</button></div>' + (G.f.reconst_msg ? '<p class="verdict">' + esc(G.f.reconst_msg) + '</p>' : '')) + '</div>';
+  }
   const cv = Object.entries(G.cv).filter(([, v]) => v > 0);
   if (cv.length) h += '<h3>Convictions</h3><p>' + cv.map(([k, v]) => esc(CONVICTIONS[k]) + ' : ' + v).join(' · ') + '</p>';
-  h += '<div class="bts"><button class="fermer">Fermer</button></div>';
+  h = h.replace('%%REC%%', recH) + '<div class="bts"><button class="fermer">Fermer</button></div>';
   m.innerHTML = h; m.querySelector('.fermer').onclick = ferme;
-  m.querySelectorAll('select[data-tag]').forEach(sl => sl.onchange = () => { if (sl.value) G.tags[sl.dataset.tag] = sl.value; else delete G.tags[sl.dataset.tag]; sauver(); const y = m.scrollTop; carnet(); modalOuvert.querySelector('.modal').scrollTop = y; });
+  const garde = () => { const y = m.scrollTop; carnet(); modalOuvert.querySelector('.modal').scrollTop = y; };
+  m.querySelectorAll('select[data-tag]').forEach(sl => sl.onchange = () => { if (sl.value) G.tags[sl.dataset.tag] = sl.value; else delete G.tags[sl.dataset.tag]; regleDeTrois(); sauver(); garde(); });
+  m.querySelectorAll('select[data-trou]').forEach(sl => sl.onchange = () => { G.rec[sl.dataset.trou] = sl.value; delete G.f.reconst_msg; sauver(); });
+  const bv = m.querySelector('#b-verif');
+  if (bv) bv.onclick = () => {
+    const faux = RECONST.juste.filter((j, n) => G.rec[n] !== j).length;
+    avanceTemps(10);
+    if (!faux) { G.f.reconst_ok = 1; delete G.f.reconst_msg; gagneXp(40); son('horloge'); ajouteFil({ t: 'ligne', qui: 'geometrie', txt: 'Les pièces s\'emboîtent. Une heure, un geste, une manivelle. Tu vois la nuit entière, comme si tu y étais.' }); }
+    else G.f.reconst_msg = faux <= 2 ? 'Presque. Deux trous au plus sont faux.' : 'Ça ne tient pas encore. Plus de deux trous sont faux.';
+    sauver(); majHud(); garde();
+  };
+}
+function regleDeTrois() {   // Obra Dinn : on ne confirme que par groupes de trois justes de plus
+  if (typeof PISTE_JUSTE === 'undefined') return;
+  G.tagsOk = G.tagsOk || {};
+  const justes = Object.keys(G.tags).filter(k => PISTE_JUSTE[k] && G.tags[k] === PISTE_JUSTE[k] && !G.tagsOk[k]);
+  if (justes.length >= 3) {
+    for (const k of justes) G.tagsOk[k] = 1;
+    son('horloge');
+    ajouteFil({ t: 'note', cls: 'piste', txt: '<b>Le tableau se resserre</b> : ' + justes.length + ' rattachements tiennent. Ils sont punaisés en rouge.' });
+    gagneXp(10 * justes.length);
+  }
 }
 function menu() {
   const m = modal('menu');

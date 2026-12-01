@@ -198,6 +198,12 @@ select{background:#2a2420;color:var(--encre);border:1px solid #6a5a44;font:inher
 .pistes{list-style:none;padding:0}.pistes li{padding:4px 0 4px 26px;position:relative}.pistes li::before{content:'';position:absolute;left:4px;top:8px;width:12px;height:12px;border:1.5px solid #c9a86a}
 .pistes li.faite{opacity:.5;text-decoration:line-through}.pistes li.faite::before{background:#c9a86a}
 .note.piste{color:#e2c78a}
+.punaise.sure{background:#f3e0c0;box-shadow:2px 3px 6px #0008,0 0 0 2px #b3392b inset}.punaise.sure::before{background:#d9a028}
+.reconst{background:#e9dfc8;color:#2a2018;padding:16px 18px;font-family:'Libre Baskerville',serif;line-height:2.1;position:relative;box-shadow:4px 8px 24px #0009}
+.reconst .sous{color:#5a4a3a}.reconst .verdict{font-style:italic;color:#7a2a1e;margin:.4em 0 0}
+.trou{font:inherit;font-size:.92em;background:#fff6e2;border:0;border-bottom:2px solid #7a2a1e;color:#2a2018;padding:0 2px;max-width:190px}
+b.trou.ok{border-bottom:2px solid #3d6b3a;padding:0 2px}
+.tampon{position:absolute;right:18px;bottom:12px;border:3px solid #a8432f;color:#a8432f;font-family:'Oswald',sans-serif;letter-spacing:.2em;padding:4px 12px;transform:rotate(-8deg);font-size:20px;opacity:.85}
 .liege{display:flex;gap:10px;flex-wrap:wrap;background:#5a3f28 radial-gradient(#6b4c31 1px,transparent 1.5px) 0 0/7px 7px;padding:12px;border:6px solid #2c1f14}
 .colonne{flex:0 1 230px;min-width:140px;display:flex;flex-direction:column;gap:6px}.colonne b{font-family:'Oswald',sans-serif;color:#f3e3c4;letter-spacing:.08em}
 .punaise{background:#efe4cc;color:#2a2018;padding:5px 8px;font-size:12px;box-shadow:2px 3px 6px #0008;transform:rotate(-1deg);position:relative}
@@ -581,6 +587,26 @@ const ORBES = {
   maison: [{ c: 'brume', d: 9, x: 25, y: 9, go: 'orbe_brume_maison', une: 'orbe_bm' }, { c: 'mecanique', d: 11, x: 84, y: 72, go: 'orbe_mecanique_maison', une: 'orbe_mm' }],
   gazette: [{ c: 'imagination', d: 10, x: 40, y: 10, go: 'orbe_imagination_gazette', une: 'orbe_ig' }, { c: 'memoire', d: 11, x: 4, y: 30, go: 'orbe_memoire_gazette', une: 'orbe_mg' }],
 };
+
+// Reconstitution à trous (façon The Case of the Golden Idol) : chaque mot s'obtient par un indice (« par »), les leurres aussi.
+// Texte : {n} = trou n° n, dont la bonne réponse est RECONST.juste[n].
+const RECONST = {
+  texte: 'Vers {0}, Gaspard Leduc quitte {1} pour aller {2} chez {3}. En repartant, il traverse la passerelle : quelqu\'un a {4}, il tombe dans le sas. Il est encore vivant. Pendant qu\'il nage, {5} tourne la manivelle et {6} : le courant le plaque contre les vannes. Sa montre s\'arrête à {7}.',
+  juste: ['1 h 20', 'la Gazette', 'tout avouer', 'Marthe Kerjean', 'décroché la chaîne', 'Marthe Kerjean', 'vide le sas', '1 h 47'],
+  types: ['heure', 'lieu', 'but', 'qui', 'acte', 'qui', 'acte', 'heure'],
+  mots: [
+    { m: '1 h 20', type: 'heure', par: 'i("confession")' }, { m: '1 h 47', type: 'heure', par: 'i("montre")' },
+    { m: 'minuit et demi', type: 'heure', par: 'i("enveloppe")' }, { m: '23 h', type: 'heure', par: 'i("passage_tabac")' }, { m: '1 h 30', type: 'heure', par: 'i("alibi_morel")' },
+    { m: 'la Gazette', type: 'lieu', par: 'i("confession")' }, { m: 'le Phare Borgne', type: 'lieu', par: 'true' }, { m: 'la Bourse du travail', type: 'lieu', par: 'f.sait_morel' },
+    { m: 'tout avouer', type: 'but', par: 'i("confession")' }, { m: 'toucher son argent', type: 'but', par: 'i("enveloppe")||i("calepin")' }, { m: 'cuver sa bière', type: 'but', par: 'true' },
+    { m: 'Marthe Kerjean', type: 'qui', par: 'f.marthe_parle||i("lumiere")' }, { m: 'Bastien Morel', type: 'qui', par: 'f.sait_morel' }, { m: 'Hélène Castagne', type: 'qui', par: 'f.castagne_vue||i("enveloppe")' }, { m: 'deux dockers', type: 'qui', par: 'i("passage_tabac")' },
+    { m: 'décroché la chaîne', type: 'acte', par: 'i("chaine")' }, { m: 'vide le sas', type: 'acte', par: 'i("sas_nuit")' }, { m: 'remplit le sas', type: 'acte', par: 'i("sas_nuit")' },
+    { m: 'poussé dans le dos', type: 'acte', par: 'true' }, { m: 'glissé, ivre', type: 'acte', par: 'true' },
+  ],
+};
+// Tableau en liège : la piste que sert vraiment chaque indice (jamais affichée ; confirmée par groupes de trois, comme Obra Dinn)
+const PISTE_JUSTE = { graisse: 'marthe', gants_gras: 'marthe', lumiere: 'marthe', loic: 'marthe', rapport_brule: 'marthe', confession: 'marthe', chaine: 'marthe', sas_nuit: 'marthe',
+  ecchymoses: 'morel', passage_tabac: 'morel', alibi_morel: 'morel', enveloppe: 'castagne', calepin: 'castagne', alibi_castagne: 'castagne', rapport: 'castagne' };
 
 // Pistes du carnet (façon journal de Disco Elysium) : apparaissent quand « si » devient vrai, se cochent quand « fait » devient vrai
 const PISTES = [
@@ -1166,6 +1192,7 @@ rap_verdict: { t: [
   'iris|Bien. Je relis.',
   { si: 'f.r_noyade', l: 'iris|Il s\'est noyé, vivant.' },
   { si: 'f.r_heure', l: 'iris|On a une heure.' },
+  { si: 'f.reconst_ok', l: 'iris|Et votre reconstitution tient debout d\'un bout à l\'autre. Je l\'ai recopiée mot pour mot.' },
   { si: 'f.morel_blanchi', l: 'iris|Morel a frappé, il n\'a pas tué.' },
   { si: 'f.castagne_blanchie', l: 'iris|Castagne a payé, elle n\'a pas tué.' },
   { si: 'f.r_chaine && f.r_vidange', l: 'iris|Quelqu\'un a décroché la chaîne et vidé le sas pendant qu\'il traversait.' },
@@ -1810,7 +1837,7 @@ function carnet() {
   let h = '<h2>Carnet</h2>';
   const ps = (typeof PISTES !== 'undefined' ? PISTES : []).filter(p => G.pistes && G.pistes[p.id]);
   if (ps.length) h += '<h3>Pistes</h3><ul class="pistes">' + ps.sort((a, b) => G.pistes[a.id].fait - G.pistes[b.id].fait).map(p => '<li class="' + (G.pistes[p.id].fait ? 'faite' : '') + '">' + esc(p.t) + '</li>').join('') + '</ul>';
-  h += '<h3>Tâches</h3>';
+  h += '%%REC%%<h3>Tâches</h3>';
   const ts = Object.values(G.taches);
   h += ts.length ? '<ul>' + ts.map(t => '<li>' + esc(t.t) + '</li>').join('') + '</ul>' : '<p><i>Rien d\'écrit.</i></p>';
   const ids = Object.keys(G.ind).sort((a, b) => G.ind[a] - G.ind[b]);
@@ -1819,16 +1846,51 @@ function carnet() {
   for (const k of ids) { const t = G.tags[k]; if (t) (parSus[t] = parSus[t] || []).push(k); }
   if (Object.keys(parSus).length) {
     h += '<h3>Ton tableau</h3><div class="liege">' + Object.keys(SUS).filter(x => parSus[x]).map(x => '<div class="colonne"><b>' + SUS[x] + '</b>' +
-      parSus[x].map(k => '<span class="punaise">' + esc(INDICES[k].t) + '</span>').join('') + '</div>').join('') + '</div>';
+      parSus[x].map(k => '<span class="punaise' + (G.tagsOk && G.tagsOk[k] ? ' sure' : '') + '">' + esc(INDICES[k].t) + '</span>').join('') + '</div>').join('') + '</div>';
+    if (G.tagsOk && Object.keys(G.tagsOk).length) h += '<p class="sous">Punaises rouges : rattachements confirmés (le carnet les confirme trois par trois, sans dire lesquels étaient faux).</p>';
   }
-  h += '<h3>Indices (' + ids.length + ')</h3><p class="sous">Rattache chaque indice à une piste : c\'est ton tableau, le jeu ne te dit pas si tu as raison.</p>';
+  h += '<h3>Indices (' + ids.length + ')</h3><p class="sous">Rattache chaque indice à la personne qu\'il concerne vraiment. Quand trois rattachements de plus sont justes, ils sont confirmés — sans te dire lesquels.</p>';
   h += ids.length ? ids.map(k => '<div class="ind"><b>' + esc(INDICES[k].t) + '</b><br>' + esc(INDICES[k].d) +
-    '<br><label class="tag">Piste : <select data-tag="' + k + '">' + Object.entries(SUS).map(([v, n]) => '<option value="' + v + '"' + ((G.tags[k] || '') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>').join('') : '<p><i>Aucun pour l\'instant.</i></p>';
+    '<br><label class="tag">Piste : <select data-tag="' + k + '"' + (G.tagsOk && G.tagsOk[k] ? ' disabled' : '') + '>' + Object.entries(SUS).map(([v, n]) => '<option value="' + v + '"' + ((G.tags[k] || '') === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>').join('') : '<p><i>Aucun pour l\'instant.</i></p>';
+  // reconstitution à trous (affichée juste après les pistes)
+  let recH = '';
+  if (G.f.corps_vu && typeof RECONST !== 'undefined') {
+    G.rec = G.rec || {};
+    const dispo = RECONST.mots.filter(w => evalue(w.par));
+    let txt = esc(RECONST.texte).replace(/\{(\d)\}/g, (_, n) => {
+      const opts = dispo.filter(w => w.type === RECONST.types[n]);
+      if (G.f.reconst_ok) return '<b class="trou ok">' + esc(RECONST.juste[n]) + '</b>';
+      return '<select class="trou" data-trou="' + n + '"><option value="">……</option>' + opts.map(w => '<option' + (G.rec[n] === w.m ? ' selected' : '') + '>' + esc(w.m) + '</option>').join('') + '</select>';
+    });
+    recH = '<h3>Reconstitution</h3><div class="reconst' + (G.f.reconst_ok ? ' tient' : '') + '"><p>' + txt + '</p>' +
+      (G.f.reconst_ok ? '<div class="tampon">ÇA TIENT</div>' : '<p class="sous">Chaque indice te donne des mots — et des fausses pistes. Vérifier coûte dix minutes de réflexion.</p><div class="bts"><button id="b-verif">Vérifier</button></div>' + (G.f.reconst_msg ? '<p class="verdict">' + esc(G.f.reconst_msg) + '</p>' : '')) + '</div>';
+  }
   const cv = Object.entries(G.cv).filter(([, v]) => v > 0);
   if (cv.length) h += '<h3>Convictions</h3><p>' + cv.map(([k, v]) => esc(CONVICTIONS[k]) + ' : ' + v).join(' · ') + '</p>';
-  h += '<div class="bts"><button class="fermer">Fermer</button></div>';
+  h = h.replace('%%REC%%', recH) + '<div class="bts"><button class="fermer">Fermer</button></div>';
   m.innerHTML = h; m.querySelector('.fermer').onclick = ferme;
-  m.querySelectorAll('select[data-tag]').forEach(sl => sl.onchange = () => { if (sl.value) G.tags[sl.dataset.tag] = sl.value; else delete G.tags[sl.dataset.tag]; sauver(); const y = m.scrollTop; carnet(); modalOuvert.querySelector('.modal').scrollTop = y; });
+  const garde = () => { const y = m.scrollTop; carnet(); modalOuvert.querySelector('.modal').scrollTop = y; };
+  m.querySelectorAll('select[data-tag]').forEach(sl => sl.onchange = () => { if (sl.value) G.tags[sl.dataset.tag] = sl.value; else delete G.tags[sl.dataset.tag]; regleDeTrois(); sauver(); garde(); });
+  m.querySelectorAll('select[data-trou]').forEach(sl => sl.onchange = () => { G.rec[sl.dataset.trou] = sl.value; delete G.f.reconst_msg; sauver(); });
+  const bv = m.querySelector('#b-verif');
+  if (bv) bv.onclick = () => {
+    const faux = RECONST.juste.filter((j, n) => G.rec[n] !== j).length;
+    avanceTemps(10);
+    if (!faux) { G.f.reconst_ok = 1; delete G.f.reconst_msg; gagneXp(40); son('horloge'); ajouteFil({ t: 'ligne', qui: 'geometrie', txt: 'Les pièces s\'emboîtent. Une heure, un geste, une manivelle. Tu vois la nuit entière, comme si tu y étais.' }); }
+    else G.f.reconst_msg = faux <= 2 ? 'Presque. Deux trous au plus sont faux.' : 'Ça ne tient pas encore. Plus de deux trous sont faux.';
+    sauver(); majHud(); garde();
+  };
+}
+function regleDeTrois() {   // Obra Dinn : on ne confirme que par groupes de trois justes de plus
+  if (typeof PISTE_JUSTE === 'undefined') return;
+  G.tagsOk = G.tagsOk || {};
+  const justes = Object.keys(G.tags).filter(k => PISTE_JUSTE[k] && G.tags[k] === PISTE_JUSTE[k] && !G.tagsOk[k]);
+  if (justes.length >= 3) {
+    for (const k of justes) G.tagsOk[k] = 1;
+    son('horloge');
+    ajouteFil({ t: 'note', cls: 'piste', txt: '<b>Le tableau se resserre</b> : ' + justes.length + ' rattachements tiennent. Ils sont punaisés en rouge.' });
+    gagneXp(10 * justes.length);
+  }
 }
 function menu() {
   const m = modal('menu');

@@ -139,6 +139,26 @@ const ORBES = {
   gazette: [{ c: 'imagination', d: 10, x: 40, y: 10, go: 'orbe_imagination_gazette', une: 'orbe_ig' }, { c: 'memoire', d: 11, x: 4, y: 30, go: 'orbe_memoire_gazette', une: 'orbe_mg' }],
 };
 
+// Reconstitution à trous (façon The Case of the Golden Idol) : chaque mot s'obtient par un indice (« par »), les leurres aussi.
+// Texte : {n} = trou n° n, dont la bonne réponse est RECONST.juste[n].
+const RECONST = {
+  texte: 'Vers {0}, Gaspard Leduc quitte {1} pour aller {2} chez {3}. En repartant, il traverse la passerelle : quelqu\'un a {4}, il tombe dans le sas. Il est encore vivant. Pendant qu\'il nage, {5} tourne la manivelle et {6} : le courant le plaque contre les vannes. Sa montre s\'arrête à {7}.',
+  juste: ['1 h 20', 'la Gazette', 'tout avouer', 'Marthe Kerjean', 'décroché la chaîne', 'Marthe Kerjean', 'vide le sas', '1 h 47'],
+  types: ['heure', 'lieu', 'but', 'qui', 'acte', 'qui', 'acte', 'heure'],
+  mots: [
+    { m: '1 h 20', type: 'heure', par: 'i("confession")' }, { m: '1 h 47', type: 'heure', par: 'i("montre")' },
+    { m: 'minuit et demi', type: 'heure', par: 'i("enveloppe")' }, { m: '23 h', type: 'heure', par: 'i("passage_tabac")' }, { m: '1 h 30', type: 'heure', par: 'i("alibi_morel")' },
+    { m: 'la Gazette', type: 'lieu', par: 'i("confession")' }, { m: 'le Phare Borgne', type: 'lieu', par: 'true' }, { m: 'la Bourse du travail', type: 'lieu', par: 'f.sait_morel' },
+    { m: 'tout avouer', type: 'but', par: 'i("confession")' }, { m: 'toucher son argent', type: 'but', par: 'i("enveloppe")||i("calepin")' }, { m: 'cuver sa bière', type: 'but', par: 'true' },
+    { m: 'Marthe Kerjean', type: 'qui', par: 'f.marthe_parle||i("lumiere")' }, { m: 'Bastien Morel', type: 'qui', par: 'f.sait_morel' }, { m: 'Hélène Castagne', type: 'qui', par: 'f.castagne_vue||i("enveloppe")' }, { m: 'deux dockers', type: 'qui', par: 'i("passage_tabac")' },
+    { m: 'décroché la chaîne', type: 'acte', par: 'i("chaine")' }, { m: 'vide le sas', type: 'acte', par: 'i("sas_nuit")' }, { m: 'remplit le sas', type: 'acte', par: 'i("sas_nuit")' },
+    { m: 'poussé dans le dos', type: 'acte', par: 'true' }, { m: 'glissé, ivre', type: 'acte', par: 'true' },
+  ],
+};
+// Tableau en liège : la piste que sert vraiment chaque indice (jamais affichée ; confirmée par groupes de trois, comme Obra Dinn)
+const PISTE_JUSTE = { graisse: 'marthe', gants_gras: 'marthe', lumiere: 'marthe', loic: 'marthe', rapport_brule: 'marthe', confession: 'marthe', chaine: 'marthe', sas_nuit: 'marthe',
+  ecchymoses: 'morel', passage_tabac: 'morel', alibi_morel: 'morel', enveloppe: 'castagne', calepin: 'castagne', alibi_castagne: 'castagne', rapport: 'castagne' };
+
 // Pistes du carnet (façon journal de Disco Elysium) : apparaissent quand « si » devient vrai, se cochent quand « fait » devient vrai
 const PISTES = [
   { id: 'corps', t: 'Examiner le corps sous la bâche', si: 'f.iris', fait: 'f.corps_vu' },
@@ -723,6 +743,7 @@ rap_verdict: { t: [
   'iris|Bien. Je relis.',
   { si: 'f.r_noyade', l: 'iris|Il s\'est noyé, vivant.' },
   { si: 'f.r_heure', l: 'iris|On a une heure.' },
+  { si: 'f.reconst_ok', l: 'iris|Et votre reconstitution tient debout d\'un bout à l\'autre. Je l\'ai recopiée mot pour mot.' },
   { si: 'f.morel_blanchi', l: 'iris|Morel a frappé, il n\'a pas tué.' },
   { si: 'f.castagne_blanchie', l: 'iris|Castagne a payé, elle n\'a pas tué.' },
   { si: 'f.r_chaine && f.r_vidange', l: 'iris|Quelqu\'un a décroché la chaîne et vidé le sas pendant qu\'il traversait.' },

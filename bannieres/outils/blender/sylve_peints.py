@@ -8,7 +8,7 @@ exec('from mathutils import noise, Vector\n' + _a[_a.index('def mat_feuillage(')
 import bpy, math, random
 sc = scene(); random.seed(5)
 EC = mat('ecorce_s', (.62, .5, .38, 1), 'ecorce.jpg', 1.6); B = BOIS(); BS = mat('bois_s', (.5, .36, .24, 1), 'poutre.jpg', 2)
-F = mat_feuillage('feuilles_s', (.015, .05, .01, 1), (.1, .26, .04, 1), (.35, .52, .1, 1))
+F = mat_feuillage('feuilles_s', (.01, .03, .008, 1), (.07, .14, .035, 1), (.24, .32, .08, 1))  # 01/12 : olive (accord avec la végétation refaite)
 TOIT = mat('toit_s', (.55, .75, .45, 1), 'chaume.jpg', 1.3)
 # tronc large aux racines évasées
 cyl(.55, 4.2, (0, 0, 2.1), EC, 24, .38)

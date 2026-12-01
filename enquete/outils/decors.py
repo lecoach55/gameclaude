@@ -533,6 +533,69 @@ def scene_maison():
     return camera((0, .6, .9), 30, 8.0, angle_z=35, angle_x=58)
 
 
+def scene_gazette():
+    """La Gazette du Port : salle de rédaction et rotative au fond, papier partout, lampes vertes."""
+    sol = mat('beton_g', (.5, .48, .45), 'concrete_block_wall', .35, rugo=.7)
+    mur = mat('brique_g', (.6, .42, .34), 'painted_worn_brick', .5)
+    piece(11, 8, 3.6, sol, mur)
+    bois = mat('bureau_g', (.45, .32, .22), 'dark_wooden_planks', 1.0, rugo=.5)
+    fonte = mat('fonte_g', (.08, .08, .085), metal=.7, rugo=.45)
+    # rotative : bâti, rouleaux, bobine de papier
+    for x in (-3.8, -1.2):
+        boite('rotative_bati', (.25, 2.2, 1.9), (x, 2.4, .95), fonte)
+    for k, (z, y) in enumerate(((.7, 2.4), (1.25, 2.0), (1.25, 2.8), (1.75, 2.4))):
+        cyl('rotative_rouleau', .22, 2.6, (-2.5, y, z), mat('acier_g', (.45, .45, .47), metal=.9, rugo=.25), rot=(0, math.radians(90), 0))
+    cyl('rotative_bobine', .55, 1.8, (-2.5, 3.5, .6), mat('papier_bobine', (.9, .88, .82), rugo=.8), rot=(0, math.radians(90), 0))
+    boite('rotative_feuille', (1.6, .9, .01), (-2.5, 1.0, .82), mat('papier_g', (.92, .9, .84)), rot=0)
+    boite('rotative_table', (1.9, 1.1, .8), (-2.5, 1.0, .4), fonte)
+    for x in (-3.98, -1.02):
+        cyl('rotative_roue', .75, .08, (x, 2.4, 1.3), mat('fonte_r', (.18, .05, .04), metal=.6, rugo=.4), rot=(0, math.radians(90), 0))
+    # bureaux, machines à écrire, lampes vertes, chaise
+    for (x, y) in ((1.6, .3), (3.8, 1.6)):
+        boite('bureau', (1.5, .8, .06), (x, y, .76), bois)
+        for dx in (-.65, .65):
+            for dy in (-.32, .32):
+                boite('pied_g', (.05, .05, .74), (x + dx, y + dy, .37), bois)
+        boite('machine', (.42, .32, .14), (x - .2, y - .05, .86), mat('machine_n', (.06, .06, .07), metal=.4, rugo=.4))
+        boite('machine_feuille', (.3, .02, .25), (x - .2, y + .1, 1.02), mat('papier_g', (.92, .9, .84)))
+        cyl('lampe_verte', .14, .1, (x + .45, y + .15, 1.18), mat('verre_vert', (.1, .45, .25), emission=1.5))
+        cyl('lampe_pied', .02, .35, (x + .45, y + .15, .97), fonte)
+        lampe('lampe_g', (x + .45, y + .1, 1.05), 45, (1, .82, .55), .08)
+        for k in range(5):
+            boite('papier_b', (.22, .3, .004), (x + random.uniform(-.6, .5), y + random.uniform(-.3, .3), .8 + k * .003), mat('papier_g', (.92, .9, .84)), rot=random.uniform(-.5, .5))
+    boite('chaise_g', (.45, .45, .05), (1.5, -.35, .46), bois)
+    boite('chaise_g_dos', (.45, .04, .5), (1.5, -.56, .72), bois)
+    # paquets de journaux ficelés, épreuves suspendues à un fil, tableau des tirages
+    for i in range(7):
+        boite('paquet', (.6, .42, .28), (4.3 + (i % 2) * .65, 3.4 - (i // 2) * .5 + random.uniform(-.05, .05), .14 + (i % 3 == 0) * .28), mat('papier_paq', (.82, .78, .68), rugo=.9), rot=random.uniform(-.2, .2))
+    for k in range(6):
+        boite('epreuve', (.36, .01, .5), (.4 + k * .55, 3.85, 2.45), mat('epreuve_p', (.9, .88, .8), 'decrepit_wallpaper', 3.0), rot=random.uniform(-.06, .06))
+    cyl('fil_epreuve', .005, 3.6, (2.0, 3.86, 2.72), fonte, rot=(0, math.radians(90), 0))
+    boite('archives', (.5, 2.6, 2.4), (-5.2, -1.2, 1.2), bois)
+    for k in range(5):
+        for j in range(4):
+            boite('archives_boite', (.42, .5, .35), (-5.05, -2.2 + k * .5, .3 + j * .55), mat('carton_a', (.55, .45, .3), rugo=.9))
+    # fenêtre haute sur le port, enseigne peinte
+    boite('fenetre_g', (2.2, .05, 1.2), (2.8, 3.97, 2.6), mat('nuit_g', (.35, .45, .6), emission=1.2))
+    lampe('jour_g', (2.8, 3.4, 2.6), 120, (.6, .7, 1), 1.0)
+    boite('enseigne', (3.0, .04, .5), (-2.5, 3.97, 3.15), mat('enseigne_g', (.55, .1, .08), rugo=.6))
+    lampe('plafond_g', (-1.0, 1.0, 3.4), 260, (1, .78, .5), .3)
+    lampe('plafond_g2', (2.5, -1.5, 3.4), 140, (1, .8, .55), .3)
+    # comptoir d'accueil, sonnette, porte-manteau, papiers au sol
+    boite('comptoir', (2.6, .6, 1.05), (-2.4, -2.4, .52), bois)
+    boite('comptoir_dessus', (2.8, .75, .06), (-2.4, -2.4, 1.08), mat('zinc_g', (.5, .5, .5), metal=.8, rugo=.35))
+    cyl('sonnette', .07, .06, (-1.6, -2.4, 1.14), mat('laiton_g', (.75, .55, .2), metal=1, rugo=.3))
+    cyl('portemanteau', .03, 1.8, (-4.9, 2.6, .9), fonte)
+    boite('manteau_p', (.4, .2, .9), (-4.9, 2.6, 1.3), mat('manteau_pm', (.25, .22, .2), rugo=.95))
+    for k in range(9):
+        boite('papier_sol', (.25, .35, .004), (random.uniform(-4, 4), random.uniform(-3, 1.5), .005), mat('papier_g', (.92, .9, .84)), rot=random.uniform(0, 3))
+    cyl('poele_g', .3, .75, (4.6, -1.6, .38), mat('fonte_m', (.07, .065, .06), metal=.5, rugo=.5))
+    lampe('braise_g', (4.4, -1.8, .4), 40, (1, .42, .15), .2)
+    lampe('rotative_l', (-2.5, .2, 2.2), 70, (1, .75, .45), .2)
+    ciel((.25, .27, .32), .25, (.015, .014, .013))
+    return camera((.3, .4, 1.0), 40, 10.2, angle_z=38, angle_x=56)
+
+
 # Personnages rendus seuls (décor en holdout), affichés selon l'heure : (qui, position, rotation en degrés)
 CALQUES = {
     'chambre': [('heros', (-.6, -.9), 20)],
@@ -540,6 +603,7 @@ CALQUES = {
     'quai': [('heros', (7.6, 5.4), 25), ('iris', (8.6, 6.0), 45)],
     'piquet': [('lulu', (-2.9, 4.9), 200), ('heros', (-8.3, 4.6), 20), ('iris', (-7.4, 4.0), 40), ('vigiles', (-10.4, 7.5), 15)],
     'syndicat': [('heros', (-1.6, -2.4), 30), ('iris', (-.7, -2.8), 40)],
+    'gazette': [('simone', (1.55, -.35), 190), ('heros', (-.6, -1.6), 30), ('iris', (.4, -2.2), 40)],
     'maison': [('marthe', (1.6, 1.5), 225), ('heros', (-1.4, -1.2), 30), ('iris', (-.4, -1.9), 40)],
 }
 
@@ -552,12 +616,13 @@ ZONES = {
     'quai': {'corps': ['bache', 'chaussure'], 'passerelle': ['passerelle'], 'cabestan': ['cabestan_aval'], 'cabane': ['maison', 'toit', 'porte_maison']},
     'piquet': {'lulu': ['perso_lulu'], 'grevistes': ['perso_docker1', 'perso_docker2', 'perso_habitue', 'banderole', 'brasero'], 'peniche': ['coque', 'rouf', 'cale'],
                'entrepot': ['porte_entrepot']},
+    'gazette': {'rotative': ['rotative'], 'archives': ['archives'], 'epreuves': ['epreuve'], 'paquets': ['paquet'], 'bureau2': ['bureau', 'machine']},
     'maison': {'photo': ['cadre_photo', 'photo', 'bougie'], 'gants': ['gants', 'tabouret_g'], 'poele': ['poele_m', 'porte_poele'], 'fenetre': ['fenetre_m', 'rideau'],
                'table': ['table_m', 'soupiere'], 'lit': ['lit_m', 'matelas_m', 'couverture_m']},
     'syndicat': {'morel': ['perso_morel'], 'registre': ['papier'], 'tableau': ['tableau'], 'dockers': ['perso_docker1', 'perso_docker2', 'table_cartes'], 'poele': ['poele', 'tuyau']},
 }
 
-SCENES = {'quai': scene_quai, 'piquet': lambda: scene_quai('piquet'), 'chambre': scene_chambre, 'bar': scene_bar, 'syndicat': scene_syndicat, 'maison': scene_maison}
+SCENES = {'quai': scene_quai, 'piquet': lambda: scene_quai('piquet'), 'chambre': scene_chambre, 'bar': scene_bar, 'syndicat': scene_syndicat, 'maison': scene_maison, 'gazette': scene_gazette}
 
 
 def rendre(nom, dossier, largeur=1600, echantillons=48):

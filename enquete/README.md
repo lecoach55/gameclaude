@@ -26,7 +26,8 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Carnet** : tableau en liège où le joueur rattache lui-même les indices à une piste (`G.tags`, le jeu ne juge pas).
 - **Cartes de compétences** peintes (`outils/cartes.py` → `c_*.webp`), dans la fiche (clic = carte détaillée) et devant chaque voix.
 - **Grenier** : cases façon cabinet des pensées (anneau de maturation, cases verrouillées).
-- **Lieux** : quai coupé en deux (écluse / piquet), nouvel intérieur **Chez Marthe** ; caméra rapprochée, héros et Iris visibles
+- **Lieux** : quai coupé en deux (écluse / piquet), nouveaux intérieurs **Chez Marthe** et **la Gazette du Port**
+  (Simone Arnaud, journaliste : indice `confession`, archives de 1977, accès depuis le bar après `f.sait_gazette`) ; caméra rapprochée, héros et Iris visibles
   (calques `<lieu>_heros/_iris`). Portraits « affiche » (`outils/affiche.py`).
 
 ## Construire et publier
@@ -42,7 +43,7 @@ Sauvegarde locale `ecluse3-v1` (+ `ecluse3-v1-son`) : tout nouveau champ doit ê
 - Vérification sans navigateur : `node enquete/outils/verif_contenu.js` (cibles, conditions, effets, nœuds jamais atteints).
 
 ## Images (3D Blender repeinte, recette de Disco Elysium)
-- `outils/decors.py` : 6 scènes (quai, piquet, chambre, bar, syndicat, maison) construites en 3D (bpy, Blender 5 cloud), caméra isométrique orthographique, textures Poly Haven,
+- `outils/decors.py` : 7 scènes (quai, piquet, chambre, bar, syndicat, maison, gazette) construites en 3D (bpy, Blender 5 cloud), caméra isométrique orthographique, textures Poly Haven,
   figurants MakeHuman habillés ; **calques** = personnages qui vont et viennent, rendus seuls (le décor en holdout) ;
   `decors.py zones <scène>` = boîtes des zones cliquables projetées depuis la caméra (à recopier dans `contenu.js`) ; `SEUL=vigiles decors.py piquet …` ne rend qu'un calque.
 - `outils/portraits.py` : bustes MakeHuman (CC0) + cibles + déformations du visage, cheveux/vêtements en coques, lumière clé/contre-jour.

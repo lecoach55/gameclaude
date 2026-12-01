@@ -62,6 +62,9 @@ P = {
     'marthe': dict(cibles={'caucasian-female-young': .8, 'universal-female-young-averagemuscle-maxweight': .7},
                    peau=(.8, .6, .5), cheveux=('foulard', (.18, .22, .3)), habit=((.2, .22, .2), (.5, .45, .4)),
                    yeux=(.35, .45, .5), age=1.0, traits={'joues': -1.2, 'affaisse': 1.5, 'nez': .7, 'machoire': -.2, 'long': .4, 'arcade': .6}),
+    'simone': dict(cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .9},
+                   peau=(.86, .66, .56), cheveux=('carre', (.28, .16, .09)), habit=((.22, .3, .2), (.88, .84, .76)),
+                   yeux=(.3, .22, .12), levres=(.55, .2, .2), rouge=.2, traits={'nez': .3, 'machoire': -.2, 'joues': -.4, 'menton': .2, 'long': .2, 'arcade': .2}),
 }
 
 

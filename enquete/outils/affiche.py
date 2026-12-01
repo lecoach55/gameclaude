@@ -17,6 +17,7 @@ PAL = {   # fond, rampe sombre → clair
     'morel':    ('#5d7a3e', ['#111411', '#38382f', '#9f785a', '#e6cba2']),
     'castagne': ('#6d5c8a', ['#15131e', '#474060', '#b6978a', '#f2e4d8']),
     'marthe':   ('#3a5a8a', ['#0f131d', '#383e5e', '#99897f', '#ece0cc']),
+    'simone':   ('#c0622a', ['#1a1210', '#4d3a2c', '#b98f6a', '#f4e4c6']),
 }
 
 

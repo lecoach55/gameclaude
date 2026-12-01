@@ -11,6 +11,7 @@ const PERSOS = {
   morel: { nom: 'Bastien Morel', portrait: 'morel' },
   castagne: { nom: 'Hélène Castagne', portrait: 'castagne' },
   marthe: { nom: 'Marthe Kerjean', portrait: 'marthe' },
+  simone: { nom: 'Simone Arnaud', portrait: 'simone' },
   corps: { nom: 'Le noyé' }, ecluse: { nom: 'L\'Écluse n°3' }, grevistes: { nom: 'Les grévistes' }, miroir: { nom: 'Le reflet' }, vigile: { nom: 'Un vigile' },
 };
 
@@ -30,6 +31,7 @@ const INDICES = {
   passage_tabac: { t: 'La correction', d: 'Deux dockers ont « secoué » Leduc vers onze heures, sur ordre de Morel. Pour lui faire peur.' },
   loic:       { t: 'Loïc Kerjean', d: 'Le fils de Marthe est mort l\'an dernier, écrasé quand une porte de l\'écluse a cédé.' },
   rapport_brule: { t: 'Les pages brûlées', d: 'Dans le poêle de Marthe : « Portes de l\'écluse 3 — bois pourri — remplacement urgent — G. Leduc, 1976. » Un an avant l\'accident.' },
+  confession: { t: 'La dernière course de Leduc', d: 'À 1 h 20, Leduc a quitté la Gazette pour « donner la vérité à la seule personne qui la mérite ». Il est parti vers les écluses.' },
   calepin:    { t: 'Le calepin de Leduc', d: 'Des sommes versées par « H.C. » depuis un an. Leduc vendait son silence sur les portes de l\'écluse.' },
 };
 
@@ -53,6 +55,7 @@ const LIEUX = {
       { id: 'castagne', t: 'Hélène Castagne', x: 61.1, y: 59.5, l: 7.7, h: 23.6, go: 'castagne_1', perso: 'castagne', si: '(h>=480&&h<720)||(h>=1080&&h<1380)' },
       { id: 'iris_bar', t: 'Lt Iris Vannier', x: 9.7, y: 0.7, l: 5.8, h: 32.6, go: 'iris_rencontre', perso: 'iris', si: '!f.iris && h>=540' },
       { id: 'jukebox', t: 'Le juke-box', x: 25.3, y: 2.9, l: 8.9, h: 23.6, go: 'jukebox_1' },
+      { id: 'vers_gazette', t: 'Rue des Cordiers : la Gazette du Port', x: 0, y: 12, l: 7, h: 30, sortie: 'gazette', si: 'f.sait_gazette' },
       { id: 'escalier', t: 'Monter à la chambre', x: 84.2, y: 56.6, l: 15.8, h: 21.5, sortie: 'chambre' },
       { id: 'sortie_quai', t: 'Sortir sur le quai', x: 9.7, y: 0.7, l: 5.8, h: 32.6, sortie: 'quai', si: 'f.iris' },
       { id: 'sortie_quai2', t: 'Sortir sur le quai', x: 9.7, y: 0.7, l: 5.8, h: 32.6, go: 'sortie_sans_iris', si: '!f.iris' },
@@ -91,6 +94,16 @@ const LIEUX = {
       { id: 'lit', t: 'Le lit', x: 16.1, y: 17.3, l: 28.5, h: 26, go: 'maison_lit' },
       { id: 'sortie', t: 'Ressortir sur le quai', x: 84, y: 78, l: 16, h: 22, sortie: 'quai' },
     ] },
+  gazette: { nom: 'La Gazette du Port — rue des Cordiers', img: 'gazette', amb: 'interieur',
+    desc: 'Une salle qui sent l\'encre, le pétrole et le café brûlé. Au fond, la rotative dort. Une seule machine à écrire tape encore.',
+    zones: [
+      { id: 'simone', t: 'Simone Arnaud', x: 52.5, y: 52, l: 7, h: 24, go: 'simone_1', perso: 'simone', si: 'h>=600 && h<1380' },
+      { id: 'rotative', t: 'La rotative', x: 21, y: 0, l: 37, h: 48, go: 'gazette_rotative' },
+      { id: 'archives', t: 'Les archives', x: 0, y: 3, l: 8, h: 45, go: 'gazette_archives' },
+      { id: 'epreuves', t: 'Les épreuves de demain', x: 70, y: 3, l: 28, h: 22, go: 'gazette_epreuves' },
+      { id: 'bureau2', t: 'Le bureau du rédacteur en chef', x: 76, y: 55, l: 17, h: 20, go: 'gazette_redac' },
+      { id: 'sortie', t: 'Retourner au Phare Borgne', x: 0, y: 70, l: 14, h: 30, sortie: 'bar' },
+    ] },
   syndicat: { nom: 'Bourse du travail — local des dockers', img: 'syndicat', amb: 'interieur',
     desc: 'Des chaises, de la fumée, une banderole : « LES QUAIS SONT À CEUX QUI LES PORTENT ». Un poêle ronfle comme un vieux chien.',
     zones: [
@@ -110,6 +123,7 @@ const CALQUES = {
   bar: [{ img: 'bar_castagne', zone: 'castagne' }, { img: 'bar_heros', si: 'true' }, { img: 'bar_iris', si: IRIS_LA }],
   quai: [{ img: 'quai_heros', si: 'true' }, { img: 'quai_iris', si: IRIS_LA }],
   piquet: [{ img: 'piquet_vigiles', zone: 'vigiles' }, { img: 'piquet_lulu', zone: 'lulu' }, { img: 'piquet_heros', si: 'true' }, { img: 'piquet_iris', si: IRIS_LA }],
+  gazette: [{ img: 'gazette_simone', zone: 'simone' }, { img: 'gazette_heros', si: 'true' }, { img: 'gazette_iris', si: IRIS_LA }],
   maison: [{ img: 'maison_marthe', zone: 'marthe' }, { img: 'maison_heros', si: 'true' }, { img: 'maison_iris', si: IRIS_LA + ' && f.marthe_invite' }],
   syndicat: [{ img: 'syndicat_heros', si: 'true' }, { img: 'syndicat_iris', si: IRIS_LA }],
 };
@@ -351,7 +365,7 @@ castagne_leduc: { t: [
   'castagne|Un employé fidèle. Vingt ans de maison. Il buvait, comme tous ici. Il a dû glisser de la passerelle en rentrant chez lui. Les dockers ont décroché la chaîne pour nous narguer, ce n\'est pas la première fois.',
   'castagne|La Compagnie prendra en charge les obsèques. Nous sommes une famille.',
   'imagination|Une famille où l\'on se fait repêcher dans un sas à l\'aube. Charmante.',
-], fx: { f: { sait_morel: 1 } }, o: [{ t: 'Revenir.', go: 'castagne_1' }] },
+], fx: { f: { sait_morel: 1, sait_gazette: 1 } }, o: [{ t: 'Revenir.', go: 'castagne_1' }] },
 castagne_enveloppe: { t: [
   'castagne|…',
   'narr|Elle repose sa tasse. Très doucement.',
@@ -494,7 +508,7 @@ lulu_1: { t: [
   { t: '« Dis-moi ce que tu as vu à deux heures. » (insister)', chk: { c: 'autorite', d: 11, ok: 'lulu_vu_ok', ko: 'lulu_vu_ko', mod: [['f.journal_achete', 2, 'Tu lui as acheté un journal']] }, si: 'f.lulu_nuit_ment && !i("lumiere")', une: 1 },
   { t: '« Je ne vais pas te faire d\'ennuis. Raconte. » (doucement)', chk: { c: 'compassion', d: 10, ok: 'lulu_vu_ok', ko: 'lulu_vu_ko2', mod: [['f.journal_achete', 2, 'Tu lui as acheté un journal'], ['i("loic")', 1, 'Tu sais pour Loïc']] }, si: 'f.lulu_nuit_ment && !i("lumiere")', une: 1 },
   { t: 'Le laisser vendre ses journaux.', go: 'fin' }] },
-lulu_journal: { t: ['lulu|Merci, chef ! T\'es moins radin que t\'en as l\'air.', 'narr|À la une : « GRÈVE : LA COMPAGNIE NE CÉDERA PAS ». En page 3 : « Un contremaître retrouvé noyé à l\'écluse 3. La thèse de l\'accident privilégiée. »', 'pave|« Privilégiée » par qui ? Le journal appartient à un cousin du directeur de la Compagnie. Tout le monde le sait.'], fx: { r: -1, f: { journal_achete: 1 } }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
+lulu_journal: { t: ['lulu|Merci, chef ! T\'es moins radin que t\'en as l\'air.', 'narr|À la une : « GRÈVE : LA COMPAGNIE NE CÉDERA PAS ». En page 3 : « Un contremaître retrouvé noyé à l\'écluse 3. La thèse de l\'accident privilégiée. »', 'pave|« Privilégiée » par qui ? Le journal appartient à un cousin du directeur de la Compagnie. Tout le monde le sait.', 'pave|Mais l\'article n\'est pas signé. Et la fille qui fait les faits divers, Arnaud, on dit qu\'elle ne lâche jamais rien. La Gazette est rue des Cordiers, derrière le Phare.'], fx: { r: -1, f: { journal_achete: 1, sait_gazette: 1 } }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
 lulu_nuit: { t: ['lulu|Au lit, chef. Comme un enfant sage. J\'ai rien vu, j\'ai dormi comme une souche.', '?comedie:9|Il ment. Il ment mal, en plus : il a regardé la maison de l\'éclusière en disant « rien ».'], fx: { f: { lulu_nuit_ment: 1 } }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
 lulu_leduc: { t: ['lulu|Le gros Gaspard ? Il sortait du Phare vers une heure, avec un dossier gris et l\'air content. Il m\'a même donné une pièce, ce radin. Première fois en quinze ans.', 'lulu|Plus tôt, vers onze heures, Fanch et Tonio, les gars de Morel, l\'ont coincé derrière l\'entrepôt. Ils l\'ont secoué un peu. Il l\'avait mérité, ce mouchard.'], fx: { i: ['rapport', 'passage_tabac'], f: { sait_morel: 1 }, xp: 10 }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
 lulu_ecluse: { t: ['lulu|La vieille Marthe. Elle habite la maison au bord, là. Elle fait tout toute seule depuis que Loïc est mort. Loïc, c\'était… il m\'apprenait à pêcher.', 'compassion|Sa voix a changé. Il a remonté son écharpe sur son menton.'], fx: { f: { marthe_vue: 1 }, xp: 5 }, o: [{ t: 'Revenir.', go: 'lulu_1' }] },
@@ -561,6 +575,34 @@ marthe_loic: { t: ['marthe|…', 'marthe|Il avait vingt-deux ans. Il voulait se 
 marthe_sas: { t: ['marthe|Personne n\'a touché à mon écluse.', 'narr|Elle a dit ça en regardant le cabestan, pas toi.', 'frisson|Elle a peur. Ou alors, elle est fatiguée d\'avoir peur.'], o: [{ t: 'Revenir.', go: 'marthe_1' }] },
 marthe_entrer: { t: ['marthe|… Entrez. Essuyez vos pieds. Vous voulez de la soupe ? Personne ne mange ma soupe, depuis.', 'narr|Elle te sert une assiette. Tu la manges. Elle te regarde manger comme on regarde un fils.'], fx: { pv: 1, mo: 1, f: { cabane_fouillee: 1, marthe_invite: 1 } }, o: [{ t: 'Regarder la pièce pendant qu\'elle remue la soupe.', go: '@maison' }] },
 marthe_entrer_ko: { t: ['marthe|Non.', 'narr|La porte se referme. Doucement. C\'est pire que si elle avait claqué.'], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
+
+// ================================================================ LA GAZETTE
+simone_1: { t: [
+  { si: '!f.simone_vue', l: 'narr|Une femme d\'une trentaine d\'années, cheveux courts, manches retroussées, tape à deux doigts sans regarder le clavier. Un crayon derrière chaque oreille.' },
+  { si: '!f.simone_vue', l: 'simone|Simone Arnaud, la Gazette. Si vous venez pour la grève, prenez un numéro. Si vous venez pour le noyé, asseyez-vous.' },
+  { si: 'f.simone_vue', l: 'simone|L\'inspecteur sans mémoire. Du nouveau ?' },
+  { si: '!f.mr_simone_iris && f.iris', l: 'simone|Et vous avez amené la lieutenante du commissariat central. On vous a mis une nounou, inspecteur ?' },
+  '?pave:9|La seule personne du quartier qui n\'a pas peur de la Compagnie. Ou qui fait très bien semblant.',
+], fx: { f: { simone_vue: 1 } }, o: [
+  { t: '« Leduc est venu vous voir, cette nuit-là. »', chk: { c: 'persuasion', d: 12, ok: 'simone_leduc', ko: 'simone_leduc_ko', mod: [['i("calepin")', 2, 'Tu lui montres le calepin de Leduc'], ['f.gazette_franc', 1, 'Tu lui as parlé franchement'], ['G.porte.cravate', -1, 'Cette cravate']] }, si: '!i("confession")', une: 1 },
+  { t: '« Que dit la Gazette de la grève ? »', go: 'simone_greve', une: 1 },
+  { t: '« Parlez-moi de Loïc Kerjean. »', go: 'simone_loic', si: 'i("loic")', une: 1 },
+  { t: '« Je ne me souviens de rien. Même pas de mon nom. Je n\'ai que ce dossier. »', go: 'simone_franc', si: '!f.gazette_franc', une: 1 },
+  { t: '« Si je vous apporte la vérité, vous l\'imprimez ? »', go: 'simone_imprime', si: 'i("confession")||i("rapport_brule")', une: 1 },
+  { t: 'Prendre congé.', go: 'fin' }] },
+simone_franc: { t: ['simone|…Vous êtes sérieux.', 'narr|Elle arrête de taper. Pour la première fois, elle te regarde vraiment.', 'simone|Un flic qui avoue qu\'il ne sait rien. C\'est la meilleure nouvelle de la semaine.', 'compassion|Elle a baissé la garde d\'un cran. Pas plus.'], fx: { f: { gazette_franc: 1 }, xp: 5 }, o: [{ t: 'Revenir.', go: 'simone_1' }] },
+simone_leduc: { t: ['simone|… Bon. Vous ne l\'avez pas entendu de moi.', 'simone|Il est venu à une heure moins le quart. Saoul, mais pas comme d\'habitude : un saoul triste. Un dossier gris sous le bras.', 'simone|Il voulait me vendre « la vérité sur l\'écluse 3 ». Cinq cents réals. Je ne paie pas les gens qu\'on a déjà payés pour se taire.', 'simone|Alors il a ri. Il a dit : « Tant pis. Je vais la donner pour rien, à la seule personne qui la mérite. » Et il est parti vers les écluses. Il était une heure vingt.', 'deduction|La seule personne qui la mérite. Celle qui a perdu quelque chose à cause de ce dossier.', 'brume|Il n\'est pas allé se cacher. Il est allé se confesser.'], fx: { i: ['confession'], xp: 20 }, o: [{ t: 'Revenir.', go: 'simone_1' }] },
+simone_leduc_ko: { t: ['simone|Mes sources sont mes sources. Même quand elles sont mortes. Surtout quand elles sont mortes.', 'volonte|Elle a fermé une porte. Il y a peut-être une meilleure façon de frapper : lui montrer ce que tu as, ou ce que tu n\'as pas.'], fx: { mo: -1 }, o: [{ t: 'Revenir.', go: 'simone_1' }] },
+simone_greve: { t: ['simone|La Compagnie veut reprendre le quai mercredi soir. Si elle y arrive, la grève est finie, et l\'affaire Leduc avec : « close par la direction ».', 'simone|Un contremaître mort en pleine grève, c\'est pratique. Les dockers disent que c\'est la Compagnie, la Compagnie dit que c\'est les dockers. Personne ne veut que ce soit autre chose.', 'eloquence|Elle te teste. Elle veut savoir si tu cherches un coupable ou une vérité.'], fx: { f: { sait_morel: 1 } }, o: [{ t: 'Revenir.', go: 'simone_1' }] },
+simone_loic: { t: ['simone|Mars 1977. J\'ai écrit l\'article moi-même. La Compagnie a fait dire que le petit avait « commis une imprudence ». Mon rédacteur en chef a coupé tout le reste.', 'simone|Sa mère est venue ici, le lendemain. Elle n\'a pas pleuré. Elle a demandé si quelqu\'un savait, avant. Je n\'ai pas su quoi lui répondre.', '?compassion:10|Simone n\'a pas oublié non plus. Le coin d\'une vieille coupure dépasse du tiroir du haut.'], fx: { xp: 5 }, o: [{ t: 'Revenir.', go: 'simone_1' }] },
+simone_imprime: { t: ['simone|Si c\'est vrai, si c\'est solide, et si ça tient debout devant un avocat de la Compagnie : oui. En première page.', 'simone|Mais je vous préviens, inspecteur. La vérité, une fois imprimée, elle ne choisit pas qui elle écrase.', 'compassion|Elle pense à Marthe. Elle aussi, elle a deviné.'], fx: { f: { gazette_ok: 1 } }, o: [{ t: 'Revenir.', go: 'simone_1' }] },
+gazette_archives: { t: ['narr|Des boîtes de carton empilées, une par mois, depuis 1952. L\'odeur du papier qui jaunit.', '?memoire:9|Mars 1977. Tu ne sais pas pourquoi cette date. Ta main, elle, a l\'air de savoir.'], o: [
+  { t: 'Chercher mars 1977.', go: 'gazette_article', si: '!f.article_loic' },
+  { t: 'Refermer.', go: 'fin' }] },
+gazette_article: { t: ['narr|« DRAME À L\'ÉCLUSE N°3 — UN JEUNE ÉCLUSIER ÉCRASÉ PAR UNE PORTE. » Une photo floue : un ciré jaune sous une bâche.', 'narr|En bas de colonne, une phrase soulignée deux fois au crayon : « La Compagnie des Bassins assure que l\'ouvrage avait été inspecté et jugé sûr. »', 'deduction|Inspecté. Par qui ? Par le contremaître de l\'écluse. Par Gaspard Leduc.'], fx: { i: ['loic'], f: { article_loic: 1 }, xp: 10 }, o: [{ t: 'Remettre la boîte.', go: 'fin' }] },
+gazette_rotative: { t: ['narr|La rotative dort. Un monstre de fonte, de rouleaux et d\'encre, qui sent le pétrole et le plomb.', '?mecanique:10|Elle est calée pour un tirage de nuit, encre faite, papier engagé. Quelqu\'un attend de pouvoir imprimer quelque chose de gros.', 'imagination|Demain, ton nom sortira peut-être de cette gueule noire. Ou celui d\'une vieille femme.'], o: [{ t: '…', go: 'fin' }] },
+gazette_epreuves: { t: ['narr|Les épreuves de demain sèchent sur un fil : « GRÈVE : LA COMPAGNIE NE CÉDERA PAS ». En bas de page, un entrefilet laissé blanc, et au crayon : « LEDUC — attendre la police ? »', 'autorite|Elle t\'attend. Toi. C\'est presque flatteur.'], o: [{ t: '…', go: 'fin' }] },
+gazette_redac: { t: ['narr|Le bureau du rédacteur en chef. Vide. Une tasse froide, un cendrier plein, une lettre à en-tête de la Compagnie : « …concernant nos annonces pour l\'année prochaine… »', 'pave|La Compagnie paie les annonces. La Compagnie paie tout. Sauf Simone Arnaud, apparemment.'], o: [{ t: '…', go: 'fin' }] },
 
 // ================================================================ MOREL & SYNDICAT
 grevistes_1: { t: ['narr|Une vingtaine de dockers autour d\'un brasero, sous la banderole « LES QUAIS SONT À CEUX QUI LES PORTENT ». Ils se taisent quand tu approches.', 'grevistes|C\'est le flic qui chante. Va voir Morel, à la Bourse du travail, si t\'as des questions. Nous, on a rien à dire.'], fx: { f: { sait_morel: 1 } }, o: [
@@ -651,6 +693,7 @@ rap_qui_objection_morel: { t: ['iris|On vient de dire que les hommes de Morel é
 rap_mobile: { t: ['iris|Sept. Pourquoi ? Un meurtre comme ça, ça se prépare. Il faut une raison qui tienne des mois.'], o: [
   { t: 'Le fils de Marthe, Loïc, est mort l\'an dernier sous une porte de cette écluse.', go: 'rap_mobile_note', si: 'i("loic")', une: 1, fx: { plus: { m_marthe: 1 }, f: { r_loic: 1 } } },
   { t: 'Leduc savait que les portes allaient céder un an avant l\'accident, et il s\'est tu contre l\'argent de la Compagnie.', go: 'rap_mobile_note', si: 'i("rapport_brule")||(i("calepin") && i("loic"))', une: 1, fx: { plus: { m_marthe: 1 }, f: { r_silence: 1 } } },
+  { t: 'Cette nuit-là, Leduc est allé tout avouer à Marthe. Il venait de dire à la Gazette qu\'il donnerait la vérité « à la seule personne qui la mérite ».', go: 'rap_mobile_note', si: 'i("confession")', une: 1, fx: { plus: { m_marthe: 1 }, f: { r_silence: 1 } } },
   { t: 'Leduc vendait les noms des grévistes à la Compagnie.', go: 'rap_mobile_note', si: 'f.leduc_mouchard', une: 1, fx: { plus: { m_morel: 1 } } },
   { t: 'Leduc faisait chanter la Compagnie avec ses vieux papiers.', go: 'rap_mobile_note', si: 'f.castagne_papiers||i("calepin")', une: 1, fx: { plus: { m_castagne: 1 } } },
   { t: 'C\'est tout.', go: 'rap_verdict' }] },
@@ -684,6 +727,7 @@ marthe_nie: { t: ['marthe|Moi ? Une vieille femme ? Vous avez des preuves, ou ju
 marthe_aveu: { t: [
   'narr|Marthe ouvre avant que tu frappes. Elle a mis son plus beau foulard. Elle a l\'air de quelqu\'un qui attendait le car.',
   'toi|Vous avez décroché la chaîne. Vous avez attendu qu\'il traverse, avec son dossier et son argent. Et vous avez tourné la manivelle.',
+  { si: 'i("confession")', l: 'toi|Il est venu chez vous à une heure et demie. Il vous a tout dit, le rapport, l\'argent. Il croyait que ça le soulagerait.' },
   { si: 'i("lumiere")', l: 'toi|On vous a vue. Une lampe chez vous, à deux heures, et un châle au cabestan.' },
   { si: 'i("gants_gras")', l: 'toi|Vos gants sont pleins de la graisse que vous avez mise sur la manivelle, pour qu\'elle tourne vite.' },
   'marthe|… Il est venu me voir à une heure et quart. Saoul. Il voulait me vendre le papier. Le rapport de 1976. Il disait que la Compagnie le paierait plus cher, mais que « pour la mère du petit », il faisait un prix.',

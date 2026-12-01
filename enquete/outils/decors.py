@@ -691,6 +691,8 @@ def scene_gazette():
     # fenêtre haute sur le port, enseigne peinte
     boite('fenetre_g', (2.2, .05, 1.2), (2.8, 3.97, 2.6), mat('nuit_g', (.35, .45, .6), emission=1.2))
     lampe('jour_g', (2.8, 3.4, 2.6), 120, (.6, .7, 1), 1.0)
+    rai('jour_fenetre_g', (2.8, 3.6, 2.7), (1.8, -.6, 0), 900, (.7, .78, 1.0), 50)
+    brume_volume((0, 0, 1.8), (10.9, 7.9, 3.6), .025, (1.0, .9, .78))   # poussière de papier et fumée
     boite('enseigne', (3.0, .04, .5), (-2.5, 3.97, 3.15), mat('enseigne_g', (.55, .1, .08), rugo=.6))
     lampe('plafond_g', (-1.0, 1.0, 3.4), 260, (1, .78, .5), .3)
     lampe('plafond_g2', (2.5, -1.5, 3.4), 140, (1, .8, .55), .3)

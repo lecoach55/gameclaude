@@ -669,6 +669,11 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=
   if(ter==='herbe'&&h%2||ter==='marais'&&h%2||neige&&h%2){const ty=arbreType(ter,rr);for(let k=0;k<2;k++){const o=new T.Mesh(geoArbre(ty,(h+k)%3),mV);o.position.set((rr.f()-.5)*.4,0,(rr.f()-.5)*.3);o.scale.setScalar(1.9+rr.f()*.6);o.rotation.y=rr.f()*6;o.castShadow=o.receiveShadow=true;gr.add(o);}}
   else{for(let k=0;k<3;k++){const o=new T.Mesh(geoRocher((h+k)%5,ter),mP);o.position.set((rr.f()-.5)*.5,0,(rr.f()-.5)*.35);const s0=k?1.1+rr.f()*.6:1.9+rr.f()*.5;o.scale.set(s0,s0*(.8+rr.f()*.5),s0);o.rotation.y=rr.f()*6;o.castShadow=o.receiveShadow=true;gr.add(o);}}
   sc.add(gr);obs.push([h,gr]);}
+ // 01/12 : touffes, fougères et fleurs semées dans le champ (comme Olden Era : le sol n'est plus une pelouse nue) ; rendues dans le fond, donc
+ // toujours sous les créatures, sans coût par image ; jamais sur une case d'obstacle
+ if(reel&&RES.imp['touffe_a_h']&&(ter==='herbe'||ter==='terre'||ter==='marais'||ter==='rude')){const rt=creeRng(C.terrain.length*53+11);const TF=ter==='marais'?['roseaux_a','touffe_c','touffe_a']:['touffe_a','touffe_b','touffe_c','fougere_a','touffe_a'];
+  const occ=[...C.obst].map(hexMonde);for(let k=0;k<70;k++){const bord=k<26;const x=bord?(rt.f()<.5?-1:1)*(6.6+rt.f()*1.6):(rt.f()-.5)*14.6,z=bord?rt.f()*9:-.3+rt.f()*9.2;if(occ.some(([ox,oz])=>Math.hypot(ox-x,oz-z)<.75))continue;
+   const nm=TF[rt.i(0,TF.length-1)];if(!RES.imp[nm+'_h'])continue;imp(nm,x,hS(x,z),z,(bord?.22:.15)+rt.f()*.12);}}
  // rendu
  const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure,cc=R0.getClearColor(new T.Color()),ca=R0.getClearAlpha();
  R0.setPixelRatio(dpr);R0.setSize(W,Hs,false);R0.toneMappingExposure=lave?1:1.3;/* 01/12 : 1,24 → 1,3, compense la lisière assombrie (champ aussi lumineux qu’avant) */R0.shadowMap.enabled=true;R0.shadowMap.needsUpdate=true;

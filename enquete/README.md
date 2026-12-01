@@ -51,6 +51,11 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Portraits** : vrais cheveux en mèches (courbes Blender, `meches()`), barbes en poils, col roulé lisse, peints par touches
   (`affiche.py`, mode par défaut ; l'ancien rendu postérisé reste avec `--affiche`).
 - **Cartes de compétences** repeintes par touches.
+- **Personnages des décors** : manteaux (buste + jupe de manteau tournée, `manteau=(couleur, 'long'|'court')` dans la fiche
+  du personnage), chapeaux Poly Haven (`chapeau=`), portraits en clair-obscur (angle de caméra par personnage : `lacet`, `cote`).
+- **Rais de lumière** : `brume_volume()` + `rai()` dans decors.py (chambre, bar, syndicat, maison) ; la brume est masquée
+  pendant le rendu des calques.
+- **Le décor respire** : étincelles du braséro, vapeur de la soupe (`VIV.feux`, `VIV.vapeurs` dans jeu.js).
 
 ## Construire et publier
 ```

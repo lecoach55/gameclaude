@@ -136,6 +136,27 @@ def ciel(couleur, force, fond=None):
     bpy.context.scene.world = w
 
 
+def brume_volume(centre, taille, densite=.03, couleur=(.9, .9, .95)):
+    """Air chargé (poussière, fumée) : un volume diffusant qui rend visibles les rais de lumière. Masqué pendant les calques."""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=centre)
+    o = bpy.context.object; o.scale = taille; o.name = 'brume_vol'
+    m = bpy.data.materials.new('brume_vol'); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.remove(nt.nodes['Principled BSDF'])
+    v = nt.nodes.new('ShaderNodeVolumePrincipled'); v.inputs['Density'].default_value = densite
+    v.inputs['Color'].default_value = (*couleur, 1)
+    nt.links.new(v.outputs[0], nt.nodes['Material Output'].inputs['Volume'])
+    o.data.materials.append(m)
+    return o
+
+
+def rai(nom, pos, cible, energie, couleur=(.75, .85, 1.0), angle=35):
+    """Projecteur (soleil par une fenêtre) : donne un rai net dans la brume."""
+    d = bpy.data.lights.new(nom, 'SPOT'); d.energy = energie; d.color = couleur; d.spot_size = math.radians(angle); d.spot_blend = .3
+    d.shadow_soft_size = .05
+    ob = bpy.data.objects.new(nom, d); ob.location = pos; bpy.context.collection.objects.link(ob)
+    ob.rotation_euler = (mathutils.Vector(cible) - mathutils.Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
+
+
 def camera(cible, distance, echelle_ortho, angle_z=45, angle_x=58):
     """Caméra orthographique isométrique qui regarde « cible »."""
     c = bpy.data.cameras.new('cam')
@@ -384,8 +405,8 @@ def scene_quai(vue='ecluse'):
     figure('docker2', (-5.2, 7.2), rot=math.radians(160))
     figure('habitue', (-4.4, 5.6), rot=math.radians(150), taille=.97)
     ph('barrel_stove', (-4.3, 6.8), 0, nom='brasero')
-    sphere('braises', .25, (-4.3, 6.8, .86), mat('braises', (1, .35, .08), emission=12), sz=.35)
-    lampe('feu', (-4.3, 6.8, 1.2), 140, (1, .45, .15), .4)
+    sphere('braises', .25, (-4.3, 6.8, .86), mat('braises', (1, .3, .06), emission=4.5), sz=.35)
+    lampe('feu', (-4.3, 6.8, 1.25), 90, (1, .42, .13), 1.0)   # source large : pas de visage brûlé à blanc
     # mer et digue au fond (droite)
     plan('mer', (120, 60), (40, -20, -2.0), eau)
     ciel((.16, .2, .28), .4)
@@ -447,7 +468,9 @@ def scene_chambre():
     ph('wall_clock', (2.1, 2.85), 0, nom='horloge', z=2.1)
     # fenêtre sur mur gauche avec lumière grise du matin
     boite('fenetre', (.05, 1.4, 1.6), (-3.36, -.6, 1.7), mat('jour', (.75, .82, .9), emission=4))
-    lampe('jour_entrant', (-2.6, -.6, 1.8), 220, (.7, .8, 1.0), 1.0)
+    lampe('jour_entrant', (-2.6, -.6, 1.8), 140, (.7, .8, 1.0), 1.0)
+    rai('soleil_fenetre', (-3.25, -.6, 2.1), (.4, .4, 0), 900, (.8, .86, 1.0), 55)
+    brume_volume((0, 0, 1.6), (6.9, 5.9, 3.2), .035)
     boite('porte', (.06, 1.0, 2.1), (-3.38, 1.75, 1.05), mat('porte_ch', (.4, .28, .2), 'dark_wooden_planks', 1.0))
     sphere('poignee', .04, (-3.32, 2.1, 1.0), mat('laiton', (.7, .5, .2), metal=1, rugo=.3))
     lampe('ampoule', (.5, .5, 2.75), 90, (1, .75, .5), .1)
@@ -491,6 +514,8 @@ def scene_bar():
     # grande vitrine sur le mur gauche (soir bleu)
     boite('vitrine', (.05, 4, 2), (-5.86, -1, 1.6), mat('soir', (.25, .35, .55), emission=2.2))
     lampe('soir_l', (-5, -1, 2), 200, (.45, .55, .9), 1.5)
+    rai('soir_vitrine', (-5.7, -1, 2.4), (-1.5, -2.2, 0), 1100, (.5, .6, 1.0), 60)
+    brume_volume((0, 0, 1.8), (11.9, 8.9, 3.6), .016, (1.0, .82, .6))   # fumée de cigarette, chaude
     boite('porte_rue', (.06, 1.2, 2.3), (-5.86, 2.0, 1.15), mat('porte_bar', (.25, .3, .28), 'peeling_painted_wall', 1.0))
     for k in range(6):
         boite('escalier', (1.1, .4, .22 * (k + 1)), (5.3, 3.9 - k * .4, .11 * (k + 1)), bois)
@@ -549,6 +574,8 @@ def scene_syndicat():
     # fenêtre haute (lumière froide de fin d'après-midi)
     boite('fenetre', (2.4, .05, 1.4), (3, 4.86, 2.6), mat('jour_s', (.7, .78, .9), emission=3.5))
     lampe('jour', (3, 4, 2.6), 300, (.65, .75, 1), 1.2)
+    rai('jour_haut', (3, 4.7, 3.0), (2.0, .5, 0), 1300, (.7, .78, 1.0), 45)
+    brume_volume((0, 0, 2.0), (12.9, 9.9, 4.0), .03, (.95, .9, .85))
     lampe('plafonnier', (0, .5, 3.6), 220, (1, .8, .55), .5)
     figure('morel', (0, 2.05), rot=math.radians(180), taille=1.08)
     figure('docker1', (3.5, -2.6), rot=math.radians(40))
@@ -604,6 +631,8 @@ def scene_maison():
         boite('croisillon', (.07, 1.1, .05), (-3.33, -1.0, z), bois)
     boite('croisillon_v', (.07, .05, 1.1), (-3.33, -1.0, 1.6), bois)
     lampe('lune_m', (-2.8, -1.0, 1.6), 60, (.55, .65, 1.0), .8)
+    rai('lune_fenetre', (-3.25, -1.0, 2.0), (.3, -.6, 0), 500, (.6, .7, 1.0), 50)
+    brume_volume((0, 0, 1.5), (6.9, 5.9, 3.0), .03)
     # lampe à pétrole sur la table, châle sur le dossier, ciré au portemanteau
     ph('vintage_oil_lamp', (-.2, 1.2), 0, nom='lampe_petrole', z=.6, s=.7)
     lampe('lampe_m', (-.2, 1.2, 1.05), 120, (1, .72, .42), .1)
@@ -735,6 +764,8 @@ def rendre(nom, dossier, largeur=1600, echantillons=48):
         for o in list(bpy.data.objects):
             if o.type == 'MESH':
                 o.is_holdout = True
+                if o.name.startswith('brume_vol'):
+                    o.hide_render = True
         avant = set(bpy.data.objects)
         if qui == 'vigiles':   # groupe : deux vigiles en ciré noir devant l'entrepôt
             figure('vigile', pos, math.radians(rot), 1.04)

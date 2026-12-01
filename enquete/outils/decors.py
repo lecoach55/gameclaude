@@ -455,7 +455,7 @@ def scene_chambre():
     ph('wine_bottles_01', (-.4, -1.9), 110, nom='bouteille_sol2', piece=3, rx=90)
     ph('vintage_suitcase', (-1.6, -.5), 60, nom='valise', piece=0)
     ph('dining_chair_02', (-.6, .3), 40, nom='chaise', rx=-90, z=.2)
-    boite('cravate', (.1, 1.0, .02), (.4, -.8, .01), mat('cravate', (.32, .1, .28), rugo=.6), rot=.9)
+    boite('cravate', (.1, 1.0, .02), (.4, -.8, .01), mat('cravate', (.3, .07, .05), rugo=.55), rot=.9)
     boite('tapis', (2.2, 1.5, .01), (.2, .2, .005), mat('tapis', (.45, .2, .16), 'decrepit_wallpaper', 2.5, rugo=.95), rot=.15)
     ph('trashbag', (2.8, -1.6), 30, nom='sac', s=.7)
     ph('wooden_bucket_01', (2.7, 1.0), 0, nom='seau', s=.7)

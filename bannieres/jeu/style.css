@@ -191,3 +191,16 @@ h1 span{color:#e8b850;font-style:italic}
 #ville .slot.sel{border-color:#ffe08a;box-shadow:0 0 0 1px #fff2b8,0 0 12px #ffd060,inset 0 0 12px #ffd060}
 #ville .arm-tit{font-variant:small-caps;letter-spacing:.04em;color:#e8cf8e;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.8)}
 #ville .ville-tete #vNom{font-variant:small-caps;letter-spacing:.05em;text-shadow:0 1px 0 #000,0 0 8px rgba(255,200,90,.25)}
+
+/* 01/12 : résumé de la ville à droite du bas de l'écran (créatures disponibles, revenu) ; caché quand la place manque */
+#vDispo{position:absolute;right:14px;top:40px;width:min(36vw,470px);padding:8px 10px 6px;border:1px solid #8a6224;border-radius:6px;background:linear-gradient(180deg,rgba(30,18,8,.72),rgba(14,8,3,.82));box-shadow:inset 0 0 0 1px rgba(240,212,136,.25),0 3px 8px rgba(0,0,0,.5)}
+#vDispo .vd-tit{font-variant:small-caps;letter-spacing:.05em;color:#e8cf8e;font-size:13px;margin-bottom:6px;text-shadow:0 1px 0 #000}
+#vDispo .vd-l{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#vDispo .vd-c{position:relative;aspect-ratio:1;border:1px solid #7a5520;border-radius:4px;background:radial-gradient(circle at 50% 40%,rgba(120,80,36,.25),rgba(0,0,0,0) 60%),#1a1006;box-shadow:0 0 0 1px rgba(226,191,106,.35);cursor:pointer;overflow:hidden}
+#vDispo .vd-c canvas{width:100%;height:100%}
+#vDispo .vd-c b{position:absolute;right:3px;bottom:1px;color:#fff;font-size:12px;text-shadow:0 0 3px #000,0 0 3px #000}
+#vDispo .vd-c:hover{border-color:#ffe08a}
+#vDispo .vd-zero canvas{filter:grayscale(.7) brightness(.6)}
+#vDispo .vd-vide{cursor:default;display:flex;align-items:center;justify-content:center;color:#6a5030;font-size:13px}
+#vDispo .vd-rev{margin-top:6px;font-size:13px;color:#f0e2c0;display:flex;align-items:center;gap:4px}#vDispo .vd-rev canvas{width:16px;height:16px}
+@media (max-width:1100px),(max-height:620px){#vDispo{display:none}}

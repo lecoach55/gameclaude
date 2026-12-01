@@ -89,7 +89,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Étalonnage du combat `contrast(1.12) saturate(.86)` : saturation de l'image 0,51 → 0,45, champ aussi lumineux (0,33).
 - **Terre piétinée** sous chaque pile vivante (`terrePietinee()` dans `combat_ui.js`, plaque peinte une fois par terrain et variante, un `drawImage` par pile).
 - **Touffes, fougères, fleurs** en bouquets dans le champ (≈ 30 bouquets, rendus dans le fond, jamais sur un obstacle).
-- **Ville** : cadre du bas à liseré d'or, fleuron central, cases serties.
+- **Ville** : cadre du bas à liseré d'or, fleuron central, cases serties. **v160** : à droite du bas (ordinateur, ≥ 1100 px), résumé façon Heroes III : créatures disponibles cette semaine (clic = fenêtre de recrutement de ce niveau ; grisées à 0 ; habitation non construite = numéro) et revenu du jour.
 - Banc (format ordinateur, avant/après dans la même minute) : tout dans le bruit (combat +4 %, entrée en combat +4 %, carte −6 %). `mesures/planche_01dec_combat.jpg`.
 
 ### Villes et finitions (30/11) — v157

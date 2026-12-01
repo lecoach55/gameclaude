@@ -26,6 +26,11 @@ function majVille(){const v=VI.v,p=G.joueurs[v.prop];const h=herosVille();
  $('vRes').innerHTML=RES.map(r=>`<span>${imgRes(r,16)}${p.res[r]}</span>`).join('');peindreCanvasRes($('vRes'));
  const zone=document.querySelector('.ville-armees');const listes=[{titre:'Garnison',armee:v.garn,ville:v}];if(h)listes.push({titre:h.nom,armee:h.armee,heros:h});
  editeurArmees(zone,listes,()=>{});zone.querySelectorAll('.arm-tit').forEach(e=>e.style.color='#d8c49a');
+ {/* 01/12 : à droite du bas de l'écran (place vide sur ordinateur), comme le résumé de ville de Heroes III : créatures disponibles cette semaine (un clic = recruter) et revenu du jour */
+  let el=$('vDispo');if(!el){el=document.createElement('div');el.id='vDispo';document.querySelector('#ville .ville-bas').appendChild(el);}
+  const cr=FAC[v.fac].crea;const cases=cr.map((c,n)=>{if(!v.bat['hab'+(n+1)])return`<div class="vd-c vd-vide" title="Habitation non construite"><span>${n+1}</span></div>`;const id=creNiv(v,n,!v.bat['hab'+(n+1)+'u']);return`<div class="vd-c${v.dispo[n]?'':' vd-zero'}" data-n="${n}" title="${esc(CRE[id].pl)} : ${v.dispo[n]} disponibles"><canvas width="56" height="56" data-cre="${id}"></canvas><b>${v.dispo[n]}</b></div>`;}).join('');
+  el.innerHTML=`<div class="vd-tit">Disponibles cette semaine</div><div class="vd-l">${cases}</div><div class="vd-rev">${imgRes('or',16)} +${revenuVille(v)} par jour</div>`;peindreCanvasRes(el);
+  el.querySelectorAll('.vd-c[data-n]').forEach(d=>d.onclick=()=>fenRecruter(+d.dataset.n));}
  $('vTaverne').disabled=!v.bat.taverne;$('vMarche').disabled=!v.bat.marche;$('vGuilde').disabled=!v.bat.guilde1;
  setTimeout(redimVille,0);}
 function brancherVille(){const cv=$('cvVille');

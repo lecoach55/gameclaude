@@ -476,6 +476,26 @@ let POUS=null;function animPoussiere(t){if(!scene)return;if(!POUS){const c=mkC(6
  for(const s of POUS.l)if(s.parent!==scene)scene.add(s);
  if(V.anim&&V.anim.h&&t-POUS.d>.09&&typeof posHeros==='function'){POUS.d=t;const [x,y]=posHeros(V.anim.h);const s=POUS.l.find(q=>t-q.userData.t0>.8);if(s){s.userData.t0=t;s.userData.x=x+.5+(Math.random()-.5)*.25;s.userData.z=y+.78+(Math.random()-.5)*.12;}}
  for(const s of POUS.l){const a=(t-s.userData.t0)/.8;if(a<0||a>1){s.visible=false;continue;}s.visible=true;s.position.set(s.userData.x,Math.max(-.08,h(s.userData.x,s.userData.z))+.08+a*.25,s.userData.z);s.scale.setScalar(.28+a*.55);s.material.opacity=.8*(1-a)*Math.min(1,a*6);}}
+/* 01/12 : climat de la carte (axe ambiance, idée des vidéos : décor vivant par zone) — autour du point regardé, des particules prennent
+   l'allure du terrain qui est dessous : flocons qui tombent sur la neige, lucioles qui clignotent au-dessus des marais, braises qui montent
+   de la lave, quelques graines de pollen sur l'herbe ; rien sous le brouillard de guerre ni en Économie. 2 nuages de points, positions
+   mises à jour sur le processeur (≈ 420 points). */
+let CLIM=null;function animClimat(t){if(!scene||S.qual<=0)return;const n=640;
+ if(!CLIM){const mk=(add)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));
+   const c=mkC(32,32),q=c.getContext('2d');const gr=q.createRadialGradient(16,16,0,16,16,15);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,32,32);const tx=new T.CanvasTexture(c);
+   const m=new T.PointsMaterial({size:add?.22:.2,map:tx,vertexColors:true,transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,sizeAttenuation:true,fog:false});const p=new T.Points(g,m);p.frustumCulled=false;p.renderOrder=5;p.raycast=()=>{};return p;};
+  const r=creeRng(4242);const P=[];for(let i=0;i<n;i++)P.push({x:r.f(),z:r.f(),y:r.f(),v:.5+r.f(),ph:r.f()*6.28});CLIM={a:mk(true),b:mk(false),P};}/* gardés d'une partie à l'autre (comme les oiseaux) */
+ for(const p of [CLIM.a,CLIM.b])if(p.parent!==scene)scene.add(p);
+ const cx=C3.cible.x,cz=C3.cible.z,L=Math.min(18,C3.dist*.9),vu=G.joueurs[vueJoueur()].vu,ter=G.carte.ter;
+ const pa=CLIM.a.geometry.attributes.position.array,ca=CLIM.a.geometry.attributes.color.array,pb=CLIM.b.geometry.attributes.position.array,cb=CLIM.b.geometry.attributes.color.array;let na=0,nb=0;
+ for(const p of CLIM.P){// coordonnées monde enroulées dans une fenêtre de 2L autour de la cible (la particule « reste » sur place quand la caméra bouge)
+  const wx=cx-L+(((p.x*2*L-cx)%(2*L))+2*L)%(2*L),wz=cz-L+(((p.z*2*L-cz)%(2*L))+2*L)%(2*L);const ix=wx|0,iz=wz|0;if(ix<0||iz<0||ix>=N||iz>=N||!vu[iz*N+ix])continue;const tr=TER[ter[iz*N+ix]];const y0=Math.max(-.1,h(wx,wz));
+  if(tr==='neige'){const y=y0+3.2-(((t*.35*p.v+p.y*3.2)%3.2));const sx=wx+Math.sin(t*.8+p.ph)*.15;pb[nb*3]=sx;pb[nb*3+1]=y;pb[nb*3+2]=wz;cb[nb*3]=cb[nb*3+1]=.95;cb[nb*3+2]=1;nb++;}
+  else if(tr==='marais'){if(p.v>1.1)continue;const bl=Math.max(0,Math.sin(t*1.7*p.v+p.ph*3));if(bl<.05)continue;pa[na*3]=wx+Math.sin(t*.5+p.ph)*.3;pa[na*3+1]=y0+.25+p.y*.6+Math.sin(t*.9+p.ph)*.1;pa[na*3+2]=wz+Math.cos(t*.4+p.ph)*.3;ca[na*3]=.55*bl;ca[na*3+1]=1*bl;ca[na*3+2]=.3*bl;na++;}
+  else if(tr==='lave'){const k=((t*.25*p.v+p.y)%1);const a=Math.sin(Math.PI*k);pa[na*3]=wx+Math.sin(t+p.ph)*.1*k;pa[na*3+1]=y0+.1+k*2.2;pa[na*3+2]=wz;ca[na*3]=1*a;ca[na*3+1]=.42*a;ca[na*3+2]=.1*a;na++;}
+  else if(tr==='herbe'&&p.v>1.3){const a=.35+.35*Math.sin(t*.6+p.ph);pb[nb*3]=wx+Math.sin(t*.3+p.ph)*.6;pb[nb*3+1]=y0+.3+p.y*.8+Math.sin(t*.7+p.ph)*.15;pb[nb*3+2]=wz+Math.cos(t*.25+p.ph)*.6;cb[nb*3]=.95*a+.05;cb[nb*3+1]=.92*a+.05;cb[nb*3+2]=.7*a;nb++;}}
+ CLIM.a.geometry.setDrawRange(0,na);CLIM.b.geometry.setDrawRange(0,nb);CLIM.a.geometry.attributes.position.needsUpdate=CLIM.a.geometry.attributes.color.needsUpdate=true;CLIM.b.geometry.attributes.position.needsUpdate=CLIM.b.geometry.attributes.color.needsUpdate=true;
+ CLIM.a.visible=na>0;CLIM.b.visible=nb>0;}
 /* 24/11 : un vol d'oiseaux traverse de temps en temps la carte (silhouettes qui battent des ailes, ombre au sol) */
 let OIS=null;function animOiseaux(t){if(!scene)return;if(!OIS){const c=mkC(64,32),q=c.getContext('2d');q.strokeStyle='#1c1814';q.lineWidth=3.2;q.lineCap='round';q.beginPath();q.moveTo(4,10);q.quadraticCurveTo(18,4,32,16);q.quadraticCurveTo(46,4,60,10);q.stroke();const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
   const m=new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.85}),mo=new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.18,color:0x000000});OIS={g:new T.Group(),b:[]};
@@ -565,7 +585,7 @@ A.redim=()=>{if(!ren)return;const dpr=Math.min(devicePixelRatio||1,S.qual>=2?1.5
 A.rendre=()=>{if(!A.actif||!G)return;const t=performance.now()/1000;U.t.value=t;if(V.anim&&V.anim.h&&typeof posHeros==='function'){const [px,py]=posHeros(V.anim.h);U.pas.value.set(px+.5,py+.6,1,0);}else U.pas.value.z*=.9;U.loin.value=C3.dist>24?1:0;// vue dézoomée : relief fin du sol inutile à cette distance (compense l'eau et le sable du 19/11)
 
  if(V.fogDirty){majBrume();V.fogDirty=false;}
- try{animOiseaux(t);animPoussiere(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
+ try{animOiseaux(t);animPoussiere(t);animClimat(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
  majObjets();majHeros();majChemin();
  // animations : ailes des moulins, roues, artefacts, drapeaux
  for(const g of objets.values()){if(!g.visible)continue;if(g.userData.tourne)g.userData.tourne.rotation.z=t*1.2;if(g.userData.flotte){g.userData.flotte.position.y=.38+Math.sin(t*2+g.userData.id)*.05;g.userData.flotte.rotation.y=t;}if(g.userData.sprite)g.userData.sprite.position.y=Math.abs(Math.sin(t*2+g.userData.id))*.03;if(g.userData.fumee)animFumee(g,t);if(g.userData.halo)animHalo(g,t);if(g.userData.eclat){const e=g.userData.eclat,p=((t*.45+(g.userData.id||0)*.61)%1.6);const a=p<.5?Math.sin(Math.PI*p/.5):0;e.material.opacity=a*.95;e.scale.setScalar(.12+a*.3);e.material.rotation=t*.8;}}

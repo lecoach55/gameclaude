@@ -42,6 +42,18 @@ Une page courte, lue au début de chaque passe graphique (comme CLAUDE.md pour l
   peut générer des images de concept (`generate_image`, payant à chaque appel, extension du Mac à mettre à jour) : à proposer à Victor
   avant tout usage.
 
+## 3 quater. Trois vidéos de plus (01/12, transcriptions lues)
+- **« How to Make a Game With Claude Code and Publish It on Steam »** (r2z01arn2aE) : jamais « fais tout le jeu » d'un coup ; une petite
+  tâche testée à la fois ; maquette d'abord (une image du jeu voulu), boîte grise pour la mécanique, puis « juice » (secousse, éclairs
+  d'impact, chiffres de dégâts), puis remplissage et optimisation (un arbre de 34 000 → 2 800 triangles ; un réglage d'ombre a fait passer
+  de 100 à 40 img/s). L'IA ne sait pas si c'est amusant : seuls des joueurs le disent.
+- **Clydiie, « 2 semaines… et il est jouable »** (rAht11qJka0) : Claude a dit « c'est bon » alors que tout était cassé → toujours vérifier
+  à l'image ; la lumière par zone a été le plus grand gain ; « impact frame » (éclair noir et blanc quand un coup tranche) ; décor qui
+  réagit (plantes qui bougent au passage) ; Claude n'entend pas : les sons se choisissent à l'oreille ; maquettes des menus faites en
+  image puis refaites dans le jeu ; un testeur automatique qui joue a trouvé des coups comptés deux fois.
+- **« Stop copy-pasting AI code »** (OsriO0tmDew) : écrire d'abord le document de conception en parlant 10-15 min, laisser Claude poser
+  ses questions, puis démo jouable ; une touche dans le jeu pour noter un retour à l'endroit exact (chez nous : 🐞).
+
 ## 3 ter. Outils maison (01/12)
 - **Étalonnage d'après la référence** (`etalonnage_ref.py`) : une LUT qui rapproche nos couleurs de celles du jeu modèle, à une force
   choisie ; on l'essaie d'abord en aperçu, puis dans le jeu (`etalonnage.js`).

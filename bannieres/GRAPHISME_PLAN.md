@@ -40,7 +40,7 @@ Cible : le Mac Intel de Victor (Iris Plus) en qualité Haute, avec la baisse aut
 - Lumières chaudes au sol (feux, autels, mines, villes, lave), halo de flamme vacillant, brouillard de guerre en nuit bleue nuageuse. Restent vus dans les références : reliefs rocheux gris plus marqués (nos montagnes sont des imposteurs brun clair partagés avec les arbres), objets de décor plus denses.
 
 ### Passe du 01/12 — ambiance du combat (références vidéo Olden Era)
-- Lisière sombre et froide, verts moins criards, terre piétinée sous les piles, touffes en bouquets, cadre doré de la ville. Voir README (v159).
+- Lisière sombre et froide, verts moins criards, terre piétinée sous les piles, touffes en bouquets, cadre doré de la ville (v159) ; résumé de ville façon Heroes III (v160) ; touffes dans les villes, jauges de vie (v161) ; brume de nuit de la Nécropole (v162, reste de l'axe 1). Voir README.
 
 ## Passe suivante
-Axe 2, suite : **refaire dans Blender les bêtes les plus visibles** (griffon, loup des chevaucheurs, cheval des cavaliers et des héros, centaure), avec la même chaîne (`creature.py` + recette, ou pack CC0 de Victor s'il arrive). Puis les bâtiments KayKit avec occlusion cuite. Restes de l'axe 1 à glisser au passage : nuit de la Nécropole, ombre au pied des forêts.
+Axe 2, suite : **refaire dans Blender les bêtes les plus visibles** (griffon, loup des chevaucheurs, cheval des cavaliers et des héros, centaure), avec la même chaîne (`creature.py` + recette, ou pack CC0 de Victor s'il arrive). Puis les bâtiments KayKit avec occlusion cuite. Restes de l'axe 1 : faits (nuit de la Nécropole v162, sous-bois 30/11).

@@ -132,18 +132,26 @@ const LARG={};function largeurOpaque(cle,im,sx,sy,sw,sh){if(LARG[cle]!=null)retu
   const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,x1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;}
   if(x1<0)return 1;return LARG[cle]=(x1-x0+1)/c.width;}catch(e){return LARG[cle]=1;}}
 // ombre de contact : halo large et doux + noyau serré sous les pieds
+// 01/12 : terre piétinée sous chaque pile vivante (comme dans Olden Era) : plaque de terre nue irrégulière, plus claire que l'herbe,
+// dessinée une fois par terrain et par variante (4), puis posée sous les pieds avant l'ombre
+const TERRE_PIET={herbe:[150,118,78],terre:[140,108,72],lande:[136,114,82],marais:[98,86,60],neige:[150,154,160],sable:null,lave:[58,44,40]};const TP_CACHE={};
+function plaqueTerre(t,v){const k=t+v;if(TP_CACHE[k])return TP_CACHE[k];const c=TERRE_PIET[t];if(!c)return TP_CACHE[k]=null;const W=160,H=64,cv=mkC(W,H),g=cv.getContext('2d');const r=creeRng(37+v*11);
+ for(let n=0;n<9;n++){const x=W/2+(r.f()-.5)*W*.5,y=H/2+(r.f()-.5)*H*.4,rx=W*(.16+r.f()*.18),ry=rx*.42;const gr=g.createRadialGradient(x,y,1,x,y,rx);const d=(r.f()-.5)*18;gr.addColorStop(0,`rgba(${c[0]+d|0},${c[1]+d|0},${c[2]+d|0},.55)`);gr.addColorStop(.6,`rgba(${c[0]},${c[1]},${c[2]},.3)`);gr.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();}
+ for(let n=0;n<70;n++){const x=W/2+(r.f()-.5)*W*.62,y=H/2+(r.f()-.5)*H*.5;const e=Math.hypot((x-W/2)/(W*.33),(y-H/2)/(H*.27));if(e>1)continue;g.fillStyle=r.f()<.5?`rgba(${c[0]-50},${c[1]-45},${c[2]-35},.45)`:`rgba(${Math.min(255,c[0]+40)},${Math.min(255,c[1]+36)},${Math.min(255,c[2]+30)},.4)`;g.fillRect(x,y,1.5+r.f()*2,1+r.f());}
+ return TP_CACHE[k]=cv;}
+function terrePietinee(g,x,y,hw,id){const t=CB&&CB.C&&(CB.C.terrain==='eau'?'herbe':CB.C.terrain);const p=t&&plaqueTerre(t,(id||0)%4);if(!p)return;const w=hw*1.75,h=w*p.height/p.width;g.drawImage(p,x-w/2,y-h*.48,w,h);}
 function ombreContact(g,x,y,hw,a){y+=hw*.06;ombreSol(g,x,y,hw*.62,hw*.2,.42*a);ombreSol(g,x,y,hw*.34,hw*.1,.55*a);}
 function dessinerPile(g,q,pos,al,now){const G2=CB.geo;const ps=pos.s||centreHex(q.h).s||1;const hexL=(G2.port?G2.h:G2.w)*ps*2.1;let S=G2.w*(G2.W<700?2.75:2.2)*ps;
  if(a3d(q.c)){g.save();g.globalAlpha=Math.max(al,q.n<=0?0:al);const [an,k]=etat3D(q,now);let ppu=G2.w*(G2.W<700?1.25:1.45)*ps;const by=pos.y+G2.h*.22*(G2.port?SQP:SQ);
   {const D=SPR3D[q.c];const [im,sx,sy,sw,sh]=cadre3D(q.c,'idle',0);const niv=((typeof CRE!=='undefined'&&(CRE[q.c]||CRE[String(q.c).replace(/2$/,'')]))||{}).niv||3;const T=G2.w*ps*(G2.W<700?.9:1)*(1.4+.15*niv)*(ECH3D[String(q.c).replace(/2$/,'')]||1);const ho=hauteurOpaque('3'+q.c,im,sx,sy,sw,sh)*sh;if(ho>0)ppu=T*D.pxu/ho;const lim=hexL*(niv>=6?1.45:niv>=4?1.15:1);const l=largeurOpaque('3'+q.c,im,sx,sy,sw,sh)*sw*ppu/D.pxu;if(l>lim)ppu*=lim/l;}
-  if(q.n>0&&!CB.sansOmbre)ombre3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,.4);ombreContact(g,pos.x,by,G2.w*ps,q.n>0?1:.5);const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
+  if(q.n>0)terrePietinee(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.id);if(q.n>0&&!CB.sansOmbre)ombre3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,.4);ombreContact(g,pos.x,by,G2.w*ps,q.n>0?1:.5);const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
   dessiner3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1);if(fl){g.globalCompositeOperation='lighter';g.globalAlpha=.45*(1-(now-fl.t0)/fl.d);dessiner3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1);g.globalCompositeOperation='source-over';}
   g.restore();return;}const spr=q.cote===0?spriteCreature(q.c,160):spriteMiroir(q.c,160);{const l=largeurOpaque('2'+q.c+q.cote,spr,0,0,spr.width,spr.height)*S;if(l>hexL)S*=hexL/l;}g.save();g.globalAlpha=al;
  if(q.n<=0){const r=CB.mortT&&CB.mortT[q.id]!=null?CB.mortT[q.id]:1;const fy=pos.y+G2.h*.28*SQ*ps;g.translate(pos.x,fy);g.rotate((q.cote===0?-1:1)*r*Math.PI/2*.92);g.globalAlpha=1-.4*r;
   g.filter=r>.5?'grayscale(.55) brightness(.75)':'none';g.drawImage(spr,-S/2,-S*.87+G2.h*.28*SQ*0,S,S);g.filter='none';g.restore();return;}
  const actif=CB.C.actif===q;const b=actif?Math.sin(now/160)*2:0;const resp=1+Math.sin(now/520+q.id*1.3)*.012;
  const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
- ombreContact(g,pos.x,pos.y+G2.h*.22*(G2.port?SQP:SQ)*ps,G2.w*ps,1);
+ {const yb=pos.y+G2.h*.22*(G2.port?SQP:SQ)*ps;terrePietinee(g,pos.x,yb+G2.w*ps*.06,G2.w*ps,q.id);ombreContact(g,pos.x,yb,G2.w*ps,1);}
  g.drawImage(spr,pos.x-S/2,pos.y-S*.87*resp+G2.h*.28*SQ+b,S,S*resp);
  if(fl){g.globalCompositeOperation='lighter';g.globalAlpha=.5*(1-(now-fl.t0)/fl.d);g.drawImage(spr,pos.x-S/2,pos.y-S*.87+G2.h*.28*SQ,S,S);g.globalCompositeOperation='source-over';g.globalAlpha=al;}
  g.restore();}

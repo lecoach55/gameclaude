@@ -589,7 +589,7 @@ function borner3(){C3.cible.x=Math.max(0,Math.min(N,C3.cible.x));C3.cible.z=Math
 const A={ok:true,actif:false};
 // qualité : 2 = ombres + image fine, 1 = sans ombres, 0 = image allégée. Baisse automatique si l'appareil peine (mémorisée).
 function qualDepart(){const q=new URLSearchParams(location.search).get('q3d');if(q!=null){S.fixe=true;return +q;}let m=null;try{m=localStorage.getItem('bs-q3d');S.choisie=localStorage.getItem('bs-q3d-choix')==='1';}catch(e){}return m!=null&&m!==''&&!isNaN(+m)?Math.max(0,Math.min(2,+m)):(estMobile()?1:2);}
-var BS_SAT=.74,BS_CTR=.4;/* saturation et courbe en S (contraste) appliquées au tone mapping */const SURV={t0:0,l:[]};function surveiller(){if(S.fixe||S.choisie||S.banc||S.qual<=0)return;const t=performance.now();if(SURV.der&&t-SURV.der<200&&performance.now()-(V.activite||0)<1500)SURV.l.push(t-SURV.der);SURV.der=t;
+var BS_SAT=.74,BS_CTR=.4;/* saturation et courbe en S (contraste) appliquées au tone mapping */const SURV={t0:0,l:[]};function surveiller(){if(S.fixe||S.choisie||S.banc||S.qual<=0)return;const t=performance.now();if(SURV.der&&t-SURV.der<1000&&performance.now()-(V.activite||0)<1500)SURV.l.push(t-SURV.der);SURV.der=t;
  if(SURV.l.length>=90){const l=SURV.l.sort((a,b)=>a-b);const med=l[l.length>>1];SURV.l=[];if(med>27&&S.qual>=2&&!S.dprRed&&(devicePixelRatio||1)>1.25){S.dprRed=true;A.redim();console.log('résolution 3D abaissée',med);}/* 01/12 : d'abord 1,5 → 1,2 pixel par point (Retina), en gardant ombres et effets ; puis seulement la qualité */
  else if(med>27){A.qualite(S.qual-1);try{localStorage.setItem('bs-q3d',S.qual);}catch(e){}console.log('qualité 3D abaissée',S.qual,med);}}}
 A.init=async()=>{A._ombK=1e9;const cv=document.getElementById('carte3d');S.qual=qualDepart();

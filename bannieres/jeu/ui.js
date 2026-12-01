@@ -111,7 +111,7 @@ async function debutTour(premier){if(!G)return;/* 01/12 (singe) : partie quitté
   return;}
  // ordinateur
  V.occupe=true;bandeau(`Tour de <span style="color:${COULEURS[p.coul].c}">${p.nom}</span>…`);majUI();
- await new Promise(r=>setTimeout(r,30));
+ await new Promise(r=>setTimeout(r,30));if(!G)return;/* testeur 01/12 : partie quittée pendant le délai */
  const G0=G;try{await tourIA(G.courant);}catch(e){if(G===G0){console.error(e);TK&&TK.erreurs.push('IA: '+e);}}
  if(!G||G!==G0)return;if(G.fini)return finPartie();finTour();}
 // ---------- le royaume prévient (alerte persistante + héros ennemis qui approchent) ----------

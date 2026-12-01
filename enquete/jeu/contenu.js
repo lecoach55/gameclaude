@@ -40,13 +40,13 @@ const LIEUX = {
   chambre: { nom: 'Pension du Phare Borgne — chambre 4', img: 'chambre', amb: 'interieur',
     desc: 'Une chambre qui sent le rhum renversé et le papier peint mouillé. Le lit a l\'air d\'avoir perdu une bagarre.',
     zones: [
-      { id: 'miroir', t: 'Le miroir', x: 54.8, y: 0, l: 9.2, h: 25.8, go: 'miroir_1' },
-      { id: 'bouteilles', t: 'Bouteilles vides', x: 86.2, y: 47.6, l: 10.2, h: 22.2, go: 'bouteilles_1' },
-      { id: 'cravate', t: 'Une cravate par terre', x: 36.9, y: 70.4, l: 13.3, h: 11.3, go: 'cravate_1', si: '!o("cravate")' },
-      { id: 'armoire', t: 'L\'armoire', x: 30.3, y: 0, l: 18.9, h: 39.4, go: 'armoire_1' },
-      { id: 'fenetre', t: 'La fenêtre', x: 2.3, y: 4.8, l: 10.3, h: 38.6, go: 'fenetre_1' },
-      { id: 'lit', t: 'Le lit (dormir)', x: 52, y: 30, l: 30, h: 40, go: 'lit_1' },
-      { id: 'porte', t: 'Descendre au bar', x: 19.9, y: 0, l: 7.6, h: 36.6, sortie: 'bar' },
+      { id: 'miroir', t: 'Le miroir', x: 61.1, y: 0, l: 7.1, h: 21.4, go: 'miroir_1' },
+      { id: 'bouteilles', t: 'Bouteilles vides', x: 86.7, y: 43.4, l: 9.3, h: 23, go: 'bouteilles_1' },
+      { id: 'cravate', t: 'Une cravate par terre', x: 35.9, y: 72.1, l: 14.4, h: 12.2, go: 'cravate_1', si: '!o("cravate")' },
+      { id: 'armoire', t: 'L\'armoire', x: 30.5, y: 0, l: 26.3, h: 42.3, go: 'armoire_1' },
+      { id: 'fenetre', t: 'La fenêtre', x: 0, y: 1.2, l: 9.6, h: 41.7, go: 'fenetre_1' },
+      { id: 'lit', t: 'Le lit (dormir)', x: 56, y: 28, l: 29, h: 45, go: 'lit_1' },
+      { id: 'porte', t: 'Descendre au bar', x: 17.5, y: 0, l: 8.2, h: 35.6, sortie: 'bar' },
     ] },
   bar: { nom: 'Le Phare Borgne — le bar', img: 'bar', amb: 'bar',
     desc: 'Du zinc, des tabourets, un juke-box qui ne joue qu\'un disque. Dehors, la grève fait un bruit de mer.',
@@ -87,11 +87,11 @@ const LIEUX = {
     zones: [
       { id: 'marthe', t: 'Marthe Kerjean', x: 69.2, y: 38, l: 6.6, h: 29.6, go: 'marthe_1', perso: 'marthe', si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)' },
       { id: 'photo', t: 'La photo au mur', x: 64.5, y: 9, l: 7, h: 18, go: 'maison_photo' },
-      { id: 'gants', t: 'Des gants qui sèchent', x: 76.3, y: 46.5, l: 5, h: 10, go: 'maison_gants' },
-      { id: 'poele', t: 'Le poêle', x: 80.1, y: 40, l: 13.2, h: 30, go: 'maison_poele' },
+      { id: 'gants', t: 'Des gants qui sèchent', x: 76.7, y: 49.2, l: 6, h: 12, go: 'maison_gants' },
+      { id: 'poele', t: 'Le poêle', x: 83, y: 44, l: 9.8, h: 25, go: 'maison_poele' },
       { id: 'fenetre', t: 'La fenêtre', x: 0, y: 13, l: 11.4, h: 32.9, go: 'maison_fenetre' },
-      { id: 'table', t: 'La table', x: 43.8, y: 40, l: 20.8, h: 19, go: 'maison_table' },
-      { id: 'lit', t: 'Le lit', x: 16.1, y: 17.3, l: 28.5, h: 26, go: 'maison_lit' },
+      { id: 'table', t: 'La table', x: 44, y: 46.2, l: 20.3, h: 22, go: 'maison_table' },
+      { id: 'lit', t: 'Le lit', x: 17.9, y: 6, l: 26.4, h: 40, go: 'maison_lit' },
       { id: 'sortie', t: 'Ressortir sur le quai', x: 84, y: 78, l: 16, h: 22, sortie: 'quai' },
     ] },
   gazette: { nom: 'La Gazette du Port — rue des Cordiers', img: 'gazette', amb: 'interieur',
@@ -108,10 +108,10 @@ const LIEUX = {
     desc: 'Des chaises, de la fumée, une banderole : « LES QUAIS SONT À CEUX QUI LES PORTENT ». Un poêle ronfle comme un vieux chien.',
     zones: [
       { id: 'morel', t: 'Bastien Morel', x: 53.6, y: 28.3, l: 9.2, h: 27.3, go: 'morel_1', perso: 'morel', si: 'h>=480&&h<1260' },
-      { id: 'registre', t: 'Le registre des assemblées', x: 36.0, y: 39.3, l: 17.3, h: 17.1, go: 'registre_1' },
+      { id: 'registre', t: 'Le registre des assemblées', x: 36, y: 44, l: 22, h: 17.9, go: 'registre_1' },
       { id: 'tableau', t: 'Le tableau noir', x: 0.1, y: 0, l: 15.7, h: 31.8, go: 'tableau_1' },
       { id: 'dockers', t: 'Deux dockers', x: 51.9, y: 72.6, l: 20.9, h: 24.7, go: 'dockers_1' },
-      { id: 'poele', t: 'Le poêle', x: 89.3, y: 23.3, l: 10.1, h: 48.0, go: 'poele_1' },
+      { id: 'poele', t: 'Le poêle', x: 90.5, y: 23.3, l: 7.7, h: 46.9, go: 'poele_1' },
       { id: 'vers_quai', t: 'Retourner au quai', x: 86, y: 78, l: 14, h: 22, sortie: 'piquet' },
     ] },
 };
@@ -130,7 +130,7 @@ const CALQUES = {
 
 // Orbes : voix qui veulent parler d'un endroit (affichées si le test passif réussit)
 const ORBES = {
-  chambre: [{ c: 'chimie', d: 8, x: 78, y: 62, go: 'orbe_chimie_chambre', une: 'orbe_cc' }, { c: 'frisson', d: 10, x: 7, y: 20, go: 'orbe_frisson_fenetre', une: 'orbe_ff' }],
+  chambre: [{ c: 'chimie', d: 8, x: 73, y: 74, go: 'orbe_chimie_chambre', une: 'orbe_cc' }, { c: 'frisson', d: 10, x: 7, y: 20, go: 'orbe_frisson_fenetre', une: 'orbe_ff' }],
   quai: [{ c: 'brume', d: 10, x: 14, y: 70, go: 'orbe_brume_ecluse', une: 'orbe_be' }, { c: 'perception', d: 12, x: 36, y: 41, go: 'orbe_perception_cabestan', une: 'orbe_pc' }],
   piquet: [{ c: 'pave', d: 10, x: 60, y: 6, go: 'orbe_pave_quai', une: 'orbe_pq' }],
   bar: [{ c: 'chimie', d: 9, x: 58, y: 36, go: 'orbe_chimie_bar', une: 'orbe_cb' }],

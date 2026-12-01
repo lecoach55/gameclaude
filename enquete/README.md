@@ -42,6 +42,16 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Ce que pense Iris** à la fin (`bilanIris()`), façon bilan de Kim Kitsuragi : tiré de l'état de la partie.
 - Test : `python3 outils/reconst_test.py`.
 
+## Graphisme v4 (01/12/2026, 5 h) — voir `ART.md` (chiffres cibles mesurés sur Disco Elysium)
+- **Objets photoréalistes Poly Haven** (CC0, ~48 modèles : lits de fer, armoires, chaises de bistrot, tonneaux, braséro,
+  bouteilles, pneus de défense, bouée…) importés par `ph()` dans `outils/decors.py` (liste `outils/modeles.txt`).
+- **Peinture par touches** `outils/huile.py` (Hertzmann : grosses touches dans les aplats, fines sur les bords), puis
+  `peinture.py --deja-peint` (noirs relevés, saturation réduite, lumière remontée : luminance 0,17 → ~0,27).
+  Tout en une commande : `python3 outils/repeindre.py /tmp/rendus [scènes]`.
+- **Portraits** : vrais cheveux en mèches (courbes Blender, `meches()`), barbes en poils, col roulé lisse, peints par touches
+  (`affiche.py`, mode par défaut ; l'ancien rendu postérisé reste avec `--affiche`).
+- **Cartes de compétences** repeintes par touches.
+
 ## Construire et publier
 ```
 python3 enquete/jeu/build.py              # → enquete/build/ecluse3.html (≈ 2 Mo, polices intégrées)

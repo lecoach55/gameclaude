@@ -218,6 +218,8 @@ def carte(k, graine=3):
     out = fond * (1 - al) + peint * al
     out = out * (1 + .035 * rng.standard_normal((HH, W, 1)).astype(np.float32))
     out = np.clip(out * 255, 0, 255).astype(np.uint8)
+    from huile import peindre_touches   # touches de pinceau, comme les décors et les portraits (v4)
+    out = peindre_touches(out, (12, 6, 3), 16, graine + len(k))
     return cv2.resize(out, (160, 220), interpolation=cv2.INTER_AREA)
 
 

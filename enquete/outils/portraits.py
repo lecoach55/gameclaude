@@ -54,7 +54,7 @@ P = {
                  peau=(.84, .6, .48), cheveux=('ebouriffe', (.5, .32, .16)), habit=((.25, .3, .22), (.55, .2, .15)),
                  jeune=True, yeux=(.3, .3, .2), traits={'machoire': -.5, 'nez': -.4, 'menton': -.4, 'long': -.5, 'joues': .3}),
     'morel': dict(cibles={'caucasian-male-young': .7, 'universal-male-young-maxmuscle-maxweight': 1},
-                  peau=(.72, .48, .38), cheveux=None, barbe=('courte', (.12, .08, .06)), barbe_force=.7, habit=((.16, .17, .2), (.4, .35, .3)),
+                  peau=(.72, .48, .38), cheveux=None, barbe=('courte', (.05, .035, .03)), barbe_force=.7, habit=((.16, .17, .2), (.4, .35, .3)),
                   yeux=(.2, .15, .1), rouge=.3, traits={'machoire': 1.2, 'menton': .5, 'nez_l': .8, 'nez': .3, 'arcade': 1.2, 'joues': .3}),
     'castagne': dict(cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .7},
                      peau=(.88, .7, .6), cheveux=('tire', (.72, .58, .38)), habit=((.45, .45, .47), (.92, .9, .86)),
@@ -106,6 +106,77 @@ def maillage(nom, pts, faces, m, lisse=True):
         for p in me.polygons:
             p.use_smooth = True
     o.data.materials.append(m)
+    return o
+
+
+def meches(nom, V, N, F, masque, coul, style, dy, dz, graine=1, densite=26000):
+    """Vrais cheveux : des milliers de mèches (courbes de cheveux Blender) plantées sur le cuir chevelu, peignées selon le style,
+    tombant avec la gravité et repoussées hors du crâne. Rendu Principled Hair BSDF (Cycles)."""
+    rng = np.random.default_rng(graine)
+    faces = np.array([f[:3] for f in F if all(masque[i] for i in f)])
+    if not len(faces):
+        return None
+    A, B, C = V[faces[:, 0]], V[faces[:, 1]], V[faces[:, 2]]
+    aire = np.linalg.norm(np.cross(B - A, C - A), axis=1); aire /= aire.sum()
+    k = rng.choice(len(faces), densite, p=aire)
+    u, v = rng.random(densite), rng.random(densite)
+    m = u + v > 1; u[m], v[m] = 1 - u[m], 1 - v[m]
+    P0 = A[k] + (B[k] - A[k]) * u[:, None] + (C[k] - A[k]) * v[:, None]
+    Nn = N[faces[k, 0]] + N[faces[k, 1]] + N[faces[k, 2]]; Nn /= np.linalg.norm(Nn, axis=1)[:, None] + 1e-9
+    centre = np.array([0, 7.25 + dy, .2 + dz]); rayon = np.array([.86, 1.12, 1.08])
+    # direction de peigne : vers l'arrière et le bas, projetée sur la surface
+    vers = {'barbe': (0, -1, .2), 'court': (0, -.4, -1), 'ebouriffe': (0, -.2, -.6), 'carre': (0, -1, -.25), 'chignon': (0, .15, -1), 'tire': (0, .1, -1)}.get(style, (0, -1, -.4))
+    L = {'court': .26, 'ebouriffe': .36, 'carre': 1.05, 'chignon': .34, 'tire': .32, 'barbe': .07}.get(style, .4)
+    grav = {'court': .12, 'ebouriffe': .14, 'carre': .45, 'chignon': .02, 'tire': .06, 'barbe': .3}.get(style, .15)
+    hasard = {'court': .18, 'ebouriffe': .42, 'carre': .08, 'chignon': .02, 'tire': .02, 'barbe': .3}.get(style, .2)
+    d = np.array(vers, float)[None, :] - Nn * (Nn @ np.array(vers, float))[:, None]
+    # raie / frange : sur le devant du crâne, les mèches partent vers l'avant-bas (frange) pour le carré et l'ébouriffé
+    devant = (P0[:, 2] - dz) > .55
+    if style in ('carre', 'ebouriffe'):
+        d[devant] = np.array([0, -1, .35])
+    d = d / (np.linalg.norm(d, axis=1)[:, None] + 1e-9)
+    # mèches groupées : chaque cheveu suit le bruit de sa mèche (quelques centaines), plus un léger bruit propre
+    K = 260
+    ck = rng.choice(densite, K, replace=False)
+    dist = ((P0[:, None, :] - P0[None, ck, :]) ** 2).sum(-1)
+    grp = dist.argmin(1)
+    bruit_m = rng.normal(0, .5, (K, 3))
+    kn = .02 if style in ('tire', 'chignon') else .12
+    d = kn * Nn + (1 - kn) * d + hasard * bruit_m[grp] + .06 * rng.normal(0, .5, d.shape)
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    npts = 6
+    Ls = L * rng.uniform(.7, 1.15, densite)
+    if style == 'carre':
+        Ls[devant] *= rng.uniform(.25, .45, devant.sum())
+    if style == 'ebouriffe':
+        Ls[devant] *= rng.uniform(.45, .9, devant.sum())
+    pts = np.zeros((densite, npts, 3)); pts[:, 0] = P0 + Nn * .015
+    dd = d.copy()
+    for j in range(1, npts):
+        dd = dd + np.array([0, -grav, 0]) * j / npts
+        dd /= np.linalg.norm(dd, axis=1)[:, None]
+        q = pts[:, j - 1] + dd * (Ls / (npts - 1))[:, None]
+        r = (q - centre) / rayon; nr = np.linalg.norm(r, axis=1)
+        dedans = (nr < 1.04) & (style != 'barbe')
+        q[dedans] = centre + (r[dedans] / nr[dedans][:, None] * 1.04) * rayon
+        pts[:, j] = q
+    cu = bpy.data.hair_curves.new(nom)
+    cu.add_curves([npts] * densite)
+    bl = np.stack([pts[..., 0], -pts[..., 2], pts[..., 1]], -1).reshape(-1)
+    cu.position_data.foreach_set('vector', bl)
+    rad = cu.attributes.new('radius', 'FLOAT', 'POINT')
+    rr = np.tile(np.linspace(.0045, .0012, npts), densite)
+    rad.data.foreach_set('value', rr)
+    o = bpy.data.objects.new(nom, cu)
+    bpy.context.collection.objects.link(o)
+    mh = bpy.data.materials.new(nom + '_mat'); mh.use_nodes = True
+    nt = mh.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); hb = nt.nodes.new('ShaderNodeBsdfHairPrincipled')
+    hb.parametrization = 'COLOR'
+    hb.inputs['Color'].default_value = (*coul, 1)
+    hb.inputs['Roughness'].default_value = .5
+    nt.links.new(hb.outputs[0], out.inputs[0])
+    o.data.materials.append(mh)
     return o
 
 
@@ -254,14 +325,22 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
         pieds = y < .55 - dy
         pts, ff = coque(V, N, F, pieds, .26)
         maillage('chaussures', pts, ff, mat('chaussures', (.04, .03, .03), .4))
-    # col de chemise : bande juste sous le cou, à l'avant
-    col = (y < 6.2) & (y > 5.7) & (z > 0.6)
-    pts, ff = coque(V, N, F, col, .09)
-    maillage('chemise', pts, ff, mat('chemise', chemise, .7))
-    # col relevé du manteau (coque plus épaisse sur les côtés et l'arrière du cou)
-    revers = (y < 6.4) & (y > 5.75) & (z < 1.0)
-    pts, ff = coque(V, N, F, revers, .28)
-    maillage('col', pts, ff, mat('col', tuple(np.array(habit) * .85), .85))
+    # col roulé lisse (remplace les cols en coque, aux bords en escalier) : surface tournée autour du cou
+    anneau = np.abs(y - 6.15) < .06
+    cx, cz = V[anneau, 0].mean(), V[anneau, 2].mean()
+    rcou = np.sqrt((V[anneau, 0] - cx) ** 2 + (V[anneau, 2] - cz) ** 2).mean()
+    seg, prof = 40, [(5.72, 1.5), (5.88, 1.38), (6.02, 1.3), (6.13, 1.32), (6.19, 1.27)]
+    ptc, fac = [], []
+    for j, (hy, k) in enumerate(prof):
+        for i in range(seg):
+            a_ = 2 * math.pi * i / seg
+            devant_c = max(0.0, math.cos(a_ - math.pi / 2))   # devant (z+) : le col descend un peu
+            ptc.append((cx + math.cos(a_) * rcou * k * 1.02, hy + dy - devant_c * .12 * (j / len(prof)), cz + math.sin(a_) * rcou * k))
+    for j in range(len(prof) - 1):
+        for i in range(seg):
+            fac.append([j * seg + i, j * seg + (i + 1) % seg, (j + 1) * seg + (i + 1) % seg, (j + 1) * seg + i])
+    oc = maillage('col', ptc, fac, mat('col', tuple(np.array(chemise if spec.get('col_chemise') else habit) * .8), .9))
+    md = oc.modifiers.new('sub', 'SUBSURF'); md.levels = 2; md.render_levels = 2
     if False and spec.get('cravate'):
         bpy.ops.mesh.primitive_cube_add(size=1, location=(0.05, -1.55, 5.35), rotation=(math.radians(-12), math.radians(8), 0))
         cr = bpy.context.object
@@ -290,9 +369,20 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
         elif style == 'foulard':
             m_ = (y > front - .15) | ((y > 6.4) & (z < .85)) | ((y > 6.5) & (np.abs(x) > .66) & (z < 1.3))
             ep, br = .16, .01
-        pts, ff = coque(V, N, F, m_, ep, br)
         mc = mat('cheveux', coul, .55 if style != 'foulard' else .9)
-        maillage('cheveux', pts, ff, mc)
+        if style != 'foulard' and os.environ.get('MECHES', '1') == '1' and not corps_entier:   # mèches : portraits seulement (trop fines à l'échelle du décor)
+            pts, ff = coque(V, N, F, m_ & (z < .85), .012, 0)   # cuir chevelu teinté sous les mèches (pas au bord du front)
+            maillage('cheveux', pts, ff, mat('cuir_chevelu', tuple(c * .55 for c in coul), .8))
+            meches('meches', V, N, F, m_, coul, style, dy, dz, graine=len(nom))
+        elif style == 'foulard' and os.environ.get('MECHES', '1') == '1' and not corps_entier:
+            # cheveux gris qui dépassent du foulard, puis le foulard plissé, noué derrière (plus de « casque »)
+            meches('meches', V, N, F, m_ & (z > .35), (.52, .5, .47), 'court', dy, dz, graine=7, densite=14000)
+            m2 = m_ & (z < .95)
+            pts, ff = coque(V, N, F, m2, .2, .05)
+            maillage('cheveux', pts, ff, mc)
+        else:
+            pts, ff = coque(V, N, F, m_, ep, br)
+            maillage('cheveux', pts, ff, mc)
         if style == 'chignon':
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.42, location=(0, -(-.05 + dz), 8.35 + dy))
             bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(mc)
@@ -302,6 +392,11 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
         if style == 'foulard':
             bpy.ops.mesh.primitive_cone_add(radius1=.5, depth=.9, location=(0, -(-.9 + dz), 6.6 + dy), rotation=(math.radians(-30), 0, 0))
             bpy.context.object.data.materials.append(mc)
+    # barbe de trois jours en vrais poils courts (en plus de la teinte de peau)
+    if spec.get('barbe') and spec['barbe'][0] == 'courte' and os.environ.get('MECHES', '1') == '1' and not corps_entier:
+        bouche = (np.abs(x) < .3) & (np.abs(y - 6.76) < .09) & (z > 1.2)
+        m_ = (y < 6.95) & (y > 6.2) & (z > .5) & ~bouche
+        meches('barbe_poils', V, N, F, m_, tuple(spec['barbe'][1]), 'barbe', dy, dz, graine=3, densite=int(5000 * spec.get('barbe_force', .5) / .5))
     # barbe pleine
     if spec.get('barbe') and spec['barbe'][0] == 'pleine':
         bouche = (np.abs(x) < .36) & (np.abs(y - 6.74) < .13) & (z > 1.15)
@@ -325,7 +420,7 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
             bpy.context.object.data.materials.append(mf)
         bpy.ops.mesh.primitive_cylinder_add(radius=.02, depth=.2, location=(0, -1.6 - dz, 7.3 + dy), rotation=(0, math.radians(90), 0))
         bpy.context.object.data.materials.append(mf)
-    if spec.get('levres'):
+    if False and spec.get('levres'):
         m_ = (np.abs(x) < .28) & (np.abs(y - 6.78) < .08) & (z > 1.38)
         pts, ff = coque(V, N, F, m_, .012)
         maillage('levres', pts, ff, mat('levres', spec['levres'], .35))

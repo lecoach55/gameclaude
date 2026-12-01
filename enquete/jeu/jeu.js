@@ -658,8 +658,8 @@ function aide() {
 
 // ------------------------------------------------------------------ couche vivante (pluie, brume, lueurs)
 const VIV = { quai: { pluie: 1, brume: .5, eau: { poly: [[22, 70], [66, 100], [0, 100], [0, 82]], dir: [.92, .39] }, lueurs: [[73.8, 43.1, 1], [21.3, 99.3, .8]] }, piquet: { pluie: 1, brume: .5, lueurs: [[76.7, 41.1, 1.3], [12.8, 76.9, .8]] },
-  chambre: { poussiere: 1, lueurs: [[53.7, 18.7, .6], [7.4, 24.1, .5]] }, bar: { poussiere: 1, lueurs: [[26.7, 22.6, .6], [54.2, 38.6, .8], [74.9, 50.6, .8], [28.4, 10, .5]] },
-  syndicat: { poussiere: 1, lueurs: [[90.3, 23.5, .6], [40.3, 41, .7]] },
+  chambre: { poussiere: 1, lueurs: [[54, 17.1, .6], [4.1, 22.1, .5]] }, bar: { poussiere: 1, lueurs: [[26.7, 22.6, .6], [54.2, 38.6, .8], [74.9, 50.6, .8], [28.4, 10, .5]] },
+  syndicat: { poussiere: 1, lueurs: [[90.3, 23.5, .6], [39.7, 40.1, .7]] },
   gazette: { poussiere: 1, lueurs: [[64, 57, .7], [88, 59, .7], [69, 94, .8], [50, 25, .4]] },
   maison: { poussiere: 1, lueurs: [[84, 61, 1.1], [52, 42, .8], [68, 25, .4], [4, 31, .5]] } };
 let parts = [], tPrec = 0, vivActif = true;

@@ -17,7 +17,9 @@ rgb = rgb * (1 - bord[..., None] * .8) + encre * bord[..., None] * .8
 # léger éclairage de contre-jour sur le haut de la silhouette (liseré clair)
 haut = np.clip(m.astype(np.float32) - np.roll(m, 3, 0), 0, 1)
 haut = cv2.GaussianBlur(haut, (0, 0), 1.0)
-rgb = rgb + np.array([60, 80, 100], np.float32) * haut[..., None] * .6
+rgb = rgb + np.array([40, 50, 60], np.float32) * haut[..., None] * .3
+dehors = ((a < .5) & (ext > 0))[..., None]
+rgb = np.where(dehors, encre, rgb)   # le liseré extérieur est de l'encre, pas la couleur du pinceau
 alpha = np.maximum(a, ext * .85 * (bord > .05))
 # ombre de contact sous les pieds (le rendu en holdout ne garde pas l'ombre portée)
 ys, xs = np.nonzero(m)

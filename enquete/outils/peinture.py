@@ -52,11 +52,14 @@ def touches(h, w, taille, graine=3):
     return res
 
 
-def peindre(img, brume=.35, touche=7, alpha=None, graine=3, rayon=0, force=1.0):
+def peindre(img, brume=.35, touche=7, alpha=None, graine=3, rayon=0, force=1.0, deja=False, gain=1.0, sat=.85):
     h, w = img.shape[:2]
     r = rayon or max(3, int(round(w / 280)))
-    base = kuwahara(img, r)
-    base = cv2.bilateralFilter(base.astype(np.float32), 5, 18, 5)
+    if deja:   # déjà peint par huile.py : seulement l'étalonnage, la brume, la toile, la vignette
+        base = img.astype(np.float32) * gain; force = force * .35
+    else:
+        base = kuwahara(img, r)
+        base = cv2.bilateralFilter(base.astype(np.float32), 5, 18, 5)
     x = base / 255.0
     # étalonnage : ombres vers le bleu-vert, lumières vers l'ocre, saturation un peu relevée dans les tons moyens
     lum = (x[..., 0] * .114 + x[..., 1] * .587 + x[..., 2] * .299)[..., None]
@@ -65,7 +68,9 @@ def peindre(img, brume=.35, touche=7, alpha=None, graine=3, rayon=0, force=1.0):
     ton = ombre * (1 - lum) + lumiere * lum
     x = x * .82 + ton * x * .38
     gris = (x[..., 0] * .114 + x[..., 1] * .587 + x[..., 2] * .299)[..., None]
-    x = gris + (x - gris) * 1.18
+    x = gris + (x - gris) * (sat if deja else 1.18)
+    if deja:   # noirs relevés et teintés (jamais d'encre pure), comme la référence
+        x = .055 * np.array([1.05, 1.0, .9], np.float32) + x * .95
     # touches de pinceau : modulent la valeur et un peu la teinte
     t = touches(h, w, touche, graine)[..., None]
     x = x * (1 + .06 * force * t) + .016 * force * t * np.array([1.0, -.4, -.6], np.float32)
@@ -103,6 +108,9 @@ if __name__ == '__main__':
     p.add_argument('--largeur', type=int, default=0)
     p.add_argument('--rayon', type=int, default=0)
     p.add_argument('--force', type=float, default=.55)
+    p.add_argument('--deja-peint', action='store_true')
+    p.add_argument('--gain', type=float, default=1.0)
+    p.add_argument('--sat', type=float, default=.85)
     a = p.parse_args()
     img = cv2.imread(a.entree, cv2.IMREAD_UNCHANGED)
     alpha = None
@@ -120,7 +128,7 @@ if __name__ == '__main__':
         img = cv2.resize(img, (a.largeur, hh), interpolation=cv2.INTER_AREA)
         if alpha is not None:
             alpha = cv2.resize(alpha, (a.largeur, hh), interpolation=cv2.INTER_AREA)
-    out = peindre(img, a.brume, a.touche, alpha if a.alpha else None, rayon=a.rayon, force=a.force)
+    out = peindre(img, a.brume, a.touche, alpha if a.alpha else None, rayon=a.rayon, force=a.force, deja=a.deja_peint, gain=a.gain, sat=a.sat)
     if a.sortie.endswith('.jpg'):
         cv2.imwrite(a.sortie, out, [cv2.IMWRITE_JPEG_QUALITY, a.qualite])
     elif a.sortie.endswith('.webp'):

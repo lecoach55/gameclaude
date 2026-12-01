@@ -158,6 +158,51 @@ def fenetre_lumineuse(nom, pos, taille, rot=0.0, couleur=(1, .7, .4), force=6):
 
 
 # ---------------------------------------------------------------- objets récurrents
+MODELES = os.environ.get('MODELES', '/home/claude/art/models')   # modèles Poly Haven (CC0) : python3 -c "import phget; phget.model(...)"
+
+
+def ph(modele, pos, rot=0.0, nom=None, h=None, piece=None, s=1.0, z=None, teinte=None, rx=0.0):
+    """Importe un modèle Poly Haven (glTF, en mètres) posé au sol en pos=(x, y), tourné de rot degrés.
+    piece=k : ne garder que le k-ième objet d'un lot (chaises, valises…) ; h : hauteur voulue ; teinte : multiplie la couleur de base."""
+    avant = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(MODELES, modele, modele + '.gltf'))
+    neufs = [o for o in bpy.data.objects if o not in avant]
+    if piece is not None:
+        hauts = sorted([o for o in neufs if o.parent is None or o.parent not in neufs], key=lambda o: o.name)
+        garde = hauts[piece % len(hauts)]
+        enfants = {garde} | set(garde.children_recursive)
+        for o in neufs:
+            if o not in enfants:
+                bpy.data.objects.remove(o, do_unlink=True)
+        neufs = list(enfants)
+    for o in neufs:   # tout à plat : on applique les parents pour pouvoir déplacer le groupe
+        if o.parent:
+            mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
+    ms = [o for o in neufs if o.type == 'MESH']
+    for o in [o for o in neufs if o.type != 'MESH']:
+        bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ mathutils.Vector(c) for o in ms for c in o.bound_box]
+    mn = [min(p[i] for p in pts) for i in range(3)]; mx = [max(p[i] for p in pts) for i in range(3)]
+    k = (h / (mx[2] - mn[2]) if h else 1.0) * s
+    cx, cy = (mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2
+    R = mathutils.Matrix.Rotation(math.radians(rot), 4, 'Z')
+    T = mathutils.Matrix.Translation((pos[0], pos[1], (z if z is not None else 0)))
+    RX = mathutils.Matrix.Rotation(math.radians(rx), 4, 'X')
+    M = T @ R @ RX @ mathutils.Matrix.Scale(k, 4) @ mathutils.Matrix.Translation((-cx, -cy, -mn[2]))
+    nom = nom or modele
+    for i, o in enumerate(ms):
+        o.matrix_world = M @ o.matrix_world
+        o.name = nom + ('' if i == 0 else '_%d' % i)
+        if teinte:
+            for sl in o.material_slots:
+                if sl.material and sl.material.node_tree:
+                    b = sl.material.node_tree.nodes.get('Principled BSDF')
+                    if b and not b.inputs['Base Color'].is_linked:
+                        c = b.inputs['Base Color'].default_value; b.inputs['Base Color'].default_value = (c[0] * teinte[0], c[1] * teinte[1], c[2] * teinte[2], 1)
+    return ms
+
+
 def caisse(pos, s=1.0, rot=0.0):
     boite('caisse', (s, s, s), (pos[0], pos[1], pos[2] + s / 2), mat('caisse', (.75, .62, .45), 'brown_planks_05', 1.2), rot)
 
@@ -219,7 +264,10 @@ def scene_quai(vue='ecluse'):
     coque = mat('coque', (.12, .16, .2), 'rusty_metal_02', 1.2, metal=.3)
     boite('coque', (13, 4.2, 1.4), (-6.5, -1.5, -1.7), coque)
     boite('pont', (12.6, 3.9, .1), (-6.5, -1.5, -.95), mat('pont', (.5, .4, .3), 'brown_planks_05', 1.2))
-    boite('cale', (8, 3.2, .7), (-8, -1.5, -.6), mat('bache_cale', (.25, .3, .22), rugo=.8))
+    boite('cale', (8, 3.2, .7), (-8, -1.5, -.6), mat('bache_cale', (.13, .16, .13), 'rusty_corrugated_iron', .8, rugo=.8))
+    for (x, y, m, r) in ((-11.5, -2.4, 'wooden_crate_02', 10), (-11.3, -.7, 'Barrel_02', 0), (-3.4, -2.6, 'wooden_crate_01', 70), (-12.2, -.9, 'Barrel_01', 0)):
+        ph(m, (x, y), r, nom='pont_objet', z=-.9, s=1.2, teinte=(.45, .42, .38))
+    ph('lifebuoy', (-1.0, -3.02), 0, nom='bouee_rouf', z=.0)
     boite('rouf', (2.6, 3, 1.8), (-1.6, -1.5, -.1), mat('rouf', (.65, .62, .55), 'peeling_painted_wall', .8))
     fenetre_lumineuse('hublot', (-1.6, -3.02, .2), (.8, .5), force=5)
     cyl('mat_p', .06, 4, (-11, -1.5, 1), mat('fonte', (.05, .05, .055)))
@@ -278,13 +326,26 @@ def scene_quai(vue='ecluse'):
     lampadaire((3, 4.2))
     lampadaire((-6, -7.4))
     lampadaire((14.5, -7.0), allume=False)
-    for p, s, r in (((-2, 6.5, 0), 1.1, .2), ((-0.8, 6.9, 0), .9, -.3), ((-1.6, 6.6, 1.1), .8, .5), ((16, 4.5, 0), 1.0, .1),
-                    ((-14, -9, 0), 1.2, .3), ((-12.7, -8.6, 0), .9, 0)):
-        caisse(p, s, r)
-    for p in ((2.5, 7.6), (3.2, 8.2), (-15.5, 5), (17, 6)):
-        tonneau(p, (.15, .25, .3) if p[0] > 0 else (.4, .2, .12))
+    # caisses, tonneaux et bric-à-brac de quai (Poly Haven, CC0)
+    for (x, y, r, m, zz) in ((-2, 6.5, 10, 'wooden_crate_02', 0), (-0.8, 6.9, -20, 'wooden_crate_01', 0), (-1.6, 6.6, 30, 'wooden_crate_01', .35),
+                             (16, 4.5, 5, 'wooden_military_crate', 0), (-14, -9, 15, 'wooden_crate_02', 0), (-12.7, -8.6, 0, 'wooden_crate_01', 0),
+                             (-6.8, 8.0, 0, 'wooden_military_crate', 0), (-6.8, 8.0, 10, 'wooden_crate_01', .46)):
+        ph(m, (x, y), r, nom='caisse', z=zz, s=1.4)
+    for (x, y, m) in ((2.5, 7.6, 'Barrel_01'), (3.2, 8.2, 'Barrel_02'), (-15.5, 5, 'Barrel_01'), (17, 6, 'Barrel_02'), (-11.5, 7.6, 'Barrel_02'), (-12.2, 8.0, 'Barrel_01')):
+        ph(m, (x, y), random.uniform(0, 180), nom='tonneau', s=1.1, teinte=(.45, .42, .38))
     for x in (-13, -4, 1, 12):
         bollard((x, 3.4))
+    for x in (-10, -6.5, -1, 3, 10.5, 14):   # pneus de défense accrochés au mur du sas
+        ph('old_tyre', (x, 2.55), 0, nom='pneu', z=-.75, s=1.3)
+    ph('lifebuoy', (10.4, 6.43), 0, nom='bouee', z=1.0)
+    ph('rubber_boots', (12.2, 6.1), 20, nom='bottes', piece=0)
+    ph('metal_jerrycan', (8.8, 6.3), 40, nom='bidon', teinte=(.5, .5, .45))
+    ph('propane_tank', (15.2, 6.2), 0, nom='propane', teinte=(.6, .6, .55))
+    ph('trashbag', (-9.5, 7.9), 20, nom='sac')
+    ph('trashbag', (-8.9, 8.1), 80, nom='sac_b', s=.8)
+    ph('hand_truck', (-12.8, 8.2), 200, nom='diable')
+    for (x, y) in ((0.5, 5.2), (6.5, 7.4), (-3.2, 5.4), (-7.5, 6.2)):
+        ph('can_rusted', (x, y), random.uniform(0, 180), nom='boite_conserve', rx=90 if x > 0 else 0)
     # la bâche sur le corps (forme bosselée) au bord du sas, côté nord, près de la passerelle
     bpy.ops.mesh.primitive_plane_add(size=1, location=(4.6, 3.9, .02))
     o = bpy.context.object
@@ -310,8 +371,8 @@ def scene_quai(vue='ecluse'):
     figure('docker1', (-3.6, 6.6), rot=math.radians(200))
     figure('docker2', (-5.2, 7.2), rot=math.radians(160))
     figure('habitue', (-4.4, 5.6), rot=math.radians(150), taille=.97)
-    cyl('brasero', .3, .7, (-4.3, 6.8, .35), mat('brasero', (.1, .08, .07), 'rusty_metal_02', 2, metal=.5))
-    sphere('braises', .25, (-4.3, 6.8, .72), mat('braises', (1, .35, .08), emission=12), sz=.4)
+    ph('barrel_stove', (-4.3, 6.8), 0, nom='brasero')
+    sphere('braises', .25, (-4.3, 6.8, .86), mat('braises', (1, .35, .08), emission=12), sz=.35)
     lampe('feu', (-4.3, 6.8, 1.2), 140, (1, .45, .15), .4)
     # mer et digue au fond (droite)
     plan('mer', (120, 60), (40, -20, -2.0), eau)
@@ -337,49 +398,51 @@ def scene_chambre():
     sol = mat('parquet', (.75, .62, .5), 'old_wood_floor', .55, rugo=.5)
     mur = mat('papier', (.75, .72, .6), 'decrepit_wallpaper', .5)
     piece(7, 6, 3.2, sol, mur)
-    bois = mat('meuble', (.55, .38, .26), 'dark_wooden_planks', 1.0, rugo=.5)
     drap = mat('drap', (.75, .72, .65), rugo=.95)
-    # lit défait
-    boite('lit', (2.0, 3.0, .45), (1.5, 1.2, .25), bois)
-    boite('matelas', (1.9, 2.9, .25), (1.5, 1.2, .6), drap)
-    boite('tete_lit', (2.1, .12, 1.2), (1.5, 2.75, .6), bois)
-    sphere('oreiller', .45, (1.4, 2.25, .8), drap, sx=1.4, sy=.8, sz=.35)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(1.6, .5, .76))
+    # lit de fer défait (Poly Haven), matelas, oreiller, couverture froissée
+    ph('old_bed_frame', (1.5, 1.4), 0, nom='tete_lit', s=1.2)
+    boite('matelas', (1.0, 2.25, .2), (1.5, 1.4, .52), drap)
+    sphere('oreiller', .32, (1.45, 2.3, .68), drap, sx=1.3, sy=.7, sz=.35)
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(1.55, .9, .66))
     o = bpy.context.object
-    o.scale = (2.3, 2.0, 1)
+    o.scale = (1.35, 1.7, 1)
     bpy.ops.object.transform_apply(scale=True)
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.subdivide(number_cuts=20); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.subdivide(number_cuts=24); bpy.ops.object.mode_set(mode='OBJECT')
     for v in o.data.vertices:
-        dx, dy = v.co.x - 1.6, v.co.y - .5
-        bord = max(0, abs(dx) - .95) * 1.6
-        v.co.z = .86 + .05 * math.sin(dx * 5 + dy * 3) + .04 * math.sin(dy * 7) - bord * .9 + random.uniform(-.01, .01)
+        dx, dy = v.co.x - 1.55, v.co.y - .9
+        bord = max(0, abs(dx) - .5) * 1.8
+        v.co.z = .7 + .03 * math.sin(dx * 6 + dy * 3) + .02 * math.sin(dy * 8) - bord * .9 + random.uniform(-.006, .006)
     bpy.ops.object.shade_smooth()
     _fin(o, mat('couverture', (.42, .16, .13), rugo=.95), 'couverture')
-    # table de nuit, bouteilles vides
-    boite('table_nuit', (.6, .6, .7), (3.0, 2.3, .35), bois)
-    verre = mat('verre', (.15, .3, .15), rugo=.1)
-    for i, (x, y) in enumerate(((2.9, 2.2), (3.1, 2.4), (-1.0, -1.2), (-.5, -1.9))):
-        if i < 2:
-            cyl('bouteille', .05, .32, (x, y, .86), verre)
-        else:
-            cyl('bouteille_sol', .05, .32, (x, y, .05), verre, rot=(math.radians(90), 0, i))
-    # armoire, chaise renversée, cravate, miroir
-    boite('armoire', (1.4, .7, 2.4), (-2.3, 2.5, 1.2), bois)
-    boite('miroir', (.75, .04, 1.1), (-.6, 2.86, 1.6), mat('miroir', (.75, .8, .85), rugo=.05, metal=1))
-    boite('cadre_miroir', (.9, .03, 1.25), (-.6, 2.88, 1.6), mat('cadre', (.4, .3, .1), metal=.5, rugo=.4))
-    boite('chaise_assise', (.5, .5, .06), (-1.0, -.3, .25), bois, rot=.6)
-    boite('chaise_dos', (.5, .06, .7), (-1.25, -.55, .2), bois, rot=.6)
+    # table de nuit et bouteilles vides, valise ouverte, chaise renversée, cravate
+    ph('ClassicNightstand_01', (2.6, 2.45), 0, nom='table_nuit')
+    ph('wine_bottles_01', (2.55, 2.45), 90, nom='bouteille', piece=0, z=.7)
+    ph('wine_bottles_01', (2.7, 2.35), 20, nom='bouteille_b', piece=2, z=.7)
+    ph('wine_bottles_01', (-1.0, -1.2), 30, nom='bouteille_sol', piece=1, rx=90)
+    ph('wine_bottles_01', (-.4, -1.9), 110, nom='bouteille_sol2', piece=3, rx=90)
+    ph('vintage_suitcase', (-1.6, -.5), 60, nom='valise', piece=0)
+    ph('dining_chair_02', (-.6, .3), 40, nom='chaise', rx=-90, z=.2)
     boite('cravate', (.1, 1.0, .02), (.4, -.8, .01), mat('cravate', (.32, .1, .28), rugo=.6), rot=.9)
+    boite('tapis', (2.2, 1.5, .01), (.2, .2, .005), mat('tapis', (.45, .2, .16), 'decrepit_wallpaper', 2.5, rugo=.95), rot=.15)
+    ph('trashbag', (2.8, -1.6), 30, nom='sac', s=.7)
+    ph('wooden_bucket_01', (2.7, 1.0), 0, nom='seau', s=.7)
+    ph('fishermans_hat', (2.5, 2.35), 40, nom='chapeau', z=.7)
+    ph('vintage_radio_transceiver', (-2.9, -2.0), 70, nom='radio', s=.8)
+    # armoire, miroir, cadre, horloge
+    ph('vintage_cabinet_01', (-1.9, 2.55), 0, nom='armoire', piece=0, h=2.2)
+    ph('ornate_mirror_01', (-.15, 2.84), 0, nom='miroir', z=1.25, s=1.3)
+    ph('hanging_picture_frame_01', (.85, 2.85), 0, nom='cadre_mur', z=1.45, s=.8)
+    ph('wall_clock', (2.1, 2.85), 0, nom='horloge', z=2.1)
     # fenêtre sur mur gauche avec lumière grise du matin
     boite('fenetre', (.05, 1.4, 1.6), (-3.36, -.6, 1.7), mat('jour', (.75, .82, .9), emission=4))
     lampe('jour_entrant', (-2.6, -.6, 1.8), 220, (.7, .8, 1.0), 1.0)
     boite('porte', (.06, 1.0, 2.1), (-3.38, 1.75, 1.05), mat('porte_ch', (.4, .28, .2), 'dark_wooden_planks', 1.0))
     sphere('poignee', .04, (-3.32, 2.1, 1.0), mat('laiton', (.7, .5, .2), metal=1, rugo=.3))
-    lampe('ampoule', (.5, .5, 2.9), 90, (1, .75, .5), .1)
-    cyl('fil', .01, .3, (.5, .5, 3.05), mat('fonte', (.05, .05, .055)))
-    sphere('ampoule_v', .07, (.5, .5, 2.85), mat('ampoule', (1, .85, .6), emission=12))
+    lampe('ampoule', (.5, .5, 2.75), 90, (1, .75, .5), .1)
+    ph('pull_chain_light_socket', (.5, .5), 0, nom='douille', z=2.86)
+    sphere('ampoule_v', .06, (.5, .5, 2.8), mat('ampoule', (1, .85, .6), emission=12))
     ciel((.3, .32, .36), .3, (.02, .018, .016))
-    return camera((.2, .4, .9), 30, 8.2, angle_z=35, angle_x=58)
+    return camera((.2, .4, .9), 30, 7.6, angle_z=35, angle_x=58)
 
 
 def scene_bar():
@@ -392,23 +455,27 @@ def scene_bar():
     boite('dessus', (6.2, 1.2, .08), (1.5, 2.8, 1.12), mat('zinc', (.6, .6, .62), metal=.8, rugo=.3))
     boite('etagere', (6, .35, .06), (1.5, 4.25, 1.9), bois)
     boite('etagere2', (6, .35, .06), (1.5, 4.25, 2.5), bois)
-    for i in range(22):
-        c = random.choice([(.2, .35, .15), (.45, .25, .08), (.6, .55, .35), (.15, .15, .3)])
-        cyl('bout', .06, random.uniform(.28, .4), (-1.3 + i * .27, 4.25, 2.1 if i % 2 else 2.7), mat('b%d' % (i % 4), c, rugo=.1))
-    # tables rondes et chaises
+    for k in range(8):   # bouteilles Poly Haven en rangs sur les deux étagères
+        ph('wine_bottles_01', (-1.0 + (k % 4) * 1.45, 4.25), 0, nom='bout', z=1.93 if k < 4 else 2.53)
+    # tables rondes en bois et chaises de bistrot (Poly Haven)
     for (x, y) in ((-3.5, -1.5), (-.5, -2.5), (3, -1), (-3.8, 1.8)):
-        cyl('pied', .06, .75, (x, y, .375), mat('fonte', (.05, .05, .055)))
-        cyl('table', .6, .05, (x, y, .77), mat('marbre', (.52, .5, .46), rugo=.35))
+        ph('round_wooden_table_01', (x, y), random.uniform(0, 90), nom='table', h=.78, s=.85)
         for a in (0, 2.2, 4.2):
-            boite('tabouret', (.38, .38, .06), (x + math.cos(a) * .9, y + math.sin(a) * .9, .45), bois)
-            cyl('pied_t', .03, .45, (x + math.cos(a) * .9, y + math.sin(a) * .9, .22), bois)
+            ph('bar_chair_round_01', (x + math.cos(a) * 1.0, y + math.sin(a) * 1.0), math.degrees(a) + 90, nom='tabouret', h=.62)
+    for x in (-.6, .6, 1.8, 3.0):
+        ph('bar_chair_round_01', (x, 1.9), random.uniform(0, 60), nom='tabouret_c', h=.75)
+    ph('CashRegister_01', (3.6, 2.9), 180, nom='caisse_enr', z=1.16, s=.8)
+    ph('Barrel_01', (4.6, 3.9), 0, nom='tonneau')
+    ph('Barrel_02', (4.0, 4.1), 30, nom='tonneau_b')
+    ph('dartboard', (-3.2, 4.36), 0, nom='flechettes', z=1.4)
+    ph('wooden_crate_01', (-5.2, 3.0), 80, nom='caisse_b')
     # verres sur une table
     for (x, y) in ((3.1, -.9), (2.8, -1.2)):
         cyl('verre', .05, .14, (x, y, .87), mat('verre_b', (.6, .5, .2), rugo=.05))
     # suspension de lampes
     for x in (-2.5, 1.5, 4.5):
-        sphere('abat', .25, (x, 0, 3.0), mat('abat', (.6, .38, .18), emission=.7), sz=.6)
-        lampe('l', (x, 0, 2.8), 120, (1, .7, .4), .3)
+        ph('hanging_industrial_lamp', (x, 0), 0, nom='abat', z=2.3)
+        lampe('l', (x, 0, 2.45), 120, (1, .7, .4), .2)
     # grande vitrine sur le mur gauche (soir bleu)
     boite('vitrine', (.05, 4, 2), (-5.86, -1, 1.6), mat('soir', (.25, .35, .55), emission=2.2))
     lampe('soir_l', (-5, -1, 2), 200, (.45, .55, .9), 1.5)
@@ -418,7 +485,7 @@ def scene_bar():
     # juke-box, horloge, affiche
     boite('jukebox', (.9, .6, 1.5), (-4.6, 3.9, .75), mat('juke', (.5, .15, .1), rugo=.3))
     sphere('juke_lum', .35, (-4.6, 3.6, 1.35), mat('juke_l', (1, .5, .2), emission=4), sy=.3)
-    cyl('horloge', .35, .05, (-1.5, 4.36, 2.9), mat('cadran', (.85, .8, .7)), rot=(math.radians(90), 0, 0))
+    ph('wall_clock', (-1.5, 4.34), 0, nom='horloge', z=2.6, s=1.6)
     boite('affiche', (1.2, .03, 1.6), (5.2, 4.36, 2.2), mat('affiche', (.75, .55, .3), 'decrepit_wallpaper', 2))
     # Odile derrière le comptoir, deux habitués, un portemanteau, des affiches
     figure('odile', (1.6, 3.6), rot=math.radians(190), taille=.95)
@@ -446,22 +513,27 @@ def scene_syndicat():
     for i in range(6):
         x = -2 + i * .8
         for y in (-.6, 1.6):
-            boite('chaise', (.45, .45, .06), (x, y, .45), bois)
-            boite('dossier', (.45, .06, .55), (x, y + (.22 if y > 1 else -.22), .75), bois)
+            ph('dining_chair_02', (x + random.uniform(-.08, .08), y), (0 if y > 1 else 180) + random.uniform(-12, 12), nom='chaise')
     # papiers, tasses, cendrier, lampe de bureau
     for i in range(9):
         boite('papier', (.3, .42, .005), (random.uniform(-2, 2), random.uniform(0, 1), .845), mat('papier', (.9, .88, .8)), rot=random.uniform(0, 3))
     cyl('cendrier', .12, .04, (.6, .4, .86), mat('verre_c', (.3, .35, .3), rugo=.1))
-    lampe('lampe_bureau', (-1.5, .5, 1.6), 110, (1, .78, .5), .2)
-    sphere('lampe_b', .18, (-1.5, .5, 1.25), mat('vert_l', (.15, .4, .2), emission=1), sz=.6)
+    lampe('lampe_bureau_l', (-1.5, .5, 1.5), 110, (1, .78, .5), .2)
     # banderoles et drapeaux rouges, tableau noir, poêle
     boite('banderole', (6, .04, 1.0), (0, 4.86, 2.9), mat('rouge', (.62, .07, .06), rugo=.95))
     boite('tableau', (3, .05, 1.7), (-6.36, 0, 1.9), mat('ardoise', (.08, .1, .09), rugo=.7), rot=math.radians(90))
-    cyl('poele', .45, 1.0, (4.8, 3.5, .5), mat('fonte_p', (.08, .07, .07), metal=.5))
+    ph('barrel_stove', (4.8, 3.5), 0, nom='poele', s=1.15)
     cyl('tuyau', .1, 3, (4.8, 3.5, 2.5), mat('fonte_p', (.08, .07, .07), metal=.5))
     lampe('braise', (4.8, 3.0, .5), 60, (1, .4, .15), .3)
     for i in range(5):
-        caisse((-5 + i * .2, 3.8 - (i % 2) * .9, (i // 2) * .7), .7, i * .3)
+        ph('cardboard_box_01', (-5 + (i % 3) * .5, 3.8 - (i % 2) * .7), i * 25, nom='carton', z=(i // 3) * .42, s=1.2)
+    ph('Megaphone_01', (.8, .2), 30, nom='megaphone', z=.84)
+    ph('desk_lamp_arm_01', (-1.6, .5), 60, nom='lampe_bureau', z=.84)
+    ph('standing_chalkboard_01', (-5.3, 1.2), 70, nom='tableau_pied')
+    ph('wall_clock', (1.6, 4.85), 0, nom='horloge', z=2.3, s=1.4)
+    ph('drawer_cabinet', (-1.2, 4.6), 0, nom='classeur')
+    ph('cigarette_pack', (.3, .9), 20, nom='cigarettes', z=.84, s=1.3)
+    ph('wooden_bucket_01', (5.6, 2.6), 0, nom='seau_charbon', s=.8, teinte=(.4, .38, .36))
     # fenêtre haute (lumière froide de fin d'après-midi)
     boite('fenetre', (2.4, .05, 1.4), (3, 4.86, 2.6), mat('jour_s', (.7, .78, .9), emission=3.5))
     lampe('jour', (3, 4, 2.6), 300, (.65, .75, 1), 1.2)
@@ -469,13 +541,14 @@ def scene_syndicat():
     figure('morel', (0, 2.05), rot=math.radians(180), taille=1.08)
     figure('docker1', (3.5, -2.6), rot=math.radians(40))
     figure('docker2', (5.0, -1.5), rot=math.radians(250))
-    boite('table_cartes', (1.0, 1.0, .06), (4.2, -2.0, .75), bois)
+    ph('wooden_table_02', (4.2, -2.0), 30, nom='table_cartes', s=.9)
+    ph('wooden_stool_01', (3.4, -1.6), 0, nom='tabouret_d')
     boite('carte_port', (.04, 2.6, 1.6), (-6.36, 3.0, 2.2), mat('carte_port', (.75, .68, .5), 'decrepit_wallpaper', 1.5))
     boite('panneau', (2.2, .04, 1.4), (-3.2, 4.86, 2.0), mat('liege', (.55, .4, .25), rugo=.9))
     for k in range(7):
         boite('tract', (.3, .02, .4), (-4 + k * .3, 4.83, 2.0 + (k % 2) * .3), mat('tract', (.9, .88, .8)), rot=0)
-    for k in range(4):
-        boite('chaise_pile', (.45, .45, .06), (-5.2, -3.6, .45 + k * .12), bois)
+    for k in range(3):
+        ph('dining_chair_02', (-5.2, -3.4), 15 * k, nom='chaise_pile', z=k * .12)
     ciel((.3, .32, .36), .3, (.02, .018, .016))
     return camera((0, .6, 1), 40, 12.5, angle_z=40, angle_x=56)
 
@@ -487,35 +560,30 @@ def scene_maison():
     piece(7, 6, 3.0, sol, mur)
     bois = mat('meuble_m', (.5, .36, .25), 'dark_wooden_planks', 1.0, rugo=.5)
     # lit étroit, couverture bleue, crucifix
-    boite('lit_m', (1.2, 2.2, .45), (-2.6, 1.6, .25), bois)
-    boite('matelas_m', (1.1, 2.1, .2), (-2.6, 1.6, .55), mat('drap_m', (.8, .78, .7), rugo=.95))
-    boite('couverture_m', (1.15, 1.4, .06), (-2.6, 1.1, .68), mat('laine_bleue', (.16, .22, .38), rugo=.95))
-    # table, deux chaises, toile cirée, soupière, assiette
-    boite('table_m', (1.4, .9, .06), (.2, .9, .78), mat('toile_ciree', (.55, .2, .16), rugo=.35))
-    for x, y in ((-.4, .55), (.8, .55), (-.4, 1.25), (.8, 1.25)):
-        boite('pied_m', (.06, .06, .76), (x, y, .38), bois)
-    for x, y, r in ((-.75, .4, .3), (.95, .05, -.4)):
-        boite('chaise_m', (.45, .45, .05), (x, y, .45), bois, rot=r)
-        for dx, dy in ((-.18, -.18), (.18, -.18), (-.18, .18), (.18, .18)):
-            c, s_ = math.cos(r), math.sin(r)
-            boite('chaise_pied', (.04, .04, .45), (x + dx * c - dy * s_, y + dx * s_ + dy * c, .22), bois)
-        boite('chaise_dos_m', (.45, .04, .5), (x + .2 * s_, y - .2 * c, .72), bois, rot=r)
-    cyl('soupiere', .2, .2, (.1, 1.0, .91), mat('faience', (.85, .85, .8), rugo=.25))
-    cyl('assiette', .14, .02, (.55, .7, .82), mat('faience', (.85, .85, .8), rugo=.25))
+    ph('old_bed_frame', (-2.6, 1.7), 0, nom='lit_m', s=1.1)
+    boite('matelas_m', (.92, 2.0, .18), (-2.6, 1.7, .48), mat('drap_m', (.8, .78, .7), rugo=.95))
+    boite('couverture_m', (1.0, 1.3, .05), (-2.6, 1.2, .59), mat('laine_bleue', (.16, .22, .38), rugo=.95))
+    # table peinte, deux chaises, marmite émaillée, assiette
+    ph('painted_wooden_table', (.2, .9), 0, nom='table_m', s=.62)
+    ph('painted_wooden_chair_01', (-.75, .4), 200, nom='chaise_m')
+    ph('painted_wooden_chair_01', (.95, .1), 140, nom='chaise_m2')
+    ph('pot_enamel_01', (.1, 1.0), 20, nom='soupiere', z=.6, s=1.2)
+    cyl('assiette', .14, .02, (.55, .7, .61), mat('faience', (.85, .85, .8), rugo=.25))
     # poêle en fonte, tuyau, braises, gants qui sèchent, seau de charbon
-    cyl('poele_m', .38, .8, (2.4, 2.3, .4), mat('fonte_m', (.07, .065, .06), metal=.5, rugo=.5))
+    ph('barrel_stove', (2.4, 2.3), 0, nom='poele_m', s=.95)
     cyl('tuyau_m', .08, 2.2, (2.4, 2.3, 1.9), mat('fonte_m', (.07, .065, .06), metal=.5, rugo=.5))
     lampe('braises_m', (2.4, 1.85, .45), 70, (1, .42, .15), .25)
-    boite('porte_poele', (.3, .03, .22), (2.4, 1.92, .45), mat('braise_v', (1, .35, .08), emission=6))
-    boite('gants_1', (.18, .26, .04), (1.75, 2.5, .62), mat('gants_noirs', (.04, .035, .03), rugo=.9), rot=.4)
-    boite('gants_2', (.18, .26, .04), (1.6, 2.35, .62), mat('gants_noirs', (.04, .035, .03), rugo=.9), rot=-.3)
-    boite('tabouret_g', (.45, .45, .58), (1.68, 2.42, .29), bois)
-    cyl('seau', .2, .35, (3.0, 1.6, .18), mat('zinc', (.35, .36, .36), metal=.8, rugo=.4))
+    boite('porte_poele', (.26, .03, .2), (2.4, 2.0, .42), mat('braise_v', (1, .35, .08), emission=6))
+    ph('wooden_stool_01', (1.68, 2.42), 10, nom='tabouret_g')
+    ph('garden_gloves_01', (1.68, 2.42), 30, nom='gants', z=.44, teinte=(.12, .11, .1))
+    ph('wooden_bucket_01', (3.0, 1.6), 0, nom='seau', s=.8, teinte=(.4, .38, .36))
+    ph('wicker_basket_01', (-1.2, 2.6), 0, nom='panier')
+    ph('rubber_boots', (-3.1, -.8), 70, nom='bottes', piece=0, teinte=(.9, .8, .3))
     # photo de Loïc au mur du fond, encadrée, bougie dessous
     boite('cadre_photo', (.55, .03, .7), (.2, 2.86, 1.75), mat('cadre_n', (.12, .08, .05), rugo=.4))
     boite('photo', (.42, .02, .56), (.2, 2.84, 1.75), mat('photo_s', (.28, .22, .16), 'decrepit_wallpaper', 2.0, rugo=.6))
     boite('etagere', (1.0, .25, .04), (.2, 2.8, 1.25), bois)
-    cyl('bougie', .03, .14, (.2, 2.78, 1.34), mat('cire', (.9, .86, .75), rugo=.5))
+    ph('wooden_candlestick', (.2, 2.74), 0, nom='bougie', z=1.27, s=.9)
     lampe('flamme', (.2, 2.6, 1.45), 4, (1, .7, .35), .03)
     # fenêtre sur le mur gauche (le cabestan dehors), rideau
     boite('fenetre_m', (.05, 1.1, 1.1), (-3.36, -1.0, 1.6), mat('nuit_m', (.45, .55, .7), emission=1.6))
@@ -525,8 +593,8 @@ def scene_maison():
     boite('croisillon_v', (.07, .05, 1.1), (-3.33, -1.0, 1.6), bois)
     lampe('lune_m', (-2.8, -1.0, 1.6), 60, (.55, .65, 1.0), .8)
     # lampe à pétrole sur la table, châle sur le dossier, ciré au portemanteau
-    cyl('lampe_petrole', .06, .3, (-.2, 1.2, .96), mat('verre_l', (1, .8, .5), emission=3))
-    lampe('lampe_m', (-.2, 1.2, 1.3), 120, (1, .72, .42), .1)
+    ph('vintage_oil_lamp', (-.2, 1.2), 0, nom='lampe_petrole', z=.6, s=.7)
+    lampe('lampe_m', (-.2, 1.2, 1.05), 120, (1, .72, .42), .1)
     boite('chale', (.5, .07, .4), (-.69, .21, .78), mat('laine_chale', (.35, .3, .22), rugo=.95), rot=.3)
     boite('cire_porte', (.4, .12, 1.0), (-3.25, 1.9, 1.4), mat('cire_j', (.75, .6, .15), rugo=.4))
     ciel((.25, .28, .34), .25, (.015, .014, .013))
@@ -539,14 +607,14 @@ def scene_gazette():
     mur = mat('brique_g', (.6, .42, .34), 'painted_worn_brick', .5)
     piece(11, 8, 3.6, sol, mur)
     bois = mat('bureau_g', (.45, .32, .22), 'dark_wooden_planks', 1.0, rugo=.5)
-    fonte = mat('fonte_g', (.08, .08, .085), metal=.7, rugo=.45)
+    fonte = mat('fonte_g', (.12, .12, .13), 'rusty_metal_02', 1.5, metal=.6, rugo=.5)
     # rotative : bâti, rouleaux, bobine de papier
     for x in (-3.8, -1.2):
         boite('rotative_bati', (.25, 2.2, 1.9), (x, 2.4, .95), fonte)
     for k, (z, y) in enumerate(((.7, 2.4), (1.25, 2.0), (1.25, 2.8), (1.75, 2.4))):
-        cyl('rotative_rouleau', .22, 2.6, (-2.5, y, z), mat('acier_g', (.45, .45, .47), metal=.9, rugo=.25), rot=(0, math.radians(90), 0))
+        cyl('rotative_rouleau', .22, 2.6, (-2.5, y, z), mat('acier_g', (.35, .34, .33), 'rusty_metal_02', 3, metal=.85, rugo=.35), rot=(0, math.radians(90), 0))
     cyl('rotative_bobine', .55, 1.8, (-2.5, 3.5, .6), mat('papier_bobine', (.9, .88, .82), rugo=.8), rot=(0, math.radians(90), 0))
-    boite('rotative_feuille', (1.6, .9, .01), (-2.5, 1.0, .82), mat('papier_g', (.92, .9, .84)), rot=0)
+    boite('rotative_feuille', (1.6, .9, .01), (-2.5, 1.0, .82), mat('papier_g', (.62, .6, .55)), rot=0)
     boite('rotative_table', (1.9, 1.1, .8), (-2.5, 1.0, .4), fonte)
     for x in (-3.98, -1.02):
         cyl('rotative_roue', .75, .08, (x, 2.4, 1.3), mat('fonte_r', (.18, .05, .04), metal=.6, rugo=.4), rot=(0, math.radians(90), 0))
@@ -557,14 +625,18 @@ def scene_gazette():
             for dy in (-.32, .32):
                 boite('pied_g', (.05, .05, .74), (x + dx, y + dy, .37), bois)
         boite('machine', (.42, .32, .14), (x - .2, y - .05, .86), mat('machine_n', (.06, .06, .07), metal=.4, rugo=.4))
+        ph('office_notepads', (x + .25, y - .1), random.uniform(-20, 20), nom='blocs', z=.79, s=.35)
         boite('machine_feuille', (.3, .02, .25), (x - .2, y + .1, 1.02), mat('papier_g', (.92, .9, .84)))
-        cyl('lampe_verte', .14, .1, (x + .45, y + .15, 1.18), mat('verre_vert', (.1, .45, .25), emission=1.5))
-        cyl('lampe_pied', .02, .35, (x + .45, y + .15, .97), fonte)
+        ph('desk_lamp_arm_01', (x + .5, y + .2), 200, nom='lampe_verte', z=.79, s=.9)
         lampe('lampe_g', (x + .45, y + .1, 1.05), 45, (1, .82, .55), .08)
         for k in range(5):
             boite('papier_b', (.22, .3, .004), (x + random.uniform(-.6, .5), y + random.uniform(-.3, .3), .8 + k * .003), mat('papier_g', (.92, .9, .84)), rot=random.uniform(-.5, .5))
-    boite('chaise_g', (.45, .45, .05), (1.5, -.35, .46), bois)
-    boite('chaise_g_dos', (.45, .04, .5), (1.5, -.56, .72), bois)
+    ph('dining_chair_02', (1.5, -.4), 180, nom='chaise_g')
+    ph('dining_chair_02', (3.9, .9), 200, nom='chaise_g2')
+    ph('drawer_cabinet', (5.0, 3.6), 0, nom='classeur_g')
+    ph('wall_clock', (.0, 3.95), 0, nom='horloge_g', z=2.6, s=1.3)
+    for k in range(4):
+        ph('cardboard_box_01', (3.0 + (k % 2) * .5, 3.4 - (k // 2) * .55), k * 20, nom='carton_g', z=0)
     # paquets de journaux ficelés, épreuves suspendues à un fil, tableau des tirages
     for i in range(7):
         boite('paquet', (.6, .42, .28), (4.3 + (i % 2) * .65, 3.4 - (i // 2) * .5 + random.uniform(-.05, .05), .14 + (i % 3 == 0) * .28), mat('papier_paq', (.82, .78, .68), rugo=.9), rot=random.uniform(-.2, .2))
@@ -574,7 +646,7 @@ def scene_gazette():
     boite('archives', (.5, 2.6, 2.4), (-5.2, -1.2, 1.2), bois)
     for k in range(5):
         for j in range(4):
-            boite('archives_boite', (.42, .5, .35), (-5.05, -2.2 + k * .5, .3 + j * .55), mat('carton_a', (.55, .45, .3), rugo=.9))
+            ph('cardboard_box_01', (-5.0, -2.2 + k * .5), 90 + random.uniform(-8, 8), nom='archives_boite', z=.12 + j * .55, s=.95)
     # fenêtre haute sur le port, enseigne peinte
     boite('fenetre_g', (2.2, .05, 1.2), (2.8, 3.97, 2.6), mat('nuit_g', (.35, .45, .6), emission=1.2))
     lampe('jour_g', (2.8, 3.4, 2.6), 120, (.6, .7, 1), 1.0)
@@ -582,8 +654,8 @@ def scene_gazette():
     lampe('plafond_g', (-1.0, 1.0, 3.4), 260, (1, .78, .5), .3)
     lampe('plafond_g2', (2.5, -1.5, 3.4), 140, (1, .8, .55), .3)
     # comptoir d'accueil, sonnette, porte-manteau, papiers au sol
-    boite('comptoir', (2.6, .6, 1.05), (-2.4, -2.4, .52), bois)
-    boite('comptoir_dessus', (2.8, .75, .06), (-2.4, -2.4, 1.08), mat('zinc_g', (.5, .5, .5), metal=.8, rugo=.35))
+    boite('comptoir', (2.6, .6, 1.05), (-2.4, -2.4, .52), mat('comptoir_g', (.4, .27, .18), 'dark_wooden_planks', 1.2, rugo=.5))
+    boite('comptoir_dessus', (2.8, .75, .06), (-2.4, -2.4, 1.08), mat('zinc_g', (.32, .32, .31), 'rusty_metal_02', 2, metal=.8, rugo=.45))
     cyl('sonnette', .07, .06, (-1.6, -2.4, 1.14), mat('laiton_g', (.75, .55, .2), metal=1, rugo=.3))
     cyl('portemanteau', .03, 1.8, (-4.9, 2.6, .9), fonte)
     boite('manteau_p', (.4, .2, .9), (-4.9, 2.6, 1.3), mat('manteau_pm', (.25, .22, .2), rugo=.95))
@@ -609,8 +681,8 @@ CALQUES = {
 
 # zones cliquables : objets (préfixe du nom) dont on projette la boîte englobante dans l'image
 ZONES = {
-    'chambre': {'miroir': ['cadre_miroir', 'miroir'], 'bouteilles': ['table_nuit', 'bouteille'], 'cravate': ['cravate'], 'armoire': ['armoire'],
-                'fenetre': ['fenetre'], 'lit': ['matelas', 'tete_lit', 'oreiller'], 'porte': ['porte']},
+    'chambre': {'miroir': ['miroir'], 'bouteilles': ['table_nuit', 'bouteille'], 'cravate': ['cravate'], 'armoire': ['armoire'],
+                'fenetre': ['fenetre'], 'lit': ['matelas', 'tete_lit', 'oreiller', 'couverture'], 'porte': ['porte']},
     'bar': {'odile': ['perso_odile'], 'castagne': ['perso_castagne'], 'jukebox': ['jukebox'], 'escalier': ['escalier'], 'sortie_quai': ['porte_rue'],
             'iris_bar': ['porte_rue']},
     'quai': {'corps': ['bache', 'chaussure'], 'passerelle': ['passerelle'], 'cabestan': ['cabestan_aval'], 'cabane': ['maison', 'toit', 'porte_maison']},

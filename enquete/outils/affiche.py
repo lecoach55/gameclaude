@@ -71,12 +71,42 @@ def affiche(img, alpha, nom, graine=5):
     return np.clip(out * 255, 0, 255).astype(np.uint8)
 
 
+def portrait_huile(img, alpha, nom, graine=5):
+    """v4 : portrait peint par touches (huile.py) — traits lisibles, pas de postérisation ; teinte du personnage en léger
+    glacis ; fond sombre brossé avec une lueur de sa couleur derrière la tête (comme les portraits de Disco Elysium)."""
+    from huile import peindre_touches
+    fond_hex, ramp = PAL.get(nom, PAL['heros'])
+    h, w = img.shape[:2]
+    p = peindre_touches(img, (12, 6, 3), 18, graine, alpha).astype(np.float32) / 255
+    lum = p[..., 0] * .114 + p[..., 1] * .587 + p[..., 2] * .299
+    lo, hi = np.percentile(lum[alpha > 128], [2, 98])
+    l2 = np.clip((lum - lo) / (hi - lo + 1e-6), 0, 1)
+    glacis = rampe(l2, ramp)
+    p = p * .72 + glacis * .28
+    p = np.clip((p - .5) * 1.12 + .52, 0, 1)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    fond = np.ones((h, w, 3), np.float32) * H(fond_hex) * .38
+    lueur = np.exp(-(((xx - w * .55) / (w * .42)) ** 2 + ((yy - h * .33) / (h * .32)) ** 2))
+    fond = fond * (1 + 1.2 * lueur[..., None])
+    t = cv2.GaussianBlur(touches(h, w, 40, graine), (0, 0), 4)[..., None]; t /= (t.std() + 1e-6)
+    fond = fond * (1 + .1 * t)
+    fond *= (1 - np.clip(((xx / w - .5) ** 2 + (yy / h - .45) ** 2) ** .5 - .2, 0, 1) * 1.3)[..., None]
+    a = (alpha > 128).astype(np.uint8)
+    bord = cv2.GaussianBlur(cv2.morphologyEx(a, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), .8)[..., None]
+    p = p * (1 - bord * .6) + H(ramp[0]) * bord * .6
+    al = cv2.GaussianBlur(alpha.astype(np.float32) / 255, (0, 0), .8)[..., None]
+    out = fond * (1 - al) + p * al
+    rng = np.random.default_rng(graine)
+    out = out * (1 + .025 * rng.standard_normal((h, w, 1)).astype(np.float32))
+    return np.clip(out * 255, 0, 255).astype(np.uint8)
+
+
 if __name__ == '__main__':
     src, dst, nom = sys.argv[1:4]
     im = cv2.imread(src, cv2.IMREAD_UNCHANGED)
     alpha = im[..., 3]
     rgb = cv2.inpaint(im[..., :3], (alpha < 8).astype(np.uint8), 3, cv2.INPAINT_TELEA)
-    out = affiche(rgb, alpha, nom)
+    out = portrait_huile(rgb, alpha, nom) if '--affiche' not in sys.argv else affiche(rgb, alpha, nom)
     out = cv2.resize(out, (400, 500), interpolation=cv2.INTER_AREA)
     cv2.imwrite(dst, out, [cv2.IMWRITE_WEBP_QUALITY, 86] if dst.endswith('.webp') else [])
     print(dst)

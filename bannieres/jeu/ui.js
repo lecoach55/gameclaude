@@ -96,7 +96,7 @@ function continuer(){let s=null;try{s=localStorage.getItem(CLE_SAUVE);}catch(e){
 function sauver(){if(TEST||!G||G.fini)return;try{const s=serialiser();localStorage.setItem(CLE_SAUVE,s);localStorage.setItem(CLE_SAUVE+'-t',String(Date.now()));if(window.NUAGE)NUAGE.push();}catch(e){console.warn('sauvegarde',e);}}
 
 // ---------- tours ----------
-async function debutTour(premier){const p=G.joueurs[G.courant];V.chemin=null;bandeau(null);
+async function debutTour(premier){if(!G)return;/* 01/12 (singe) : partie quittée vers l'accueil pendant le tour de l'ordinateur */const p=G.joueurs[G.courant];V.chemin=null;bandeau(null);
  if(G.fini)return finPartie();
  if(p.humain){V.occupe=false;V.rapide=false;
   const humains=G.joueurs.filter(q=>q.humain&&!q.elim).length;V.fogDirty=true;V.miniDirty=true;
@@ -112,8 +112,8 @@ async function debutTour(premier){const p=G.joueurs[G.courant];V.chemin=null;ban
  // ordinateur
  V.occupe=true;bandeau(`Tour de <span style="color:${COULEURS[p.coul].c}">${p.nom}</span>…`);majUI();
  await new Promise(r=>setTimeout(r,30));
- try{await tourIA(G.courant);}catch(e){console.error(e);TK&&TK.erreurs.push('IA: '+e);}
- if(G.fini)return finPartie();finTour();}
+ const G0=G;try{await tourIA(G.courant);}catch(e){if(G===G0){console.error(e);TK&&TK.erreurs.push('IA: '+e);}}
+ if(!G||G!==G0)return;if(G.fini)return finPartie();finTour();}
 // ---------- le royaume prévient (alerte persistante + héros ennemis qui approchent) ----------
 function majAlerte(){const e=$('alerte');if(!e)return;const av=$('aventure');const cache=()=>{e.style.display='none';e.innerHTML='';av&&av.classList.remove('avec-alerte');};
  if(!G||G.fini||ECRAN!=='aventure')return cache();const p=G.joueurs[vueJoueur()];if(!p||!p.humain||p.elim)return cache();

@@ -227,7 +227,8 @@ function verifieHeure() {
 }
 function va(lieu) {
   if (lieu === G.lieu) return;
-  const de = G.lieu; G.lieu = lieu; avanceTemps(lieu === 'syndicat' || de === 'syndicat' ? 15 : (lieu === 'quai' && de === 'piquet') || (lieu === 'piquet' && de === 'quai') ? 3 : 6);
+  const de = G.lieu; G.lieu = lieu; const paire = [lieu, de].sort().join('-');
+  avanceTemps(lieu === 'syndicat' || de === 'syndicat' ? 15 : paire === 'maison-quai' ? 1 : paire === 'piquet-quai' ? 3 : 6);
   ajouteFil({ t: 'lieu', txt: LIEUX[lieu].nom, desc: LIEUX[lieu].desc });
   dessineScene(); majChoix(); sauver(); son('pas'); ambiance(LIEUX[lieu].amb); verifieHeure();
 }
@@ -536,7 +537,8 @@ function aide() {
 // ------------------------------------------------------------------ couche vivante (pluie, brume, lueurs)
 const VIV = { quai: { pluie: 1, brume: .5, lueurs: [[73.8, 43.1, 1], [21.3, 99.3, .8]] }, piquet: { pluie: 1, brume: .5, lueurs: [[76.7, 41.1, 1.3], [12.8, 76.9, .8]] },
   chambre: { poussiere: 1, lueurs: [[53.7, 18.7, .6], [7.4, 24.1, .5]] }, bar: { poussiere: 1, lueurs: [[26.7, 22.6, .6], [54.2, 38.6, .8], [74.9, 50.6, .8], [28.4, 10, .5]] },
-  syndicat: { poussiere: 1, lueurs: [[90.3, 23.5, .6], [40.3, 41, .7]] } };
+  syndicat: { poussiere: 1, lueurs: [[90.3, 23.5, .6], [40.3, 41, .7]] },
+  maison: { poussiere: 1, lueurs: [[84, 61, 1.1], [52, 42, .8], [68, 25, .4], [4, 31, .5]] } };
 let parts = [], tPrec = 0, vivActif = true;
 function vivant(t) {
   requestAnimationFrame(vivant);

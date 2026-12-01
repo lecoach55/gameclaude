@@ -18,7 +18,7 @@ quoi = [a for a in args if a in ('decors', 'portraits', 'cartes', 'tout')] or ['
 ech = args[args.index('--echantillons') + 1] if '--echantillons' in args else '40'
 env = dict(os.environ, MH=os.environ.get('MH', '/tmp/mh'))
 os.makedirs(TMP, exist_ok=True); os.makedirs(JEU, exist_ok=True)
-SCENES = ['quai', 'piquet', 'chambre', 'bar', 'syndicat']
+SCENES = ['quai', 'piquet', 'chambre', 'bar', 'syndicat', 'maison']
 PERSOS = ['heros', 'iris', 'odile', 'lulu', 'morel', 'castagne', 'marthe']
 if quoi[0] in ('decors', 'tout'):
     for s in SCENES:

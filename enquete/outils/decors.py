@@ -480,6 +480,59 @@ def scene_syndicat():
     return camera((0, .6, 1), 40, 12.5, angle_z=40, angle_x=56)
 
 
+def scene_maison():
+    """Chez Marthe : une pièce unique, lit, table, poêle, la photo de Loïc, les gants qui sèchent, la fenêtre sur le cabestan."""
+    sol = mat('tomettes', (.55, .32, .24), 'old_wood_floor', .6, rugo=.6)
+    mur = mat('chaux_m', (.78, .74, .64), 'peeling_painted_wall', .45)
+    piece(7, 6, 3.0, sol, mur)
+    bois = mat('meuble_m', (.5, .36, .25), 'dark_wooden_planks', 1.0, rugo=.5)
+    # lit étroit, couverture bleue, crucifix
+    boite('lit_m', (1.2, 2.2, .45), (-2.6, 1.6, .25), bois)
+    boite('matelas_m', (1.1, 2.1, .2), (-2.6, 1.6, .55), mat('drap_m', (.8, .78, .7), rugo=.95))
+    boite('couverture_m', (1.15, 1.4, .06), (-2.6, 1.1, .68), mat('laine_bleue', (.16, .22, .38), rugo=.95))
+    # table, deux chaises, toile cirée, soupière, assiette
+    boite('table_m', (1.4, .9, .06), (.2, .9, .78), mat('toile_ciree', (.55, .2, .16), rugo=.35))
+    for x, y in ((-.4, .55), (.8, .55), (-.4, 1.25), (.8, 1.25)):
+        boite('pied_m', (.06, .06, .76), (x, y, .38), bois)
+    for x, y, r in ((-.75, .4, .3), (.95, .05, -.4)):
+        boite('chaise_m', (.45, .45, .05), (x, y, .45), bois, rot=r)
+        for dx, dy in ((-.18, -.18), (.18, -.18), (-.18, .18), (.18, .18)):
+            c, s_ = math.cos(r), math.sin(r)
+            boite('chaise_pied', (.04, .04, .45), (x + dx * c - dy * s_, y + dx * s_ + dy * c, .22), bois)
+        boite('chaise_dos_m', (.45, .04, .5), (x + .2 * s_, y - .2 * c, .72), bois, rot=r)
+    cyl('soupiere', .2, .2, (.1, 1.0, .91), mat('faience', (.85, .85, .8), rugo=.25))
+    cyl('assiette', .14, .02, (.55, .7, .82), mat('faience', (.85, .85, .8), rugo=.25))
+    # poêle en fonte, tuyau, braises, gants qui sèchent, seau de charbon
+    cyl('poele_m', .38, .8, (2.4, 2.3, .4), mat('fonte_m', (.07, .065, .06), metal=.5, rugo=.5))
+    cyl('tuyau_m', .08, 2.2, (2.4, 2.3, 1.9), mat('fonte_m', (.07, .065, .06), metal=.5, rugo=.5))
+    lampe('braises_m', (2.4, 1.85, .45), 70, (1, .42, .15), .25)
+    boite('porte_poele', (.3, .03, .22), (2.4, 1.92, .45), mat('braise_v', (1, .35, .08), emission=6))
+    boite('gants_1', (.18, .26, .04), (1.75, 2.5, .62), mat('gants_noirs', (.04, .035, .03), rugo=.9), rot=.4)
+    boite('gants_2', (.18, .26, .04), (1.6, 2.35, .62), mat('gants_noirs', (.04, .035, .03), rugo=.9), rot=-.3)
+    boite('tabouret_g', (.45, .45, .58), (1.68, 2.42, .29), bois)
+    cyl('seau', .2, .35, (3.0, 1.6, .18), mat('zinc', (.35, .36, .36), metal=.8, rugo=.4))
+    # photo de Loïc au mur du fond, encadrée, bougie dessous
+    boite('cadre_photo', (.55, .03, .7), (.2, 2.86, 1.75), mat('cadre_n', (.12, .08, .05), rugo=.4))
+    boite('photo', (.42, .02, .56), (.2, 2.84, 1.75), mat('photo_s', (.28, .22, .16), 'decrepit_wallpaper', 2.0, rugo=.6))
+    boite('etagere', (1.0, .25, .04), (.2, 2.8, 1.25), bois)
+    cyl('bougie', .03, .14, (.2, 2.78, 1.34), mat('cire', (.9, .86, .75), rugo=.5))
+    lampe('flamme', (.2, 2.6, 1.45), 4, (1, .7, .35), .03)
+    # fenêtre sur le mur gauche (le cabestan dehors), rideau
+    boite('fenetre_m', (.05, 1.1, 1.1), (-3.36, -1.0, 1.6), mat('nuit_m', (.45, .55, .7), emission=1.6))
+    boite('rideau', (.04, .5, 1.4), (-3.3, -.35, 1.55), mat('rideau_m', (.55, .5, .35), rugo=.95))
+    for z in (1.6,):
+        boite('croisillon', (.07, 1.1, .05), (-3.33, -1.0, z), bois)
+    boite('croisillon_v', (.07, .05, 1.1), (-3.33, -1.0, 1.6), bois)
+    lampe('lune_m', (-2.8, -1.0, 1.6), 60, (.55, .65, 1.0), .8)
+    # lampe à pétrole sur la table, châle sur le dossier, ciré au portemanteau
+    cyl('lampe_petrole', .06, .3, (-.2, 1.2, .96), mat('verre_l', (1, .8, .5), emission=3))
+    lampe('lampe_m', (-.2, 1.2, 1.3), 120, (1, .72, .42), .1)
+    boite('chale', (.5, .07, .4), (-.69, .21, .78), mat('laine_chale', (.35, .3, .22), rugo=.95), rot=.3)
+    boite('cire_porte', (.4, .12, 1.0), (-3.25, 1.9, 1.4), mat('cire_j', (.75, .6, .15), rugo=.4))
+    ciel((.25, .28, .34), .25, (.015, .014, .013))
+    return camera((0, .6, .9), 30, 8.0, angle_z=35, angle_x=58)
+
+
 # Personnages rendus seuls (décor en holdout), affichés selon l'heure : (qui, position, rotation en degrés)
 CALQUES = {
     'chambre': [('heros', (-.6, -.9), 20)],
@@ -487,6 +540,7 @@ CALQUES = {
     'quai': [('heros', (7.6, 5.4), 25), ('iris', (8.6, 6.0), 45)],
     'piquet': [('lulu', (-2.9, 4.9), 200), ('heros', (-8.3, 4.6), 20), ('iris', (-7.4, 4.0), 40)],
     'syndicat': [('heros', (-1.6, -2.4), 30), ('iris', (-.7, -2.8), 40)],
+    'maison': [('marthe', (1.6, 1.5), 225), ('heros', (-1.4, -1.2), 30), ('iris', (-.4, -1.9), 40)],
 }
 
 # zones cliquables : objets (préfixe du nom) dont on projette la boîte englobante dans l'image
@@ -498,10 +552,12 @@ ZONES = {
     'quai': {'corps': ['bache', 'chaussure'], 'passerelle': ['passerelle'], 'cabestan': ['cabestan_aval'], 'cabane': ['maison', 'toit', 'porte_maison']},
     'piquet': {'lulu': ['perso_lulu'], 'grevistes': ['perso_docker1', 'perso_docker2', 'perso_habitue', 'banderole', 'brasero'], 'peniche': ['coque', 'rouf', 'cale'],
                'entrepot': ['porte_entrepot']},
+    'maison': {'photo': ['cadre_photo', 'photo', 'bougie'], 'gants': ['gants', 'tabouret_g'], 'poele': ['poele_m', 'porte_poele'], 'fenetre': ['fenetre_m', 'rideau'],
+               'table': ['table_m', 'soupiere'], 'lit': ['lit_m', 'matelas_m', 'couverture_m']},
     'syndicat': {'morel': ['perso_morel'], 'registre': ['papier'], 'tableau': ['tableau'], 'dockers': ['perso_docker1', 'perso_docker2', 'table_cartes'], 'poele': ['poele', 'tuyau']},
 }
 
-SCENES = {'quai': scene_quai, 'piquet': lambda: scene_quai('piquet'), 'chambre': scene_chambre, 'bar': scene_bar, 'syndicat': scene_syndicat}
+SCENES = {'quai': scene_quai, 'piquet': lambda: scene_quai('piquet'), 'chambre': scene_chambre, 'bar': scene_bar, 'syndicat': scene_syndicat, 'maison': scene_maison}
 
 
 def rendre(nom, dossier, largeur=1600, echantillons=48):

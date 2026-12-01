@@ -78,6 +78,18 @@ const LIEUX = {
       { id: 'vers_ecluse', t: 'Vers l\'écluse et la passerelle', x: 86, y: 70, l: 14, h: 22, sortie: 'quai' },
       { id: 'vers_syndicat', t: 'Aller à la Bourse du travail', x: 0, y: 0, l: 14, h: 18, sortie: 'syndicat', si: 'f.sait_morel' },
     ] },
+  maison: { nom: 'Chez Marthe — la maison de l\'éclusière', img: 'maison', amb: 'interieur',
+    desc: 'Une pièce unique qui sent la soupe aux poireaux et le charbon. Tout est propre, rangé, usé. Sauf les gants.',
+    zones: [
+      { id: 'marthe', t: 'Marthe Kerjean', x: 69.2, y: 38, l: 6.6, h: 29.6, go: 'marthe_1', perso: 'marthe', si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)' },
+      { id: 'photo', t: 'La photo au mur', x: 64.5, y: 9, l: 7, h: 18, go: 'maison_photo' },
+      { id: 'gants', t: 'Des gants qui sèchent', x: 76.3, y: 46.5, l: 5, h: 10, go: 'maison_gants' },
+      { id: 'poele', t: 'Le poêle', x: 80.1, y: 40, l: 13.2, h: 30, go: 'maison_poele' },
+      { id: 'fenetre', t: 'La fenêtre', x: 0, y: 13, l: 11.4, h: 32.9, go: 'maison_fenetre' },
+      { id: 'table', t: 'La table', x: 43.8, y: 40, l: 20.8, h: 19, go: 'maison_table' },
+      { id: 'lit', t: 'Le lit', x: 16.1, y: 17.3, l: 28.5, h: 26, go: 'maison_lit' },
+      { id: 'sortie', t: 'Ressortir sur le quai', x: 84, y: 78, l: 16, h: 22, sortie: 'quai' },
+    ] },
   syndicat: { nom: 'Bourse du travail — local des dockers', img: 'syndicat', amb: 'interieur',
     desc: 'Des chaises, de la fumée, une banderole : « LES QUAIS SONT À CEUX QUI LES PORTENT ». Un poêle ronfle comme un vieux chien.',
     zones: [
@@ -97,6 +109,7 @@ const CALQUES = {
   bar: [{ img: 'bar_castagne', zone: 'castagne' }, { img: 'bar_heros', si: 'true' }, { img: 'bar_iris', si: IRIS_LA }],
   quai: [{ img: 'quai_heros', si: 'true' }, { img: 'quai_iris', si: IRIS_LA }],
   piquet: [{ img: 'piquet_lulu', zone: 'lulu' }, { img: 'piquet_heros', si: 'true' }, { img: 'piquet_iris', si: IRIS_LA }],
+  maison: [{ img: 'maison_marthe', zone: 'marthe' }, { img: 'maison_heros', si: 'true' }, { img: 'maison_iris', si: IRIS_LA + ' && f.marthe_invite' }],
   syndicat: [{ img: 'syndicat_heros', si: 'true' }, { img: 'syndicat_iris', si: IRIS_LA }],
 };
 
@@ -498,22 +511,34 @@ cabane_porte: { t: [
   { si: 'j==2 && h>=840 && h<960', l: 'narr|La porte est fermée à clef. Un mot punaisé : « Au marché. Retour 4 h. M.K. »' },
   { si: '!(j==2 && h>=840 && h<960)', l: 'narr|Une petite maison de brique peinte, un toit de tôle, une fenêtre éclairée même en plein jour. Une odeur de soupe et de charbon.' },
 ], o: [
+  { t: 'Entrer. Elle t\'a dit que tu pouvais.', go: '@maison', si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)' },
   { t: 'Frapper.', go: 'marthe_1', si: '!(j==2 && h>=840 && h<960)' },
   { t: 'Crocheter la serrure pendant son absence.', chk: { c: 'mecanique', d: 12, rouge: 1, ok: 'cabane_entre', ko: 'cabane_entre_ko' }, si: 'j==2 && h>=840 && h<960 && !f.cabane_fouillee' },
   { t: 'Revenir.', go: 'fin' }] },
-cabane_entre: { t: ['narr|La serrure cède avec un soupir. Tu entres.', { si: 'f.iris', l: 'iris|Je n\'ai rien vu. Je regarde les mouettes. Faites vite.' }], fx: { f: { cabane_fouillee: 1 } }, o: [{ t: 'Fouiller.', go: 'cabane_fouille' }] },
+cabane_entre: { t: ['narr|La serrure cède avec un soupir. Tu entres.', { si: 'f.iris', l: 'iris|Je n\'ai rien vu. Je regarde les mouettes. Faites vite.' }], fx: { f: { cabane_fouillee: 1 } }, o: [{ t: 'Entrer.', go: '@maison' }] },
 cabane_entre_ko: { t: ['narr|Le crochet casse dans la serrure. Un voisin crie depuis la péniche. Tu t\'éloignes en sifflotant, mal.', { si: 'f.iris', l: 'iris|Vous auriez pu demander, vous savez. Aux gens, on peut demander.' }], fx: { mo: -1, f: { cabane_ratee: 1 } }, o: [{ t: '…', go: 'fin' }] },
-cabane_fouille: { t: [
-  'narr|Une pièce unique. Un lit, une table, un poêle. Au mur, la photo d\'un jeune homme qui rit, en ciré, sur cette même écluse. « Loïc, 1975 ».',
-  'narr|Près du poêle, une paire de gants de laine noircis, raides comme du carton.',
-  'narr|Dans le poêle, des cendres. Et des pages qui n\'ont pas fini de brûler.',
-], fx: { i: ['loic'] }, o: [
-  { t: 'Examiner les gants.', go: 'cabane_gants', une: 1 },
-  { t: 'Sortir les pages du poêle.', chk: { c: 'reflexes', d: 9, rouge: 1, ok: 'cabane_pages', ko: 'cabane_pages_ko' }, une: 1 },
-  { t: 'Partir avant son retour.', go: 'fin' }] },
-cabane_gants: { t: ['narr|De la graisse noire, épaisse. La même que sur la manivelle du cabestan.'], fx: { i: ['gants_gras'], xp: 15 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },
-cabane_pages: { t: ['narr|Tu te brûles les doigts mais tu sauves trois feuillets roussis. Papier à en-tête de la Compagnie des Bassins, service technique.', 'narr|« Inspection de l\'écluse n°3. Portes amont et aval : bois pourri à cœur, crapaudines fendues. Risque de rupture. Remplacement urgent. — G. Leduc, contremaître. 14 mars 1976. »', 'narr|En travers, à l\'encre rouge : « Classer. Pas de budget. H.C. »', 'deduction|Mars 1976. Loïc est mort en 1977, écrasé par une porte qui a cédé. La Compagnie savait. Leduc savait. Et il a vendu son silence pendant un an.'], fx: { i: ['rapport_brule'], xp: 25 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },
-cabane_pages_ko: { t: ['narr|Tu tends la main, une bûche s\'effondre, les pages partent en flammes devant toi. Il te reste un coin de papier : « …Leduc, contremaî… ».'], fx: { pv: -1, mo: -1 }, o: [{ t: 'Revenir.', go: 'cabane_fouille' }] },
+cabane_gants: { t: ['narr|De la graisse noire, épaisse. La même que sur la manivelle du cabestan.', { si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)', l: '?comedie:10|Marthe a vu ton regard. Elle remue sa soupe un peu plus fort, sans se retourner.' }], fx: { i: ['gants_gras'], xp: 15 }, o: [{ t: 'Les reposer.', go: 'fin' }] },
+cabane_pages: { t: ['narr|Tu te brûles les doigts mais tu sauves trois feuillets roussis. Papier à en-tête de la Compagnie des Bassins, service technique.', 'narr|« Inspection de l\'écluse n°3. Portes amont et aval : bois pourri à cœur, crapaudines fendues. Risque de rupture. Remplacement urgent. — G. Leduc, contremaître. 14 mars 1976. »', 'narr|En travers, à l\'encre rouge : « Classer. Pas de budget. H.C. »', { si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)', l: 'marthe|… Gardez-les. Ça ne le ramènera pas.' }, 'deduction|Mars 1976. Loïc est mort en 1977, écrasé par une porte qui a cédé. La Compagnie savait. Leduc savait. Et il a vendu son silence pendant un an.'], fx: { i: ['rapport_brule'], xp: 25 }, o: [{ t: 'Plier les feuillets dans ta poche.', go: 'fin' }] },
+cabane_pages_ko: { t: ['narr|Tu tends la main, une bûche s\'effondre, les pages partent en flammes devant toi. Il te reste un coin de papier : « …Leduc, contremaî… ».'], fx: { pv: -1, mo: -1 }, o: [{ t: 'Souffler sur tes doigts.', go: 'fin' }] },
+
+maison_photo: { t: ['narr|Au mur, la photo d\'un jeune homme qui rit, en ciré jaune, sur cette même écluse. Au crayon, dans la marge : « Loïc, 1975 ».', { si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)', l: 'marthe|Il riait tout le temps. Même le jour où… Non. Laissez ça.' }, '?compassion:9|Le ciré jaune pend encore au clou, près du lit. Personne ne l\'a décroché depuis un an.', 'brume|Une bougie brûle sous la photo. En plein jour. On ne veille pas un mort pendant un an sans que quelque chose, à la fin, se mette à bouger.'], fx: { i: ['loic'] }, o: [{ t: '…', go: 'fin' }] },
+maison_gants: { t: ['narr|Près du poêle, sur un tabouret, une paire de gants de laine noircis, raides comme du carton.'], o: [
+  { t: 'Les prendre et les examiner.', go: 'cabane_gants', si: '!i("gants_gras")' },
+  { t: 'Laisser.', go: 'fin' }] },
+maison_poele: { t: ['narr|Le poêle ronfle. La petite porte rougeoie.', { si: '!i("rapport_brule")', l: 'narr|Dans les cendres, des pages qui n\'ont pas fini de brûler. Un en-tête imprimé se recroqueville.' }, { si: 'i("rapport_brule")', l: 'narr|Il ne reste que des cendres. Tu as déjà ce qu\'il y avait à prendre.' }], o: [
+  { t: 'Sortir les pages du poêle.', chk: { c: 'reflexes', d: 9, rouge: 1, ok: 'cabane_pages', ko: 'cabane_pages_ko' }, une: 1, si: '!i("rapport_brule")' },
+  { t: 'Tendre les mains vers la chaleur.', go: 'maison_chaleur', une: 1 },
+  { t: 'Laisser.', go: 'fin' }] },
+maison_chaleur: { t: ['narr|La chaleur remonte dans tes manches. Une minute, tu oublies pourquoi tu es là.', 'volonte|Une minute. Pas deux.'], fx: { mo: 1 }, o: [{ t: '…', go: 'fin' }] },
+maison_fenetre: { t: ['narr|Par la fenêtre, le cabestan aval. À dix pas. Juste en face.', 'geometrie|De cette chaise, près de la vitre, elle voit la manivelle sans se lever. Et la passerelle. Et quiconque la traverse, la nuit, en rentrant du Phare Borgne.', '?deduction:11|Il y a un creux dans le coussin de la chaise. Quelqu\'un s\'assoit ici souvent, longtemps. On ne guette pas une écluse : on guette un homme.'], fx: { f: { guet: 1 } }, o: [{ t: '…', go: 'fin' }] },
+maison_table: { t: ['narr|Une toile cirée rouge, une soupière, une seule assiette.', { si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)', l: 'marthe|Il en reste. Il en reste toujours. Je fais pour deux. L\'habitude.' }, '?chimie:8|Pas une bouteille dans toute la maison. Elle n\'a même pas ça pour tenir.'], o: [
+  { t: 'Reprendre de la soupe.', go: 'maison_soupe', si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)', une: 1 },
+  { t: '…', go: 'fin' }] },
+maison_soupe: { t: ['narr|Elle te ressert sans un mot. C\'est chaud. C\'est bon. Tu as un peu honte.'], fx: { pv: 1 }, o: [{ t: '…', go: 'fin' }] },
+maison_lit: { t: ['narr|Un lit étroit, fait au carré. Sur la chaise, un châle de laine plié en quatre.', '?perception:10|Les franges du châle sont encore humides, et raides de sel. Il a pris la pluie et les embruns. Cette nuit, la pluie a commencé vers une heure et demie.'], fx: { f: { lit_vu: 1 } }, o: [
+  { t: 'Toucher le châle.', go: 'maison_chale', si: '!f.chale_humide' },
+  { t: '…', go: 'fin' }] },
+maison_chale: { t: ['narr|Humide. Froid. Ça sent l\'eau du bassin, pas la pluie de la ville.', { si: 'f.marthe_invite && !(j==2 && h>=840 && h<960)', l: 'marthe|Posez ça.' }, 'frisson|Elle est sortie cette nuit. Près de l\'eau.'], fx: { f: { chale_humide: 1 }, xp: 10 }, o: [{ t: 'Le reposer.', go: 'fin' }] },
 
 marthe_1: { t: [
   { si: 'f.marthe_parle && G.pens.chanson', l: 'marthe|C\'est vous qui chantiez « La fille de Brest » au Phare ? Loïc la chantait aussi. Faux, comme vous.' },
@@ -533,7 +558,7 @@ marthe_ecluse: { t: ['marthe|C\'est la plus vieille du port. Mon père l\'a tenu
 marthe_mains: { t: ['marthe|C\'est la graisse. J\'ai graissé le cabestan ce matin. C\'est mon travail.', '?perception:11|Ce matin ? La graisse de ses mains a eu le temps de sécher et de craqueler dans les plis. Elle date d\'hier, d\'avant l\'aube.'], fx: { f: { marthe_ment_graisse: 1 } }, o: [{ t: 'Revenir.', go: 'marthe_1' }] },
 marthe_loic: { t: ['marthe|…', 'marthe|Il avait vingt-deux ans. Il voulait se marier en juin. La porte est tombée sur lui pendant qu\'il réparait le pivot, et la Compagnie a envoyé une couronne de fleurs et un chèque de quatre cents réals. Quatre cents.', 'marthe|Allez-vous-en, maintenant.'], fx: { i: ['loic'], mo: -1, xp: 10 }, o: [{ t: 'Partir.', go: 'fin' }] },
 marthe_sas: { t: ['marthe|Personne n\'a touché à mon écluse.', 'narr|Elle a dit ça en regardant le cabestan, pas toi.', 'frisson|Elle a peur. Ou alors, elle est fatiguée d\'avoir peur.'], o: [{ t: 'Revenir.', go: 'marthe_1' }] },
-marthe_entrer: { t: ['marthe|… Entrez. Essuyez vos pieds. Vous voulez de la soupe ? Personne ne mange ma soupe, depuis.', 'narr|Elle te sert une assiette. Tu la manges. Elle te regarde manger comme on regarde un fils.'], fx: { pv: 1, mo: 1, f: { cabane_fouillee: 1 } }, o: [{ t: 'Regarder la pièce pendant qu\'elle remue la soupe.', go: 'cabane_fouille' }] },
+marthe_entrer: { t: ['marthe|… Entrez. Essuyez vos pieds. Vous voulez de la soupe ? Personne ne mange ma soupe, depuis.', 'narr|Elle te sert une assiette. Tu la manges. Elle te regarde manger comme on regarde un fils.'], fx: { pv: 1, mo: 1, f: { cabane_fouillee: 1, marthe_invite: 1 } }, o: [{ t: 'Regarder la pièce pendant qu\'elle remue la soupe.', go: '@maison' }] },
 marthe_entrer_ko: { t: ['marthe|Non.', 'narr|La porte se referme. Doucement. C\'est pire que si elle avait claqué.'], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
 
 // ================================================================ MOREL & SYNDICAT
@@ -615,6 +640,7 @@ rap_qui: { t: [{ si: 'f.r_vidange', l: 'iris|Six. Vider une écluse de nuit, en 
   { t: 'La manivelle du cabestan aval a été graissée de frais. Quelqu\'un s\'en est servi cette nuit.', go: 'rap_qui_note', si: 'i("graisse")', une: 1, fx: { plus: { m_marthe: 1 } } },
   { t: 'Les gants de Marthe Kerjean sont pleins de cette même graisse.', go: 'rap_qui_note', si: 'i("gants_gras")', une: 1, fx: { plus: { m_marthe: 1 } } },
   { t: 'Lulu a vu de la lumière chez l\'éclusière à deux heures, et un châle au cabestan.', go: 'rap_qui_note', si: 'i("lumiere")', une: 1, fx: { plus: { m_marthe: 1 } } },
+  { t: 'Son châle était trempé d\'eau du bassin. Elle est sortie cette nuit, près du sas.', go: 'rap_qui_note', si: 'f.chale_humide', une: 1, fx: { plus: { m_marthe: 1 } } },
   { t: 'Le marinier de la « Constance » a senti son bateau descendre vers deux heures moins le quart.', go: 'rap_qui_note', si: 'i("sas_nuit") && f.marinier', une: 1 },
   { t: 'Un docker de Morel. Ils connaissent tous les écluses.', go: 'rap_qui_objection_morel', si: 'f.morel_blanchi', une: 1 },
   { t: 'Un docker de Morel. Ils connaissent tous les écluses.', go: 'rap_qui_note', si: '!f.morel_blanchi', une: 1, fx: { plus: { m_morel: 1 } } },

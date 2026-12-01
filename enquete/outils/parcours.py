@@ -31,11 +31,11 @@ ROUTE = [  # (zone | 'opt:texte' | 'btn:#id')
     'zone:cabestan', 'opt:Examiner la manivelle', 'opt:Revenir', 'opt:Revenir',
     'zone:sas', 'opt:Regarder les murs', 'opt:Revenir', 'opt:Revenir',
     'zone:vers_piquet', 'zone:lulu', 'opt:étais où', 'opt:Revenir', 'opt:Qui tient', 'opt:Revenir', 'opt:Dis-moi', 'opt:Je comprends', 'opt:Le laisser',
-    'zone:vers_ecluse', 'zone:cabane', 'opt:Frapper', 'opt:Je peux entrer', 'opt:Regarder la pièce', 'opt:Examiner les gants', 'opt:Revenir',
-    'opt:Sortir les pages', 'opt:Revenir', 'opt:Partir',
+    'zone:vers_ecluse', 'zone:cabane', 'opt:Frapper', 'opt:Je peux entrer', 'opt:Regarder la pièce', 'zone:photo', 'opt:…', 'zone:gants', 'opt:Les prendre', 'opt:Les reposer',
+    'zone:poele', 'opt:Sortir les pages', 'opt?:Plier', 'opt?:Souffler', 'zone:lit', 'opt:Toucher le châle', 'opt:Le reposer', 'zone:sortie',
     'btn:#iris-hud', 'opt:Faisons le point', 'opt:Commencer', 'opt:Noyé, et vivant', 'opt:Continuer', 'opt:À 1 h 47',
     'opt:Passons', 'opt:Passons', 'opt:La chaîne de sécurité', 'opt:Le sas a été vidé',
-    'opt:La manivelle', 'opt:Continuer', 'opt:Les gants', 'opt:Continuer', 'opt:Lulu a vu', 'opt:Continuer', 'opt:C\'est tout pour ce point',
+    'opt:La manivelle', 'opt:Continuer', 'opt:Les gants', 'opt:Continuer', 'opt:Lulu a vu', 'opt:Continuer', 'opt:Son châle', 'opt:Continuer', 'opt:C\'est tout pour ce point',
     'opt:Le fils de Marthe', 'opt:Continuer', 'opt:Leduc savait', 'opt:Continuer', 'opt:C\'est tout.',
     'opt:Aller frapper chez Marthe. Ensemble', 'opt:faire publier',
 ]
@@ -53,7 +53,7 @@ async def nouvelle(pg, des=None):
 
 
 async def clic_option(pg, texte, facultatif=False):
-    for _ in range(3 if facultatif else 40):
+    for _ in range(12 if facultatif else 40):
         bts = pg.locator('#choix button.opt:not([disabled])')
         n = await bts.count()
         for k in range(n):

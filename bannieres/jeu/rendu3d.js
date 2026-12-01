@@ -210,6 +210,7 @@ void main() {`).replace('#include <map_fragment>',`{vec2 p=vBsW;float nz=texture
 #endif
  float lav=(t0==6.?w.x:0.)+(t1==6.?w.y:0.)+(t2==6.?w.z:0.)+(t3==6.?w.w:0.);bsGlow=lav*(1.-smoothstep(.015,.06,dot(col,vec3(.33))))*(.6+.4*sin(bsT*2.+nz*20.));col=mix(col,dot(col,vec3(.33))*vec3(.4,.3,.27),lav*.9);// 23/11 : croûte de basalte sombre (au lieu d'ocre vif)
  float hum=(t0==7.?w.x:0.)+(t1==7.?w.y:0.)+(t2==7.?w.z:0.)+(t3==7.?w.w:0.);col*=1.-.38*smoothstep(.05,.6,hum);
+ float hrb=(t0==0.?w.x:0.)+(t1==0.?w.y:0.)+(t2==0.?w.z:0.)+(t3==0.?w.w:0.);col=mix(col,dot(col,vec3(.299,.587,.114))*vec3(1.06,1.04,.8),hrb*.38)*(1.-.1*hrb);/* 01/12 (revue graphiste, Olden Era) : herbe moins jaune-vert, vers l'olive gris, un peu plus sombre */
  col*=.84+.32*nz2;
  col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,.76);// grandes surfaces moins saturées (revue artistique : S ≤ 0,45)
  {float sub=smoothstep(-.085,-.16,vBsP.y);if(sub>.001){col=mix(col,mix(couche(p,4.,nz)*vec3(.6,.58,.52),col*.7,lav),sub);bsGlow*=1.-sub;}}// 24/11 : fond de l’eau en sable quel que soit le terrain de la case (la limite lave/neige/terre se voyait en dents de scie sous l’eau)
@@ -290,7 +291,7 @@ function geoRocher(v,ter){const k='r'+v+ter;if(GEO[k])return GEO[k];let g=new T.
  colorer(g,(x,y,z,c)=>{c.setRGB(...base);if(ter==='neige'&&y>.18)c.setRGB(.92,.94,.98);});return GEO[k]=g;}
 // ---------- décor instancié : montagnes, forêts, rochers, buissons ----------
 function construireDecor(){decor=new T.Group();scene.add(decor);const c=G.carte;const lots={};let ck='';const ajout=(cle,geo,matr,ombre,m)=>{cle+='|'+ck;(lots[cle]=lots[cle]||{geo,l:[],ombre,m}).l.push(matr);};
- const imps={};const imp=(nom,x,z,ht,r,ombre)=>{const k=ck+(ombre?'':'_');const L0=[nom,x,h(x,z)-.02,z,ht,r.f()<.5,.86+r.f()*.2];if(/^feuillu/.test(nom)){const hh=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1;if(hh<.16){const l=L0[6];L0[6]=hh<.07?[l*1.5,l*.95,l*.42]:[l*1.32,l*1.12,l*.55];}}/* 01/12 (Olden Era) : quelques feuillus roux ou dorés dans les forêts — tirage par position, la disposition ne change pas */(imps[k]=imps[k]||{l:[],ombre}).l.push(L0);};
+ const imps={};const imp=(nom,x,z,ht,r,ombre)=>{const k=ck+(ombre?'':'_');const L0=[nom,x,h(x,z)-.02,z,ht,r.f()<.5,.86+r.f()*.2];if(/^(feuillu|jeune|arbuste|buisson)/.test(nom)){const hh=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1;const l=L0[6];L0[6]=hh<.07?[l*1.5,l*.95,l*.42]:hh<.16?[l*1.32,l*1.12,l*.55]:[l*.84,l*.86,l*.66];}else if(/^sapin/.test(nom)){const l=L0[6];L0[6]=[l*.8,l*.86,l*.86];}/* 01/12 (revue graphiste) : feuillage olive plus sombre, sapins bleutés *//* 01/12 (Olden Era) : quelques feuillus roux ou dorés dans les forêts — tirage par position, la disposition ne change pas */(imps[k]=imps[k]||{l:[],ombre}).l.push(L0);};
  const M4=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),Sc=new T.Vector3();
  const mk=(x,y,z,ry,s,sy)=>{E.set(0,ry,0);Q.setFromEuler(E);P.set(x,y,z);Sc.set(s,sy||s,s);return new T.Matrix4().compose(P,Q,Sc);};
  const occ=new Set(G.objs.map(o=>o.y*N+o.x));const reel=!!(RES.atlas&&RES.imp);
@@ -591,7 +592,7 @@ A.init=async()=>{A._ombK=1e9;const cv=document.getElementById('carte3d');S.qual=
  if(!T.ShaderChunk._bsSat){T.ShaderChunk._bsSat=1;/* 01/12 (vidéo Olden Era : saturation de l'image ≈ 0,25 contre 0,46 ici) : désaturation globale au moment du tone mapping, dans chaque shader — aucune passe en plus, coût nul */
   T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 ACESFilmicToneMapping( vec3 color ) {','vec3 bsACES0( vec3 color );\nvec3 ACESFilmicToneMapping( vec3 color ) { vec3 r=bsACES0(color); r=mix(vec3(dot(r,vec3(.2126,.7152,.0722))),r,'+BS_SAT.toFixed(3)+'); r=clamp(r,0.,1.); return mix(r,r*r*(3.-2.*r),'+BS_CTR.toFixed(3)+')*vec3(1.02,1.,.96); }\nvec3 bsACES0( vec3 color ) {');}
  if(!ren){try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}catch(e){A.ok=false;return false;}
-  ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.27;/* 01/12 : 1,4 → 1,27 (Olden Era : carte plus sombre, luminance ≈ 0,2-0,26 contre 0,32) */ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;}
+  ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.2;/* 01/12 : 1,4 → 1,27 (Olden Era : carte plus sombre, luminance ≈ 0,2-0,26 contre 0,32) */ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;}
  if(!IMP.complete)await IMP.decode().catch(()=>{});
  await chargerRes();PAN_A=C3.tang*.5;PAN_K=1/Math.cos(PAN_A);
  if(scene)A.vider();scene=new T.Scene();scene.background=new T.Color(0x05070d);
@@ -724,7 +725,7 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=
     let nm=TF[rt.i(0,TF.length-1)];if(!bord&&nm==='touffe_c')nm='touffe_a';if(!RES.imp[nm+'_h'])continue;imp(nm,x,hS(x,z),z,(bord?.26:.18)+rt.f()*.1);}}}
  // rendu
  const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure,cc=R0.getClearColor(new T.Color()),ca=R0.getClearAlpha();
- R0.setPixelRatio(dpr);R0.setSize(W,Hs,false);R0.toneMappingExposure=lave?1:1.3;/* 01/12 : 1,24 → 1,3, compense la lisière assombrie (champ aussi lumineux qu’avant) */R0.shadowMap.enabled=true;R0.shadowMap.autoUpdate=true;R0.shadowMap.needsUpdate=true;A._ombK=1e9;
+ R0.setPixelRatio(dpr);R0.setSize(W,Hs,false);R0.toneMappingExposure=lave?1:1.38;/* 01/12 : 1,24 → 1,3, compense la lisière assombrie (champ aussi lumineux qu’avant) */R0.shadowMap.enabled=true;R0.shadowMap.autoUpdate=true;R0.shadowMap.needsUpdate=true;A._ombK=1e9;
  const out={fond:null,obst:new Map()};
  R0.render(sc,cam);out.fond=mkC(W*dpr,Hs*dpr);out.fond.getContext('2d').drawImage(R0.domElement,0,0);const ETC={w:W,sx:-.1,sy:-.15,chaud:lave?'rgba(255,120,60,.35)':'rgba(255,200,140,.18)',filtre:'contrast(1.12) saturate(.86)'/* 01/12 : verts moins criards, comme Olden Era */};etalonner(out.fond,0,0,W,Hs,ETC);if(!geo.port)try{lisiere(out.fond,W,Hs,cam,lave,neige,ter);}catch(e){console.warn('lisière',e);}
  if(!geo.port){/* 01/12 (vidéo Olden Era) : brume sur le fond du champ — les arbres lointains se perdent dans un voile clair, le champ reste net */const c=out.fond,g2=c.getContext('2d'),hh=c.height;const gr=g2.createLinearGradient(0,0,0,hh*.34);const cb=lave?'120,70,55':neige?'205,215,228':'150,163,160';gr.addColorStop(0,'rgba('+cb+',.38)');gr.addColorStop(.55,'rgba('+cb+',.16)');gr.addColorStop(1,'rgba('+cb+',0)');g2.save();g2.fillStyle=gr;g2.fillRect(0,0,c.width,hh*.34);g2.restore();}/* relecture 01/12 : jamais en portrait (caméra orthographique tournée), et un échec ne doit jamais coûter le fond */

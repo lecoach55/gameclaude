@@ -13,6 +13,13 @@ html,body{margin:0;height:100%;background:var(--fond);color:var(--encre);font-fa
 button{font:inherit;color:inherit;cursor:pointer}
 kbd{font-family:'Oswald',sans-serif;font-size:.8em;border:1px solid #6a5d4a;border-radius:3px;padding:0 4px}
 #titre{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 20%,#2c3a3c,#0f0d0c 70%);overflow:auto;padding:20px}
+#titre-fond{position:fixed;inset:-4%;background:center/cover no-repeat;filter:saturate(.85) brightness(.85);animation:lent 60s ease-in-out infinite alternate;pointer-events:none}
+#titre-fond::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(15,13,12,.62),rgba(15,13,12,.25) 45%,rgba(10,9,8,.88) 85%);mix-blend-mode:normal}
+@keyframes lent{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.5%,-1%)}}
+#titre .titre-boite{position:relative;z-index:1}
+.mini-cartes{display:flex;justify-content:center;gap:4px;margin:8px 0 6px}.mini-cartes img{width:30px;height:41px;object-fit:cover;border:1px solid #0009;box-shadow:0 2px 5px #0008}
+.ac{background:rgba(24,20,17,.88)!important}
+#titre-pluie{position:fixed;inset:0;pointer-events:none;opacity:.5}
 .titre-boite{max-width:560px;text-align:center}
 .titre-boite.large{max-width:900px}
 h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(44px,8vw,92px);letter-spacing:.08em;white-space:nowrap;margin:0;color:#efe4cf;text-shadow:0 4px 30px #000}
@@ -45,6 +52,8 @@ select{background:#2a2420;color:var(--encre);border:1px solid #6a5a44;font:inher
 #cadre{position:absolute}
 #scene-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 #calques img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes fondu{0%{opacity:0;filter:brightness(.4)}100%{opacity:1;filter:none}}
+#cadre.fondu{animation:fondu .7s ease-out}
 #teinte{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2.5s,background-color 2.5s}
 #vivant{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
 #zones{position:absolute;inset:0}

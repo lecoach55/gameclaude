@@ -230,11 +230,24 @@ function verifieHeure() {
     if (q >= k && !G.f[id] && D[id] && G.h < 1380) { G.f[id] = 1; son('horloge'); return ouvre(id); }
   if (G.h >= 1380) { ajouteFil({ t: 'note', txt: 'Il est tard. Tes jambes te ramènent au Phare Borgne.' }); G.lieu = 'bar'; dessineScene(); coucher(); }
 }
+const IRIS_LIEU = {
+  quai: 'Le corps n\'a pas bougé. Personne n\'a voulu y toucher. C\'est le genre de quartier où on attend que la marée décide.',
+  piquet: 'Ils me regardent comme si j\'étais la Compagnie en jupe. Parlez, vous. Moi je note.',
+  syndicat: 'Restez poli avec Morel. Ici, un flic qui élève la voix, c\'est une grève qui devient une émeute.',
+  gazette: 'La seule maison du port où on imprime ce qu\'on veut. Enfin. Ce que le rédacteur en chef veut.',
+  maison: 'C\'est propre. Trop propre. Les gens qui ont mal rangent beaucoup.',
+  bar: 'Votre bar. Enfin, votre ardoise. Odile m\'a déjà montré le montant.',
+  chambre: 'Je vous attends en bas. Mettez une chemise.',
+};
 function va(lieu) {
   if (lieu === G.lieu) return;
   const de = G.lieu; G.lieu = lieu; const paire = [lieu, de].sort().join('-');
   avanceTemps(lieu === 'syndicat' || de === 'syndicat' ? 15 : paire === 'maison-quai' ? 1 : paire === 'piquet-quai' ? 3 : 6);
   ajouteFil({ t: 'lieu', txt: LIEUX[lieu].nom, desc: LIEUX[lieu].desc });
+  // Iris commente un lieu la première fois qu'elle y entre avec toi (une ligne, sans ouvrir de dialogue)
+  const ir = IRIS_LIEU[lieu];
+  if (ir && G.f.iris && G.h >= 480 && G.h < 1320 && !G.f['iv_' + lieu]) { G.f['iv_' + lieu] = 1; ajouteFil({ t: 'ligne', qui: 'iris', txt: ir }); }
+  const cadre = $('#cadre'); if (cadre && !MODE_TEST) { cadre.classList.remove('fondu'); void cadre.offsetWidth; cadre.classList.add('fondu'); }
   dessineScene(); majChoix(); sauver(); son('pas'); ambiance(LIEUX[lieu].amb); verifieHeure();
 }
 function termine(fin) {
@@ -657,24 +670,36 @@ function basculeSon() { initSon(); sonActif = !sonActif; try { localStorage.setI
 function titre() {
   const t = $('#titre'); t.hidden = false; $('#jeu').hidden = true;
   const s = charger();
-  t.innerHTML = '<div class="titre-boite"><h1>ÉCLUSE N°3</h1><p class="accroche">Un policier sans mémoire. Un noyé dans un sas. Trois jours avant que la Compagnie ferme le dossier.</p>' +
+  t.innerHTML = '<div id="titre-fond" style="background-image:url(' + img('quai') + ')"></div><canvas id="titre-pluie"></canvas><div class="titre-boite"><h1>ÉCLUSE N°3</h1><p class="accroche">Un policier sans mémoire. Un noyé dans un sas. Trois jours avant que la Compagnie ferme le dossier.</p>' +
     '<div class="bts col">' + (s && !s.fin ? '<button id="t-cont">Reprendre l\'enquête <small>(jour ' + s.j + ', ' + heure(s.h) + ')</small></button>' : '') +
     '<button id="t-neuf">Nouvelle enquête</button><button id="t-aide">Comment jouer</button><button id="t-test" class="discret">Mode test (mesure de fluidité)</button></div>' +
     '<p class="credits">Un jeu de rôle d\'enquête inspiré du système de Disco Elysium (ZA/UM) — histoire, personnages et lieux originaux. Décors et portraits : 3D Blender repeinte · corps MakeHuman (CC0) · textures Poly Haven (CC0).</p></div>';
+  pluieTitre();
   if ($('#t-cont')) $('#t-cont').onclick = () => { G = s; lance(); };
   $('#t-neuf').onclick = creation;
   $('#t-aide').onclick = aide;
   $('#t-test').onclick = modeTest;
+}
+function pluieTitre() {   // pluie fine sur l'écran titre (s'arrête quand on quitte le titre)
+  const cv = $('#titre-pluie'); if (!cv || MODE_TEST) return;
+  const g = cv.getContext('2d'), gouttes = Array.from({ length: 140 }, () => [Math.random(), Math.random(), .4 + Math.random() * .6]);
+  const pas = () => {
+    if (!document.body.contains(cv) || $('#titre').hidden) return;
+    cv.width = innerWidth; cv.height = innerHeight; g.strokeStyle = 'rgba(190,205,230,.35)'; g.lineWidth = 1; g.beginPath();
+    for (const d of gouttes) { d[1] = (d[1] + .012 * d[2]) % 1.05; const x = d[0] * cv.width, y = d[1] * cv.height; g.moveTo(x, y); g.lineTo(x - 3 * d[2], y + 14 * d[2]); }
+    g.stroke(); requestAnimationFrame(pas);
+  };
+  pas();
 }
 function creation() {
   const t = $('#titre');
   let choix = 'penseur', attrs = Object.assign({}, ARCHETYPES.penseur.a), sig = ARCHETYPES.penseur.sig;
   const rend = () => {
     const tot = Object.values(attrs).reduce((a, b) => a + b, 0);
-    let h = '<div class="titre-boite large"><h2>Qui étais-tu, avant ?</h2><p class="sous">Choisis ce qu\'il reste de toi. Chaque attribut fixe la valeur de départ de ses six compétences et leur plafond.</p><div class="archs">';
+    let h = '<div id="titre-fond" style="background-image:url(' + img('chambre') + ')"></div><div class="titre-boite large"><h2>Qui étais-tu, avant ?</h2><p class="sous">Choisis ce qu\'il reste de toi. Chaque attribut fixe la valeur de départ de ses six compétences et leur plafond.</p><div class="archs">';
     for (const k in ARCHETYPES) h += '<button class="arch' + (choix === k ? ' choisi' : '') + '" data-a="' + k + '"><b>' + esc(ARCHETYPES[k].nom) + '</b><small>' + esc(ARCHETYPES[k].desc) + '</small></button>';
     h += '<button class="arch' + (choix === 'perso' ? ' choisi' : '') + '" data-a="perso"><b>Sur mesure</b><small>12 points à répartir, de 1 à 6.</small></button></div><div class="attrs-crea">';
-    for (const a in ATTRS) h += '<div class="ac" style="--c:' + ATTRS[a].coul + '"><b>' + ATTRS[a].nom + '</b>' + (choix === 'perso' ? '<button data-m="' + a + '">−</button>' : '') + '<span>' + attrs[a] + '</span>' + (choix === 'perso' ? '<button data-p="' + a + '">+</button>' : '') + '<small>' + ORDRE[a].map(k => COMP[k].nom).join(' · ') + '</small></div>';
+    for (const a in ATTRS) h += '<div class="ac" style="--c:' + ATTRS[a].coul + '"><b>' + ATTRS[a].nom + '</b>' + (choix === 'perso' ? '<button data-m="' + a + '">−</button>' : '') + '<span>' + attrs[a] + '</span>' + (choix === 'perso' ? '<button data-p="' + a + '">+</button>' : '') + '<div class="mini-cartes">' + ORDRE[a].map(k => '<img src="' + img('c_' + k) + '" title="' + esc(COMP[k].nom + ' — ' + COMP[k].desc) + '" alt="">').join('') + '</div><small>' + ORDRE[a].map(k => COMP[k].nom).join(' · ') + '</small></div>';
     h += '</div><p class="sous">Total : ' + tot + ' / 12. Compétence fétiche (+1, plafond +1) : <select id="sig">' + Object.keys(COMP).map(k => '<option value="' + k + '"' + (k === sig ? ' selected' : '') + '>' + COMP[k].nom + '</option>').join('') + '</select></p>' +
       '<div class="bts"><button id="c-ret">Retour</button><button id="c-go"' + (tot > 12 || tot < 4 ? ' disabled' : '') + '>Ouvrir les yeux</button></div></div>';
     t.innerHTML = h;

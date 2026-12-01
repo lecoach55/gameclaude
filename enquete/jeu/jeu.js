@@ -386,8 +386,8 @@ function dessineLigne(it, anime) {
   if (it.t === 'sep') { d = el('div', 'sep'); }
   else if (it.t === 'ligne') {
     const p = parleur(it.qui);
-    d = el('p', 'ligne' + (p.comp ? ' voix' : '') + (it.qui === 'narr' ? ' narr' : ''));
-    d.innerHTML = (p.comp ? '<img class="cmini" src="' + img('c_' + it.qui) + '" alt="">' : '') + (p.nom ? '<b style="color:' + p.coul + '">' + esc(p.nom) + (it.passif ? ' <small>[' + esc(it.passif) + ' : réussite]</small>' : '') + '</b> — ' : '') + esc(it.txt);
+    d = el('p', 'ligne' + (p.comp ? ' voix' : '') + (it.qui === 'narr' ? ' narr' : '') + (PERSOS[it.qui] && PERSOS[it.qui].portrait ? ' p-' + it.qui : ''));
+    d.innerHTML = (p.comp ? '<img class="cmini" src="' + img('c_' + it.qui) + '" alt="">' : '') + (p.nom ? '<b style="color:' + p.coul + '">' + esc(p.nom) + (it.passif ? ' <small>[' + esc(it.passif) + ' : réussite]</small>' : '') + '</b> — ' : '') + '<span class="txt">' + esc(it.txt) + '</span>';
   }
   else if (it.t === 'choix') { d = el('p', 'echo', '— ' + esc(it.txt)); }
   else if (it.t === 'jet') {
@@ -636,7 +636,7 @@ function aide() {
 }
 
 // ------------------------------------------------------------------ couche vivante (pluie, brume, lueurs)
-const VIV = { quai: { pluie: 1, brume: .5, lueurs: [[73.8, 43.1, 1], [21.3, 99.3, .8]] }, piquet: { pluie: 1, brume: .5, lueurs: [[76.7, 41.1, 1.3], [12.8, 76.9, .8]] },
+const VIV = { quai: { pluie: 1, brume: .5, eau: { poly: [[22, 70], [66, 100], [0, 100], [0, 82]], dir: [.92, .39] }, lueurs: [[73.8, 43.1, 1], [21.3, 99.3, .8]] }, piquet: { pluie: 1, brume: .5, lueurs: [[76.7, 41.1, 1.3], [12.8, 76.9, .8]] },
   chambre: { poussiere: 1, lueurs: [[53.7, 18.7, .6], [7.4, 24.1, .5]] }, bar: { poussiere: 1, lueurs: [[26.7, 22.6, .6], [54.2, 38.6, .8], [74.9, 50.6, .8], [28.4, 10, .5]] },
   syndicat: { poussiere: 1, lueurs: [[90.3, 23.5, .6], [40.3, 41, .7]] },
   gazette: { poussiere: 1, lueurs: [[64, 57, .7], [88, 59, .7], [69, 94, .8], [50, 25, .4]] },
@@ -655,6 +655,19 @@ function vivant(t) {
     const r = H * .09 * f * (1 + (nuit - 1) * .4), gr = g.createRadialGradient(x / 100 * W, y / 100 * H, 0, x / 100 * W, y / 100 * H, r);
     gr.addColorStop(0, 'rgba(255,190,110,' + Math.min(.6, .16 * fl * f * nuit) + ')'); gr.addColorStop(1, 'rgba(255,190,110,0)');
     g.fillStyle = gr; g.fillRect(x / 100 * W - r, y / 100 * H - r, 2 * r, 2 * r);
+  }
+  if (V.eau) {   // l'eau du sas bouge : reflets qui glissent le long du mur (le décor ne doit pas être « un JPEG qu'on fait défiler »)
+    const E = V.eau, [dx, dy] = E.dir;
+    g.save(); g.beginPath(); E.poly.forEach(([x, y], k) => k ? g.lineTo(x / 100 * W, y / 100 * H) : g.moveTo(x / 100 * W, y / 100 * H)); g.closePath(); g.clip();
+    const n = 40;
+    g.lineWidth = 2; g.lineCap = 'round'; g.strokeStyle = 'rgba(150,190,200,' + (.07 + .03 * Math.sin(t / 900)).toFixed(3) + ')'; g.beginPath();
+    for (let k = 0; k < n; k++) {   // un seul tracé pour tous les reflets (léger sur la puce Intel)
+      const u = ((k * 0.6180339 + t / 26000 * (0.6 + (k % 5) * .15)) % 1), v = (k * 0.381966) % 1;
+      const x = (u * 1.3 - .15) * W * .7, y = H * (.66 + v * .36), L = W * (.012 + (k % 4) * .006);
+      g.moveTo(x - dx * L, y - dy * L); g.lineTo(x + dx * L, y + dy * L);
+    }
+    g.stroke();
+    g.restore();
   }
   if (V.brume) {
     for (let k = 0; k < 3; k++) {
@@ -769,7 +782,7 @@ function titre() {
   t.innerHTML = '<div id="titre-fond" style="background-image:url(' + img('quai') + ')"></div><canvas id="titre-pluie"></canvas><div class="titre-boite"><h1>ÉCLUSE N°3</h1><p class="accroche">Un policier sans mémoire. Un noyé dans un sas. Trois jours avant que la Compagnie ferme le dossier.</p>' +
     '<div class="bts col">' + (s && !s.fin ? '<button id="t-cont">Reprendre l\'enquête <small>(jour ' + s.j + ', ' + heure(s.h) + ')</small></button>' : '') +
     '<button id="t-neuf">Nouvelle enquête</button><button id="t-aide">Comment jouer</button><button id="t-test" class="discret">Mode test (mesure de fluidité)</button></div>' +
-    '<p class="credits">Un jeu de rôle d\'enquête inspiré du système de Disco Elysium (ZA/UM) — histoire, personnages et lieux originaux. Décors et portraits : 3D Blender repeinte · corps MakeHuman (CC0) · textures Poly Haven (CC0).</p></div>';
+    '<p class="credits">Un jeu de rôle d\'enquête inspiré du système de Disco Elysium (ZA/UM) — histoire, personnages et lieux originaux. Décors et portraits : 3D Blender repeinte · corps MakeHuman (CC0) · textures Poly Haven (CC0) · polices Libre Baskerville, Oswald, Special Elite, Caveat (SIL OFL).</p></div>';
   pluieTitre();
   if ($('#t-cont')) $('#t-cont').onclick = () => { G = s; lance(); };
   $('#t-neuf').onclick = creation;

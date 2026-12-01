@@ -33,6 +33,14 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
   (Simone Arnaud, journaliste : indice `confession`, archives de 1977, accès depuis le bar après `f.sait_gazette`) ; caméra rapprochée, héros et Iris visibles
   (calques `<lieu>_heros/_iris`). Portraits « affiche » (`outils/affiche.py`).
 
+## Ajouts v3 (01/12/2026, d'après des recherches : Golden Idol, Obra Dinn, Pentiment, Noclip sur Rostov)
+- **Reconstitution à trous** dans le carnet (`RECONST` dans contenu.js) : mots gagnés par les indices, leurres compris ;
+  « deux trous au plus sont faux » ; vérifier coûte 10 min ; réussite → `f.reconst_ok` (+40 XP, Iris la cite au rapport).
+- **Règle de trois** sur le tableau en liège (`PISTE_JUSTE`, `regleDeTrois()`, `G.tagsOk`) : confirmation par groupes de trois justes.
+- **Voix typographiques** à la Pentiment : Simone en machine à écrire (Special Elite), Lulu à la main (Caveat), Castagne en petites capitales.
+- **Eau qui bouge** dans le sas (reflets qui glissent, `VIV.quai.eau`).
+- Test : `python3 outils/reconst_test.py`.
+
 ## Construire et publier
 ```
 python3 enquete/jeu/build.py              # → enquete/build/ecluse3.html (≈ 2 Mo, polices intégrées)

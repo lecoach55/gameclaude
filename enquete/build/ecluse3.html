@@ -195,6 +195,9 @@ select{background:#2a2420;color:var(--encre);border:1px solid #6a5a44;font:inher
 .ind{border-left:2px solid var(--or);padding:4px 10px;margin:8px 0;font-size:13.5px;line-height:1.5}
 .ind b{font-family:'Oswald',sans-serif;letter-spacing:.04em;font-weight:400;color:var(--or)}
 .modal ul{line-height:1.6;font-size:14px}
+.pistes{list-style:none;padding:0}.pistes li{padding:4px 0 4px 26px;position:relative}.pistes li::before{content:'';position:absolute;left:4px;top:8px;width:12px;height:12px;border:1.5px solid #c9a86a}
+.pistes li.faite{opacity:.5;text-decoration:line-through}.pistes li.faite::before{background:#c9a86a}
+.note.piste{color:#e2c78a}
 .liege{display:flex;gap:10px;flex-wrap:wrap;background:#5a3f28 radial-gradient(#6b4c31 1px,transparent 1.5px) 0 0/7px 7px;padding:12px;border:6px solid #2c1f14}
 .colonne{flex:0 1 230px;min-width:140px;display:flex;flex-direction:column;gap:6px}.colonne b{font-family:'Oswald',sans-serif;color:#f3e3c4;letter-spacing:.08em}
 .punaise{background:#efe4cc;color:#2a2018;padding:5px 8px;font-size:12px;box-shadow:2px 3px 6px #0008;transform:rotate(-1deg);position:relative}
@@ -578,6 +581,21 @@ const ORBES = {
   maison: [{ c: 'brume', d: 9, x: 25, y: 9, go: 'orbe_brume_maison', une: 'orbe_bm' }, { c: 'mecanique', d: 11, x: 84, y: 72, go: 'orbe_mecanique_maison', une: 'orbe_mm' }],
   gazette: [{ c: 'imagination', d: 10, x: 40, y: 10, go: 'orbe_imagination_gazette', une: 'orbe_ig' }, { c: 'memoire', d: 11, x: 4, y: 30, go: 'orbe_memoire_gazette', une: 'orbe_mg' }],
 };
+
+// Pistes du carnet (façon journal de Disco Elysium) : apparaissent quand « si » devient vrai, se cochent quand « fait » devient vrai
+const PISTES = [
+  { id: 'corps', t: 'Examiner le corps sous la bâche', si: 'f.iris', fait: 'f.corps_vu' },
+  { id: 'chaine', t: 'Comprendre comment il est tombé de la passerelle', si: 'f.corps_vu', fait: 'i("chaine")' },
+  { id: 'sas', t: 'Le sas a été vidé cette nuit : par qui ?', si: 'i("sas_nuit")', fait: 'i("graisse")||i("gants_gras")' },
+  { id: 'lulu', t: 'Le gamin aux journaux a peut-être vu quelque chose', si: 'f.corps_vu', fait: 'i("lumiere")||f.lulu_fache' },
+  { id: 'eclusiere', t: 'Parler à l\'éclusière, Marthe Kerjean', si: 'i("lumiere")||i("graisse")', fait: 'f.marthe_parle' },
+  { id: 'maison', t: 'Voir l\'intérieur de la maison de l\'éclusière', si: 'f.marthe_parle', fait: 'f.cabane_fouillee' },
+  { id: 'dossier', t: 'Que contenait le dossier gris de Leduc ?', si: 'i("rapport")||i("calepin")', fait: 'i("rapport_brule")||i("confession")' },
+  { id: 'morel', t: 'Interroger Bastien Morel à la Bourse du travail', si: 'f.sait_morel', fait: 'f.morel_vu' },
+  { id: 'castagne', t: 'Interroger Hélène Castagne, de la Compagnie', si: 'f.castagne_vue||i("enveloppe")', fait: 'f.castagne_vue' },
+  { id: 'gazette', t: 'La Gazette du Port, rue des Cordiers', si: 'f.sait_gazette', fait: 'f.simone_vue' },
+  { id: 'rapport', t: 'Faire le point avec Iris (le rapport)', si: 'i("noyade") && Object.keys(G.ind).length >= 6', fait: 'f.marthe_nie||G.fin' },
+];
 
 const D = {
 // ================================================================ RÉVEIL
@@ -1559,8 +1577,18 @@ function majTeinte() {
   t.style.backgroundColor = '#' + mix(c0.slice(1, 3), c1.slice(1, 3)) + mix(c0.slice(3, 5), c1.slice(3, 5)) + mix(c0.slice(5, 7), c1.slice(5, 7));
   t.style.opacity = (o0 * (1 - f) + o1 * f).toFixed(2);
 }
+function majPistes() {
+  const silence = !G.pistes;   // ancienne partie : on remplit le carnet sans inonder le fil
+  G.pistes = G.pistes || {};
+  for (const p of (typeof PISTES !== 'undefined' ? PISTES : [])) {
+    const e = G.pistes[p.id];
+    if (!e && evalue(p.si)) { G.pistes[p.id] = { fait: evalue(p.fait) }; if (!G.pistes[p.id].fait && !MODE_TEST && !silence) ajouteFil({ t: 'note', cls: 'piste', txt: 'Nouvelle piste : <b>' + esc(p.t) + '</b>' }); }
+    else if (e && !e.fait && evalue(p.fait)) { e.fait = true; if (!silence) ajouteFil({ t: 'note', cls: 'piste', txt: 'Piste suivie : <s>' + esc(p.t) + '</s>' }); }
+  }
+}
 function majHud() {
   if (!G) return;
+  if (!G.fin) majPistes();
   majTeinte(); majEtat();
   $('#jour').textContent = 'Jour ' + G.j + ' · ' + heure();
   $('#reals').textContent = G.r + ' réal' + (G.r > 1 ? 's' : '');
@@ -1779,7 +1807,10 @@ function carnet() {
   const m = modal('carnet');
   G.tags = G.tags || {};
   const SUS = { '': '—', marthe: 'Marthe', morel: 'Morel', castagne: 'Castagne', accident: 'Accident', autre: 'Autre piste' };
-  let h = '<h2>Carnet</h2><h3>Tâches</h3>';
+  let h = '<h2>Carnet</h2>';
+  const ps = (typeof PISTES !== 'undefined' ? PISTES : []).filter(p => G.pistes && G.pistes[p.id]);
+  if (ps.length) h += '<h3>Pistes</h3><ul class="pistes">' + ps.sort((a, b) => G.pistes[a.id].fait - G.pistes[b.id].fait).map(p => '<li class="' + (G.pistes[p.id].fait ? 'faite' : '') + '">' + esc(p.t) + '</li>').join('') + '</ul>';
+  h += '<h3>Tâches</h3>';
   const ts = Object.values(G.taches);
   h += ts.length ? '<ul>' + ts.map(t => '<li>' + esc(t.t) + '</li>').join('') + '</ul>' : '<p><i>Rien d\'écrit.</i></p>';
   const ids = Object.keys(G.ind).sort((a, b) => G.ind[a] - G.ind[b]);

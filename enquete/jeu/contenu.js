@@ -139,6 +139,21 @@ const ORBES = {
   gazette: [{ c: 'imagination', d: 10, x: 40, y: 10, go: 'orbe_imagination_gazette', une: 'orbe_ig' }, { c: 'memoire', d: 11, x: 4, y: 30, go: 'orbe_memoire_gazette', une: 'orbe_mg' }],
 };
 
+// Pistes du carnet (façon journal de Disco Elysium) : apparaissent quand « si » devient vrai, se cochent quand « fait » devient vrai
+const PISTES = [
+  { id: 'corps', t: 'Examiner le corps sous la bâche', si: 'f.iris', fait: 'f.corps_vu' },
+  { id: 'chaine', t: 'Comprendre comment il est tombé de la passerelle', si: 'f.corps_vu', fait: 'i("chaine")' },
+  { id: 'sas', t: 'Le sas a été vidé cette nuit : par qui ?', si: 'i("sas_nuit")', fait: 'i("graisse")||i("gants_gras")' },
+  { id: 'lulu', t: 'Le gamin aux journaux a peut-être vu quelque chose', si: 'f.corps_vu', fait: 'i("lumiere")||f.lulu_fache' },
+  { id: 'eclusiere', t: 'Parler à l\'éclusière, Marthe Kerjean', si: 'i("lumiere")||i("graisse")', fait: 'f.marthe_parle' },
+  { id: 'maison', t: 'Voir l\'intérieur de la maison de l\'éclusière', si: 'f.marthe_parle', fait: 'f.cabane_fouillee' },
+  { id: 'dossier', t: 'Que contenait le dossier gris de Leduc ?', si: 'i("rapport")||i("calepin")', fait: 'i("rapport_brule")||i("confession")' },
+  { id: 'morel', t: 'Interroger Bastien Morel à la Bourse du travail', si: 'f.sait_morel', fait: 'f.morel_vu' },
+  { id: 'castagne', t: 'Interroger Hélène Castagne, de la Compagnie', si: 'f.castagne_vue||i("enveloppe")', fait: 'f.castagne_vue' },
+  { id: 'gazette', t: 'La Gazette du Port, rue des Cordiers', si: 'f.sait_gazette', fait: 'f.simone_vue' },
+  { id: 'rapport', t: 'Faire le point avec Iris (le rapport)', si: 'i("noyade") && Object.keys(G.ind).length >= 6', fait: 'f.marthe_nie||G.fin' },
+];
+
 const D = {
 // ================================================================ RÉVEIL
 reveil: { t: [

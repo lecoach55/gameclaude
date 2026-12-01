@@ -323,8 +323,18 @@ function majTeinte() {
   t.style.backgroundColor = '#' + mix(c0.slice(1, 3), c1.slice(1, 3)) + mix(c0.slice(3, 5), c1.slice(3, 5)) + mix(c0.slice(5, 7), c1.slice(5, 7));
   t.style.opacity = (o0 * (1 - f) + o1 * f).toFixed(2);
 }
+function majPistes() {
+  const silence = !G.pistes;   // ancienne partie : on remplit le carnet sans inonder le fil
+  G.pistes = G.pistes || {};
+  for (const p of (typeof PISTES !== 'undefined' ? PISTES : [])) {
+    const e = G.pistes[p.id];
+    if (!e && evalue(p.si)) { G.pistes[p.id] = { fait: evalue(p.fait) }; if (!G.pistes[p.id].fait && !MODE_TEST && !silence) ajouteFil({ t: 'note', cls: 'piste', txt: 'Nouvelle piste : <b>' + esc(p.t) + '</b>' }); }
+    else if (e && !e.fait && evalue(p.fait)) { e.fait = true; if (!silence) ajouteFil({ t: 'note', cls: 'piste', txt: 'Piste suivie : <s>' + esc(p.t) + '</s>' }); }
+  }
+}
 function majHud() {
   if (!G) return;
+  if (!G.fin) majPistes();
   majTeinte(); majEtat();
   $('#jour').textContent = 'Jour ' + G.j + ' · ' + heure();
   $('#reals').textContent = G.r + ' réal' + (G.r > 1 ? 's' : '');
@@ -543,7 +553,10 @@ function carnet() {
   const m = modal('carnet');
   G.tags = G.tags || {};
   const SUS = { '': '—', marthe: 'Marthe', morel: 'Morel', castagne: 'Castagne', accident: 'Accident', autre: 'Autre piste' };
-  let h = '<h2>Carnet</h2><h3>Tâches</h3>';
+  let h = '<h2>Carnet</h2>';
+  const ps = (typeof PISTES !== 'undefined' ? PISTES : []).filter(p => G.pistes && G.pistes[p.id]);
+  if (ps.length) h += '<h3>Pistes</h3><ul class="pistes">' + ps.sort((a, b) => G.pistes[a.id].fait - G.pistes[b.id].fait).map(p => '<li class="' + (G.pistes[p.id].fait ? 'faite' : '') + '">' + esc(p.t) + '</li>').join('') + '</ul>';
+  h += '<h3>Tâches</h3>';
   const ts = Object.values(G.taches);
   h += ts.length ? '<ul>' + ts.map(t => '<li>' + esc(t.t) + '</li>').join('') + '</ul>' : '<p><i>Rien d\'écrit.</i></p>';
   const ids = Object.keys(G.ind).sort((a, b) => G.ind[a] - G.ind[b]);

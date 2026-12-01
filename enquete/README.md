@@ -23,6 +23,9 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Horloge** à 8 quartiers jusqu'au jour 3, 20 h ; à 2, 4 et 6 quartiers le monde bouge (`ev_affiche`, `ev_voiture`, `ev_vigiles`,
   calque `piquet_vigiles`). **Teinte d'heure** sur les extérieurs (`TEINTES`, lampes plus fortes la nuit).
 - **Micro-réactivité** : remarques dites une seule fois (drapeaux `!f.mr_*` posés à l'affichage).
+- **Pistes** (`PISTES` dans contenu.js) : pistes qui apparaissent et se cochent toutes seules (`G.pistes`).
+- **Ambiance** : musique générative par lieu (`musique()`), rêves floutés, vignette qui bat à 1 de santé ou de moral, dés animés,
+  écran titre sur le quai sous la pluie, fins illustrées (`IMG_FIN`), Iris commente chaque lieu (`IRIS_LIEU`).
 - **Carnet** : tableau en liège où le joueur rattache lui-même les indices à une piste (`G.tags`, le jeu ne juge pas).
 - **Cartes de compétences** peintes (`outils/cartes.py` → `c_*.webp`), dans la fiche (clic = carte détaillée) et devant chaque voix.
 - **Grenier** : cases façon cabinet des pensées (anneau de maturation, cases verrouillées).

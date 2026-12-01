@@ -92,12 +92,12 @@ select{background:#2a2420;color:var(--encre);border:1px solid #6a5a44;font:inher
 #hud{position:absolute;left:14px;bottom:14px;display:flex;align-items:flex-end;gap:12px;pointer-events:none}
 #hud>*{pointer-events:auto}
 #moi{width:84px;height:104px;border:1px solid #6a5a44;background:#1d1916 center/cover;box-shadow:0 6px 20px #000}
-.barres{display:flex;flex-direction:column;gap:5px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em}
+.barres{pointer-events:none!important;display:flex;flex-direction:column;gap:5px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em}
 .barre{display:flex;gap:3px;align-items:center}
 .barre i{width:14px;height:14px;border:1px solid #0008;opacity:.25}
 .barre i.plein{opacity:1}
 #b-pv i{background:#d07a3c}#b-mo i{background:#5a8fc9}
-#soins{display:flex;gap:4px;flex-wrap:wrap;max-width:280px}
+#soins{pointer-events:auto;display:flex;gap:4px;flex-wrap:wrap;max-width:280px}
 .soin{font-family:'Oswald',sans-serif;font-size:11px;background:rgba(20,17,15,.85);border:1px solid #6a5a44;padding:3px 7px}
 #outils{position:absolute;right:12px;top:12px;display:flex;gap:6px}
 #outils button,#b-iris{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.06em;background:rgba(20,17,15,.82);border:1px solid #6a5a44;padding:7px 11px;text-transform:uppercase}
@@ -208,7 +208,7 @@ pre{white-space:pre-wrap;font-size:11px;text-align:left}
 /* petits écrans et téléphone (mode allégé) */
 @media (max-width:900px){
  :root{--col:330px}
- .archs,.attrs-crea{grid-template-columns:repeat(2,1fr)}
+ .archs,.attrs-crea{grid-template-columns:repeat(2,minmax(0,1fr))} .mini-cartes{flex-wrap:wrap} .mini-cartes{gap:2px} .mini-cartes img{width:19px;height:26px}
 }
 @media (max-width:700px),(orientation:portrait) and (max-width:1000px){
  #jeu{grid-template-columns:1fr;grid-template-rows:42% 58%}
@@ -510,7 +510,7 @@ const LIEUX = {
       { id: 'corps_vide', t: 'Là où était le corps', x: 1, y: 27, l: 17, h: 16, go: 'corps_parti', si: 'j>1||h>=1200' },
       { id: 'passerelle', t: 'La passerelle', x: 0, y: 52, l: 23, h: 30, go: 'passerelle_1' },
       { id: 'cabestan', t: 'Le cabestan aval', x: 32.3, y: 43.4, l: 7.3, h: 15.4, go: 'cabestan_1' },
-      { id: 'sas', t: 'Le sas', x: 16, y: 82, l: 36, h: 18, go: 'sas_1' },
+      { id: 'sas', t: 'Le sas', x: 22, y: 80, l: 34, h: 18, go: 'sas_1' },
       { id: 'cabane', t: 'La maison de l\'éclusière', x: 52, y: 6, l: 46, h: 56, go: 'cabane_porte' },
       { id: 'vers_piquet', t: 'Vers l\'entrepôt et le piquet de grève', x: 0, y: 0, l: 14, h: 18, sortie: 'piquet' },
       { id: 'vers_bar', t: 'Retourner au Phare Borgne', x: 86, y: 80, l: 14, h: 20, sortie: 'bar' },

@@ -67,7 +67,7 @@ const LIEUX = {
       { id: 'corps_vide', t: 'Là où était le corps', x: 1, y: 27, l: 17, h: 16, go: 'corps_parti', si: 'j>1||h>=1200' },
       { id: 'passerelle', t: 'La passerelle', x: 0, y: 52, l: 23, h: 30, go: 'passerelle_1' },
       { id: 'cabestan', t: 'Le cabestan aval', x: 32.3, y: 43.4, l: 7.3, h: 15.4, go: 'cabestan_1' },
-      { id: 'sas', t: 'Le sas', x: 16, y: 82, l: 36, h: 18, go: 'sas_1' },
+      { id: 'sas', t: 'Le sas', x: 22, y: 80, l: 34, h: 18, go: 'sas_1' },
       { id: 'cabane', t: 'La maison de l\'éclusière', x: 52, y: 6, l: 46, h: 56, go: 'cabane_porte' },
       { id: 'vers_piquet', t: 'Vers l\'entrepôt et le piquet de grève', x: 0, y: 0, l: 14, h: 18, sortie: 'piquet' },
       { id: 'vers_bar', t: 'Retourner au Phare Borgne', x: 86, y: 80, l: 14, h: 20, sortie: 'bar' },

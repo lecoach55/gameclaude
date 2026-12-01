@@ -83,6 +83,15 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Messages d'information (mines, moulins, puits, autels, tours…) : cartes non bloquantes (`notifier`) ; artefacts, Graal et villes conquises restent en fenêtre.
 - Panorama de ville gardé en mémoire (`PANO_CACHE`, 4 villes) tant que les bâtiments ne changent pas.
 
+### Combat : ambiance d'après Olden Era (01/12) — v159
+- Références : vidéo 4K de Heroes Olden Era regardée sur le Mac (images privées, hors dépôt), chiffres par `outils-communs/video_refs.py --mesurer`.
+- **Lisière** (`lisiere()` dans `rendu3d.js`, sur le fond rendu une seule fois) : au-delà du champ, la forêt s'assombrit, se refroidit vers un vert sombre et perd de la couleur ; le champ reste éclairé (exposition 1,24 → 1,3). Force selon le terrain (lave 0, sable 0,3, neige 0,65). Jamais en portrait (caméra orthographique) et protégée par un `try` : un échec ne coûte jamais le fond 3D.
+- Étalonnage du combat `contrast(1.12) saturate(.86)` : saturation de l'image 0,51 → 0,45, champ aussi lumineux (0,33).
+- **Terre piétinée** sous chaque pile vivante (`terrePietinee()` dans `combat_ui.js`, plaque peinte une fois par terrain et variante, un `drawImage` par pile).
+- **Touffes, fougères, fleurs** en bouquets dans le champ (≈ 30 bouquets, rendus dans le fond, jamais sur un obstacle).
+- **Ville** : cadre du bas à liseré d'or, fleuron central, cases serties.
+- Banc (format ordinateur, avant/après dans la même minute) : tout dans le bruit (combat +4 %, entrée en combat +4 %, carte −6 %). `mesures/planche_01dec_combat.jpg`.
+
 ### Villes et finitions (30/11) — v157
 - Villes : créatures du niveau 3 écartées du puits (grands elfes cachés) et du niveau 6 décalées vers le centre (pégases derrière les licornes) : `villes_clics.py … tout` = 28/28 créatures visibles et cliquables. Une ville ouverte avant la fin du chargement des maisons rendues dans Blender affichait les bâtiments de repli (colombages partout) et les gardait en mémoire : le panorama est maintenant refait dès que tout est chargé (`VI.provisoire`). `villes_clics.py` attend ce chargement (`R3.pret()`), PORT réglable.
 - Icônes au trait ✂ Diviser et ⛏ Creuser (Lucide `scissors`, `pickaxe`).

@@ -99,6 +99,10 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **Chemins** : dalles grises étroites (≈ 0,27 case, herbe entre les pierres, accotement de terre plus léger) au lieu d'un large ruban de pavés crème.
 - **Montagnes** : aiguilles rocheuses grises en grappes (`AIGUILLES=1 PEINT=1 montagnes.py /home/claude/peint sortie [neige]`), variante lave = gris basalte assombri (PIL).
 - **Combat** : socle à la couleur du camp sous chaque pile (`socleCamp`), brume claire sur le haut du fond (rendu une seule fois).
+- **Châteaux de la carte** : 16 images refaites (`BUTTE_FONDUE=1 imp_fort.py`), butte de terre et d'herbe qui se fond dans le sol au lieu du disque olive net.
+- **Revue graphiste** : herbe olive-gris plus sombre (shader du sol), feuillage des imposteurs olive (`L0[6]` = teinte par instance), 7 % de feuillus roux et 9 % dorés (tirage par position, disposition inchangée), sapins bleutés ; exposition carte 1,2, combat 1,38 ; voile gris retiré autour des montagnes (alpha recourbé).
+- **Combat** : zone atteignable éclaircie et cernée de jaune-vert, chaque case de la zone soulignée (Olden Era).
+- **Qualité automatique** : sur Retina, d'abord 1,5 → 1,2 pixel par point (ombres gardées), puis seulement baisse de qualité.
 - **Fluidité** : le sol ne mélange les 4 terrains voisins qu'aux limites (`coucheG` avec gradients pris hors de la branche) : banc carte −29 %, dézoom −34 % (rendu logiciel, images identiques à 0,0 %). Carte d'ombres recalculée seulement quand la vue bouge ou qu'un héros marche (sinon 1 image sur 3).
 
 ### Villes et finitions (30/11) — v157

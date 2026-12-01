@@ -130,7 +130,7 @@ function avanceTemps(m) {
   for (const id in G.pens) {
     const e = G.pens[id];
     if (e.etat !== 'reflexion') continue;
-    e.t += m;
+    e.t = (e.t || 0) + m;
     if (e.t >= PENSEES[id].duree) {
       e.etat = 'acquise';
       ajouteFil({ t: 'pensee', nom: PENSEES[id].nom, txt: PENSEES[id].r });
@@ -297,8 +297,20 @@ function ajusteScene() {
   c.style.left = (w - W) / 2 + 'px'; c.style.top = (h - H) / 2 + 'px';
   const cv = $('#vivant'); if (cv.width !== Math.round(W)) { cv.width = Math.round(W); cv.height = Math.round(H); }
 }
+// lumière du jour sur les extérieurs (les décors sont rendus en fin d'après-midi de pluie)
+const TEINTES = [[0, '#2d3b6a', .5], [390, '#2d3b6a', .5], [450, '#7f8fbf', .32], [540, '#ffffff', 0], [1020, '#ffffff', 0], [1110, '#d9905e', .32], [1200, '#5a68a0', .42], [1290, '#2d3b6a', .5], [1440, '#2d3b6a', .5]];
+function majTeinte() {
+  const t = $('#teinte'); if (!t || !G) return;
+  if (LIEUX[G.lieu].amb !== 'quai') { t.style.opacity = 0; return; }
+  const h = G.h % 1440; let k = 0; while (k < TEINTES.length - 2 && TEINTES[k + 1][0] <= h) k++;
+  const [h0, c0, o0] = TEINTES[k], [h1, c1, o1] = TEINTES[k + 1], f = (h - h0) / Math.max(1, h1 - h0);
+  const mix = (a, b) => Math.round(parseInt(a, 16) * (1 - f) + parseInt(b, 16) * f).toString(16).padStart(2, '0');
+  t.style.backgroundColor = '#' + mix(c0.slice(1, 3), c1.slice(1, 3)) + mix(c0.slice(3, 5), c1.slice(3, 5)) + mix(c0.slice(5, 7), c1.slice(5, 7));
+  t.style.opacity = (o0 * (1 - f) + o1 * f).toFixed(2);
+}
 function majHud() {
   if (!G) return;
+  majTeinte();
   $('#jour').textContent = 'Jour ' + G.j + ' · ' + heure();
   $('#reals').textContent = G.r + ' réal' + (G.r > 1 ? 's' : '');
   const barre = (id, v, m) => { const b = $(id); b.innerHTML = ''; for (let k = 0; k < m; k++) b.appendChild(el('i', k < v ? 'plein' : '')); };
@@ -471,6 +483,18 @@ function grenier() {
   const m = modal('grenier');
   const enCours = Object.values(G.pens).filter(e => e.etat === 'reflexion' || e.etat === 'acquise').length;
   let h = '<h2>Le Grenier</h2><p class="sous">Les idées qui te trottent dans la tête. Pour y réfléchir, il faut une place libre (' + enCours + ' / ' + G.slots + ' occupées). Une pensée mûrit avec le temps qui passe.</p>';
+  // les cases du grenier, façon cabinet des pensées : anneau de maturation, cases verrouillées
+  const occ = Object.keys(G.pens).filter(id => G.pens[id].etat === 'reflexion' || G.pens[id].etat === 'acquise');
+  h += '<div class="cases">';
+  for (let k = 0; k < 6; k++) {
+    const id = occ[k], e = id && G.pens[id], P = id && PENSEES[id];
+    if (k >= G.slots) { h += '<div class="case ferme"><svg viewBox="0 0 40 40"><rect x="13" y="18" width="14" height="11" rx="2"/><path d="M15 18v-4a5 5 0 0 1 10 0v4" fill="none"/></svg><span>Verrouillée</span></div>'; continue; }
+    if (!id) { h += '<div class="case vide"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/></svg><span>Libre</span></div>'; continue; }
+    const pr = e.etat === 'acquise' ? 1 : Math.min(1, (e.t || 0) / P.duree), L = 2 * Math.PI * 15;
+    h += '<div class="case ' + e.etat + '"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" class="fond"/><circle cx="20" cy="20" r="15" class="arc" stroke-dasharray="' + (L * pr).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 20 20)"/>' +
+      '<text x="20" y="24" text-anchor="middle">' + esc(P.nom.replace(/^(L[ea]s?|Un|Une|Les|L')\s*/i, '').slice(0, 1).toUpperCase()) + '</text></svg><span>' + esc(P.nom) + '</span>' + (e.etat === 'reflexion' ? '<small>' + Math.round(pr * 100) + ' %</small>' : '<small>acquise</small>') + '</div>';
+  }
+  h += '</div>';
   if (G.slots < 6) h += '<p><button id="b-place"' + (G.libres > 0 ? '' : ' disabled') + '>Ouvrir une place (1 point de compétence)</button></p>';
   const ord = { reflexion: 0, dispo: 1, acquise: 2 };
   const ids = Object.keys(G.pens).filter(id => G.pens[id].etat !== 'oubliee').sort((a, b) => ord[G.pens[a].etat] - ord[G.pens[b].etat]);
@@ -482,7 +506,7 @@ function grenier() {
     if (e.etat === 'acquise') h += '<p>' + esc(P.r) + '</p><small>Effet : ' + eff(P.fin) + '</small>';
     else {
       h += '<p><i>' + esc(P.q) + '</i></p><small>Pendant la réflexion : ' + eff(P.pend) + ' · Durée : ' + Math.round(P.duree / 60 * 10) / 10 + ' h</small>';
-      if (e.etat === 'reflexion') h += '<div class="prog"><i style="width:' + Math.min(100, e.t / P.duree * 100) + '%"></i></div><button data-o="' + id + '">Abandonner</button>';
+      if (e.etat === 'reflexion') h += '<div class="prog"><i style="width:' + Math.min(100, (e.t || 0) / P.duree * 100) + '%"></i></div><button data-o="' + id + '">Abandonner</button>';
       else h += '<button data-r="' + id + '"' + (enCours < G.slots ? '' : ' disabled') + '>Réfléchir</button>';
     }
     h += '</div>';
@@ -555,10 +579,11 @@ function vivant(t) {
   const cv = $('#vivant'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
   g.clearRect(0, 0, W, H);
   const V = VIV[G ? G.lieu : 'quai'] || {};
+  const nuit = 1 + 2.2 * (+($('#teinte').style.opacity) || 0);   // la nuit, les lampes comptent davantage
   for (const [x, y, f] of V.lueurs || []) {
     const fl = .75 + .25 * Math.sin(t / 370 + x) * Math.sin(t / 913 + y);
-    const r = H * .09 * f, gr = g.createRadialGradient(x / 100 * W, y / 100 * H, 0, x / 100 * W, y / 100 * H, r);
-    gr.addColorStop(0, 'rgba(255,190,110,' + (.16 * fl * f) + ')'); gr.addColorStop(1, 'rgba(255,190,110,0)');
+    const r = H * .09 * f * (1 + (nuit - 1) * .4), gr = g.createRadialGradient(x / 100 * W, y / 100 * H, 0, x / 100 * W, y / 100 * H, r);
+    gr.addColorStop(0, 'rgba(255,190,110,' + Math.min(.6, .16 * fl * f * nuit) + ')'); gr.addColorStop(1, 'rgba(255,190,110,0)');
     g.fillStyle = gr; g.fillRect(x / 100 * W - r, y / 100 * H - r, 2 * r, 2 * r);
   }
   if (V.brume) {

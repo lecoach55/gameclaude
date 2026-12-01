@@ -16,6 +16,19 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Orbes** dans le décor (une voix a remarqué quelque chose), **colonne de dialogue à droite** qui défile vers le haut, portraits peints.
 - **Fiche** (C), **Grenier** (T), **Carnet** (J), **Repères** (Tab), chiffres 1-9 pour les options, Échap = menu.
 
+## Ajouts v2 (01/12/2026, d'après les vidéos : Overboard, Pentiment, Disco Elysium, Blades in the Dark)
+- **Rapport façon Overboard** (`rapport_debut` → `rap_*`, avec Iris depuis son portrait dans le HUD) : sujets un par un, marques
+  `f.m_marthe/m_morel/m_castagne/m_accident`, objections d'Iris quand un indice contredit, aveu seulement si le dossier tient
+  (`f.m_marthe>=3`, sas vidé, mobile) ; sinon retour à l'enquête. Dossier à l'écran (`majDossier`).
+- **Horloge** à 8 quartiers jusqu'au jour 3, 20 h ; à 2, 4 et 6 quartiers le monde bouge (`ev_affiche`, `ev_voiture`, `ev_vigiles`,
+  calque `piquet_vigiles`). **Teinte d'heure** sur les extérieurs (`TEINTES`, lampes plus fortes la nuit).
+- **Micro-réactivité** : remarques dites une seule fois (drapeaux `!f.mr_*` posés à l'affichage).
+- **Carnet** : tableau en liège où le joueur rattache lui-même les indices à une piste (`G.tags`, le jeu ne juge pas).
+- **Cartes de compétences** peintes (`outils/cartes.py` → `c_*.webp`), dans la fiche (clic = carte détaillée) et devant chaque voix.
+- **Grenier** : cases façon cabinet des pensées (anneau de maturation, cases verrouillées).
+- **Lieux** : quai coupé en deux (écluse / piquet), nouvel intérieur **Chez Marthe** ; caméra rapprochée, héros et Iris visibles
+  (calques `<lieu>_heros/_iris`). Portraits « affiche » (`outils/affiche.py`).
+
 ## Construire et publier
 ```
 python3 enquete/jeu/build.py              # → enquete/build/ecluse3.html (≈ 2 Mo, polices intégrées)
@@ -24,14 +37,14 @@ Publier `enquete/build/ecluse3.html` en `index.html` (publish_files). Artefact :
 Sauvegarde locale `ecluse3-v1` (+ `ecluse3-v1-son`) : tout nouveau champ doit être complété dans `completer(g)` (jeu.js).
 
 ## Contenu
-- `jeu/contenu.js` : personnages, indices, lieux (zones en % de l'image), orbes, calques, ~155 nœuds de dialogue.
+- `jeu/contenu.js` : personnages, indices, lieux (zones en % de l'image), orbes, calques, ~190 nœuds de dialogue.
   Lignes `"qui|texte"`, test passif `"?comp:diff|texte"`, options `{t, go, si, fx, chk:{c, d, rouge, ok, ko, mod}}`.
 - Vérification sans navigateur : `node enquete/outils/verif_contenu.js` (cibles, conditions, effets, nœuds jamais atteints).
 
 ## Images (3D Blender repeinte, recette de Disco Elysium)
-- `outils/decors.py` : 4 scènes construites en 3D (bpy, Blender 5 cloud), caméra isométrique orthographique, textures Poly Haven,
+- `outils/decors.py` : 6 scènes (quai, piquet, chambre, bar, syndicat, maison) construites en 3D (bpy, Blender 5 cloud), caméra isométrique orthographique, textures Poly Haven,
   figurants MakeHuman habillés ; **calques** = personnages qui vont et viennent, rendus seuls (le décor en holdout) ;
-  `decors.py zones <scène>` = boîtes des zones cliquables projetées depuis la caméra (à recopier dans `contenu.js`).
+  `decors.py zones <scène>` = boîtes des zones cliquables projetées depuis la caméra (à recopier dans `contenu.js`) ; `SEUL=vigiles decors.py piquet …` ne rend qu'un calque.
 - `outils/portraits.py` : bustes MakeHuman (CC0) + cibles + déformations du visage, cheveux/vêtements en coques, lumière clé/contre-jour.
 - `outils/peinture.py` : repeinte « huile » (Kuwahara, touches orientées, étalonnage ombres froides/lumières chaudes, brume, toile, vignette).
 - `outils/images.py` : tout en une commande vers `jeu/img/` (prérequis dans l'en-tête).

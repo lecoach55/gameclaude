@@ -103,6 +103,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **Revue graphiste** : herbe olive-gris plus sombre (shader du sol), feuillage des imposteurs olive (`L0[6]` = teinte par instance), 7 % de feuillus roux et 9 % dorés (tirage par position, disposition inchangée), sapins bleutés ; exposition carte 1,2, combat 1,38 ; voile gris retiré autour des montagnes (alpha recourbé).
 - **Combat** : zone atteignable éclaircie et cernée de jaune-vert, chaque case de la zone soulignée (Olden Era).
 - **Qualité automatique** : sur Retina, d'abord 1,5 → 1,2 pixel par point (ombres gardées), puis seulement baisse de qualité.
+- **v170 — végétation refaite** : feuillus, arbustes, buissons, jeunes arbres et sapins rendus à nouveau dans Blender (`GRAPPES=1 QUOI=feuillus|petits|sapins arbres_peints.py`, et `SUF=b ELEV=8` pour les villes) : houppier en grappes trouées, feuillage fin olive sombre au lieu des boules « chou-fleur » ; arbres de forêt plus petits (×0,78-1,04) et plus nombreux (6-7 par case) ; plaques de terre battue et de mousse dans l'herbe ; montagnes rendues avec soleil chaud, ambiance plus faible et socle bas (plus de dôme gris lisse) ; socles de camp plus marqués ; villes `saturate(.8)`.
 - **Fluidité** : le sol ne mélange les 4 terrains voisins qu'aux limites (`coucheG` avec gradients pris hors de la branche) : banc carte −29 %, dézoom −34 % (rendu logiciel, images identiques à 0,0 %). Carte d'ombres recalculée seulement quand la vue bouge ou qu'un héros marche (sinon 1 image sur 3).
 
 ### Villes et finitions (30/11) — v157

@@ -210,7 +210,7 @@ void main() {`).replace('#include <map_fragment>',`{vec2 p=vBsW;float nz=texture
 #endif
  float lav=(t0==6.?w.x:0.)+(t1==6.?w.y:0.)+(t2==6.?w.z:0.)+(t3==6.?w.w:0.);bsGlow=lav*(1.-smoothstep(.015,.06,dot(col,vec3(.33))))*(.6+.4*sin(bsT*2.+nz*20.));col=mix(col,dot(col,vec3(.33))*vec3(.4,.3,.27),lav*.9);// 23/11 : croûte de basalte sombre (au lieu d'ocre vif)
  float hum=(t0==7.?w.x:0.)+(t1==7.?w.y:0.)+(t2==7.?w.z:0.)+(t3==7.?w.w:0.);col*=1.-.38*smoothstep(.05,.6,hum);
- float hrb=(t0==0.?w.x:0.)+(t1==0.?w.y:0.)+(t2==0.?w.z:0.)+(t3==0.?w.w:0.);col=mix(col,dot(col,vec3(.299,.587,.114))*vec3(1.06,1.04,.8),hrb*.38)*(1.-.1*hrb);/* 01/12 (revue graphiste, Olden Era) : herbe moins jaune-vert, vers l'olive gris, un peu plus sombre */
+ float hrb=(t0==0.?w.x:0.)+(t1==0.?w.y:0.)+(t2==0.?w.z:0.)+(t3==0.?w.w:0.);col=mix(col,dot(col,vec3(.299,.587,.114))*vec3(1.06,1.04,.8),hrb*.38)*(1.-.1*hrb);if(hrb>.01){float tch=texture2D(bsBr,p*.085+vec2(.31,.17)).r;col=mix(col,couche(p,1.,nz)*vec3(.82,.8,.74),smoothstep(.64,.8,tch+(nz-.5)*.18)*hrb*.55);col*=1.-.2*smoothstep(.32,.16,tch)*hrb;}/* 01/12 (Olden Era) : plaques de terre battue et mousse sombre dans l'herbe *//* 01/12 (revue graphiste, Olden Era) : herbe moins jaune-vert, vers l'olive gris, un peu plus sombre */
  col*=.84+.32*nz2;
  col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,.76);// grandes surfaces moins saturées (revue artistique : S ≤ 0,45)
  {float sub=smoothstep(-.085,-.16,vBsP.y);if(sub>.001){col=mix(col,mix(couche(p,4.,nz)*vec3(.6,.58,.52),col*.7,lav),sub);bsGlow*=1.-sub;}}// 24/11 : fond de l’eau en sable quel que soit le terrain de la case (la limite lave/neige/terre se voyait en dents de scie sous l’eau)

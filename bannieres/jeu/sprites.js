@@ -187,7 +187,7 @@ const LISERE=new Map();function planche3D(im){if(!im||!im.width)return im;let c=
  try{const w=im.width,h=im.height;let id0=null;if(typeof IMG3D!=='undefined')for(const k in IMG3D)if(IMG3D[k]===im){id0=k;break;}
   const elite=!!(id0&&typeof CRE!=='undefined'&&Object.values(CRE).some(q=>q.amelio===id0));/* 24/11 : troupes améliorées reconnaissables à leur liseré doré */
   const sil=document.createElement('canvas');sil.width=w;sil.height=h;const sg=sil.getContext('2d');sg.drawImage(im,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='rgba(24,16,8,.9)';sg.fillRect(0,0,w,h);
-  c=document.createElement('canvas');c.width=w;c.height=h;const cg=c.getContext('2d');for(const [dx,dy] of [[-1.5,0],[1.5,0],[0,-1.5],[0,1.5],[-1,-1],[1,1],[-1,1],[1,-1]])cg.drawImage(sil,dx,dy);
+  c=document.createElement('canvas');c.width=w;c.height=h;const cg=c.getContext('2d');for(const [dx,dy] of (elite?[[-2.5,0],[2.5,0],[0,-2.5],[0,2.5],[-1.8,-1.8],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.5,0],[1.5,0],[0,-1.5],[0,1.5]]:[[-1.5,0],[1.5,0],[0,-1.5],[0,1.5],[-1,-1],[1,1],[-1,1],[1,-1]]))cg.drawImage(sil,dx,dy);/* 01/12 (lisibilite.py) : troupes améliorées, liseré sombre élargi autour du filet doré (l'or se fondait dans la terre) */
   if(elite){sg.fillStyle='rgba(232,186,70,1)';sg.fillRect(0,0,w,h);for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])cg.drawImage(sil,dx,dy);}
   cg.filter='contrast(1.07) saturate(1.1)'+(TEINTE3D[id0]?' '+TEINTE3D[id0]:'');cg.drawImage(im,0,0);cg.filter='none';}catch(e){c=im;}
  LISERE.set(im,c);return c;}

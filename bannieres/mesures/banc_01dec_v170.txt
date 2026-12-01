@@ -1,0 +1,43 @@
+  révision 468a00e extraite en 1.2 s (dépôt complet)
+Banc bannieres · 4 scènes + 2 gel(s) en temps réel · ordinateur · 2 tour(s) · temps figé, préparation réelle : coût réel par image, GPU compris
+mesures au fil de l'eau : /tmp/banc-bannieres.partiel.json
+  tour 1/2 · avant
+    ordinateur carte               475.04 ms/img     2.1 img/s  1 % bas    1.0  pire 1013.5 ms   [1/24, reste ≈ 8 min 45 s]
+    ordinateur carte_dezoom_tout_vu  511.24 ms/img     2.0 img/s  1 % bas    0.9  pire 1104.6 ms   [2/24, reste ≈ 6 min 38 s]
+    ordinateur combat                7.29 ms/img   137.2 img/s  1 % bas   76.3  pire   14.2 ms   [3/24, reste ≈ 4 min 31 s]
+    ordinateur ville                 0.79 ms/img  1265.8 img/s  1 % bas  322.6  pire    5.4 ms   [4/24, reste ≈ 3 min 20 s]
+    ordinateur gel normale_haute  pire image en jeu 1017 ms (régime 819.3 ms) · programmes 10 dont 10 en jeu · compilation 2 ms · préparation 0 ms   [5/24, reste ≈ 4 min 17 s]
+    ordinateur gel entree_combat  pire image en jeu 2215 ms (régime 9.3 ms) · programmes 2 dont 2 en jeu · compilation 0 ms · préparation 0 ms   [6/24, reste ≈ 4 min 40 s]
+  tour 1/2 · apres
+    ordinateur carte               500.04 ms/img     2.0 img/s  1 % bas    0.9  pire 1076.7 ms   [7/24, reste ≈ 4 min 41 s]
+    ordinateur carte_dezoom_tout_vu  507.44 ms/img     2.0 img/s  1 % bas    0.9  pire 1117.4 ms   [8/24, reste ≈ 4 min 16 s]
+    ordinateur combat                7.09 ms/img   140.9 img/s  1 % bas   96.2  pire   10.4 ms   [9/24, reste ≈ 3 min 39 s]
+    ordinateur ville                 0.74 ms/img  1351.4 img/s  1 % bas  555.6  pire    4.0 ms   [10/24, reste ≈ 3 min 06 s]
+    ordinateur gel normale_haute  pire image en jeu 1033 ms (régime 839.5 ms) · programmes 11 dont 11 en jeu · compilation 3 ms · préparation 0 ms   [11/24, reste ≈ 3 min 09 s]
+    ordinateur gel entree_combat  pire image en jeu 2298 ms (régime 6.4 ms) · programmes 2 dont 2 en jeu · compilation 1 ms · préparation 0 ms   [12/24, reste ≈ 3 min 05 s]
+  tour 2/2 · apres
+    ordinateur carte               508.62 ms/img     2.0 img/s  1 % bas    1.0  pire 1051.7 ms   [13/24, reste ≈ 2 min 56 s]
+    ordinateur carte_dezoom_tout_vu  507.43 ms/img     2.0 img/s  1 % bas    0.9  pire 1095.6 ms   [14/24, reste ≈ 2 min 38 s]
+    ordinateur combat                6.82 ms/img   146.6 img/s  1 % bas   75.8  pire   17.9 ms   [15/24, reste ≈ 2 min 14 s]
+    ordinateur ville                 0.80 ms/img  1243.5 img/s  1 % bas  357.1  pire    5.8 ms   [16/24, reste ≈ 1 min 52 s]
+    ordinateur gel normale_haute  pire image en jeu 1079 ms (régime 862.4 ms) · programmes 11 dont 11 en jeu · compilation 2 ms · préparation 0 ms   [17/24, reste ≈ 1 min 44 s]
+    ordinateur gel entree_combat  pire image en jeu 2389 ms (régime 10.4 ms) · programmes 2 dont 2 en jeu · compilation 0 ms · préparation 0 ms   [18/24, reste ≈ 1 min 33 s]
+  tour 2/2 · avant
+    ordinateur carte               488.48 ms/img     2.0 img/s  1 % bas    0.9  pire 1064.2 ms   [19/24, reste ≈ 1 min 19 s]
+    ordinateur carte_dezoom_tout_vu  508.37 ms/img     2.0 img/s  1 % bas    0.9  pire 1148.3 ms   [20/24, reste ≈ 1 min 02 s]
+    ordinateur combat                6.76 ms/img   148.0 img/s  1 % bas  102.0  pire   10.6 ms   [21/24, reste ≈ 45 s]
+    ordinateur ville                 0.76 ms/img  1314.3 img/s  1 % bas  454.5  pire    4.6 ms   [22/24, reste ≈ 28 s]
+    ordinateur gel normale_haute  pire image en jeu 976 ms (régime 829.1 ms) · programmes 10 dont 10 en jeu · compilation 2 ms · préparation 0 ms   [23/24, reste ≈ 14 s]
+    ordinateur gel entree_combat  pire image en jeu 2229 ms (régime 10 ms) · programmes 2 dont 2 en jeu · compilation 0 ms · préparation 0 ms   [24/24]
+
+appareil   scène                      avant     après    écart  bruit  verdict   (ms par image en moyenne, plus bas = mieux)
+ordinateur carte                     481.76    504.33    +4.7%    3 %  égal (bruit)
+ordinateur carte_dezoom_tout_vu      509.80    507.44    -0.5%    1 %  égal (bruit)
+ordinateur combat                      7.02      6.96    -0.9%    8 %  égal (bruit)
+ordinateur ville                       0.78      0.77    -1.3%    8 %  égal (bruit)
+ordinateur gel normale_haute         996.50   1056.00    +6.0%      -  plus lent   (programmes compilés en jeu 10 → 11)
+ordinateur gel entree_combat        2222.00   2343.50    +5.5%      -  égal (bruit)   (programmes compilés en jeu 2 → 2)
+(gel = pire image EN JEU après le changement, temps réel, préparation annoncée exclue)
+
+⚠ 1 mesure(s) plus lente(s) au-delà de 10 % et du bruit : ordinateur/gel normale_haute +6 %
+durée : 373 s

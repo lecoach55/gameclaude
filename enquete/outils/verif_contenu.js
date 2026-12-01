@@ -13,7 +13,7 @@ const fx = (x, ou) => { if (!x) return;
   if (x.th && !PENSEES[x.th]) err.push(ou + ' : pensée inconnue ' + x.th);
   if (x.obj && !OBJETS[x.obj]) err.push(ou + ' : objet inconnu ' + x.obj);
   if (x.porte && !OBJETS[x.porte]) err.push(ou + ' : habit inconnu ' + x.porte); };
-const atteint = new Set(['agonie_pv', 'agonie_mo', 'reveil', 'mort_pv', 'mort_mo', 'fin_delai', 'nuit_pension', 'nuit_peniche', 'reve_2', 'reve_3', 'iris_conseil']);
+const atteint = new Set(['agonie_pv', 'agonie_mo', 'reveil', 'mort_pv', 'mort_mo', 'fin_delai', 'nuit_pension', 'nuit_peniche', 'reve_2', 'reve_3', 'iris_conseil', 'ev_affiche', 'ev_voiture', 'ev_vigiles']);
 for (const [id, n] of Object.entries(D)) {
   if (!Array.isArray(n.t)) err.push(id + ' : t absent');
   for (const l of n.t) {

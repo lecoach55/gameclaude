@@ -11,7 +11,7 @@ const PERSOS = {
   morel: { nom: 'Bastien Morel', portrait: 'morel' },
   castagne: { nom: 'Hélène Castagne', portrait: 'castagne' },
   marthe: { nom: 'Marthe Kerjean', portrait: 'marthe' },
-  corps: { nom: 'Le noyé' }, ecluse: { nom: 'L\'Écluse n°3' }, grevistes: { nom: 'Les grévistes' }, miroir: { nom: 'Le reflet' },
+  corps: { nom: 'Le noyé' }, ecluse: { nom: 'L\'Écluse n°3' }, grevistes: { nom: 'Les grévistes' }, miroir: { nom: 'Le reflet' }, vigile: { nom: 'Un vigile' },
 };
 
 const INDICES = {
@@ -73,6 +73,7 @@ const LIEUX = {
     desc: 'L\'entrepôt de la Compagnie, fermé par la grève. Un brasero, une banderole, des hommes qui attendent. En contrebas, la péniche « Constance » dort dans le sas.',
     zones: [
       { id: 'grevistes', t: 'Le piquet de grève', x: 52, y: 22, l: 31, h: 35, go: 'grevistes_1' },
+      { id: 'vigiles', t: 'Les vigiles de la Compagnie', x: 44.4, y: 4.9, l: 14.5, h: 26.5, go: 'vigiles_1', si: 'f.ev_vigiles' },
       { id: 'lulu', t: 'Lulu', x: 74.1, y: 44.8, l: 4.9, h: 18.2, go: 'lulu_1', perso: 'lulu', si: 'h>=540&&h<1260' },
       { id: 'peniche', t: 'La péniche « Constance »', x: 0, y: 55, l: 72, h: 45, go: 'peniche_1' },
       { id: 'vers_ecluse', t: 'Vers l\'écluse et la passerelle', x: 86, y: 70, l: 14, h: 22, sortie: 'quai' },
@@ -108,7 +109,7 @@ const CALQUES = {
   chambre: [{ img: 'chambre_heros', si: 'true' }],
   bar: [{ img: 'bar_castagne', zone: 'castagne' }, { img: 'bar_heros', si: 'true' }, { img: 'bar_iris', si: IRIS_LA }],
   quai: [{ img: 'quai_heros', si: 'true' }, { img: 'quai_iris', si: IRIS_LA }],
-  piquet: [{ img: 'piquet_lulu', zone: 'lulu' }, { img: 'piquet_heros', si: 'true' }, { img: 'piquet_iris', si: IRIS_LA }],
+  piquet: [{ img: 'piquet_vigiles', zone: 'vigiles' }, { img: 'piquet_lulu', zone: 'lulu' }, { img: 'piquet_heros', si: 'true' }, { img: 'piquet_iris', si: IRIS_LA }],
   maison: [{ img: 'maison_marthe', zone: 'marthe' }, { img: 'maison_heros', si: 'true' }, { img: 'maison_iris', si: IRIS_LA + ' && f.marthe_invite' }],
   syndicat: [{ img: 'syndicat_heros', si: 'true' }, { img: 'syndicat_iris', si: IRIS_LA }],
 };
@@ -704,6 +705,17 @@ fin_marthe_publie: { t: ['narr|Marthe te tend les poignets. Iris l\'aide à mett
 fin_marthe_marche: { t: ['narr|Tu arrêtes Marthe. Puis tu montes voir Castagne avec les feuillets roussis.', 'castagne|Vous êtes plus raisonnable que vous n\'en avez l\'air. Les portes seront remplacées. Discrètement. Et vous recevrez une lettre de félicitations de votre préfet.', 'narr|Les portes sont changées en mars. La grève, elle, est perdue : les trois renvoyés ne sont jamais réembauchés. Personne ne sait jamais que la Compagnie savait.', 'narr|Marthe prend douze ans. Tu reçois la lettre de félicitations. Tu ne l\'ouvres pas.'], fx: { fin: 'marche' } },
 fin_marthe_arrete: { t: ['narr|Marthe te tend les poignets. Iris l\'aide à mettre son manteau.', 'narr|L\'affaire est close en trois jours : une veuve à moitié folle, un contremaître ivre, une vengeance. La Gazette en fait un drame de quartier. La Compagnie envoie une couronne.', 'narr|Au procès, Marthe ne dit pas un mot sur les portes. Elle prend douze ans. Les portes de l\'écluse 3 tiennent encore, pour l\'instant.', 'iris|Vous avez trouvé le coupable. Je n\'en suis pas sûre, que vous ayez trouvé la vérité.'], fx: { fin: 'arrete' } },
 fin_marthe_fuite: { t: ['iris|… Valette.', 'toi|Je n\'ai rien vu, lieutenant. Et vous regardiez les mouettes.', 'narr|Iris te regarde longtemps. Puis elle range son carnet dans sa poche, et elle ne le ressort pas.', 'narr|Le lendemain, la maison de l\'éclusière est vide. Le dossier Leduc est classé « accident ». La Compagnie n\'est jamais inquiétée, la grève s\'épuise. Mais au printemps, une carte postale arrive au Phare Borgne, de Brest. Pas de signature. Une écluse dessinée au crayon, et un mot : « Merci. »', 'iris|Je demanderai ma mutation, je crois. Ne le prenez pas personnellement.'], fx: { fin: 'fuite' } },
+// ================================================================ L'HORLOGE AVANCE (événements à 2, 4 et 6 quartiers)
+ev_affiche: { t: ['narr|Au loin, la cloche de la capitainerie. Un gamin passe en courant avec un seau de colle et un rouleau d\'affiches.', 'narr|Sur le premier mur venu : « COMPAGNIE DES BASSINS — REPRISE DU TRAVAIL JEUDI. LES GRÉVISTES SERONT REMPLACÉS. »', 'pave|La ville a changé de respiration. Quelque part, on compte les jours à rebours, et ce n\'est pas toi qui tiens le compte.', { si: 'f.iris', l: 'iris|Jeudi. Ça nous laisse deux jours. Après ça, plus personne ne voudra répondre à un policier.' }], o: [{ t: '…', go: 'fin' }] },
+ev_voiture: { t: ['narr|Une voiture noire remonte le quai au pas, sans phares. À l\'arrière, derrière la vitre embuée, un visage de femme. Castagne. Elle ne te regarde pas : elle regarde l\'écluse.', 'frisson|La voiture ralentit à la hauteur du cabestan. Puis elle repart. Quelqu\'un fait l\'inventaire.', { si: 'f.iris', l: 'iris|Mon commissaire a appelé le Phare Borgne. Il veut mon rapport demain soir, « quel qu\'il soit ». Il a insisté sur « quel qu\'il soit ».' }, { si: '!f.iris', l: 'volonte|Personne ne viendra t\'aider. Avance.' }], fx: { tache: ['rapport_demain', 'Rendre le rapport avant mercredi, 20 h (fais le point avec Iris).'] }, o: [{ t: '…', go: 'fin' }] },
+ev_vigiles: { t: ['narr|Trois coups de cloche. Des vigiles en ciré noir descendent d\'un camion et se postent devant l\'entrepôt, matraque à la ceinture. Le brasero du piquet fume plus fort, comme pour répondre.', 'autorite|Ils ne te saluent pas. Ils ont reçu des ordres qui passent au-dessus de toi.', { si: 'f.iris', l: 'iris|Plus que quelques heures, Valette. Ce soir, il faudra que je dise quelque chose. Je préférerais que ce soit vrai.' }], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
+
+vigiles_1: { t: ['narr|Deux hommes en ciré noir, la matraque à la ceinture, plantés devant le rideau de fer. Ils ne te regardent pas. Ils regardent les dockers.', 'vigile|Circulez, monsieur. Ordre de la direction.', '?pave:9|Pas des gars du port. Des chaussures de ville, des mains sans cals. On les a fait venir d\'ailleurs.'], o: [
+  { t: '« Police. C\'est moi qui donne les ordres, sur une scène de crime. »', chk: { c: 'autorite', d: 12, ok: 'vigiles_ok', ko: 'vigiles_ko' }, une: 1 },
+  { t: 'Circuler.', go: 'fin' }] },
+vigiles_ok: { t: ['vigile|…', 'narr|Le plus grand recule d\'un pas. Juste un.', 'vigile|On attend vingt heures. Après, c\'est plus votre quai. Madame Castagne a dit qu\'à vingt heures, l\'affaire serait « close ».', 'autorite|Un pas. Tu prends.'], fx: { mo: 1, xp: 5 }, o: [{ t: '…', go: 'fin' }] },
+vigiles_ko: { t: ['narr|Il ne répond même pas. Il sourit, et regarde ailleurs. C\'est la pire des réponses.'], fx: { mo: -1 }, o: [{ t: '…', go: 'fin' }] },
+
 fin_delai: { t: ['narr|À huit heures du soir, trois camions de la Compagnie s\'arrêtent sur le quai. Des vigiles en ciré noir. Castagne, un parapluie, un papier du préfet : l\'affaire Leduc est « close par la direction », le quai « repris en main ».', 'narr|Le piquet de grève est dispersé à coups de matraque. Ton enquête s\'arrête là, sur un quai mouillé, sans conclusion.', 'iris|On a été trop lents, Valette. Ou alors, on n\'a jamais vraiment eu le choix.'], fx: { fin: 'delai' } },
 agonie_pv: { t: ['narr|Le monde se met à tourner. Ton cœur cogne contre tes côtes comme un poing contre une porte.', 'endurance|Maintenant. Il faut quelque chose maintenant, ou c\'est fini.'], o: [
   { t: 'Avaler une aspirine.', go: 'fin', fx: { use: 'aspirine' }, si: 'o("aspirine")' }, { t: 'Laisser faire.', go: 'mort_pv' }] },

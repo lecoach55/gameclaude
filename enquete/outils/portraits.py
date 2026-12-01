@@ -10,6 +10,7 @@ import numpy as np
 import bpy, mathutils
 
 MH = os.environ.get('MH', '/tmp/mh')
+
 if __name__ == '__main__':
     MH, OUT = sys.argv[1], sys.argv[2]
     QUI = sys.argv[3:]
@@ -372,12 +373,15 @@ P['docker1'] = dict(cibles={'african-male-young': 1, 'universal-male-young-maxmu
 P['docker2'] = dict(cibles={'caucasian-male-young': 1, 'universal-male-young-maxmuscle-maxweight': .5}, peau=(.78, .56, .45),
                     cheveux=('ebouriffe', (.4, .25, .12)), habit=((.35, .25, .18), (.6, .25, .2)), traits={'nez': .4})
 
+P['vigile'] = dict(cibles={'caucasian-male-young': 1, 'universal-male-young-maxmuscle-maxweight': .7}, peau=(.72, .55, .45),
+                  cheveux=('court', (.08, .07, .06)), habit=((.04, .04, .05), (.06, .06, .07)), traits={'machoire': .6})
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for nom, spec in P.items():
         if QUI and nom not in QUI:
             continue
-        if not QUI and nom in ('habitue', 'docker1', 'docker2'):
+        if not QUI and nom in ('habitue', 'docker1', 'docker2', 'vigile'):
             continue
         construire(nom, spec)
         print('portrait', nom)

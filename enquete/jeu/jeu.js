@@ -14,7 +14,9 @@ function nouvellePartie(attrs, sig) {
     fil: [], dial: null, une: {}, blanc: {}, fin: null, vus: {}, tags: {}, stats: { jets: 0, reussis: 0 } };
 }
 function completer(g) {   // anciennes sauvegardes : champs ajoutés plus tard
-  g.stats = g.stats || { jets: 0, reussis: 0 }; g.tags = g.tags || {}; g.vus = g.vus || {}; g.blanc = g.blanc || {}; g.une = g.une || {};
+  g.stats = g.stats || { jets: 0, reussis: 0 }; g.tags = g.tags || {};
+  g.vus = g.vus || {}; g.blanc = g.blanc || {}; g.une = g.une || {};
+  if (g.dial && !D[g.dial.id]) g.dial = null;   // nœud retiré dans une version plus récente
   return g;
 }
 function sauver() { if (MODE_TEST || !G) return; try { localStorage.setItem(CLE, JSON.stringify(G)); } catch (e) {} }
@@ -216,13 +218,16 @@ function lendemain() {
   const peniche = G.f.peniche; G.f.paye_j = 0; G.f.peniche = 0;
   G.pv = Math.min(pvMax(), G.pv + 1); G.mo = Math.min(moMax(), G.mo + 1);
   G.lieu = peniche ? 'piquet' : 'chambre';
-  ajouteFil({ t: 'jour', txt: 'JOUR ' + G.j + ' — ' + ['', 'mardi', 'mercredi', 'jeudi', 'vendredi'][G.j] });
+  ajouteFil({ t: 'jour', txt: 'JOUR ' + G.j + ' — ' + ['', 'lundi', 'mardi', 'mercredi', 'jeudi'][G.j] });
   dessineScene();
   ouvre(G.j === 2 ? 'reve_2' : G.j === 3 ? 'reve_3' : 'fin');
 }
 function verifieHeure() {
   if (G.fin || G.dial) return;
   if (G.j >= 3 && G.h >= 1200) return ouvre('fin_delai');
+  const q = quartiers().pleins;   // l'horloge avance : le monde bouge sans toi
+  for (const [k, id] of [[2, 'ev_affiche'], [4, 'ev_voiture'], [6, 'ev_vigiles']])
+    if (q >= k && !G.f[id] && D[id] && G.h < 1380) { G.f[id] = 1; son('horloge'); return ouvre(id); }
   if (G.h >= 1380) { ajouteFil({ t: 'note', txt: 'Il est tard. Tes jambes te ramènent au Phare Borgne.' }); G.lieu = 'bar'; dessineScene(); coucher(); }
 }
 function va(lieu) {
@@ -318,9 +323,12 @@ function soigne(k) {
   majHud(); sauver();
 }
 // Horloge de la Compagnie (façon « clocks » de Blades in the Dark) : 8 quartiers jusqu'au jour 3, 20 h
-function horloge() {
+function quartiers() {
   const total = 2 * 1440 + 1200 - 510, ecoule = Math.max(0, (G.j - 1) * 1440 + G.h - 510);
-  const n = 8, pleins = Math.min(n, Math.floor(ecoule / total * n + 1e-9));
+  return { total, ecoule, pleins: Math.min(8, Math.floor(ecoule / total * 8 + 1e-9)) };
+}
+function horloge() {
+  const { total, ecoule, pleins } = quartiers(), n = 8;
   let svg = '<svg viewBox="-12 -12 24 24" class="horl">';
   for (let k = 0; k < n; k++) {
     const a0 = (k / n) * 2 * Math.PI - Math.PI / 2, a1 = ((k + 1) / n) * 2 * Math.PI - Math.PI / 2;
@@ -604,6 +612,12 @@ function son(type) {
     const s = AC.createBufferSource(); s.buffer = bruit(.05); const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2500 + k * 700;
     const g = AC.createGain(); g.gain.setValueAtTime(.25, t + k * .08); g.gain.exponentialRampToValueAtTime(.001, t + k * .08 + .05);
     s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t + k * .08);
+  }
+  if (type === 'horloge') for (let k = 0; k < 3; k++) {   // cloche de port, trois coups graves
+    const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain();
+    o.frequency.value = 196; o2.frequency.value = 196 * 2.76; o.connect(g); o2.connect(g); g.connect(AC.destination);
+    g.gain.setValueAtTime(.0001, t + k * 1.1); g.gain.exponentialRampToValueAtTime(.18, t + k * 1.1 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + k * 1.1 + 1.0);
+    o.start(t + k * 1.1); o2.start(t + k * 1.1); o.stop(t + k * 1.1 + 1.05); o2.stop(t + k * 1.1 + 1.05);
   }
   if (type === 'pas') for (let k = 0; k < 4; k++) {
     const s = AC.createBufferSource(); s.buffer = bruit(.08); const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400;

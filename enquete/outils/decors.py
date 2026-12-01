@@ -538,7 +538,7 @@ CALQUES = {
     'chambre': [('heros', (-.6, -.9), 20)],
     'bar': [('castagne', (3.3, -.4), 200), ('heros', (-3.4, .3), 30), ('iris', (-2.6, 1.0), 40)],
     'quai': [('heros', (7.6, 5.4), 25), ('iris', (8.6, 6.0), 45)],
-    'piquet': [('lulu', (-2.9, 4.9), 200), ('heros', (-8.3, 4.6), 20), ('iris', (-7.4, 4.0), 40)],
+    'piquet': [('lulu', (-2.9, 4.9), 200), ('heros', (-8.3, 4.6), 20), ('iris', (-7.4, 4.0), 40), ('vigiles', (-10.4, 7.5), 15)],
     'syndicat': [('heros', (-1.6, -2.4), 30), ('iris', (-.7, -2.8), 40)],
     'maison': [('marthe', (1.6, 1.5), 225), ('heros', (-1.4, -1.2), 30), ('iris', (-.4, -1.9), 40)],
 }
@@ -577,13 +577,21 @@ def rendre(nom, dossier, largeur=1600, echantillons=48):
     sc.use_nodes = True
     os.makedirs(dossier, exist_ok=True)
     sc.render.filepath = os.path.join(dossier, nom + '.png')
-    bpy.ops.render.render(write_still=True)
+    seul = os.environ.get('SEUL')   # SEUL=vigiles : ne rendre que ce calque (le décor est déjà fait)
+    if not seul:
+        bpy.ops.render.render(write_still=True)
     for qui, pos, rot in CALQUES.get(nom, []):
+        if seul and qui != seul:
+            continue
         for o in list(bpy.data.objects):
             if o.type == 'MESH':
                 o.is_holdout = True
         avant = set(bpy.data.objects)
-        figure(qui, pos, math.radians(rot), .95 if qui == 'lulu' else 1.0)
+        if qui == 'vigiles':   # groupe : deux vigiles en ciré noir devant l'entrepôt
+            figure('vigile', pos, math.radians(rot), 1.04)
+            figure('vigile', (pos[0] + 2.0, pos[1] - .3), math.radians(rot + 15), 1.0)
+        else:
+            figure(qui, pos, math.radians(rot), .95 if qui == 'lulu' else 1.0)
         sc.render.film_transparent = True
         sc.render.filepath = os.path.join(dossier, nom + '_' + qui + '.png')
         bpy.ops.render.render(write_still=True)
@@ -598,7 +606,7 @@ def zones(nom):
     sc = vider()
     cam = SCENES[nom]()
     for qui, pos, rot in CALQUES.get(nom, []):
-        if qui not in ('heros', 'iris'):
+        if qui not in ('heros', 'iris', 'vigiles'):
             figure(qui, pos, math.radians(rot), .95 if qui == 'lulu' else 1.0)
     bpy.context.view_layer.update()
     sc.render.resolution_x, sc.render.resolution_y = 1600, 1000

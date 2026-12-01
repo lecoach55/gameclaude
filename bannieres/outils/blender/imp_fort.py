@@ -63,6 +63,23 @@ for v in bt.data.vertices:
     x, y, z = v.co; r = 17 + 3 * noise.noise(Vector((x * 2, y * 2, z * 2)))
     v.co = Vector((x * r, y * r * .95, max(-1, z) * 7 + 2.2 * noise.fractal(Vector((x * 3, y * 3, z * 3)), .6, 2, 4)))
     if v.co.z > 5.2: v.co.z = 5.2 + (v.co.z - 5.2) * .15
+if os.environ.get('BUTTE_FONDUE') == '1':  # 01/12 : butte herbeuse dont le pied se fond dans la transparence (le bord net « plateau en plastique » disparaît)
+    m = ROC; N = m.node_tree.nodes; L = m.node_tree.links; b = N['Principled BSDF']
+    src = b.inputs['Base Color'].links[0].from_socket
+    hb = matimg('herbe_b', f'{TX}/aerial_grass_rock_Diffuse.jpg', None, .1, None); th = next(n for n in hb.node_tree.nodes if n.type == 'TEX_IMAGE')
+    t2 = N.new('ShaderNodeTexImage'); t2.image = th.image; t2.projection = 'BOX'; t2.projection_blend = .3
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.1, .1, .1); L.new(tc.outputs['Object'], mp.inputs[0]); L.new(mp.outputs[0], t2.inputs[0])
+    hs = N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = .6; hs.inputs['Value'].default_value = .8; L.new(t2.outputs[0], hs.inputs['Color'])
+    geo = N.new('ShaderNodeNewGeometry'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs[0])
+    pe = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], pe.inputs[0]); pe.inputs[1].default_value = .55; pe.inputs[2].default_value = .8
+    mx = N.new('ShaderNodeMixRGB'); L.new(pe.outputs[0], mx.inputs[0])
+    if SOL: mx.inputs[0].links and L.remove(mx.inputs[0].links[0]); mx.inputs[0].default_value = 0
+    L.new(src, mx.inputs[1]); L.new(hs.outputs[0], mx.inputs[2]); mu = N.new('ShaderNodeMixRGB'); mu.blend_type = 'MULTIPLY'; mu.inputs[0].default_value = 1; mu.inputs[2].default_value = {'': (.5, .54, .4, 1), 'n': (1, 1, 1, 1), 's': (.85, .82, .74, 1), 'l': (.8, .8, .8, 1)}[SOL]; L.new(mx.outputs[0], mu.inputs[1]); L.new(mu.outputs[0], b.inputs['Base Color'])
+    pos = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'], pos.inputs[0])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .35; L.new(geo.outputs['Position'], nz.inputs['Vector'])
+    an = N.new('ShaderNodeMath'); an.operation = 'MULTIPLY_ADD'; L.new(nz.outputs['Fac'], an.inputs[0]); an.inputs[1].default_value = 2.4; L.new(pos.outputs['Z'], an.inputs[2])
+    al = N.new('ShaderNodeMapRange'); L.new(an.outputs[0], al.inputs[0]); al.inputs[1].default_value = 1.4; al.inputs[2].default_value = 3.6
+    L.new(al.outputs[0], b.inputs['Alpha'])
 bt.data.materials.append(ROC); bpy.ops.object.shade_smooth()
 FZ = 5.4
 def pl(src, x, y, rz=0, s=1, sz=None):

@@ -53,8 +53,10 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Cartes de compétences** repeintes par touches.
 - **Personnages des décors** : manteaux (buste + jupe de manteau tournée, `manteau=(couleur, 'long'|'court')` dans la fiche
   du personnage), chapeaux Poly Haven (`chapeau=`), portraits en clair-obscur (angle de caméra par personnage : `lacet`, `cote`).
-- **Rais de lumière** : `brume_volume()` + `rai()` dans decors.py (chambre, bar, syndicat, maison) ; la brume est masquée
+- **Rais de lumière** : `brume_volume()` + `rai()` dans decors.py (chambre, bar, syndicat, maison, gazette) ; la brume est masquée
   pendant le rendu des calques.
+- **Feux** : `FEU` dans repeindre.py ramène le cœur blanc d'un braséro ou d'un poêle à l'orange des braises (piquet, maison).
+  Le braséro du quai est une source large (1 m) : les visages proches ne brûlent plus à blanc.
 - **Le décor respire** : étincelles du braséro, vapeur de la soupe (`VIV.feux`, `VIV.vapeurs` dans jeu.js).
 
 ## Construire et publier

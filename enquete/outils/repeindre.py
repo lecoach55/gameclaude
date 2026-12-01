@@ -18,6 +18,7 @@ def run(*a):
     subprocess.run([py, *a], check=True, stdout=subprocess.DEVNULL)
 
 
+FEU = {'piquet': (.75, .40), 'maison': (.855, .61)}
 for s in SCENES:
     base = os.path.join(SRC, s + '.png')
     if not os.path.exists(base):
@@ -30,6 +31,15 @@ for s in SCENES:
     lum = float((im[..., 0] * .114 + im[..., 1] * .587 + im[..., 2] * .299).mean())
     g = str(round(float(np.clip(CIBLE.get(s, .27) / max(lum, .02) * .78, .9, 1.8)), 2))
     run(os.path.join(ICI, 'peinture.py'), tmp, os.path.join(JEU, s + '.jpg'), '--deja-peint', '--gain', g, '--sat', str(SAT.get(s, .9)), '--qualite', '82')
+    if s in FEU:   # cœur du braséro : un blanc pur se lit comme une ampoule ; on le ramène à l'orange des braises
+        from PIL import Image
+        import numpy as np
+        f = os.path.join(JEU, s + '.jpg'); im = np.asarray(Image.open(f).convert('RGB')).astype(float)
+        H_, W_ = im.shape[:2]; fx, fy = FEU[s]
+        yy, xx = np.mgrid[0:H_, 0:W_]; d = np.hypot(xx - fx * W_, yy - fy * H_) / (.05 * W_)
+        lum = im.mean(2) / 255; k = (np.clip((lum - .62) / .3, 0, 1) * np.clip(1.4 - d, 0, 1))[..., None]
+        im = im * (1 - k) + np.array([255, 150, 60]) * (.55 + .45 * lum[..., None]) * k
+        Image.fromarray(np.clip(im, 0, 255).astype('uint8')).save(f, quality=82)
     for c in sorted(glob.glob(os.path.join(SRC, s + '_*.png'))):
         nom = os.path.basename(c)[:-4]
         if nom.endswith('_p') or 'grille' in nom:

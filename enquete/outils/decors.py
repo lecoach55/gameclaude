@@ -235,7 +235,19 @@ def figure(qui, pos, rot=0.0, taille=1.0):
     global _P
     if _P is None:
         import portraits as _P
+    avant = set(bpy.data.objects)
     _P.fabrique(qui, _P.P[qui], echelle=.1 * taille, pos=(pos[0], pos[1], 0), rot=rot, bras=True, corps_entier=True)
+    ch = _P.P[qui].get('chapeau')
+    if ch:   # chapeau Poly Haven posé sur le sommet de la tête
+        bpy.context.view_layer.update()
+        corps = [o for o in bpy.data.objects if o not in avant and o.type == 'MESH' and o.name.startswith('corps')]
+        if corps:
+            o = corps[0]
+            pts = [o.matrix_world @ v.co for v in o.data.vertices]
+            haut = max(p.z for p in pts)
+            tete = [p for p in pts if p.z > haut - .12]
+            cx = sum(p.x for p in tete) / len(tete); cy = sum(p.y for p in tete) / len(tete)
+            ph(ch, (cx, cy), math.degrees(rot), nom='chapeau_' + qui, z=haut - .07, s=1.05 * taille, teinte=(.55, .55, .6))
 
 
 def silhouette(nom, pos, couleur_manteau=(.2, .2, .22), h=1.75, chapeau=False, rot=0.0):

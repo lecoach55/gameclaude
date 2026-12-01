@@ -657,11 +657,11 @@ function aide() {
 }
 
 // ------------------------------------------------------------------ couche vivante (pluie, brume, lueurs)
-const VIV = { quai: { pluie: 1, brume: .5, eau: { poly: [[22, 70], [66, 100], [0, 100], [0, 82]], dir: [.92, .39] }, lueurs: [[73.8, 43.1, 1], [21.3, 99.3, .8]] }, piquet: { pluie: 1, brume: .5, lueurs: [[76.7, 41.1, 1.3], [12.8, 76.9, .8]] },
+const VIV = { quai: { pluie: 1, brume: .5, eau: { poly: [[22, 70], [66, 100], [0, 100], [0, 82]], dir: [.92, .39] }, lueurs: [[73.8, 43.1, 1], [21.3, 99.3, .8]] }, piquet: { pluie: 1, brume: .5, feux: [[76.7, 40.5, 1]], lueurs: [[76.7, 41.1, 1.3], [12.8, 76.9, .8]] },
   chambre: { poussiere: 1, lueurs: [[54, 17.1, .6], [4.1, 22.1, .5]] }, bar: { poussiere: 1, lueurs: [[26.7, 22.6, .6], [54.2, 38.6, .8], [74.9, 50.6, .8], [28.4, 10, .5]] },
   syndicat: { poussiere: 1, lueurs: [[90.3, 23.5, .6], [39.7, 40.1, .7]] },
   gazette: { poussiere: 1, lueurs: [[64, 57, .7], [88, 59, .7], [69, 94, .8], [50, 25, .4]] },
-  maison: { poussiere: 1, lueurs: [[84, 61, 1.1], [52, 42, .8], [68, 25, .4], [4, 31, .5]] } };
+  maison: { poussiere: 1, vapeurs: [[54.5, 40, 1]], lueurs: [[84, 61, 1.1], [52, 42, .8], [68, 25, .4], [4, 31, .5]] } };
 let parts = [], tPrec = 0, vivActif = true;
 function vivant(t) {
   requestAnimationFrame(vivant);
@@ -696,6 +696,24 @@ function vivant(t) {
       const r = W * .35, gr = g.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, 'rgba(190,195,200,' + (.07 * V.brume) + ')'); gr.addColorStop(1, 'rgba(190,195,200,0)');
       g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+  }
+  // étincelles du braséro et vapeur de la soupe : le décor respire
+  for (const [x, y, k] of V.feux || []) {
+    const cx = x / 100 * W, cy = y / 100 * H;
+    for (let i = 0; i < 22; i++) {
+      const ph = ((t / 1600 + i * .137) % 1), dx = Math.sin(i * 12.9 + t / 700) * 10 * ph * k;
+      g.fillStyle = 'rgba(255,' + (150 + 80 * (1 - ph) | 0) + ',60,' + ((1 - ph) * .85).toFixed(2) + ')';
+      g.fillRect(cx + dx + (i % 3 - 1) * 4, cy - ph * H * .12 * k, 3, 3);
+    }
+  }
+  for (const [x, y, k] of V.vapeurs || []) {
+    const cx = x / 100 * W, cy = y / 100 * H;
+    for (let i = 0; i < 6; i++) {
+      const ph = ((t / 3800 + i / 6) % 1), r = (4 + ph * 16) * k;
+      const gr = g.createRadialGradient(cx + Math.sin(t / 900 + i) * 6 * ph, cy - ph * H * .07, 0, cx + Math.sin(t / 900 + i) * 6 * ph, cy - ph * H * .07, r);
+      gr.addColorStop(0, 'rgba(235,230,220,' + (.16 * (1 - ph)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(235,230,220,0)');
+      g.fillStyle = gr; g.fillRect(cx - 40, cy - H * .1, 80, H * .11);
     }
   }
   if (V.pluie) {

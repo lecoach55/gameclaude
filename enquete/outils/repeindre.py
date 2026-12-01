@@ -8,7 +8,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 JEU = os.path.join(ICI, '..', 'jeu', 'img')
 SRC = sys.argv[1]
 SCENES = sys.argv[2].split(',') if len(sys.argv) > 2 else sorted({os.path.basename(f)[:-4] for f in glob.glob(os.path.join(SRC, '*.png')) if '_' not in os.path.basename(f)})
-GAIN = {'quai': 1.45, 'piquet': 1.4, 'chambre': 1.35, 'bar': 1.3, 'syndicat': 1.3, 'maison': 1.3, 'gazette': 1.35}
+GAIN = {'quai': 1.5, 'piquet': 1.72, 'chambre': 1.35, 'bar': 1.42, 'syndicat': 1.25, 'maison': 1.32, 'gazette': 1.4}
+SAT = {'maison': .72, 'piquet': .8, 'bar': .82, 'gazette': .85}   # réglés sur les chiffres d'ART.md (luminance ~0,27, saturation ~0,25)
 py = sys.executable
 
 
@@ -23,7 +24,7 @@ for s in SCENES:
     g = str(GAIN.get(s, 1.35))
     tmp = '/tmp/_huile_%s.png' % s
     run(os.path.join(ICI, 'huile.py'), base, tmp, '--rayons', '14,7,3', '--seuil', '20')
-    run(os.path.join(ICI, 'peinture.py'), tmp, os.path.join(JEU, s + '.jpg'), '--deja-peint', '--gain', g, '--sat', '.9', '--qualite', '82')
+    run(os.path.join(ICI, 'peinture.py'), tmp, os.path.join(JEU, s + '.jpg'), '--deja-peint', '--gain', g, '--sat', str(SAT.get(s, .9)), '--qualite', '82')
     for c in sorted(glob.glob(os.path.join(SRC, s + '_*.png'))):
         nom = os.path.basename(c)[:-4]
         if nom.endswith('_p') or 'grille' in nom:
@@ -31,6 +32,6 @@ for s in SCENES:
         t2 = '/tmp/_huile_%s.png' % nom
         run(os.path.join(ICI, 'huile.py'), c, t2, '--alpha', '--rayons', '10,5,3')
         out = os.path.join(JEU, nom + '.webp')
-        run(os.path.join(ICI, 'peinture.py'), t2, out, '--alpha', '--deja-peint', '--brume', '0', '--gain', str(round(float(g) * .82, 2)), '--sat', '.9', '--qualite', '80')
+        run(os.path.join(ICI, 'peinture.py'), t2, out, '--alpha', '--deja-peint', '--brume', '0', '--gain', str(round(float(g) * .82, 2)), '--sat', str(SAT.get(s, .9)), '--qualite', '80')
         run(os.path.join(ICI, 'contour.py'), out)
     print('repeint', s)

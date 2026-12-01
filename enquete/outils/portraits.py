@@ -40,29 +40,29 @@ def cible(nom):
 
 # Personnages : cibles (poids), peau, cheveux, barbe, vêtements, chapeau, regard, lumière
 P = {
-    'heros': dict(cibles={'caucasian-male-young': 1, 'universal-male-young-averagemuscle-maxweight': .8},
+    'heros': dict(manteau=((.36, .31, .23), 'long'), chapeau=None, cibles={'caucasian-male-young': 1, 'universal-male-young-averagemuscle-maxweight': .8},
                   peau=(.78, .52, .42), cheveux=('ebouriffe', (.22, .17, .13)), barbe=('courte', (.25, .2, .17)),
                   habit=((.35, .27, .2), (.75, .72, .65)), cravate=(.5, .1, .3), rouge=.5, yeux=(.25, .35, .4),
                   traits={'nez': .6, 'nez_l': .4, 'machoire': .5, 'affaisse': 1, 'joues': .5, 'arcade': .8, 'long': .3}),
-    'iris': dict(cibles={'asian-male-young': .0, 'caucasian-female-young': .4, 'universal-female-young-averagemuscle-minweight': .6},
+    'iris': dict(lacet=2.6, cote=-1, manteau=((.1, .13, .2), 'court'), cibles={'asian-male-young': .0, 'caucasian-female-young': .4, 'universal-female-young-averagemuscle-minweight': .6},
                  asiat=.9, peau=(.82, .64, .5), cheveux=('carre', (.05, .04, .04)), habit=((.12, .17, .26), (.85, .85, .82)),
                  lunettes=True, yeux=(.12, .08, .05), traits={'machoire': -.6, 'menton': -.3, 'nez': -.3, 'joues': -.2, 'yeux_ecart': .4, 'long': -.2}),
-    'odile': dict(cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-maxweight': 1},
+    'odile': dict(lacet=-1.5, hauteur_cam=-.6, cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-maxweight': 1},
                   peau=(.85, .62, .52), cheveux=('chignon', (.55, .28, .16)), habit=((.42, .12, .14), (.78, .74, .64)),
                   rouge=.35, yeux=(.3, .25, .15), age=.7, traits={'joues': 1.2, 'machoire': .6, 'affaisse': .8, 'nez': .2, 'long': -.4}),
-    'lulu': dict(cibles={'caucasian-male-young': .6, 'universal-male-young-averagemuscle-minweight': 1},
+    'lulu': dict(lacet=1.8, hauteur_cam=.8, cote=-1, cibles={'caucasian-male-young': .6, 'universal-male-young-averagemuscle-minweight': 1},
                  peau=(.84, .6, .48), cheveux=('ebouriffe', (.5, .32, .16)), habit=((.25, .3, .22), (.55, .2, .15)),
                  jeune=True, yeux=(.3, .3, .2), traits={'machoire': -.5, 'nez': -.4, 'menton': -.4, 'long': -.5, 'joues': .3}),
-    'morel': dict(cibles={'caucasian-male-young': .7, 'universal-male-young-maxmuscle-maxweight': 1},
+    'morel': dict(lacet=-4.5, hauteur_cam=-1.2, manteau=((.1, .11, .14), 'court'), cibles={'caucasian-male-young': .7, 'universal-male-young-maxmuscle-maxweight': 1},
                   peau=(.72, .48, .38), cheveux=None, barbe=('courte', (.05, .035, .03)), barbe_force=.7, habit=((.16, .17, .2), (.4, .35, .3)),
                   yeux=(.2, .15, .1), rouge=.3, traits={'machoire': 1.2, 'menton': .5, 'nez_l': .8, 'nez': .3, 'arcade': 1.2, 'joues': .3}),
-    'castagne': dict(cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .7},
+    'castagne': dict(lacet=3.5, hauteur_cam=-.5, cote=-1, manteau=((.38, .37, .38), 'long'), cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .7},
                      peau=(.88, .7, .6), cheveux=('tire', (.72, .58, .38)), habit=((.45, .45, .47), (.92, .9, .86)),
                      yeux=(.25, .4, .45), levres=(.5, .25, .25), traits={'nez': .5, 'nez_l': -.5, 'machoire': -.3, 'joues': -.8, 'menton': .3, 'long': .5, 'arcade': .3}),
     'marthe': dict(cibles={'caucasian-female-young': .8, 'universal-female-young-averagemuscle-maxweight': .7},
                    peau=(.8, .6, .5), cheveux=('foulard', (.18, .22, .3)), habit=((.2, .22, .2), (.5, .45, .4)),
                    yeux=(.35, .45, .5), age=1.0, traits={'joues': -1.2, 'affaisse': 1.5, 'nez': .7, 'machoire': -.2, 'long': .4, 'arcade': .6}),
-    'simone': dict(cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .9},
+    'simone': dict(lacet=1.0, cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .9},
                    peau=(.86, .66, .56), cheveux=('carre', (.28, .16, .09)), habit=((.22, .3, .2), (.88, .84, .76)),
                    yeux=(.3, .22, .12), levres=(.55, .2, .2), rouge=.2, traits={'nez': .3, 'machoire': -.2, 'joues': -.4, 'menton': .2, 'long': .2, 'arcade': .2}),
 }
@@ -129,11 +129,12 @@ def meches(nom, V, N, F, masque, coul, style, dy, dz, graine=1, densite=26000):
     L = {'court': .26, 'ebouriffe': .36, 'carre': 1.05, 'chignon': .34, 'tire': .32, 'barbe': .07}.get(style, .4)
     grav = {'court': .12, 'ebouriffe': .14, 'carre': .45, 'chignon': .02, 'tire': .06, 'barbe': .3}.get(style, .15)
     hasard = {'court': .18, 'ebouriffe': .42, 'carre': .08, 'chignon': .02, 'tire': .02, 'barbe': .3}.get(style, .2)
-    d = np.array(vers, float)[None, :] - Nn * (Nn @ np.array(vers, float))[:, None]
+    v_ = np.array(vers, float) + np.array([0, 0, -.35])
+    d = v_[None, :] - Nn * (Nn @ v_)[:, None]
     # raie / frange : sur le devant du crâne, les mèches partent vers l'avant-bas (frange) pour le carré et l'ébouriffé
     devant = (P0[:, 2] - dz) > .55
     if style in ('carre', 'ebouriffe'):
-        d[devant] = np.array([0, -1, .35])
+        d[devant] = np.array([0, -1, .6])
     d = d / (np.linalg.norm(d, axis=1)[:, None] + 1e-9)
     # mèches groupées : chaque cheveu suit le bruit de sa mèche (quelques centaines), plus un léger bruit propre
     K = 260
@@ -147,7 +148,7 @@ def meches(nom, V, N, F, masque, coul, style, dy, dz, graine=1, densite=26000):
     npts = 6
     Ls = L * rng.uniform(.7, 1.15, densite)
     if style == 'carre':
-        Ls[devant] *= rng.uniform(.25, .45, devant.sum())
+        Ls[devant] *= rng.uniform(.14, .28, devant.sum())
     if style == 'ebouriffe':
         Ls[devant] *= rng.uniform(.45, .9, devant.sum())
     pts = np.zeros((densite, npts, 3)); pts[:, 0] = P0 + Nn * .015
@@ -174,7 +175,9 @@ def meches(nom, V, N, F, masque, coul, style, dy, dz, graine=1, densite=26000):
     out = nt.nodes.new('ShaderNodeOutputMaterial'); hb = nt.nodes.new('ShaderNodeBsdfHairPrincipled')
     hb.parametrization = 'COLOR'
     hb.inputs['Color'].default_value = (*coul, 1)
-    hb.inputs['Roughness'].default_value = .5
+    hb.inputs['Roughness'].default_value = .6
+    if 'Radial Roughness' in hb.inputs: hb.inputs['Radial Roughness'].default_value = .9
+    if 'Coat' in hb.inputs: hb.inputs['Coat'].default_value = 0.0
     nt.links.new(hb.outputs[0], out.inputs[0])
     o.data.materials.append(mh)
     return o
@@ -318,6 +321,28 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
     masque = (y < 6.12)
     pts, ff = coque(V, N, F, masque, .16, .0)
     maillage('veste', pts, ff, mat('veste', habit, .85))
+    if corps_entier and spec.get('manteau'):
+        # manteau : coque épaisse sur le buste et les bras, puis une jupe de manteau (surface tournée) de la taille aux genoux
+        coul_m, longueur = spec['manteau']
+        buste = (y < 6.05) & (y > 1.0 - dy)
+        pts, ff = coque(V, N, F, buste, .26, .0)
+        maillage('manteau', pts, ff, mat('manteau', coul_m, .8))
+        hanche = (np.abs(V[:, 1] - 0.0) < .15) & (np.abs(V[:, 0]) < 2.0)
+        hx = np.abs(V[hanche, 0]).max() + .2; zc = (V[hanche, 2].max() + V[hanche, 2].min()) / 2; hz = (V[hanche, 2].max() - V[hanche, 2].min()) / 2 + .25
+        bas = -4.4 if longueur == 'long' else -1.6
+        seg, ptc, fac = 36, [], []
+        etages = [(1.3, .95), (0.0, 1.08), (-2.0, 1.18), (bas, 1.27)]
+        etages = [e for e in etages if e[0] >= bas - 1e-6]
+        for (hy, k) in etages:
+            for i in range(seg):
+                a_ = 2 * math.pi * i / seg
+                fente = .9 if (abs(a_ - math.pi / 2) < .25 and hy < 0) else 1.0   # légère ouverture devant
+                ptc.append((math.cos(a_) * hx * k, hy, zc + math.sin(a_) * hz * k * fente))
+        for j in range(len(etages) - 1):
+            for i in range(seg):
+                fac.append([j * seg + i, j * seg + (i + 1) % seg, (j + 1) * seg + (i + 1) % seg, (j + 1) * seg + i])
+        om = maillage('manteau_jupe', ptc, fac, mat('manteau_j', coul_m, .8))
+        md = om.modifiers.new('sub', 'SUBSURF'); md.levels = 1; md.render_levels = 2
     if corps_entier:
         jambes = y < 3.6 - dy
         pts, ff = coque(V, N, F, jambes, .2)
@@ -371,7 +396,7 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
             ep, br = .16, .01
         mc = mat('cheveux', coul, .55 if style != 'foulard' else .9)
         if style != 'foulard' and os.environ.get('MECHES', '1') == '1' and not corps_entier:   # mèches : portraits seulement (trop fines à l'échelle du décor)
-            pts, ff = coque(V, N, F, m_ & (z < .85), .012, 0)   # cuir chevelu teinté sous les mèches (pas au bord du front)
+            pts, ff = coque(V, N, F, (m_ & (z < .6)) if style in ('chignon', 'tire') else m_, .012, 0)   # cuir chevelu teinté sous les mèches (pas au bord du front)
             maillage('cheveux', pts, ff, mat('cuir_chevelu', tuple(c * .55 for c in coul), .8))
             meches('meches', V, N, F, m_, coul, style, dy, dz, graine=len(nom))
         elif style == 'foulard' and os.environ.get('MECHES', '1') == '1' and not corps_entier:
@@ -443,16 +468,19 @@ def portrait_rendu(nom, spec, dy, dz):
         d = bpy.data.lights.new(nom, 'AREA'); d.energy = e; d.color = c; d.size = taille
         ob = bpy.data.objects.new(nom, d); ob.location = pos; bpy.context.collection.objects.link(ob)
         ob.rotation_euler = (mathutils.Vector((0, 0, 7.0 + dy)) - mathutils.Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
-    lum('cle', (-5, -6, 9.5 + dy), 170, (1, .8, .6), 3)
-    lum('contre', (5, 5, 9 + dy), 160, (.45, .75, .9), 2)
-    lum('debouche', (4, -7, 6 + dy), 5, (.8, .85, 1), 6)
+    # éclairage de tableau : clé chaude rasante sur le côté, contre-jour froid net, presque pas de débouchage (clair-obscur)
+    cote = spec.get('cote', 1)
+    lum('cle', (-6 * cote, -4.5, 9.0 + dy), 240, (1, .78, .55), 2.2)
+    lum('contre', (5 * cote, 6, 9.5 + dy), 260, (.45, .7, .95), 1.5)
+    lum('debouche', (4 * cote, -7, 6 + dy), 3, (.8, .85, 1), 6)
     w = bpy.data.worlds.new('w'); w.use_nodes = True
     w.node_tree.nodes['Background'].inputs['Color'].default_value = (.2, .2, .22, 1)
-    w.node_tree.nodes['Background'].inputs['Strength'].default_value = .25
+    w.node_tree.nodes['Background'].inputs['Strength'].default_value = .07
     sc.world = w
     cam = bpy.data.cameras.new('cam'); cam.lens = 85
     co = bpy.data.objects.new('cam', cam); bpy.context.collection.objects.link(co)
-    co.location = (-3.4, -11.0 - dz, 7.9 + dy)
+    lacet = spec.get('lacet', -3.4)   # chaque personnage vu sous un angle un peu différent
+    co.location = (lacet, -11.0 - dz, 7.9 + dy + spec.get('hauteur_cam', 0))
     co.rotation_euler = (mathutils.Vector((0.05, -dz, 6.95 + dy)) - co.location).to_track_quat('-Z', 'Y').to_euler()
     sc.camera = co
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 40; sc.cycles.use_denoising = True; sc.cycles.device = 'CPU'
@@ -464,14 +492,14 @@ def portrait_rendu(nom, spec, dy, dz):
 
 
 # figurants (corps entiers dans les décors)
-P['habitue'] = dict(cibles={'caucasian-male-young': 1, 'universal-male-young-averagemuscle-maxweight': .6}, peau=(.75, .55, .45),
+P['habitue'] = dict(manteau=((.28, .26, .24), 'long'), chapeau='fishermans_hat', cibles={'caucasian-male-young': 1, 'universal-male-young-averagemuscle-maxweight': .6}, peau=(.75, .55, .45),
                     cheveux=('court', (.3, .28, .26)), habit=((.25, .22, .2), (.6, .55, .5)), traits={'affaisse': 1, 'nez': .5})
-P['docker1'] = dict(cibles={'african-male-young': 1, 'universal-male-young-maxmuscle-averageweight': .8}, peau=(.38, .25, .18),
+P['docker1'] = dict(manteau=((.12, .16, .24), 'court'), chapeau='fishermans_hat', cibles={'african-male-young': 1, 'universal-male-young-maxmuscle-averageweight': .8}, peau=(.38, .25, .18),
                     cheveux=('court', (.05, .04, .04)), habit=((.15, .2, .3), (.5, .45, .4)), traits={'machoire': .5})
-P['docker2'] = dict(cibles={'caucasian-male-young': 1, 'universal-male-young-maxmuscle-maxweight': .5}, peau=(.78, .56, .45),
+P['docker2'] = dict(manteau=((.3, .2, .14), 'court'), cibles={'caucasian-male-young': 1, 'universal-male-young-maxmuscle-maxweight': .5}, peau=(.78, .56, .45),
                     cheveux=('ebouriffe', (.4, .25, .12)), habit=((.35, .25, .18), (.6, .25, .2)), traits={'nez': .4})
 
-P['vigile'] = dict(cibles={'caucasian-male-young': 1, 'universal-male-young-maxmuscle-maxweight': .7}, peau=(.72, .55, .45),
+P['vigile'] = dict(manteau=((.03, .03, .035), 'long'), cibles={'caucasian-male-young': 1, 'universal-male-young-maxmuscle-maxweight': .7}, peau=(.72, .55, .45),
                   cheveux=('court', (.08, .07, .06)), habit=((.04, .04, .05), (.06, .06, .07)), traits={'machoire': .6})
 
 if __name__ == '__main__':

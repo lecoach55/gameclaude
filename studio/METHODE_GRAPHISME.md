@@ -14,7 +14,7 @@ Une page courte, lue au début de chaque passe graphique (comme CLAUDE.md pour l
 - **Sources de ressources** déjà choisies (Poly Haven, Kenney, Quaternius, Blender) : on reste dans la même famille pour la cohérence.
 
 ## 2. Références précises
-- Navigateur disponible : images d'une vidéo YouTube (méthode du 30/11 : `&t=` dans l'adresse, publicités passées, vidéo dessinée en plein cadre).
+- Navigateur disponible : `outils-communs/youtube_cadres.js` (01/12) dans le navigateur intégré du Mac : images 4K (planche de repérage, image, quart en pleine définition) et transcriptions. Une vidéo « sans commentaire » en 4K du jeu modèle donne les meilleures références.
 - **Pas de navigateur** : Victor enregistre 1-2 min d'un jeu qui l'inspire (QuickTime > Nouvel enregistrement de l'écran, ou son
   téléphone) et joint le fichier → `python3 outils-communs/video_refs.py video.mov /home/claude/refs/<jeu>/video1` : images clés aux
   changements de plan, planche avec palette, chiffres de lumière (`refs.json`). C'est la méthode de la vidéo de Thomas Berton

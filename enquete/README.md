@@ -39,6 +39,7 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Règle de trois** sur le tableau en liège (`PISTE_JUSTE`, `regleDeTrois()`, `G.tagsOk`) : confirmation par groupes de trois justes.
 - **Voix typographiques** à la Pentiment : Simone en machine à écrire (Special Elite), Lulu à la main (Caveat), Castagne en petites capitales.
 - **Eau qui bouge** dans le sas (reflets qui glissent, `VIV.quai.eau`).
+- **Ce que pense Iris** à la fin (`bilanIris()`), façon bilan de Kim Kitsuragi : tiré de l'état de la partie.
 - Test : `python3 outils/reconst_test.py`.
 
 ## Construire et publier

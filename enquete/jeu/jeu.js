@@ -250,6 +250,26 @@ function va(lieu) {
   const cadre = $('#cadre'); if (cadre && !MODE_TEST) { cadre.classList.remove('fondu'); void cadre.offsetWidth; cadre.classList.add('fondu'); }
   dessineScene(); majChoix(); sauver(); son('pas'); ambiance(LIEUX[lieu].amb); verifieHeure();
 }
+// Ce que pense Iris : bilan de fin, à la façon du « bilan de Kim » de Disco Elysium (tiré de l'état de la partie, sans jauge cachée)
+function bilanIris(fin) {
+  const f = G.f, L = [];
+  if (!f.iris) return [];
+  const nInd = Object.keys(G.ind).length, conf = Object.keys(G.tagsOk || {}).length;
+  if (['publie', 'arrete', 'marche', 'fuite'].includes(fin)) L.push(nInd >= 15 ? 'Vous avez tout ramassé. Chaque bout de papier, chaque flaque. Je ne savais pas qu\'un homme pouvait avoir une gueule de bois aussi méthodique.' : nInd >= 10 ? 'Vous avez trouvé l\'essentiel, et vous avez su vous arrêter là. C\'est plus rare qu\'on ne croit.' : 'Vous avez trouvé avec peu. C\'est soit du génie, soit de la chance. Je mettrai « génie » dans le rapport.');
+  else L.push('On s\'est trompés de porte, vous et moi. Ça arrive. Ce qui m\'inquiète, c\'est qu\'on ne le saura peut-être jamais.');
+  if (f.reconst_ok) L.push('Votre reconstitution, je l\'ai gardée. Je la relirai le jour où je douterai de mon métier.');
+  else if (conf >= 3) L.push('Votre tableau en liège tenait mieux que vous ne le pensiez.');
+  if (f.cabane_fouillee && !f.marthe_invite) L.push('La serrure de la maison de l\'éclusière. Je n\'ai rien vu. Je n\'aurais pas dû avoir à ne rien voir.');
+  else if (f.marthe_invite) L.push('Vous avez mangé sa soupe. Je crois que c\'est la seule fois de la semaine où quelqu\'un l\'a regardée comme une personne.');
+  if (f.bu) L.push('Vous avez bu pendant l\'enquête. Je ne dirai rien. Mais je l\'ai noté, dans le carnet que je ne montre à personne.');
+  else if (f.sobre) L.push('Vous n\'avez pas touché à un verre. Je sais ce que ça coûte.');
+  if (f.lulu_fache) L.push('Le gamin aux journaux ne vous dira plus bonjour. Il faudra réparer ça, un jour.');
+  if ((G.cv.poing || 0) >= 2) L.push('Vous parlez comme les dockers. Faites attention : la colère, c\'est un bon moteur et un mauvais volant.');
+  if ((G.cv.poigne || 0) >= 2) L.push('« Ordre », « fermeté »… Vous les dites bien, ces mots-là. Trop bien.');
+  if (f.gazette_franc) L.push('Vous avez dit à une journaliste que vous ne vous souveniez de rien. C\'était la chose la plus honnête que j\'aie vu un flic faire.');
+  if (G.mo <= 1) L.push('Rentrez dormir, Valette. Pas au Phare. Ailleurs. Quelque part où on ne vous connaît pas encore.');
+  return L.slice(0, 5);
+}
 function termine(fin) {
   G.fin = fin; G.dial = null; sauver();
   const titres = { accident: 'Affaire classée', morel: 'Le bouc émissaire', castagne: 'Le mur de la Compagnie', publie: 'La vérité imprimée',
@@ -260,6 +280,7 @@ function termine(fin) {
     m.classList.add('fin-illus'); m.style.setProperty('--fond', 'url(' + img(IMG_FIN[fin] || 'quai') + ')');
     m.innerHTML = '<h2>FIN — ' + esc(titres[fin] || fin) + '</h2><p>Jour ' + G.j + ', ' + heure() + '. Indices trouvés : ' + Object.keys(G.ind).length + ' sur ' + Object.keys(INDICES).length +
       '. Jets de dés : ' + G.stats.reussis + ' réussis sur ' + G.stats.jets + '.</p>' +
+      (bilanIris(fin).length ? '<div class="bilan-iris"><img src="' + img('p_iris') + '" alt=""><div><b>CE QUE PENSE IRIS</b>' + bilanIris(fin).map(l => '<p>« ' + esc(l) + ' »</p>').join('') + '</div></div>' : '') +
       (['publie', 'arrete', 'marche', 'fuite'].includes(fin) ? '<p>Tu as trouvé qui avait tourné la manivelle.</p>' : '<p>La vérité était ailleurs. Une autre enquête, avec un autre toi, la trouvera peut-être.</p>') +
       '<div class="bts"><button id="b-rejouer">Nouvelle enquête</button><button id="b-relire">Relire le fil</button></div>';
     $('#b-rejouer').onclick = () => { try { localStorage.removeItem(CLE); } catch (e) {} location.reload(); };

@@ -197,6 +197,13 @@ const BRUTE=new Map();function plancheBrute(im,id){let c=BRUTE.get(im);if(c)retu
 const PL_NOIR=new WeakMap();function plancheNoire(im){let c=PL_NOIR.get(im);if(c)return c;c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);PL_NOIR.set(im,c);return c;}
 function ombre3D(g,id,an,k,x,y,ppu,miroir,a){const D=SPR3D[id];const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=plancheNoire(planche3D(im0));const e=ppu/D.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);g.transform(1,0,-.75,.32,0,0);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
 function dessiner3D(g,id,an,k,x,y,ppu,miroir,brut){const D=SPR3D[id];const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=brut?plancheBrute(im0,id):planche3D(im0);const e=ppu/D.pxu;g.save();g.translate(x,y);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
+// 01/12 : contre-jour des créatures en combat (lisibilite.py : zombie, béhémoth, spectre se perdaient sur la lave, squelettes et
+// gobelins sur la terre) — silhouette floutée et teintée, calculée une fois par planche et par couleur, posée DERRIÈRE la créature
+const HALO3D=new Map();function plancheHalo(im,coul){const k=coul;let m=HALO3D.get(im);if(!m){m=new Map();HALO3D.set(im,m);}let c=m.get(k);if(c)return c;
+ try{const w=im.width,h=im.height,p=6;c=document.createElement('canvas');c.width=w;c.height=h;const s=document.createElement('canvas');s.width=w;s.height=h;const sg=s.getContext('2d');sg.drawImage(im,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=coul;sg.fillRect(0,0,w,h);
+  const g=c.getContext('2d');g.filter=`blur(${p/2}px)`;for(let r=0;r<3;r++)g.drawImage(s,0,0);g.filter='none';g.globalCompositeOperation='destination-out';g.drawImage(im,0,0);}catch(e){c=null;}
+ m.set(k,c);return c;}
+function dessinerHalo3D(g,id,an,k,x,y,ppu,miroir,coul,a){const D=SPR3D[id];const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=plancheHalo(im0,coul);if(!im)return;const e=ppu/D.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
 charger3D();
 // sprite d'une créature (face à droite), taille S, avec ombre
 function spriteCreature(id,S,brut){const k=id+':'+S+(brut?'b':'');if(SPR_CACHE[k])return SPR_CACHE[k];const c=mkC(S,S);

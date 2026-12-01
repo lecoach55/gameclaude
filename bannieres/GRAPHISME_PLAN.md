@@ -44,3 +44,5 @@ Cible : le Mac Intel de Victor (Iris Plus) en qualité Haute, avec la baisse aut
 
 ## Passe suivante
 Axe 2, suite : **refaire dans Blender les bêtes les plus visibles** (griffon, loup des chevaucheurs, cheval des cavaliers et des héros, centaure), avec la même chaîne (`creature.py` + recette, ou pack CC0 de Victor s'il arrive). Puis les bâtiments KayKit avec occlusion cuite. Restes de l'axe 1 : faits (nuit de la Nécropole v162, sous-bois 30/11).
+
+- (01/12, idée suivante, à faire dans Blender) **Butte des châteaux de la carte** : bord net vert-olive cuit dans l'imposteur (`outils/blender/imp_fort.py`, matériau ROC de la butte) — « plateau en plastique ». Herbe sur le dessus et bord qui se fond dans le sol (dégradé d'opacité en bas de l'image), puis refaire les 16 images `jeu/imp/fort_*_h*.webp`. Des touffes posées autour dans la scène ne suffisent pas : l'imposteur est dessiné par-dessus (essayé puis retiré).

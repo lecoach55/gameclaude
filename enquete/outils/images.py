@@ -31,6 +31,7 @@ if quoi[0] in ('decors', 'tout'):
                 subprocess.run([sys.executable, os.path.join(ICI, 'peinture.py'), os.path.join(TMP, f), sortie, '--alpha', '--brume', '0'], check=True)
                 a = cv2.imread(sortie, cv2.IMREAD_UNCHANGED)
                 cv2.imwrite(os.path.join(JEU, f[:-4] + '.webp'), a, [cv2.IMWRITE_WEBP_QUALITY, 80])
+                subprocess.run([sys.executable, os.path.join(ICI, 'contour.py'), os.path.join(JEU, f[:-4] + '.webp')], check=True)
         print('décor', s)
 if quoi[0] in ('portraits', 'tout'):
     if '--sans-rendu' not in args:

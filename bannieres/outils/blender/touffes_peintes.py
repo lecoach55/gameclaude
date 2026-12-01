@@ -6,6 +6,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 from PIL import Image
 OUT = sys.argv[-1]; os.makedirs(OUT, exist_ok=True)
+ELEV = float(os.environ.get('ELEV', 52)); SUF = os.environ.get('SUF', 'h')  # 01/12 : ELEV=8 SUF=b = vue des villes
 def mat_herbe():
     m = bpy.data.materials.new('herbe'); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; b = N['Principled BSDF']
     geo = N.new('ShaderNodeNewGeometry'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'], sep.inputs[0])
@@ -40,7 +41,7 @@ for nom, (c1, c2, nfl, nbr) in TOUFFES.items():
     ld = bpy.data.lights.new('s', 'SUN'); ld.energy = 4.5; ld.color = (1, .89, .75); ld.angle = math.radians(4)
     lo = bpy.data.objects.new('s', ld); lo.rotation_euler = (-dd).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(lo)
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.62, .72, .9, 1); bg.inputs[1].default_value = .7
-    el = math.radians(52); cd = bpy.data.cameras.new('c'); cd.type = 'ORTHO'; cd.ortho_scale = max(larg, 1.0) * 1.3
+    el = math.radians(ELEV); cd = bpy.data.cameras.new('c'); cd.type = 'ORTHO'; cd.ortho_scale = max(larg, 1.0) * 1.3
     cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
     cam.location = (0, -50 * math.cos(el), 50 * math.sin(el) + haut * .4); cam.rotation_euler = (math.pi / 2 - el, 0, 0)
     R = 192; sc.render.resolution_x = sc.render.resolution_y = R
@@ -50,6 +51,6 @@ for nom, (c1, c2, nfl, nbr) in TOUFFES.items():
     pc = world_to_camera_view(sc, cam, Vector((0, 0, 0)))
     im = Image.open(png).convert('RGBA'); im.putalpha(im.getchannel('A').point(lambda v: 0 if v < 50 else v)); bb = im.getchannel('A').getbbox(); im = im.crop(bb)
     nm = 'roseaux_a' if ROSEAUX else f'touffe_{nom}'
-    im.save(f'{OUT}/{nm}_h.webp', 'WEBP', quality=88, method=6)
+    im.save(f'{OUT}/{nm}_{SUF}.webp', 'WEBP', quality=88, method=6)
     meta = {'w': im.width, 'h': im.height, 'px': round(pc.x * R - bb[0], 1), 'py': round((1 - pc.y) * R - bb[1], 1), 'ppm': round(R / cd.ortho_scale, 3), 'haut': round(haut, 2), 'larg': round(larg, 2)}
-    json.dump(meta, open(f'{OUT}/{nm}_h.webp.json', 'w')); print('FINI', nom, meta, flush=True)
+    json.dump(meta, open(f'{OUT}/{nm}_{SUF}.webp.json', 'w')); print('FINI', nom, meta, flush=True)

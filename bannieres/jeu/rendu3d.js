@@ -672,13 +672,15 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=
  // 01/12 : touffes, fougères et fleurs semées dans le champ (comme Olden Era : le sol n'est plus une pelouse nue) ; rendues dans le fond, donc
  // toujours sous les créatures, sans coût par image ; jamais sur une case d'obstacle
  if(reel&&RES.imp['touffe_a_h']&&(ter==='herbe'||ter==='terre'||ter==='marais'||ter==='rude')){const rt=creeRng(C.terrain.length*53+11);const TF=ter==='marais'?['roseaux_a','touffe_c','touffe_a']:['touffe_a','touffe_b','touffe_c','fougere_a','touffe_a'];
-  const occ=[...C.obst].map(hexMonde);for(let k=0;k<70;k++){const bord=k<26;const x=bord?(rt.f()<.5?-1:1)*(6.6+rt.f()*1.6):(rt.f()-.5)*14.6,z=bord?rt.f()*9:-.3+rt.f()*9.2;if(occ.some(([ox,oz])=>Math.hypot(ox-x,oz-z)<.75))continue;
-   const nm=TF[rt.i(0,TF.length-1)];if(!RES.imp[nm+'_h'])continue;imp(nm,x,hS(x,z),z,(bord?.22:.15)+rt.f()*.12);}}
+  const occ=[...C.obst].map(hexMonde);/* revue graphiste 01/12 : en bouquets (≈ 30 centres de 2-3 touffes), plus serrés aux bords, fleurs blanches (touffe_c) surtout aux bords */
+  for(let k=0;k<30;k++){const bord=k<13;const cx0=bord?(rt.f()<.5?-1:1)*(6.6+rt.f()*1.6):(rt.f()-.5)*14.6,cz0=bord?rt.f()*9:-.3+rt.f()*9.2;const nb=2+rt.i(0,1);
+   for(let j=0;j<nb;j++){const x=cx0+(rt.f()-.5)*.6,z=cz0+(rt.f()-.5)*.45;if(occ.some(([ox,oz])=>Math.hypot(ox-x,oz-z)<.75))continue;
+    let nm=TF[rt.i(0,TF.length-1)];if(!bord&&nm==='touffe_c')nm='touffe_a';if(!RES.imp[nm+'_h'])continue;imp(nm,x,hS(x,z),z,(bord?.26:.18)+rt.f()*.1);}}}
  // rendu
  const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure,cc=R0.getClearColor(new T.Color()),ca=R0.getClearAlpha();
  R0.setPixelRatio(dpr);R0.setSize(W,Hs,false);R0.toneMappingExposure=lave?1:1.3;/* 01/12 : 1,24 → 1,3, compense la lisière assombrie (champ aussi lumineux qu’avant) */R0.shadowMap.enabled=true;R0.shadowMap.needsUpdate=true;
  const out={fond:null,obst:new Map()};
- R0.render(sc,cam);out.fond=mkC(W*dpr,Hs*dpr);out.fond.getContext('2d').drawImage(R0.domElement,0,0);const ETC={w:W,sx:-.1,sy:-.15,chaud:lave?'rgba(255,120,60,.35)':'rgba(255,200,140,.18)',filtre:'contrast(1.08) saturate(.86)'/* 01/12 : verts moins criards, comme Olden Era */};etalonner(out.fond,0,0,W,Hs,ETC);lisiere(out.fond,W,Hs,cam,lave,neige,ter);
+ R0.render(sc,cam);out.fond=mkC(W*dpr,Hs*dpr);out.fond.getContext('2d').drawImage(R0.domElement,0,0);const ETC={w:W,sx:-.1,sy:-.15,chaud:lave?'rgba(255,120,60,.35)':'rgba(255,200,140,.18)',filtre:'contrast(1.12) saturate(.86)'/* 01/12 : verts moins criards, comme Olden Era */};etalonner(out.fond,0,0,W,Hs,ETC);if(!geo.port)try{lisiere(out.fond,W,Hs,cam,lave,neige,ter);}catch(e){console.warn('lisière',e);}/* relecture 01/12 : jamais en portrait (caméra orthographique tournée), et un échec ne doit jamais coûter le fond */
  // obstacles détourés (redessinés dans l'ordre des rangées pour cacher les créatures derrière eux)
  sc.background=null;R0.setClearColor(0,0);const autres=[];sc.traverse(o=>{if(o.isMesh&&o!==msol&&!obs.some(([h,g])=>g===o.parent||g===o))autres.push(o);});
  for(const o of autres)o.visible=false;msol.visible=false;for(const [,g] of obs)g.visible=false;
@@ -695,14 +697,14 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=
 // 01/12 : ambiance du champ de bataille d'après Heroes Olden Era (vidéo 4K de référence) : le champ reste éclairé, la lisière et les
 // arrière-plans s'assombrissent, se refroidissent et perdent de la couleur (forêt dans la brume) ; le regard va aux créatures.
 // Chiffres visés (video_refs.py --mesurer) : saturation de l'image 0,51 → ≈ 0,42, contraste 0,10 → ≥ 0,12, luminance du champ gardée.
-function lisiere(c,W,Hs,cam,lave,neige,ter){const f={lave:0,sable:.55,neige:.8}[ter]??1;if(!f)return;/* lave : déjà sombre, on garde la lisibilité */const g=c.getContext('2d');const k=c.width/W;const v=new T.Vector3();const py=(x,z)=>{v.set(x,0,z).project(cam);return[(v.x+1)/2*W*k,(1-v.y)/2*Hs*k];};
- const [,yT]=py(0,-.9),[,yB]=py(0,CH*.866+.4),[xL]=py(-7.6,CH*.866*.5),[xR]=py(7.6,CH*.866*.5);const cx=(xL+xR)/2,cy=(yT+yB)/2,rx=(xR-xL)/2,ry=(yB-yT)/2;const w=c.width,h=c.height;
+function lisiere(c,W,Hs,cam,lave,neige,ter){const f={lave:0,sable:.3,neige:.65}[ter]??1;if(!f)return;/* lave : déjà sombre, on garde la lisibilité */const g=c.getContext('2d');const k=c.width/W;const v=new T.Vector3();const py=(x,z)=>{v.set(x,0,z).project(cam);return[(v.x+1)/2*W*k,(1-v.y)/2*Hs*k];};
+ const [,yT]=py(0,-.9),[,yB]=py(0,CH*.866+.4),[xL]=py(-7.6,CH*.866*.5),[xR]=py(7.6,CH*.866*.5);const cx=(xL+xR)/2,cy=(yT+yB)/2,rx=(xR-xL)/2,ry=(yB-yT)/2;if(!(rx>4&&ry>4))return;const w=c.width,h=c.height;
  g.save();g.globalAlpha=f;
  // 1) arrière-plan (au-dessus du champ) : plus sombre et plus froid, comme une forêt dans la brume
- g.globalCompositeOperation='multiply';let lg=g.createLinearGradient(0,0,0,yT+(yB-yT)*.08);lg.addColorStop(0,lave?'rgb(170,140,130)':neige?'rgb(186,192,202)':'rgb(160,172,186)');lg.addColorStop(.72,lave?'rgb(220,205,195)':'rgb(222,228,234)');lg.addColorStop(1,'rgb(255,255,255)');g.fillStyle=lg;g.fillRect(0,0,w,h);
+ g.globalCompositeOperation='multiply';let lg=g.createLinearGradient(0,0,0,yT+(yB-yT)*.08);lg.addColorStop(0,lave?'rgb(170,140,130)':neige?'rgb(186,192,202)':'rgb(150,164,158)');lg.addColorStop(.72,lave?'rgb(220,205,195)':'rgb(222,228,234)');lg.addColorStop(1,'rgb(255,255,255)');g.fillStyle=lg;g.fillRect(0,0,w,h);
  // 2) bords du champ : ellipse claire au centre, lisière assombrie (multiply) et désaturée (mode saturation)
  g.save();g.translate(cx,cy);g.scale(1,ry/rx);const rg=g.createRadialGradient(0,0,rx*1.02,0,0,rx*1.5);rg.addColorStop(0,'rgb(255,255,255)');rg.addColorStop(1,lave?'rgb(180,160,150)':'rgb(186,186,184)');g.fillStyle=rg;g.fillRect(-w*2,-h*4,w*4,h*8);g.restore();
- g.globalCompositeOperation='saturation';g.save();g.translate(cx,cy);g.scale(1,ry/rx);const sg=g.createRadialGradient(0,0,rx*1.0,0,0,rx*1.5);sg.addColorStop(0,'rgba(128,128,128,0)');sg.addColorStop(1,'rgba(128,128,128,.32)');g.fillStyle=sg;g.fillRect(-w*2,-h*4,w*4,h*8);g.restore();
+ g.globalCompositeOperation='saturation';g.save();g.translate(cx,cy);g.scale(1,ry/rx);const sg=g.createRadialGradient(0,0,rx*1.0,0,0,rx*1.5);sg.addColorStop(0,'rgba(128,128,128,0)');sg.addColorStop(1,'rgba(128,128,128,.18)');g.fillStyle=sg;g.fillRect(-w*2,-h*4,w*4,h*8);g.restore();
  g.restore();}
 // remise en état garantie des réglages partagés avec la carte, même si un rendu unique échoue (relecture du 19/11)
 function abri(f){return(...a)=>{const R0=rendu();const st=R0&&{fog:U.fog.value,n:U.N.value,hz:U.haze.value.clone(),hd:U.hazeD.value.clone(),dpr:R0.getPixelRatio(),sz:R0.getSize(new T.Vector2()),exp:R0.toneMappingExposure,cc:R0.getClearColor(new T.Color()),ca:R0.getClearAlpha(),tm:R0.toneMapping,sh:R0.shadowMap.enabled};

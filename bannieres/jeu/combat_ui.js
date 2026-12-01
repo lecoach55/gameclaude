@@ -134,12 +134,12 @@ const LARG={};function largeurOpaque(cle,im,sx,sy,sw,sh){if(LARG[cle]!=null)retu
 // ombre de contact : halo large et doux + noyau serré sous les pieds
 // 01/12 : terre piétinée sous chaque pile vivante (comme dans Olden Era) : plaque de terre nue irrégulière, plus claire que l'herbe,
 // dessinée une fois par terrain et par variante (4), puis posée sous les pieds avant l'ombre
-const TERRE_PIET={herbe:[150,118,78],terre:[140,108,72],lande:[136,114,82],marais:[98,86,60],neige:[150,154,160],sable:null,lave:[58,44,40]};const TP_CACHE={};
+const TERRE_PIET={herbe:[96,74,46],terre:[92,68,44],lande:[90,74,52],marais:[70,60,40],neige:[132,136,144],sable:null,lave:[52,40,36]};/* revue graphiste : terre plus sombre que l'herbe */const TP_CACHE={};
 function plaqueTerre(t,v){const k=t+v;if(TP_CACHE[k])return TP_CACHE[k];const c=TERRE_PIET[t];if(!c)return TP_CACHE[k]=null;const W=160,H=64,cv=mkC(W,H),g=cv.getContext('2d');const r=creeRng(37+v*11);
  for(let n=0;n<9;n++){const x=W/2+(r.f()-.5)*W*.5,y=H/2+(r.f()-.5)*H*.4,rx=W*(.16+r.f()*.18),ry=rx*.42;const gr=g.createRadialGradient(x,y,1,x,y,rx);const d=(r.f()-.5)*18;gr.addColorStop(0,`rgba(${c[0]+d|0},${c[1]+d|0},${c[2]+d|0},.55)`);gr.addColorStop(.6,`rgba(${c[0]},${c[1]},${c[2]},.3)`);gr.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();}
  for(let n=0;n<70;n++){const x=W/2+(r.f()-.5)*W*.62,y=H/2+(r.f()-.5)*H*.5;const e=Math.hypot((x-W/2)/(W*.33),(y-H/2)/(H*.27));if(e>1)continue;g.fillStyle=r.f()<.5?`rgba(${c[0]-50},${c[1]-45},${c[2]-35},.45)`:`rgba(${Math.min(255,c[0]+40)},${Math.min(255,c[1]+36)},${Math.min(255,c[2]+30)},.4)`;g.fillRect(x,y,1.5+r.f()*2,1+r.f());}
  return TP_CACHE[k]=cv;}
-function terrePietinee(g,x,y,hw,id){const t=CB&&CB.C&&(CB.C.terrain==='eau'?'herbe':CB.C.terrain);const p=t&&plaqueTerre(t,(id||0)%4);if(!p)return;const w=hw*1.75,h=w*p.height/p.width;g.drawImage(p,x-w/2,y-h*.48,w,h);}
+function terrePietinee(g,x,y,hw,id){const t=CB&&CB.C&&(CB.C.terrain==='eau'?'herbe':CB.C.terrain);const p=t&&plaqueTerre(t,(id||0)%4);if(!p)return;const w=hw*1.4,h=w*p.height/p.width;g.save();g.globalAlpha*=.75;g.drawImage(p,x-w/2,y-h*.48,w,h);g.restore();}
 function ombreContact(g,x,y,hw,a){y+=hw*.06;ombreSol(g,x,y,hw*.62,hw*.2,.42*a);ombreSol(g,x,y,hw*.34,hw*.1,.55*a);}
 function dessinerPile(g,q,pos,al,now){const G2=CB.geo;const ps=pos.s||centreHex(q.h).s||1;const hexL=(G2.port?G2.h:G2.w)*ps*2.1;let S=G2.w*(G2.W<700?2.75:2.2)*ps;
  if(a3d(q.c)){g.save();g.globalAlpha=Math.max(al,q.n<=0?0:al);const [an,k]=etat3D(q,now);let ppu=G2.w*(G2.W<700?1.25:1.45)*ps;const by=pos.y+G2.h*.22*(G2.port?SQP:SQ);

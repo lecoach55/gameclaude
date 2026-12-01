@@ -18,7 +18,7 @@ def scene_vide():
 def mat_feuillage(nom, c1, c2, c3):
     m = bpy.data.materials.new(nom); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; b = N['Principled BSDF']
     tc = N.new('ShaderNodeTexCoord')
-    vo = N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 7; L.new(tc.outputs['Object'], vo.inputs['Vector'])
+    vo = N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 16 if os.environ.get('GRAPPES') == '1' else 7; L.new(tc.outputs['Object'], vo.inputs['Vector'])
     no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 2.2; no.inputs['Detail'].default_value = 4; L.new(tc.outputs['Object'], no.inputs['Vector'])
     cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].color = c1; e[1].color = c2; e.new(.55).color = c3
     mx = N.new('ShaderNodeMath'); mx.operation = 'MULTIPLY_ADD'; mx.inputs[1].default_value = .6; L.new(no.outputs['Fac'], mx.inputs[0]); L.new(vo.outputs['Distance'], mx.inputs[2])
@@ -52,6 +52,12 @@ def feuillu(graine, teintes):
     H = 2.2 + random.random() * .4; tronc(H, .16, me)
     for a in (-.6, .7):  # branches maîtresses
         bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=.08, radius2=.03, depth=1.2, location=(a * .5, 0, H - .1), rotation=(0, a * .9, 0)); bpy.context.object.data.materials.append(me)
+    if os.environ.get('GRAPPES') == '1':  # 01/12 (Olden Era) : houppier en grappes plus petites, trouées, feuillage fin olive sombre (au lieu du chou-fleur)
+        boule((0, 0, H + .95), .85, mf, graine, .4)
+        for k in range(13):
+            ang = k / 13 * 6.28 + random.random() * .6; d = .55 + random.random() * .75
+            boule((math.cos(ang) * d, math.sin(ang) * d * .9, H + .35 + random.random() * 1.3), .38 + random.random() * .3, mf, graine + k + 1, .45)
+        return sc
     boule((0, 0, H + .9), 1.25, mf, graine)
     for k in range(7):
         ang = k / 7 * 6.28 + random.random() * .5; d = .75 + random.random() * .35
@@ -109,7 +115,9 @@ VERT = ((.012, .04, .008, 1), (.07, .19, .025, 1), (.22, .36, .05, 1))
 VERT2 = ((.015, .045, .01, 1), (.1, .2, .03, 1), (.3, .36, .07, 1))
 SAP = ((.008, .03, .015, 1), (.03, .1, .045, 1), (.09, .2, .07, 1))
 QUOI = os.environ.get('QUOI')
+if os.environ.get('GRAPPES') == '1':
+    VERT = ((.008, .02, .006, 1), (.045, .09, .025, 1), (.15, .2, .055, 1)); VERT2 = ((.01, .022, .008, 1), (.06, .1, .03, 1), (.2, .22, .07, 1))
 OR3 = ((.06, .03, .0, 1), (.45, .26, .02, 1), (.95, .7, .15, 1))
-for nom, f, g, t in [('arbre_or', feuillu, 7, OR3)] if QUOI == 'or' else [('arbuste_a', buisson, 21, VERT), ('arbuste_b', buisson, 25, VERT2), ('arbuste_c', buisson, 29, VERT), ('buisson_a', buisson, 33, VERT2), ('jeune_a', jeune, 41, VERT), ('jeune_b', jeune, 45, VERT2)] if QUOI == 'petits' else [
+for nom, f, g, t in [('feuillu_a', feuillu, 3, VERT), ('feuillu_b', feuillu, 11, VERT2)] if QUOI == 'feuillus' else [('arbre_or', feuillu, 7, OR3)] if QUOI == 'or' else [('arbuste_a', buisson, 21, VERT), ('arbuste_b', buisson, 25, VERT2), ('arbuste_c', buisson, 29, VERT), ('buisson_a', buisson, 33, VERT2), ('jeune_a', jeune, 41, VERT), ('jeune_b', jeune, 45, VERT2)] if QUOI == 'petits' else [
     ('feuillu_a', feuillu, 3, VERT), ('feuillu_b', feuillu, 11, VERT2), ('sapin_a', sapin, 5, SAP), ('sapin_b', sapin, 8, SAP), ('sapin_c', sapin, 13, SAP)]:
     rendre(f(g, t), nom)

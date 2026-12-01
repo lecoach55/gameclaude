@@ -646,7 +646,7 @@ def rendre(nom, dossier, largeur=1600, echantillons=48):
     if not seul:
         bpy.ops.render.render(write_still=True)
     for qui, pos, rot in CALQUES.get(nom, []):
-        if seul and qui != seul:
+        if (seul and qui != seul) or os.environ.get('DECOR_SEUL'):   # DECOR_SEUL=1 : le fond seulement
             continue
         for o in list(bpy.data.objects):
             if o.type == 'MESH':

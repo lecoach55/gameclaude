@@ -256,6 +256,8 @@ function termine(fin) {
     marche: 'Le marché', arrete: 'La coupable', fuite: 'Les mouettes', delai: 'Trop tard', mort: 'Fin de service', abandon: 'Le premier train' };
   setTimeout(() => {
     const m = modal('fin');
+    const IMG_FIN = { publie: G.f.gazette_ok ? 'gazette' : 'syndicat', arrete: 'maison', marche: 'bar', fuite: 'quai', castagne: 'bar', morel: 'syndicat', accident: 'quai', delai: 'piquet', mort: 'chambre', abandon: 'piquet' };
+    m.classList.add('fin-illus'); m.style.setProperty('--fond', 'url(' + img(IMG_FIN[fin] || 'quai') + ')');
     m.innerHTML = '<h2>FIN — ' + esc(titres[fin] || fin) + '</h2><p>Jour ' + G.j + ', ' + heure() + '. Indices trouvés : ' + Object.keys(G.ind).length + ' sur ' + Object.keys(INDICES).length +
       '. Jets de dés : ' + G.stats.reussis + ' réussis sur ' + G.stats.jets + '.</p>' +
       (['publie', 'arrete', 'marche', 'fuite'].includes(fin) ? '<p>Tu as trouvé qui avait tourné la manivelle.</p>' : '<p>La vérité était ailleurs. Une autre enquête, avec un autre toi, la trouvera peut-être.</p>') +

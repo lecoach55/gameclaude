@@ -23,6 +23,8 @@ kbd{font-family:'Oswald',sans-serif;font-size:.8em;border:1px solid #6a5d4a;bord
 #titre-fond::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(15,13,12,.62),rgba(15,13,12,.25) 45%,rgba(10,9,8,.88) 85%);mix-blend-mode:normal}
 @keyframes lent{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.5%,-1%)}}
 #titre .titre-boite{position:relative;z-index:1}
+.modal.fin-illus{background:linear-gradient(rgba(14,12,10,.55),rgba(14,12,10,.92) 55%),var(--fond) center/cover;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;max-width:760px}
+.modal.fin-illus h2{font-size:30px;letter-spacing:.06em;text-shadow:0 2px 12px #000}
 .mini-cartes{display:flex;justify-content:center;gap:4px;margin:8px 0 6px}.mini-cartes img{width:30px;height:41px;object-fit:cover;border:1px solid #0009;box-shadow:0 2px 5px #0008}
 .ac{background:rgba(24,20,17,.88)!important}
 #titre-pluie{position:fixed;inset:0;pointer-events:none;opacity:.5}
@@ -562,6 +564,8 @@ const ORBES = {
   piquet: [{ c: 'pave', d: 10, x: 60, y: 6, go: 'orbe_pave_quai', une: 'orbe_pq' }],
   bar: [{ c: 'chimie', d: 9, x: 58, y: 36, go: 'orbe_chimie_bar', une: 'orbe_cb' }],
   syndicat: [{ c: 'pave', d: 9, x: 52, y: 5, go: 'orbe_pave_syndicat', une: 'orbe_ps' }],
+  maison: [{ c: 'brume', d: 9, x: 25, y: 9, go: 'orbe_brume_maison', une: 'orbe_bm' }, { c: 'mecanique', d: 11, x: 84, y: 72, go: 'orbe_mecanique_maison', une: 'orbe_mm' }],
+  gazette: [{ c: 'imagination', d: 10, x: 40, y: 10, go: 'orbe_imagination_gazette', une: 'orbe_ig' }, { c: 'memoire', d: 11, x: 4, y: 30, go: 'orbe_memoire_gazette', une: 'orbe_mg' }],
 };
 
 const D = {
@@ -645,6 +649,10 @@ fenetre_1: { t: [
 lit_1: { t: ['narr|Le lit défait. Tu pourrais dormir. Mais on ne dort ici que la nuit, et seulement si la nuit est payée.'], o: [
   { t: 'Dormir jusqu\'au lendemain (10 réals la nuit).', go: '!dormir', si: 'h>=1140' },
   { t: 'Pas maintenant.', go: 'fin' }] },
+orbe_brume_maison: { t: ['brume|Le ciré jaune, au clou. Il bouge un peu quand la porte s\'ouvre, comme si quelqu\'un allait l\'enfiler.', 'brume|Elle le laisse là pour qu\'il ait quelque chose à mettre en rentrant.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
+orbe_mecanique_maison: { t: ['mecanique|Sous le poêle, une boîte de graisse consistante, couvercle ouvert. Le doigt qui l\'a entamée y a laissé sa trace. Graisse marine, la même que celle des treuils.', 'mecanique|On ne graisse pas un cabestan la nuit pour le plaisir. On le graisse pour qu\'il ne grince pas.'], fx: { xp: 5, f: { graisse_maison: 1 } }, o: [{ t: '…', go: 'fin' }] },
+orbe_imagination_gazette: { t: ['imagination|La rotative rêve. Elle rêve en colonnes de plomb, à l\'envers, de droite à gauche. Elle rêve de ton nom, en corps douze, en bas de page.', 'imagination|Ou en corps soixante-douze, en haut. Ça dépend de toi.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
+orbe_memoire_gazette: { t: ['memoire|L\'odeur de l\'encre. Tu as déjà été ici. Une autre nuit, un autre noyé, une autre femme qui tapait à deux doigts.', 'memoire|Tu lui avais promis quelque chose. Tu ne sais plus quoi. Elle, elle sait sûrement.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
 orbe_chimie_chambre: { t: ['chimie|Sous le lit. Un paquet de cigarettes « Phare ». À moitié plein. Tu l\'avais caché à toi-même, hier soir. Malin.'], fx: { obj: 'cigarettes', n: 3 }, o: [{ t: 'Merci, Chimie.', go: 'fin' }] },
 orbe_frisson_fenetre: { t: ['frisson|Le vent passe sous la fenêtre avec un petit sifflement. Il vient de l\'écluse. Il a peur, lui aussi.', 'frisson|Quelqu\'un, dans ce quartier, n\'a pas dormi cette nuit. Quelqu\'un a fait une chose qu\'on ne défait pas.'], fx: { xp: 5 }, o: [{ t: '…', go: 'fin' }] },
 
@@ -1163,7 +1171,7 @@ marthe_aveu: { t: [
   'marthe|Une minute. Ça prend une minute, de vider. Il a crié pendant toute la minute.',
   'compassion|Tu as mal. Pour elle, pour le garçon, même un peu pour le gros homme qui criait. Ça ne change rien. Ça ne devrait rien changer.',
 ], fx: { xp: 50 }, o: [
-  { t: 'L\'arrêter, et faire publier le rapport par la Gazette.', go: 'fin_marthe_publie', si: 'i("rapport_brule")' },
+  { t: 'L\'arrêter, et faire publier le rapport.', go: 'fin_marthe_publie', si: 'i("rapport_brule")' },
   { t: 'L\'arrêter, et remettre le rapport à Castagne contre la réparation des portes.', go: 'fin_marthe_marche', si: 'i("rapport_brule")' },
   { t: 'L\'arrêter. Simplement.', go: 'fin_marthe_arrete' },
   { t: 'Lui dire de partir. Ce soir. Vous n\'avez rien vu.', go: 'fin_marthe_fuite' }] },
@@ -1172,7 +1180,8 @@ marthe_aveu: { t: [
 fin_accident: { t: ['iris|Un accident. Bien.', 'narr|Elle referme son carnet. Elle ne te regarde plus.', 'narr|Le lendemain, la Gazette titre : « L\'ACCIDENT DE L\'ÉCLUSE 3 : LA POLICE CONFIRME. » La Compagnie loue ton « professionnalisme ». La grève tient encore une semaine, puis cède. Les portes ne sont pas remplacées.', 'narr|Au printemps, une porte de l\'écluse n°3 tombe sur un marinier. Il s\'appelait Yvon. Il avait un chat.'], fx: { fin: 'accident' } },
 fin_morel: { t: ['narr|Morel se laisse passer les menottes sans un mot. Dehors, les dockers regardent passer la voiture en silence. Le silence dure deux jours. Puis le quartier s\'embrase : vitrines, barricades, gendarmes à cheval.', 'narr|Le juge relâche Morel au bout de trois semaines, faute de preuves : quarante-six personnes l\'ont vu présider l\'assemblée. Mais la grève est brisée, les meneurs sont renvoyés, et la Compagnie a eu ce qu\'elle voulait.', 'iris|Vous savez ce qui me fait le plus peur, Valette ? C\'est que vous n\'ayez même pas eu besoin d\'être payé pour ça.'], fx: { fin: 'morel' } },
 fin_castagne: { t: ['narr|Hélène Castagne t\'écoute jusqu\'au bout, puis elle demande à téléphoner. Une heure plus tard, ton préfet est au bout du fil. Elle a un alibi en béton, des avocats en acier et des amis en or.', 'narr|Tu es suspendu le soir même pour « accusations sans fondement contre une entreprise d\'utilité publique ». La vraie coupable n\'est jamais inquiétée. La grève s\'éteint dans l\'hiver.', 'narr|Il te reste une cravate violette et une chambre que tu ne peux plus payer.'], fx: { fin: 'castagne' } },
-fin_marthe_publie: { t: ['narr|Marthe te tend les poignets. Iris l\'aide à mettre son manteau.', 'narr|Le soir même, tu donnes les feuillets roussis à Lulu. « Pour qui tu sais. Pas pour la Gazette : pour le journal des grévistes. » Le lendemain, la ronéo du syndicat en tire deux mille exemplaires. « LA COMPAGNIE SAVAIT. »', 'narr|La grève gagne en neuf jours. Les portes de l\'écluse 3 sont remplacées au printemps, en chêne neuf. Castagne est mutée dans une filiale à l\'étranger. Au procès, le jury accorde à Marthe les circonstances atténuantes ; elle prend huit ans.', 'iris|C\'était la bonne chose à faire, Valette. Ça ne veut pas dire que c\'était une bonne chose.', 'narr|Tu rentres au Phare Borgne. Odile t\'offre un verre. Tu le regardes longtemps. Puis tu demandes un café.'], fx: { fin: 'publie' } },
+fin_marthe_publie: { t: ['narr|Marthe te tend les poignets. Iris l\'aide à mettre son manteau.', { si: '!f.gazette_ok', l: 'narr|Le soir même, tu donnes les feuillets roussis à Lulu. « Pour qui tu sais. Pas pour la Gazette : pour le journal des grévistes. » Le lendemain, la ronéo du syndicat en tire deux mille exemplaires. « LA COMPAGNIE SAVAIT. »' },
+  { si: 'f.gazette_ok', l: 'narr|Le soir même, tu poses les feuillets roussis sur le bureau de Simone Arnaud. Elle les lit deux fois, sans rien dire, puis elle met la rotative en marche. À l\'aube, la Gazette sort avec six colonnes à la une : « LA COMPAGNIE SAVAIT ». Le rédacteur en chef apprend la nouvelle en achetant son propre journal.' }, 'narr|La grève gagne en neuf jours. Les portes de l\'écluse 3 sont remplacées au printemps, en chêne neuf. Castagne est mutée dans une filiale à l\'étranger. Au procès, le jury accorde à Marthe les circonstances atténuantes ; elle prend huit ans.', 'iris|C\'était la bonne chose à faire, Valette. Ça ne veut pas dire que c\'était une bonne chose.', 'narr|Tu rentres au Phare Borgne. Odile t\'offre un verre. Tu le regardes longtemps. Puis tu demandes un café.'], fx: { fin: 'publie' } },
 fin_marthe_marche: { t: ['narr|Tu arrêtes Marthe. Puis tu montes voir Castagne avec les feuillets roussis.', 'castagne|Vous êtes plus raisonnable que vous n\'en avez l\'air. Les portes seront remplacées. Discrètement. Et vous recevrez une lettre de félicitations de votre préfet.', 'narr|Les portes sont changées en mars. La grève, elle, est perdue : les trois renvoyés ne sont jamais réembauchés. Personne ne sait jamais que la Compagnie savait.', 'narr|Marthe prend douze ans. Tu reçois la lettre de félicitations. Tu ne l\'ouvres pas.'], fx: { fin: 'marche' } },
 fin_marthe_arrete: { t: ['narr|Marthe te tend les poignets. Iris l\'aide à mettre son manteau.', 'narr|L\'affaire est close en trois jours : une veuve à moitié folle, un contremaître ivre, une vengeance. La Gazette en fait un drame de quartier. La Compagnie envoie une couronne.', 'narr|Au procès, Marthe ne dit pas un mot sur les portes. Elle prend douze ans. Les portes de l\'écluse 3 tiennent encore, pour l\'instant.', 'iris|Vous avez trouvé le coupable. Je n\'en suis pas sûre, que vous ayez trouvé la vérité.'], fx: { fin: 'arrete' } },
 fin_marthe_fuite: { t: ['iris|… Valette.', 'toi|Je n\'ai rien vu, lieutenant. Et vous regardiez les mouettes.', 'narr|Iris te regarde longtemps. Puis elle range son carnet dans sa poche, et elle ne le ressort pas.', 'narr|Le lendemain, la maison de l\'éclusière est vide. Le dossier Leduc est classé « accident ». La Compagnie n\'est jamais inquiétée, la grève s\'épuise. Mais au printemps, une carte postale arrive au Phare Borgne, de Brest. Pas de signature. Une écluse dessinée au crayon, et un mot : « Merci. »', 'iris|Je demanderai ma mutation, je crois. Ne le prenez pas personnellement.'], fx: { fin: 'fuite' } },
@@ -1472,6 +1481,8 @@ function termine(fin) {
     marche: 'Le marché', arrete: 'La coupable', fuite: 'Les mouettes', delai: 'Trop tard', mort: 'Fin de service', abandon: 'Le premier train' };
   setTimeout(() => {
     const m = modal('fin');
+    const IMG_FIN = { publie: G.f.gazette_ok ? 'gazette' : 'syndicat', arrete: 'maison', marche: 'bar', fuite: 'quai', castagne: 'bar', morel: 'syndicat', accident: 'quai', delai: 'piquet', mort: 'chambre', abandon: 'piquet' };
+    m.classList.add('fin-illus'); m.style.setProperty('--fond', 'url(' + img(IMG_FIN[fin] || 'quai') + ')');
     m.innerHTML = '<h2>FIN — ' + esc(titres[fin] || fin) + '</h2><p>Jour ' + G.j + ', ' + heure() + '. Indices trouvés : ' + Object.keys(G.ind).length + ' sur ' + Object.keys(INDICES).length +
       '. Jets de dés : ' + G.stats.reussis + ' réussis sur ' + G.stats.jets + '.</p>' +
       (['publie', 'arrete', 'marche', 'fuite'].includes(fin) ? '<p>Tu as trouvé qui avait tourné la manivelle.</p>' : '<p>La vérité était ailleurs. Une autre enquête, avec un autre toi, la trouvera peut-être.</p>') +

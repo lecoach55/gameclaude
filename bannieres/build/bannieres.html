@@ -5919,7 +5919,7 @@ function bulle(html,x,y,ms){const b=document.getElementById('infoBulle');if(!htm
 var R3=(()=>{
 const T=window.THREE;if(!T)return{ok:false};
 let ren=null,scene,cam,soleil,hemi,terrain,eau,fogTex,fogData,N=0,H=null,grp=null,decor=null,objets=new Map(),herosS=new Map(),fleches=null,anneau=null,croixG=null,env=null;
-const U={fog:{value:null},N:{value:1},t:{value:0},loin:{value:0},haze:{value:new T.Vector4(.36,.42,.52,0)},hazeD:{value:new T.Vector2(20,40)}};
+const U={pas:{value:new T.Vector4(-99,-99,0,0)},fog:{value:null},N:{value:1},t:{value:0},loin:{value:0},haze:{value:new T.Vector4(.36,.42,.52,0)},hazeD:{value:new T.Vector2(20,40)}};
 let PAN_A=.45,PAN_K=1.1;
 const C3={cible:new T.Vector3(10,0,10),dist:16,tang:.95,yaw:0};
 const S={pret:false,glb:{},qual:2};
@@ -6127,8 +6127,8 @@ let VAGUES=null;function texVagues(){if(VAGUES)return VAGUES;const S0=256;const 
  VAGUES=new T.DataTexture(d,S0,S0);VAGUES.wrapS=VAGUES.wrapT=T.RepeatWrapping;VAGUES.repeat.set(12,12);VAGUES.generateMipmaps=true;VAGUES.minFilter=T.LinearMipmapLinearFilter;VAGUES.magFilter=T.LinearFilter;VAGUES.needsUpdate=true;return VAGUES;}
 // ---------- forêts et rochers pré-rendus (imposteurs Poly Haven) : un maillage instancié par bloc de cases ----------
 const GIMP=new T.PlaneGeometry(1,1).translate(.5,.5,0);const MIMP={};
-function patchImp(sh,vent){sh.vertexShader=sh.vertexShader.replace('void main() {','attribute vec4 aUV;attribute vec2 aAnc;attribute vec2 aTail;\nvoid main() {')
-  .replace('#include <begin_vertex>','vec3 transformed=vec3((position.xy-aAnc)*aTail,0.);'+(vent?'{vec4 w0=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float k=max(0.,position.y-aAnc.y)*aTail.y*.025;transformed.x+=sin(bsT*1.5+w0.x*.7+w0.z*.5)*k;}':''))
+function patchImp(sh,vent){sh.uniforms.bsPas=U.pas;sh.vertexShader=sh.vertexShader.replace('void main() {','attribute vec4 aUV;attribute vec2 aAnc;attribute vec2 aTail;uniform vec4 bsPas;\nvoid main() {')
+  .replace('#include <begin_vertex>','vec3 transformed=vec3((position.xy-aAnc)*aTail,0.);'+(vent?'{vec4 w0=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float k=max(0.,position.y-aAnc.y)*aTail.y*.025;transformed.x+=sin(bsT*1.5+w0.x*.7+w0.z*.5)*k;/* 01/12 : végétation basse écartée au passage du héros (décor qui réagit) */vec2 dP=w0.xz-bsPas.xy;float hP=max(0.,position.y-aAnc.y)*aTail.y;float bP=bsPas.z*smoothstep(1.5,.2,length(dP))*(1.-smoothstep(.45,.9,aTail.y))*hP;transformed.x+=sign(dP.x+.001)*bP*.55;transformed.y-=bP*.25;}':''))
   .replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=aUV.xy+uv*aUV.zw;');}
 function matImp(vue,ombre){const k=vue+(ombre?'o':'');if(MIMP[k])return MIMP[k];const tex=RES.atlas[vue].tex;
  if(ombre){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:tex,alphaTest:.5,side:T.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.bsT=U.t;sh.vertexShader='uniform float bsT;\n'+sh.vertexShader;patchImp(sh,true);/* 24/11 : pour l’ombre, carte verticale face au soleil, sans l’inclinaison vers la caméra ni l’étirement vertical (ils projetaient de grandes taches sombres loin des arbres) */sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','vec4 bsP0=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec3 bsWp=bsP0.xyz+vec3(.515,0.,.857)*transformed.x+vec3(0.,1.,0.)*transformed.y;vec4 mvPosition=viewMatrix*vec4(bsWp,1.);gl_Position=projectionMatrix*mvPosition;');};m.customProgramCacheKey=()=>'impo2';return MIMP[k]=m;}
@@ -6472,7 +6472,7 @@ A.init=async()=>{const cv=document.getElementById('carte3d');S.qual=qualDepart()
  A.redim();A.actif=true;V.fogDirty=false;return true;};
 A.vider=()=>{if(!scene)return;for(const m of PANA){m.map.dispose();m.dispose();}PANA.clear();for(const t of JETABLES.splice(0))try{t.dispose();}catch(e){}if(RIVE){RIVE.dispose();RIVE=null;}scene.traverse(o=>{if(o.geometry&&!Object.values(GEO).includes(o.geometry)&&![BOX,CYL,CONE,CONE4,SPH].includes(o.geometry))o.geometry.dispose();});for(const t of TXC.values())t.dispose();TXC.clear();if(terrain&&terrain.material.map)terrain.material.map.dispose();scene=null;objets.clear();herosS.clear();};
 A.redim=()=>{if(!ren)return;const dpr=Math.min(devicePixelRatio||1,S.qual>=2?1.5:S.qual>=1?1.25:1);ren.setPixelRatio(dpr);ren.setSize(innerWidth,innerHeight,false);if(cam){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}};
-A.rendre=()=>{if(!A.actif||!G)return;const t=performance.now()/1000;U.t.value=t;U.loin.value=C3.dist>24?1:0;// vue dézoomée : relief fin du sol inutile à cette distance (compense l'eau et le sable du 19/11)
+A.rendre=()=>{if(!A.actif||!G)return;const t=performance.now()/1000;U.t.value=t;if(V.anim&&V.anim.h&&typeof posHeros==='function'){const [px,py]=posHeros(V.anim.h);U.pas.value.set(px+.5,py+.6,1,0);}else U.pas.value.z*=.9;U.loin.value=C3.dist>24?1:0;// vue dézoomée : relief fin du sol inutile à cette distance (compense l'eau et le sable du 19/11)
 
  if(V.fogDirty){majBrume();V.fogDirty=false;}
  try{animOiseaux(t);animPoussiere(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
@@ -6508,6 +6508,7 @@ A.auto=()=>!S.fixe&&!S.choisie;A.figer=b=>{S.banc=!!b;SURV.l=[];};
 A.ouvrir=()=>{document.getElementById('carte3d').style.display='block';V.vide=false;};
 A.fermer=()=>{A.actif=false;document.getElementById('carte3d').style.display='none';V.fogDirty=true;V.vide=false;};
 A.pret=()=>RES.pret;A._scene=()=>scene;A._pi=(...a)=>planImp(...a);A._res=RES;A._ren=()=>ren;A._h=(x,z)=>h(x,z);
+A.pas=U.pas;/* essais : R3.pas.set(x,z,force,0) */
 A.info=()=>ren?{calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures}:null;
 
 // =========================================================

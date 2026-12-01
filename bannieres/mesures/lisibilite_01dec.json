@@ -1,0 +1,2904 @@
+{
+ "taille": 64,
+ "fonds": [
+  "herbe",
+  "terre",
+  "marais",
+  "neige",
+  "sable",
+  "lave"
+ ],
+ "classement": [
+  {
+   "sprite": "necro_2_zombie.png",
+   "pire_sol": "lave",
+   "score": 22.0,
+   "par_sol": {
+    "herbe": {
+     "contraste": 31.6,
+     "dE": 43.7,
+     "bord": 12.2,
+     "remplit": 0.074,
+     "score": 83.8
+    },
+    "terre": {
+     "contraste": 36.4,
+     "dE": 40.5,
+     "bord": 12.6,
+     "remplit": 0.074,
+     "score": 85.0
+    },
+    "marais": {
+     "contraste": 9.5,
+     "dE": 21.6,
+     "bord": 5.4,
+     "remplit": 0.074,
+     "score": 58.3
+    },
+    "neige": {
+     "contraste": 62.5,
+     "dE": 63.5,
+     "bord": 22.8,
+     "remplit": 0.074,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 60.9,
+     "dE": 62.0,
+     "bord": 22.2,
+     "remplit": 0.074,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 4.6,
+     "dE": 5.4,
+     "bord": 4.1,
+     "remplit": 0.074,
+     "score": 22.0
+    }
+   }
+  },
+  {
+   "sprite": "horde_7_behemoth.png",
+   "pire_sol": "lave",
+   "score": 30.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 32.2,
+     "dE": 41.7,
+     "bord": 12.2,
+     "remplit": 0.139,
+     "score": 84.0
+    },
+    "terre": {
+     "contraste": 38.9,
+     "dE": 41.4,
+     "bord": 13.8,
+     "remplit": 0.139,
+     "score": 88.2
+    },
+    "marais": {
+     "contraste": 9.6,
+     "dE": 18.7,
+     "bord": 5.7,
+     "remplit": 0.139,
+     "score": 53.2
+    },
+    "neige": {
+     "contraste": 63.2,
+     "dE": 65.4,
+     "bord": 22.2,
+     "remplit": 0.139,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 61.7,
+     "dE": 62.1,
+     "bord": 21.6,
+     "remplit": 0.139,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 5.3,
+     "dE": 9.5,
+     "bord": 4.2,
+     "remplit": 0.139,
+     "score": 30.7
+    }
+   }
+  },
+  {
+   "sprite": "necro_7_dragonos2.png",
+   "pire_sol": "terre",
+   "score": 33.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 0.2,
+     "dE": 18.7,
+     "bord": 7.1,
+     "remplit": 0.127,
+     "score": 57.0
+    },
+    "terre": {
+     "contraste": 4.7,
+     "dE": 6.7,
+     "bord": 7.3,
+     "remplit": 0.127,
+     "score": 33.8
+    },
+    "marais": {
+     "contraste": 22.5,
+     "dE": 25.9,
+     "bord": 11.2,
+     "remplit": 0.127,
+     "score": 81.2
+    },
+    "neige": {
+     "contraste": 29.1,
+     "dE": 39.9,
+     "bord": 13.2,
+     "remplit": 0.127,
+     "score": 86.7
+    },
+    "sable": {
+     "contraste": 28.7,
+     "dE": 29.2,
+     "bord": 12.8,
+     "remplit": 0.127,
+     "score": 85.5
+    },
+    "lave": {
+     "contraste": 36.9,
+     "dE": 41.8,
+     "bord": 16.1,
+     "remplit": 0.127,
+     "score": 94.8
+    }
+   }
+  },
+  {
+   "sprite": "necro_3_spectre.png",
+   "pire_sol": "lave",
+   "score": 34.0,
+   "par_sol": {
+    "herbe": {
+     "contraste": 33.7,
+     "dE": 54.0,
+     "bord": 14.2,
+     "remplit": 0.144,
+     "score": 89.5
+    },
+    "terre": {
+     "contraste": 39.7,
+     "dE": 50.2,
+     "bord": 16.0,
+     "remplit": 0.144,
+     "score": 94.6
+    },
+    "marais": {
+     "contraste": 10.8,
+     "dE": 33.0,
+     "bord": 7.7,
+     "remplit": 0.144,
+     "score": 71.3
+    },
+    "neige": {
+     "contraste": 63.4,
+     "dE": 63.7,
+     "bord": 23.9,
+     "remplit": 0.144,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 62.0,
+     "dE": 66.8,
+     "bord": 23.3,
+     "remplit": 0.144,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 4.7,
+     "dE": 10.7,
+     "bord": 4.5,
+     "remplit": 0.144,
+     "score": 34.0
+    }
+   }
+  },
+  {
+   "sprite": "necro_1_squelette2.png",
+   "pire_sol": "terre",
+   "score": 35.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 0.9,
+     "dE": 16.1,
+     "bord": 4.9,
+     "remplit": 0.06,
+     "score": 45.7
+    },
+    "terre": {
+     "contraste": 6.1,
+     "dE": 11.4,
+     "bord": 4.6,
+     "remplit": 0.06,
+     "score": 35.7
+    },
+    "marais": {
+     "contraste": 20.9,
+     "dE": 27.6,
+     "bord": 11.7,
+     "remplit": 0.06,
+     "score": 82.5
+    },
+    "neige": {
+     "contraste": 29.6,
+     "dE": 48.0,
+     "bord": 11.0,
+     "remplit": 0.06,
+     "score": 80.5
+    },
+    "sable": {
+     "contraste": 29.0,
+     "dE": 32.9,
+     "bord": 11.0,
+     "remplit": 0.06,
+     "score": 80.6
+    },
+    "lave": {
+     "contraste": 35.3,
+     "dE": 46.4,
+     "bord": 16.9,
+     "remplit": 0.06,
+     "score": 96.9
+    }
+   }
+  },
+  {
+   "sprite": "horde_1_gobelin2.png",
+   "pire_sol": "terre",
+   "score": 36.1,
+   "par_sol": {
+    "herbe": {
+     "contraste": 2.4,
+     "dE": 15.5,
+     "bord": 6.7,
+     "remplit": 0.1,
+     "score": 49.6
+    },
+    "terre": {
+     "contraste": 3.8,
+     "dE": 8.2,
+     "bord": 7.1,
+     "remplit": 0.1,
+     "score": 36.1
+    },
+    "marais": {
+     "contraste": 24.8,
+     "dE": 27.1,
+     "bord": 11.5,
+     "remplit": 0.1,
+     "score": 82.0
+    },
+    "neige": {
+     "contraste": 29.0,
+     "dE": 41.8,
+     "bord": 12.4,
+     "remplit": 0.1,
+     "score": 84.5
+    },
+    "sable": {
+     "contraste": 28.2,
+     "dE": 29.0,
+     "bord": 11.9,
+     "remplit": 0.1,
+     "score": 83.0
+    },
+    "lave": {
+     "contraste": 38.9,
+     "dE": 44.9,
+     "bord": 16.1,
+     "remplit": 0.1,
+     "score": 94.9
+    }
+   }
+  },
+  {
+   "sprite": "horde_4_ogre2.png",
+   "pire_sol": "herbe",
+   "score": 40.4,
+   "par_sol": {
+    "herbe": {
+     "contraste": 4.0,
+     "dE": 10.8,
+     "bord": 6.8,
+     "remplit": 0.233,
+     "score": 40.4
+    },
+    "terre": {
+     "contraste": 11.7,
+     "dE": 21.2,
+     "bord": 7.3,
+     "remplit": 0.233,
+     "score": 62.5
+    },
+    "marais": {
+     "contraste": 18.9,
+     "dE": 19.1,
+     "bord": 10.2,
+     "remplit": 0.233,
+     "score": 66.5
+    },
+    "neige": {
+     "contraste": 36.9,
+     "dE": 47.3,
+     "bord": 14.3,
+     "remplit": 0.233,
+     "score": 89.7
+    },
+    "sable": {
+     "contraste": 34.0,
+     "dE": 36.2,
+     "bord": 13.7,
+     "remplit": 0.233,
+     "score": 88.2
+    },
+    "lave": {
+     "contraste": 34.1,
+     "dE": 42.1,
+     "bord": 14.9,
+     "remplit": 0.233,
+     "score": 91.4
+    }
+   }
+  },
+  {
+   "sprite": "bastion_7_ange2.png",
+   "pire_sol": "terre",
+   "score": 40.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 6.0,
+     "dE": 20.4,
+     "bord": 7.1,
+     "remplit": 0.157,
+     "score": 60.6
+    },
+    "terre": {
+     "contraste": 9.8,
+     "dE": 10.6,
+     "bord": 7.1,
+     "remplit": 0.157,
+     "score": 40.7
+    },
+    "marais": {
+     "contraste": 16.8,
+     "dE": 23.6,
+     "bord": 11.2,
+     "remplit": 0.157,
+     "score": 78.3
+    },
+    "neige": {
+     "contraste": 37.5,
+     "dE": 49.5,
+     "bord": 14.0,
+     "remplit": 0.157,
+     "score": 88.9
+    },
+    "sable": {
+     "contraste": 34.7,
+     "dE": 36.1,
+     "bord": 13.3,
+     "remplit": 0.157,
+     "score": 87.0
+    },
+    "lave": {
+     "contraste": 31.7,
+     "dE": 40.0,
+     "bord": 16.3,
+     "remplit": 0.157,
+     "score": 95.3
+    }
+   }
+  },
+  {
+   "sprite": "bastion_1_piquier2.png",
+   "pire_sol": "terre",
+   "score": 41.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 1.6,
+     "dE": 23.8,
+     "bord": 8.7,
+     "remplit": 0.17,
+     "score": 71.9
+    },
+    "terre": {
+     "contraste": 7.8,
+     "dE": 8.0,
+     "bord": 9.1,
+     "remplit": 0.17,
+     "score": 41.3
+    },
+    "marais": {
+     "contraste": 21.1,
+     "dE": 28.4,
+     "bord": 12.8,
+     "remplit": 0.17,
+     "score": 85.6
+    },
+    "neige": {
+     "contraste": 32.4,
+     "dE": 44.4,
+     "bord": 15.0,
+     "remplit": 0.17,
+     "score": 91.6
+    },
+    "sable": {
+     "contraste": 30.3,
+     "dE": 31.7,
+     "bord": 14.6,
+     "remplit": 0.17,
+     "score": 90.7
+    },
+    "lave": {
+     "contraste": 36.5,
+     "dE": 42.4,
+     "bord": 17.8,
+     "remplit": 0.17,
+     "score": 99.5
+    }
+   }
+  },
+  {
+   "sprite": "sylve_2_nain2.png",
+   "pire_sol": "terre",
+   "score": 41.5,
+   "par_sol": {
+    "herbe": {
+     "contraste": 3.8,
+     "dE": 25.3,
+     "bord": 6.3,
+     "remplit": 0.132,
+     "score": 67.6
+    },
+    "terre": {
+     "contraste": 9.7,
+     "dE": 10.6,
+     "bord": 7.3,
+     "remplit": 0.132,
+     "score": 41.5
+    },
+    "marais": {
+     "contraste": 19.1,
+     "dE": 26.1,
+     "bord": 11.4,
+     "remplit": 0.132,
+     "score": 81.6
+    },
+    "neige": {
+     "contraste": 36.4,
+     "dE": 45.0,
+     "bord": 13.0,
+     "remplit": 0.132,
+     "score": 86.0
+    },
+    "sable": {
+     "contraste": 35.2,
+     "dE": 35.9,
+     "bord": 12.8,
+     "remplit": 0.132,
+     "score": 85.5
+    },
+    "lave": {
+     "contraste": 33.5,
+     "dE": 37.9,
+     "bord": 15.9,
+     "remplit": 0.132,
+     "score": 94.1
+    }
+   }
+  },
+  {
+   "sprite": "sylve_7_dragonvert2.png",
+   "pire_sol": "herbe",
+   "score": 43.1,
+   "par_sol": {
+    "herbe": {
+     "contraste": 3.4,
+     "dE": 8.7,
+     "bord": 9.3,
+     "remplit": 0.12,
+     "score": 43.1
+    },
+    "terre": {
+     "contraste": 2.0,
+     "dE": 30.3,
+     "bord": 9.8,
+     "remplit": 0.12,
+     "score": 77.1
+    },
+    "marais": {
+     "contraste": 26.3,
+     "dE": 32.7,
+     "bord": 13.1,
+     "remplit": 0.12,
+     "score": 86.3
+    },
+    "neige": {
+     "contraste": 28.4,
+     "dE": 54.7,
+     "bord": 15.2,
+     "remplit": 0.12,
+     "score": 92.1
+    },
+    "sable": {
+     "contraste": 26.9,
+     "dE": 39.2,
+     "bord": 15.1,
+     "remplit": 0.12,
+     "score": 91.9
+    },
+    "lave": {
+     "contraste": 40.6,
+     "dE": 58.6,
+     "bord": 17.8,
+     "remplit": 0.12,
+     "score": 99.4
+    }
+   }
+  },
+  {
+   "sprite": "necro_5_liche2.png",
+   "pire_sol": "terre",
+   "score": 44.1,
+   "par_sol": {
+    "herbe": {
+     "contraste": 4.3,
+     "dE": 24.4,
+     "bord": 9.2,
+     "remplit": 0.105,
+     "score": 74.4
+    },
+    "terre": {
+     "contraste": 8.0,
+     "dE": 8.3,
+     "bord": 9.9,
+     "remplit": 0.105,
+     "score": 44.1
+    },
+    "marais": {
+     "contraste": 18.4,
+     "dE": 26.0,
+     "bord": 12.1,
+     "remplit": 0.105,
+     "score": 83.6
+    },
+    "neige": {
+     "contraste": 34.5,
+     "dE": 44.5,
+     "bord": 16.1,
+     "remplit": 0.105,
+     "score": 94.6
+    },
+    "sable": {
+     "contraste": 32.9,
+     "dE": 34.0,
+     "bord": 15.7,
+     "remplit": 0.105,
+     "score": 93.7
+    },
+    "lave": {
+     "contraste": 33.6,
+     "dE": 38.8,
+     "bord": 16.4,
+     "remplit": 0.105,
+     "score": 95.6
+    }
+   }
+  },
+  {
+   "sprite": "sylve_5_treant2.png",
+   "pire_sol": "herbe",
+   "score": 45.1,
+   "par_sol": {
+    "herbe": {
+     "contraste": 6.6,
+     "dE": 11.6,
+     "bord": 7.9,
+     "remplit": 0.27,
+     "score": 45.1
+    },
+    "terre": {
+     "contraste": 13.3,
+     "dE": 18.6,
+     "bord": 8.3,
+     "remplit": 0.27,
+     "score": 60.2
+    },
+    "marais": {
+     "contraste": 16.2,
+     "dE": 19.1,
+     "bord": 9.9,
+     "remplit": 0.27,
+     "score": 65.5
+    },
+    "neige": {
+     "contraste": 38.5,
+     "dE": 51.8,
+     "bord": 14.8,
+     "remplit": 0.27,
+     "score": 91.1
+    },
+    "sable": {
+     "contraste": 35.9,
+     "dE": 38.0,
+     "bord": 14.6,
+     "remplit": 0.27,
+     "score": 90.5
+    },
+    "lave": {
+     "contraste": 31.4,
+     "dE": 42.1,
+     "bord": 13.9,
+     "remplit": 0.27,
+     "score": 88.6
+    }
+   }
+  },
+  {
+   "sprite": "horde_3_orque2.png",
+   "pire_sol": "terre",
+   "score": 46.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 3.2,
+     "dE": 25.6,
+     "bord": 9.0,
+     "remplit": 0.154,
+     "score": 75.0
+    },
+    "terre": {
+     "contraste": 9.3,
+     "dE": 10.2,
+     "bord": 9.3,
+     "remplit": 0.154,
+     "score": 46.3
+    },
+    "marais": {
+     "contraste": 19.6,
+     "dE": 26.9,
+     "bord": 13.4,
+     "remplit": 0.154,
+     "score": 87.2
+    },
+    "neige": {
+     "contraste": 36.1,
+     "dE": 44.8,
+     "bord": 13.7,
+     "remplit": 0.154,
+     "score": 88.1
+    },
+    "sable": {
+     "contraste": 34.0,
+     "dE": 34.8,
+     "bord": 13.5,
+     "remplit": 0.154,
+     "score": 87.4
+    },
+    "lave": {
+     "contraste": 34.1,
+     "dE": 38.5,
+     "bord": 17.9,
+     "remplit": 0.154,
+     "score": 99.6
+    }
+   }
+  },
+  {
+   "sprite": "bastion_4_croise2.png",
+   "pire_sol": "terre",
+   "score": 47.1,
+   "par_sol": {
+    "herbe": {
+     "contraste": 5.8,
+     "dE": 19.8,
+     "bord": 6.6,
+     "remplit": 0.137,
+     "score": 58.1
+    },
+    "terre": {
+     "contraste": 12.6,
+     "dE": 13.9,
+     "bord": 7.0,
+     "remplit": 0.137,
+     "score": 47.1
+    },
+    "marais": {
+     "contraste": 16.8,
+     "dE": 20.7,
+     "bord": 11.2,
+     "remplit": 0.137,
+     "score": 72.5
+    },
+    "neige": {
+     "contraste": 37.1,
+     "dE": 45.4,
+     "bord": 12.8,
+     "remplit": 0.137,
+     "score": 85.6
+    },
+    "sable": {
+     "contraste": 35.5,
+     "dE": 35.6,
+     "bord": 12.3,
+     "remplit": 0.137,
+     "score": 84.1
+    },
+    "lave": {
+     "contraste": 31.3,
+     "dE": 36.2,
+     "bord": 15.8,
+     "remplit": 0.137,
+     "score": 93.8
+    }
+   }
+  },
+  {
+   "sprite": "sylve_5_treant.png",
+   "pire_sol": "marais",
+   "score": 47.1,
+   "par_sol": {
+    "herbe": {
+     "contraste": 14.0,
+     "dE": 18.7,
+     "bord": 12.5,
+     "remplit": 0.268,
+     "score": 72.2
+    },
+    "terre": {
+     "contraste": 20.5,
+     "dE": 23.7,
+     "bord": 13.5,
+     "remplit": 0.268,
+     "score": 85.0
+    },
+    "marais": {
+     "contraste": 8.8,
+     "dE": 10.4,
+     "bord": 9.5,
+     "remplit": 0.268,
+     "score": 47.1
+    },
+    "neige": {
+     "contraste": 45.6,
+     "dE": 53.8,
+     "bord": 20.2,
+     "remplit": 0.268,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 43.1,
+     "dE": 43.8,
+     "bord": 20.0,
+     "remplit": 0.268,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 24.0,
+     "dE": 32.7,
+     "bord": 10.2,
+     "remplit": 0.268,
+     "score": 78.3
+    }
+   }
+  },
+  {
+   "sprite": "necro_2_zombie2.png",
+   "pire_sol": "marais",
+   "score": 47.9,
+   "par_sol": {
+    "herbe": {
+     "contraste": 20.4,
+     "dE": 30.5,
+     "bord": 9.7,
+     "remplit": 0.074,
+     "score": 76.9
+    },
+    "terre": {
+     "contraste": 25.3,
+     "dE": 26.7,
+     "bord": 9.9,
+     "remplit": 0.074,
+     "score": 77.5
+    },
+    "marais": {
+     "contraste": 1.9,
+     "dE": 13.6,
+     "bord": 7.4,
+     "remplit": 0.074,
+     "score": 47.9
+    },
+    "neige": {
+     "contraste": 51.7,
+     "dE": 55.6,
+     "bord": 20.1,
+     "remplit": 0.074,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 50.0,
+     "dE": 50.1,
+     "bord": 19.6,
+     "remplit": 0.074,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 16.1,
+     "dE": 20.8,
+     "bord": 10.3,
+     "remplit": 0.074,
+     "score": 70.2
+    }
+   }
+  },
+  {
+   "sprite": "sylve_3_elfe2.png",
+   "pire_sol": "terre",
+   "score": 47.9,
+   "par_sol": {
+    "herbe": {
+     "contraste": 5.8,
+     "dE": 15.4,
+     "bord": 8.1,
+     "remplit": 0.11,
+     "score": 53.4
+    },
+    "terre": {
+     "contraste": 1.4,
+     "dE": 11.8,
+     "bord": 8.8,
+     "remplit": 0.11,
+     "score": 47.9
+    },
+    "marais": {
+     "contraste": 27.9,
+     "dE": 32.5,
+     "bord": 13.0,
+     "remplit": 0.11,
+     "score": 86.1
+    },
+    "neige": {
+     "contraste": 24.5,
+     "dE": 45.1,
+     "bord": 14.2,
+     "remplit": 0.11,
+     "score": 89.4
+    },
+    "sable": {
+     "contraste": 23.5,
+     "dE": 28.1,
+     "bord": 13.9,
+     "remplit": 0.11,
+     "score": 88.7
+    },
+    "lave": {
+     "contraste": 41.8,
+     "dE": 51.8,
+     "bord": 18.0,
+     "remplit": 0.11,
+     "score": 100.0
+    }
+   }
+  },
+  {
+   "sprite": "horde_7_behemoth2.png",
+   "pire_sol": "marais",
+   "score": 49.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 27.5,
+     "dE": 36.2,
+     "bord": 10.9,
+     "remplit": 0.142,
+     "score": 80.2
+    },
+    "terre": {
+     "contraste": 34.3,
+     "dE": 35.9,
+     "bord": 12.6,
+     "remplit": 0.142,
+     "score": 84.9
+    },
+    "marais": {
+     "contraste": 5.1,
+     "dE": 14.7,
+     "bord": 7.1,
+     "remplit": 0.142,
+     "score": 49.3
+    },
+    "neige": {
+     "contraste": 58.4,
+     "dE": 61.9,
+     "bord": 21.1,
+     "remplit": 0.142,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 56.9,
+     "dE": 57.1,
+     "bord": 20.5,
+     "remplit": 0.142,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 9.7,
+     "dE": 15.5,
+     "bord": 9.1,
+     "remplit": 0.142,
+     "score": 56.3
+    }
+   }
+  },
+  {
+   "sprite": "sylve_4_pegase2.png",
+   "pire_sol": "sable",
+   "score": 51.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 20.4,
+     "dE": 27.0,
+     "bord": 11.7,
+     "remplit": 0.11,
+     "score": 82.5
+    },
+    "terre": {
+     "contraste": 13.4,
+     "dE": 18.7,
+     "bord": 10.7,
+     "remplit": 0.11,
+     "score": 67.2
+    },
+    "marais": {
+     "contraste": 42.9,
+     "dE": 43.5,
+     "bord": 18.3,
+     "remplit": 0.11,
+     "score": 100
+    },
+    "neige": {
+     "contraste": 10.2,
+     "dE": 24.3,
+     "bord": 11.6,
+     "remplit": 0.11,
+     "score": 80.8
+    },
+    "sable": {
+     "contraste": 9.5,
+     "dE": 10.4,
+     "bord": 11.1,
+     "remplit": 0.11,
+     "score": 51.7
+    },
+    "lave": {
+     "contraste": 57.6,
+     "dE": 59.8,
+     "bord": 23.1,
+     "remplit": 0.11,
+     "score": 100
+    }
+   }
+  },
+  {
+   "sprite": "necro_1_squelette.png",
+   "pire_sol": "marais",
+   "score": 51.9,
+   "par_sol": {
+    "herbe": {
+     "contraste": 18.1,
+     "dE": 26.5,
+     "bord": 11.2,
+     "remplit": 0.059,
+     "score": 81.2
+    },
+    "terre": {
+     "contraste": 23.1,
+     "dE": 23.8,
+     "bord": 12.0,
+     "remplit": 0.059,
+     "score": 80.9
+    },
+    "marais": {
+     "contraste": 3.4,
+     "dE": 13.2,
+     "bord": 9.2,
+     "remplit": 0.059,
+     "score": 51.9
+    },
+    "neige": {
+     "contraste": 46.1,
+     "dE": 51.9,
+     "bord": 19.7,
+     "remplit": 0.059,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 45.5,
+     "dE": 45.7,
+     "bord": 19.7,
+     "remplit": 0.059,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 17.7,
+     "dE": 23.4,
+     "bord": 11.6,
+     "remplit": 0.059,
+     "score": 79.1
+    }
+   }
+  },
+  {
+   "sprite": "sylve_7_dragonvert.png",
+   "pire_sol": "herbe",
+   "score": 52.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 2.8,
+     "dE": 6.8,
+     "bord": 13.9,
+     "remplit": 0.119,
+     "score": 52.3
+    },
+    "terre": {
+     "contraste": 8.1,
+     "dE": 29.8,
+     "bord": 14.7,
+     "remplit": 0.119,
+     "score": 90.8
+    },
+    "marais": {
+     "contraste": 20.0,
+     "dE": 25.3,
+     "bord": 12.9,
+     "remplit": 0.119,
+     "score": 85.8
+    },
+    "neige": {
+     "contraste": 34.4,
+     "dE": 54.6,
+     "bord": 20.5,
+     "remplit": 0.119,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 32.9,
+     "dE": 41.7,
+     "bord": 20.3,
+     "remplit": 0.119,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 34.3,
+     "dE": 51.3,
+     "bord": 15.5,
+     "remplit": 0.119,
+     "score": 93.1
+    }
+   }
+  },
+  {
+   "sprite": "bastion_6_cavalier2.png",
+   "pire_sol": "terre",
+   "score": 54.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 7.9,
+     "dE": 22.4,
+     "bord": 9.7,
+     "remplit": 0.106,
+     "score": 71.8
+    },
+    "terre": {
+     "contraste": 12.8,
+     "dE": 12.9,
+     "bord": 10.4,
+     "remplit": 0.106,
+     "score": 54.7
+    },
+    "marais": {
+     "contraste": 14.8,
+     "dE": 22.5,
+     "bord": 10.5,
+     "remplit": 0.106,
+     "score": 74.0
+    },
+    "neige": {
+     "contraste": 38.3,
+     "dE": 49.1,
+     "bord": 18.6,
+     "remplit": 0.106,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 36.6,
+     "dE": 37.6,
+     "bord": 17.9,
+     "remplit": 0.106,
+     "score": 99.6
+    },
+    "lave": {
+     "contraste": 29.5,
+     "dE": 37.1,
+     "bord": 14.6,
+     "remplit": 0.106,
+     "score": 90.5
+    }
+   }
+  },
+  {
+   "sprite": "necro_4_vampire.png",
+   "pire_sol": "lave",
+   "score": 55.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 28.3,
+     "dE": 44.8,
+     "bord": 11.5,
+     "remplit": 0.158,
+     "score": 82.0
+    },
+    "terre": {
+     "contraste": 34.5,
+     "dE": 36.9,
+     "bord": 13.6,
+     "remplit": 0.158,
+     "score": 87.7
+    },
+    "marais": {
+     "contraste": 5.5,
+     "dE": 27.8,
+     "bord": 5.9,
+     "remplit": 0.158,
+     "score": 66.3
+    },
+    "neige": {
+     "contraste": 59.1,
+     "dE": 64.7,
+     "bord": 22.0,
+     "remplit": 0.158,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 57.2,
+     "dE": 59.3,
+     "bord": 21.3,
+     "remplit": 0.158,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 9.5,
+     "dE": 19.6,
+     "bord": 5.8,
+     "remplit": 0.158,
+     "score": 55.3
+    }
+   }
+  },
+  {
+   "sprite": "bastion_5_moine2.png",
+   "pire_sol": "terre",
+   "score": 56.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 6.8,
+     "dE": 21.3,
+     "bord": 9.8,
+     "remplit": 0.115,
+     "score": 69.9
+    },
+    "terre": {
+     "contraste": 12.6,
+     "dE": 14.8,
+     "bord": 9.6,
+     "remplit": 0.115,
+     "score": 56.3
+    },
+    "marais": {
+     "contraste": 16.2,
+     "dE": 20.1,
+     "bord": 12.6,
+     "remplit": 0.115,
+     "score": 75.2
+    },
+    "neige": {
+     "contraste": 37.9,
+     "dE": 44.8,
+     "bord": 15.5,
+     "remplit": 0.115,
+     "score": 93.2
+    },
+    "sable": {
+     "contraste": 35.6,
+     "dE": 35.6,
+     "bord": 14.9,
+     "remplit": 0.115,
+     "score": 91.3
+    },
+    "lave": {
+     "contraste": 31.2,
+     "dE": 35.0,
+     "bord": 16.5,
+     "remplit": 0.115,
+     "score": 95.8
+    }
+   }
+  },
+  {
+   "sprite": "horde_5_roc.png",
+   "pire_sol": "marais",
+   "score": 56.6,
+   "par_sol": {
+    "herbe": {
+     "contraste": 21.0,
+     "dE": 33.7,
+     "bord": 12.9,
+     "remplit": 0.117,
+     "score": 85.8
+    },
+    "terre": {
+     "contraste": 25.4,
+     "dE": 27.8,
+     "bord": 13.9,
+     "remplit": 0.117,
+     "score": 88.6
+    },
+    "marais": {
+     "contraste": 1.7,
+     "dE": 16.6,
+     "bord": 8.4,
+     "remplit": 0.117,
+     "score": 56.6
+    },
+    "neige": {
+     "contraste": 52.6,
+     "dE": 55.7,
+     "bord": 22.1,
+     "remplit": 0.117,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 50.5,
+     "dE": 50.9,
+     "bord": 21.6,
+     "remplit": 0.117,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 16.5,
+     "dE": 19.1,
+     "bord": 7.9,
+     "remplit": 0.117,
+     "score": 60.1
+    }
+   }
+  },
+  {
+   "sprite": "horde_6_cyclope.png",
+   "pire_sol": "lave",
+   "score": 57.6,
+   "par_sol": {
+    "herbe": {
+     "contraste": 25.6,
+     "dE": 42.7,
+     "bord": 12.1,
+     "remplit": 0.164,
+     "score": 83.5
+    },
+    "terre": {
+     "contraste": 30.9,
+     "dE": 34.1,
+     "bord": 12.9,
+     "remplit": 0.164,
+     "score": 85.9
+    },
+    "marais": {
+     "contraste": 2.6,
+     "dE": 25.6,
+     "bord": 7.8,
+     "remplit": 0.164,
+     "score": 71.7
+    },
+    "neige": {
+     "contraste": 56.8,
+     "dE": 60.9,
+     "bord": 21.1,
+     "remplit": 0.164,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 55.0,
+     "dE": 56.9,
+     "bord": 20.6,
+     "remplit": 0.164,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 12.3,
+     "dE": 17.8,
+     "bord": 7.9,
+     "remplit": 0.164,
+     "score": 57.6
+    }
+   }
+  },
+  {
+   "sprite": "necro_6_chevnoir2.png",
+   "pire_sol": "marais",
+   "score": 58.2,
+   "par_sol": {
+    "herbe": {
+     "contraste": 13.2,
+     "dE": 26.6,
+     "bord": 8.2,
+     "remplit": 0.115,
+     "score": 72.8
+    },
+    "terre": {
+     "contraste": 19.1,
+     "dE": 25.9,
+     "bord": 9.1,
+     "remplit": 0.115,
+     "score": 75.2
+    },
+    "marais": {
+     "contraste": 9.6,
+     "dE": 15.0,
+     "bord": 10.1,
+     "remplit": 0.115,
+     "score": 58.2
+    },
+    "neige": {
+     "contraste": 43.7,
+     "dE": 46.6,
+     "bord": 15.6,
+     "remplit": 0.115,
+     "score": 93.3
+    },
+    "sable": {
+     "contraste": 42.3,
+     "dE": 43.3,
+     "bord": 15.3,
+     "remplit": 0.115,
+     "score": 92.4
+    },
+    "lave": {
+     "contraste": 24.6,
+     "dE": 27.1,
+     "bord": 14.1,
+     "remplit": 0.115,
+     "score": 89.2
+    }
+   }
+  },
+  {
+   "sprite": "horde_5_roc2.png",
+   "pire_sol": "marais",
+   "score": 58.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 14.6,
+     "dE": 27.0,
+     "bord": 10.3,
+     "remplit": 0.118,
+     "score": 78.6
+    },
+    "terre": {
+     "contraste": 19.1,
+     "dE": 20.1,
+     "bord": 11.0,
+     "remplit": 0.118,
+     "score": 70.7
+    },
+    "marais": {
+     "contraste": 8.3,
+     "dE": 16.7,
+     "bord": 9.1,
+     "remplit": 0.118,
+     "score": 58.8
+    },
+    "neige": {
+     "contraste": 46.4,
+     "dE": 52.1,
+     "bord": 18.8,
+     "remplit": 0.118,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 44.3,
+     "dE": 44.4,
+     "bord": 18.3,
+     "remplit": 0.118,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 23.0,
+     "dE": 27.9,
+     "bord": 12.2,
+     "remplit": 0.118,
+     "score": 83.9
+    }
+   }
+  },
+  {
+   "sprite": "neutre_2_loup.png",
+   "pire_sol": "lave",
+   "score": 58.9,
+   "par_sol": {
+    "herbe": {
+     "contraste": 20.6,
+     "dE": 36.6,
+     "bord": 11.9,
+     "remplit": 0.158,
+     "score": 83.0
+    },
+    "terre": {
+     "contraste": 28.0,
+     "dE": 34.7,
+     "bord": 13.6,
+     "remplit": 0.158,
+     "score": 87.7
+    },
+    "marais": {
+     "contraste": 2.3,
+     "dE": 19.0,
+     "bord": 8.2,
+     "remplit": 0.158,
+     "score": 60.6
+    },
+    "neige": {
+     "contraste": 51.7,
+     "dE": 52.7,
+     "bord": 20.8,
+     "remplit": 0.158,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 51.4,
+     "dE": 53.0,
+     "bord": 20.8,
+     "remplit": 0.158,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 16.8,
+     "dE": 17.4,
+     "bord": 8.6,
+     "remplit": 0.158,
+     "score": 58.9
+    }
+   }
+  },
+  {
+   "sprite": "bastion_2_archer.png",
+   "pire_sol": "lave",
+   "score": 60.0,
+   "par_sol": {
+    "herbe": {
+     "contraste": 21.0,
+     "dE": 34.2,
+     "bord": 14.2,
+     "remplit": 0.113,
+     "score": 89.3
+    },
+    "terre": {
+     "contraste": 27.1,
+     "dE": 30.3,
+     "bord": 15.6,
+     "remplit": 0.113,
+     "score": 93.4
+    },
+    "marais": {
+     "contraste": 1.3,
+     "dE": 17.4,
+     "bord": 9.5,
+     "remplit": 0.113,
+     "score": 61.0
+    },
+    "neige": {
+     "contraste": 51.4,
+     "dE": 53.9,
+     "bord": 23.1,
+     "remplit": 0.113,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 49.8,
+     "dE": 50.5,
+     "bord": 22.6,
+     "remplit": 0.113,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 15.6,
+     "dE": 17.2,
+     "bord": 9.2,
+     "remplit": 0.113,
+     "score": 60.0
+    }
+   }
+  },
+  {
+   "sprite": "bastion_4_croise.png",
+   "pire_sol": "marais",
+   "score": 60.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 15.0,
+     "dE": 28.3,
+     "bord": 12.9,
+     "remplit": 0.136,
+     "score": 85.8
+    },
+    "terre": {
+     "contraste": 21.8,
+     "dE": 24.9,
+     "bord": 13.8,
+     "remplit": 0.136,
+     "score": 88.1
+    },
+    "marais": {
+     "contraste": 7.3,
+     "dE": 15.9,
+     "bord": 10.2,
+     "remplit": 0.136,
+     "score": 60.3
+    },
+    "neige": {
+     "contraste": 46.1,
+     "dE": 49.5,
+     "bord": 20.2,
+     "remplit": 0.136,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 44.4,
+     "dE": 44.7,
+     "bord": 19.7,
+     "remplit": 0.136,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 21.7,
+     "dE": 23.8,
+     "bord": 11.1,
+     "remplit": 0.136,
+     "score": 78.5
+    }
+   }
+  },
+  {
+   "sprite": "bastion_2_archer2.png",
+   "pire_sol": "terre",
+   "score": 60.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 10.0,
+     "dE": 23.0,
+     "bord": 8.4,
+     "remplit": 0.116,
+     "score": 69.2
+    },
+    "terre": {
+     "contraste": 16.2,
+     "dE": 16.9,
+     "bord": 9.7,
+     "remplit": 0.116,
+     "score": 60.8
+    },
+    "marais": {
+     "contraste": 12.2,
+     "dE": 18.5,
+     "bord": 10.3,
+     "remplit": 0.116,
+     "score": 65.6
+    },
+    "neige": {
+     "contraste": 40.6,
+     "dE": 47.8,
+     "bord": 17.4,
+     "remplit": 0.116,
+     "score": 98.4
+    },
+    "sable": {
+     "contraste": 39.0,
+     "dE": 39.1,
+     "bord": 16.9,
+     "remplit": 0.116,
+     "score": 96.9
+    },
+    "lave": {
+     "contraste": 26.6,
+     "dE": 31.6,
+     "bord": 14.5,
+     "remplit": 0.116,
+     "score": 90.3
+    }
+   }
+  },
+  {
+   "sprite": "sylve_6_licorne2.png",
+   "pire_sol": "terre",
+   "score": 60.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 14.7,
+     "dE": 27.1,
+     "bord": 9.5,
+     "remplit": 0.128,
+     "score": 76.3
+    },
+    "terre": {
+     "contraste": 7.4,
+     "dE": 16.8,
+     "bord": 9.8,
+     "remplit": 0.128,
+     "score": 60.8
+    },
+    "marais": {
+     "contraste": 37.5,
+     "dE": 39.2,
+     "bord": 14.0,
+     "remplit": 0.128,
+     "score": 89.0
+    },
+    "neige": {
+     "contraste": 15.9,
+     "dE": 24.1,
+     "bord": 14.0,
+     "remplit": 0.128,
+     "score": 87.1
+    },
+    "sable": {
+     "contraste": 15.6,
+     "dE": 16.7,
+     "bord": 13.7,
+     "remplit": 0.128,
+     "score": 71.5
+    },
+    "lave": {
+     "contraste": 52.2,
+     "dE": 53.4,
+     "bord": 18.7,
+     "remplit": 0.128,
+     "score": 100
+    }
+   }
+  },
+  {
+   "sprite": "sylve_3_elfe.png",
+   "pire_sol": "terre",
+   "score": 61.0,
+   "par_sol": {
+    "herbe": {
+     "contraste": 3.2,
+     "dE": 15.3,
+     "bord": 14.3,
+     "remplit": 0.11,
+     "score": 70.2
+    },
+    "terre": {
+     "contraste": 7.5,
+     "dE": 10.1,
+     "bord": 14.7,
+     "remplit": 0.11,
+     "score": 61.0
+    },
+    "marais": {
+     "contraste": 18.7,
+     "dE": 22.0,
+     "bord": 12.9,
+     "remplit": 0.11,
+     "score": 79.8
+    },
+    "neige": {
+     "contraste": 33.1,
+     "dE": 44.9,
+     "bord": 21.0,
+     "remplit": 0.11,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 32.0,
+     "dE": 33.1,
+     "bord": 20.8,
+     "remplit": 0.11,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 32.5,
+     "dE": 39.6,
+     "bord": 15.1,
+     "remplit": 0.11,
+     "score": 91.9
+    }
+   }
+  },
+  {
+   "sprite": "neutre_5_troll.png",
+   "pire_sol": "marais",
+   "score": 61.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 10.5,
+     "dE": 22.3,
+     "bord": 12.5,
+     "remplit": 0.147,
+     "score": 79.4
+    },
+    "terre": {
+     "contraste": 17.1,
+     "dE": 28.8,
+     "bord": 13.4,
+     "remplit": 0.147,
+     "score": 87.2
+    },
+    "marais": {
+     "contraste": 12.7,
+     "dE": 15.7,
+     "bord": 10.9,
+     "remplit": 0.147,
+     "score": 61.8
+    },
+    "neige": {
+     "contraste": 41.8,
+     "dE": 46.8,
+     "bord": 19.0,
+     "remplit": 0.147,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 39.6,
+     "dE": 42.4,
+     "bord": 18.5,
+     "remplit": 0.147,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 27.7,
+     "dE": 33.7,
+     "bord": 13.1,
+     "remplit": 0.147,
+     "score": 86.4
+    }
+   }
+  },
+  {
+   "sprite": "horde_2_chevloup2.png",
+   "pire_sol": "terre",
+   "score": 62.2,
+   "par_sol": {
+    "herbe": {
+     "contraste": 8.9,
+     "dE": 23.7,
+     "bord": 7.2,
+     "remplit": 0.163,
+     "score": 67.5
+    },
+    "terre": {
+     "contraste": 15.2,
+     "dE": 19.1,
+     "bord": 8.6,
+     "remplit": 0.163,
+     "score": 62.2
+    },
+    "marais": {
+     "contraste": 13.9,
+     "dE": 18.2,
+     "bord": 9.6,
+     "remplit": 0.163,
+     "score": 62.9
+    },
+    "neige": {
+     "contraste": 38.9,
+     "dE": 43.8,
+     "bord": 16.3,
+     "remplit": 0.163,
+     "score": 95.3
+    },
+    "sable": {
+     "contraste": 38.3,
+     "dE": 38.4,
+     "bord": 15.8,
+     "remplit": 0.163,
+     "score": 93.9
+    },
+    "lave": {
+     "contraste": 29.2,
+     "dE": 31.9,
+     "bord": 14.2,
+     "remplit": 0.163,
+     "score": 89.3
+    }
+   }
+  },
+  {
+   "sprite": "necro_6_chevnoir.png",
+   "pire_sol": "marais",
+   "score": 62.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 21.0,
+     "dE": 36.1,
+     "bord": 12.2,
+     "remplit": 0.114,
+     "score": 83.9
+    },
+    "terre": {
+     "contraste": 26.9,
+     "dE": 35.4,
+     "bord": 13.4,
+     "remplit": 0.114,
+     "score": 87.2
+    },
+    "marais": {
+     "contraste": 1.6,
+     "dE": 18.1,
+     "bord": 9.4,
+     "remplit": 0.114,
+     "score": 62.3
+    },
+    "neige": {
+     "contraste": 51.4,
+     "dE": 52.2,
+     "bord": 19.7,
+     "remplit": 0.114,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 50.0,
+     "dE": 52.2,
+     "bord": 19.4,
+     "remplit": 0.114,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 16.6,
+     "dE": 18.4,
+     "bord": 10.6,
+     "remplit": 0.114,
+     "score": 66.2
+    }
+   }
+  },
+  {
+   "sprite": "bastion_6_cavalier.png",
+   "pire_sol": "marais",
+   "score": 62.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 17.5,
+     "dE": 30.3,
+     "bord": 15.5,
+     "remplit": 0.105,
+     "score": 93.0
+    },
+    "terre": {
+     "contraste": 22.5,
+     "dE": 23.6,
+     "bord": 16.5,
+     "remplit": 0.105,
+     "score": 93.2
+    },
+    "marais": {
+     "contraste": 4.9,
+     "dE": 17.6,
+     "bord": 9.9,
+     "remplit": 0.105,
+     "score": 62.7
+    },
+    "neige": {
+     "contraste": 47.6,
+     "dE": 52.6,
+     "bord": 24.8,
+     "remplit": 0.105,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 45.9,
+     "dE": 46.3,
+     "bord": 24.1,
+     "remplit": 0.105,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 19.5,
+     "dE": 23.7,
+     "bord": 8.8,
+     "remplit": 0.105,
+     "score": 72.0
+    }
+   }
+  },
+  {
+   "sprite": "neutre_6_wyverne.png",
+   "pire_sol": "terre",
+   "score": 62.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 5.3,
+     "dE": 20.9,
+     "bord": 10.7,
+     "remplit": 0.052,
+     "score": 71.6
+    },
+    "terre": {
+     "contraste": 12.3,
+     "dE": 16.3,
+     "bord": 10.8,
+     "remplit": 0.052,
+     "score": 62.8
+    },
+    "marais": {
+     "contraste": 17.1,
+     "dE": 20.3,
+     "bord": 13.6,
+     "remplit": 0.052,
+     "score": 78.4
+    },
+    "neige": {
+     "contraste": 35.2,
+     "dE": 40.7,
+     "bord": 15.3,
+     "remplit": 0.052,
+     "score": 92.4
+    },
+    "sable": {
+     "contraste": 35.0,
+     "dE": 35.0,
+     "bord": 15.2,
+     "remplit": 0.052,
+     "score": 92.2
+    },
+    "lave": {
+     "contraste": 31.7,
+     "dE": 34.4,
+     "bord": 17.6,
+     "remplit": 0.052,
+     "score": 98.9
+    }
+   }
+  },
+  {
+   "sprite": "necro_3_spectre2.png",
+   "pire_sol": "lave",
+   "score": 63.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 24.7,
+     "dE": 42.8,
+     "bord": 10.0,
+     "remplit": 0.145,
+     "score": 77.7
+    },
+    "terre": {
+     "contraste": 30.7,
+     "dE": 38.1,
+     "bord": 11.6,
+     "remplit": 0.145,
+     "score": 82.3
+    },
+    "marais": {
+     "contraste": 1.6,
+     "dE": 24.0,
+     "bord": 9.6,
+     "remplit": 0.145,
+     "score": 74.7
+    },
+    "neige": {
+     "contraste": 54.8,
+     "dE": 55.5,
+     "bord": 19.1,
+     "remplit": 0.145,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 53.3,
+     "dE": 55.9,
+     "bord": 18.6,
+     "remplit": 0.145,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 13.9,
+     "dE": 13.9,
+     "bord": 12.8,
+     "remplit": 0.145,
+     "score": 63.3
+    }
+   }
+  },
+  {
+   "sprite": "horde_2_chevloup.png",
+   "pire_sol": "marais",
+   "score": 63.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 17.3,
+     "dE": 33.0,
+     "bord": 14.0,
+     "remplit": 0.161,
+     "score": 88.9
+    },
+    "terre": {
+     "contraste": 23.6,
+     "dE": 29.6,
+     "bord": 15.6,
+     "remplit": 0.161,
+     "score": 93.4
+    },
+    "marais": {
+     "contraste": 5.4,
+     "dE": 17.8,
+     "bord": 10.2,
+     "remplit": 0.161,
+     "score": 63.8
+    },
+    "neige": {
+     "contraste": 47.0,
+     "dE": 48.8,
+     "bord": 22.8,
+     "remplit": 0.161,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 46.6,
+     "dE": 47.7,
+     "bord": 22.3,
+     "remplit": 0.161,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 20.7,
+     "dE": 21.6,
+     "bord": 10.2,
+     "remplit": 0.161,
+     "score": 71.4
+    }
+   }
+  },
+  {
+   "sprite": "horde_4_ogre.png",
+   "pire_sol": "marais",
+   "score": 63.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 8.0,
+     "dE": 15.3,
+     "bord": 14.5,
+     "remplit": 0.232,
+     "score": 70.9
+    },
+    "terre": {
+     "contraste": 15.5,
+     "dE": 24.0,
+     "bord": 15.4,
+     "remplit": 0.232,
+     "score": 90.6
+    },
+    "marais": {
+     "contraste": 15.0,
+     "dE": 15.1,
+     "bord": 12.1,
+     "remplit": 0.232,
+     "score": 63.8
+    },
+    "neige": {
+     "contraste": 40.7,
+     "dE": 48.5,
+     "bord": 21.8,
+     "remplit": 0.232,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 37.8,
+     "dE": 39.6,
+     "bord": 21.3,
+     "remplit": 0.232,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 30.2,
+     "dE": 37.4,
+     "bord": 13.1,
+     "remplit": 0.232,
+     "score": 86.4
+    }
+   }
+  },
+  {
+   "sprite": "sylve_1_centaure2.png",
+   "pire_sol": "terre",
+   "score": 65.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 11.2,
+     "dE": 27.3,
+     "bord": 9.4,
+     "remplit": 0.147,
+     "score": 76.0
+    },
+    "terre": {
+     "contraste": 17.7,
+     "dE": 18.0,
+     "bord": 10.7,
+     "remplit": 0.147,
+     "score": 65.8
+    },
+    "marais": {
+     "contraste": 11.7,
+     "dE": 22.6,
+     "bord": 9.8,
+     "remplit": 0.147,
+     "score": 72.4
+    },
+    "neige": {
+     "contraste": 41.2,
+     "dE": 50.4,
+     "bord": 17.9,
+     "remplit": 0.147,
+     "score": 99.8
+    },
+    "sable": {
+     "contraste": 39.8,
+     "dE": 40.9,
+     "bord": 17.5,
+     "remplit": 0.147,
+     "score": 98.6
+    },
+    "lave": {
+     "contraste": 27.1,
+     "dE": 33.8,
+     "bord": 13.2,
+     "remplit": 0.147,
+     "score": 86.5
+    }
+   }
+  },
+  {
+   "sprite": "bastion_7_ange.png",
+   "pire_sol": "marais",
+   "score": 66.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 15.3,
+     "dE": 27.3,
+     "bord": 13.7,
+     "remplit": 0.156,
+     "score": 88.1
+    },
+    "terre": {
+     "contraste": 18.9,
+     "dE": 19.4,
+     "bord": 13.9,
+     "remplit": 0.156,
+     "score": 77.6
+    },
+    "marais": {
+     "contraste": 7.3,
+     "dE": 17.1,
+     "bord": 11.7,
+     "remplit": 0.156,
+     "score": 66.8
+    },
+    "neige": {
+     "contraste": 46.4,
+     "dE": 52.5,
+     "bord": 21.1,
+     "remplit": 0.156,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 43.6,
+     "dE": 43.9,
+     "bord": 20.4,
+     "remplit": 0.156,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 22.2,
+     "dE": 27.4,
+     "bord": 13.3,
+     "remplit": 0.156,
+     "score": 86.8
+    }
+   }
+  },
+  {
+   "sprite": "sylve_1_centaure.png",
+   "pire_sol": "marais",
+   "score": 66.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 18.7,
+     "dE": 33.7,
+     "bord": 13.9,
+     "remplit": 0.146,
+     "score": 88.5
+    },
+    "terre": {
+     "contraste": 25.2,
+     "dE": 26.8,
+     "bord": 15.4,
+     "remplit": 0.146,
+     "score": 92.9
+    },
+    "marais": {
+     "contraste": 4.0,
+     "dE": 20.5,
+     "bord": 9.3,
+     "remplit": 0.146,
+     "score": 66.8
+    },
+    "neige": {
+     "contraste": 48.5,
+     "dE": 53.7,
+     "bord": 22.6,
+     "remplit": 0.146,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 47.1,
+     "dE": 48.0,
+     "bord": 22.2,
+     "remplit": 0.146,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 19.4,
+     "dE": 23.6,
+     "bord": 8.7,
+     "remplit": 0.146,
+     "score": 71.5
+    }
+   }
+  },
+  {
+   "sprite": "bastion_5_moine.png",
+   "pire_sol": "marais",
+   "score": 68.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 13.6,
+     "dE": 27.9,
+     "bord": 14.8,
+     "remplit": 0.115,
+     "score": 91.0
+    },
+    "terre": {
+     "contraste": 19.4,
+     "dE": 23.1,
+     "bord": 15.0,
+     "remplit": 0.115,
+     "score": 87.9
+    },
+    "marais": {
+     "contraste": 9.3,
+     "dE": 17.2,
+     "bord": 12.3,
+     "remplit": 0.115,
+     "score": 68.7
+    },
+    "neige": {
+     "contraste": 44.4,
+     "dE": 47.9,
+     "bord": 21.1,
+     "remplit": 0.115,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 42.2,
+     "dE": 42.6,
+     "bord": 20.5,
+     "remplit": 0.115,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 24.3,
+     "dE": 26.1,
+     "bord": 13.0,
+     "remplit": 0.115,
+     "score": 86.2
+    }
+   }
+  },
+  {
+   "sprite": "horde_6_cyclope2.png",
+   "pire_sol": "marais",
+   "score": 69.6,
+   "par_sol": {
+    "herbe": {
+     "contraste": 18.9,
+     "dE": 36.4,
+     "bord": 7.8,
+     "remplit": 0.164,
+     "score": 71.7
+    },
+    "terre": {
+     "contraste": 24.3,
+     "dE": 26.0,
+     "bord": 8.9,
+     "remplit": 0.164,
+     "score": 74.6
+    },
+    "marais": {
+     "contraste": 4.3,
+     "dE": 24.2,
+     "bord": 7.6,
+     "remplit": 0.164,
+     "score": 69.6
+    },
+    "neige": {
+     "contraste": 50.4,
+     "dE": 57.0,
+     "bord": 17.5,
+     "remplit": 0.164,
+     "score": 98.6
+    },
+    "sable": {
+     "contraste": 48.5,
+     "dE": 50.2,
+     "bord": 17.0,
+     "remplit": 0.164,
+     "score": 97.2
+    },
+    "lave": {
+     "contraste": 19.2,
+     "dE": 26.1,
+     "bord": 11.2,
+     "remplit": 0.164,
+     "score": 81.1
+    }
+   }
+  },
+  {
+   "sprite": "necro_4_vampire2.png",
+   "pire_sol": "herbe",
+   "score": 70.0,
+   "par_sol": {
+    "herbe": {
+     "contraste": 19.8,
+     "dE": 37.2,
+     "bord": 7.2,
+     "remplit": 0.16,
+     "score": 70.0
+    },
+    "terre": {
+     "contraste": 26.0,
+     "dE": 27.5,
+     "bord": 9.1,
+     "remplit": 0.16,
+     "score": 75.3
+    },
+    "marais": {
+     "contraste": 3.1,
+     "dE": 26.3,
+     "bord": 8.4,
+     "remplit": 0.16,
+     "score": 73.2
+    },
+    "neige": {
+     "contraste": 50.7,
+     "dE": 59.8,
+     "bord": 17.7,
+     "remplit": 0.16,
+     "score": 99.2
+    },
+    "sable": {
+     "contraste": 48.8,
+     "dE": 51.2,
+     "bord": 17.1,
+     "remplit": 0.16,
+     "score": 97.4
+    },
+    "lave": {
+     "contraste": 18.1,
+     "dE": 29.2,
+     "bord": 12.5,
+     "remplit": 0.16,
+     "score": 84.7
+    }
+   }
+  },
+  {
+   "sprite": "horde_1_gobelin.png",
+   "pire_sol": "terre",
+   "score": 70.4,
+   "par_sol": {
+    "herbe": {
+     "contraste": 5.7,
+     "dE": 19.9,
+     "bord": 13.9,
+     "remplit": 0.1,
+     "score": 78.5
+    },
+    "terre": {
+     "contraste": 11.8,
+     "dE": 15.0,
+     "bord": 14.6,
+     "remplit": 0.1,
+     "score": 70.4
+    },
+    "marais": {
+     "contraste": 16.5,
+     "dE": 19.4,
+     "bord": 12.7,
+     "remplit": 0.1,
+     "score": 74.0
+    },
+    "neige": {
+     "contraste": 36.8,
+     "dE": 43.5,
+     "bord": 20.0,
+     "remplit": 0.1,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 36.0,
+     "dE": 36.0,
+     "bord": 19.5,
+     "remplit": 0.1,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 30.6,
+     "dE": 34.2,
+     "bord": 14.3,
+     "remplit": 0.1,
+     "score": 89.7
+    }
+   }
+  },
+  {
+   "sprite": "bastion_3_griffon2.png",
+   "pire_sol": "terre",
+   "score": 71.2,
+   "par_sol": {
+    "herbe": {
+     "contraste": 6.1,
+     "dE": 31.5,
+     "bord": 11.6,
+     "remplit": 0.149,
+     "score": 82.3
+    },
+    "terre": {
+     "contraste": 14.3,
+     "dE": 17.2,
+     "bord": 13.3,
+     "remplit": 0.149,
+     "score": 71.2
+    },
+    "marais": {
+     "contraste": 17.1,
+     "dE": 32.2,
+     "bord": 13.3,
+     "remplit": 0.149,
+     "score": 86.8
+    },
+    "neige": {
+     "contraste": 39.4,
+     "dE": 53.5,
+     "bord": 18.1,
+     "remplit": 0.149,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 37.9,
+     "dE": 41.9,
+     "bord": 17.7,
+     "remplit": 0.149,
+     "score": 99.3
+    },
+    "lave": {
+     "contraste": 31.6,
+     "dE": 41.9,
+     "bord": 17.6,
+     "remplit": 0.149,
+     "score": 98.8
+    }
+   }
+  },
+  {
+   "sprite": "necro_7_dragonos.png",
+   "pire_sol": "marais",
+   "score": 71.9,
+   "par_sol": {
+    "herbe": {
+     "contraste": 9.5,
+     "dE": 25.5,
+     "bord": 12.7,
+     "remplit": 0.126,
+     "score": 85.2
+    },
+    "terre": {
+     "contraste": 14.4,
+     "dE": 17.7,
+     "bord": 13.3,
+     "remplit": 0.126,
+     "score": 72.3
+    },
+    "marais": {
+     "contraste": 12.6,
+     "dE": 19.0,
+     "bord": 12.2,
+     "remplit": 0.126,
+     "score": 71.9
+    },
+    "neige": {
+     "contraste": 38.4,
+     "dE": 42.8,
+     "bord": 18.9,
+     "remplit": 0.126,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 38.1,
+     "dE": 38.3,
+     "bord": 18.6,
+     "remplit": 0.126,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 26.9,
+     "dE": 29.0,
+     "bord": 15.0,
+     "remplit": 0.126,
+     "score": 91.5
+    }
+   }
+  },
+  {
+   "sprite": "bastion_1_piquier.png",
+   "pire_sol": "terre",
+   "score": 72.5,
+   "par_sol": {
+    "herbe": {
+     "contraste": 7.6,
+     "dE": 27.0,
+     "bord": 14.9,
+     "remplit": 0.169,
+     "score": 91.4
+    },
+    "terre": {
+     "contraste": 13.7,
+     "dE": 14.9,
+     "bord": 15.4,
+     "remplit": 0.169,
+     "score": 72.5
+    },
+    "marais": {
+     "contraste": 15.0,
+     "dE": 24.1,
+     "bord": 13.9,
+     "remplit": 0.169,
+     "score": 86.8
+    },
+    "neige": {
+     "contraste": 38.2,
+     "dE": 45.9,
+     "bord": 20.8,
+     "remplit": 0.169,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 36.1,
+     "dE": 36.9,
+     "bord": 20.6,
+     "remplit": 0.169,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 30.3,
+     "dE": 34.4,
+     "bord": 15.9,
+     "remplit": 0.169,
+     "score": 94.0
+    }
+   }
+  },
+  {
+   "sprite": "sylve_2_nain.png",
+   "pire_sol": "terre",
+   "score": 76.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 9.5,
+     "dE": 29.2,
+     "bord": 13.7,
+     "remplit": 0.132,
+     "score": 88.0
+    },
+    "terre": {
+     "contraste": 15.4,
+     "dE": 17.9,
+     "bord": 14.6,
+     "remplit": 0.132,
+     "score": 76.3
+    },
+    "marais": {
+     "contraste": 13.3,
+     "dE": 22.9,
+     "bord": 12.4,
+     "remplit": 0.132,
+     "score": 80.1
+    },
+    "neige": {
+     "contraste": 41.9,
+     "dE": 47.3,
+     "bord": 20.2,
+     "remplit": 0.132,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 40.7,
+     "dE": 41.4,
+     "bord": 20.0,
+     "remplit": 0.132,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 27.7,
+     "dE": 30.4,
+     "bord": 13.9,
+     "remplit": 0.132,
+     "score": 88.6
+    }
+   }
+  },
+  {
+   "sprite": "horde_3_orque.png",
+   "pire_sol": "terre",
+   "score": 79.3,
+   "par_sol": {
+    "herbe": {
+     "contraste": 9.9,
+     "dE": 30.3,
+     "bord": 14.3,
+     "remplit": 0.153,
+     "score": 89.7
+    },
+    "terre": {
+     "contraste": 16.0,
+     "dE": 18.7,
+     "bord": 15.0,
+     "remplit": 0.153,
+     "score": 79.3
+    },
+    "marais": {
+     "contraste": 12.7,
+     "dE": 23.4,
+     "bord": 13.5,
+     "remplit": 0.153,
+     "score": 84.2
+    },
+    "neige": {
+     "contraste": 42.6,
+     "dE": 47.6,
+     "bord": 20.1,
+     "remplit": 0.153,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 40.6,
+     "dE": 41.5,
+     "bord": 19.9,
+     "remplit": 0.153,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 27.2,
+     "dE": 29.7,
+     "bord": 15.3,
+     "remplit": 0.153,
+     "score": 92.6
+    }
+   }
+  },
+  {
+   "sprite": "necro_5_liche.png",
+   "pire_sol": "marais",
+   "score": 79.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 15.1,
+     "dE": 33.0,
+     "bord": 16.3,
+     "remplit": 0.103,
+     "score": 95.1
+    },
+    "terre": {
+     "contraste": 18.8,
+     "dE": 22.1,
+     "bord": 16.9,
+     "remplit": 0.103,
+     "score": 91.2
+    },
+    "marais": {
+     "contraste": 7.5,
+     "dE": 21.9,
+     "bord": 13.0,
+     "remplit": 0.103,
+     "score": 79.8
+    },
+    "neige": {
+     "contraste": 45.1,
+     "dE": 49.2,
+     "bord": 23.5,
+     "remplit": 0.103,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 43.6,
+     "dE": 44.7,
+     "bord": 23.2,
+     "remplit": 0.103,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 22.8,
+     "dE": 24.8,
+     "bord": 12.6,
+     "remplit": 0.103,
+     "score": 84.7
+    }
+   }
+  },
+  {
+   "sprite": "sylve_4_pegase.png",
+   "pire_sol": "terre",
+   "score": 80.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 14.2,
+     "dE": 26.4,
+     "bord": 15.7,
+     "remplit": 0.109,
+     "score": 93.6
+    },
+    "terre": {
+     "contraste": 7.2,
+     "dE": 18.3,
+     "bord": 15.9,
+     "remplit": 0.109,
+     "score": 80.7
+    },
+    "marais": {
+     "contraste": 36.5,
+     "dE": 38.2,
+     "bord": 18.5,
+     "remplit": 0.109,
+     "score": 100
+    },
+    "neige": {
+     "contraste": 16.3,
+     "dE": 23.1,
+     "bord": 18.0,
+     "remplit": 0.109,
+     "score": 96.0
+    },
+    "sable": {
+     "contraste": 15.5,
+     "dE": 17.3,
+     "bord": 17.5,
+     "remplit": 0.109,
+     "score": 83.1
+    },
+    "lave": {
+     "contraste": 51.1,
+     "dE": 52.3,
+     "bord": 22.1,
+     "remplit": 0.109,
+     "score": 100
+    }
+   }
+  },
+  {
+   "sprite": "bastion_3_griffon.png",
+   "pire_sol": "lave",
+   "score": 88.7,
+   "par_sol": {
+    "herbe": {
+     "contraste": 13.4,
+     "dE": 35.1,
+     "bord": 17.5,
+     "remplit": 0.148,
+     "score": 98.6
+    },
+    "terre": {
+     "contraste": 21.5,
+     "dE": 23.7,
+     "bord": 19.1,
+     "remplit": 0.148,
+     "score": 97.4
+    },
+    "marais": {
+     "contraste": 9.8,
+     "dE": 28.2,
+     "bord": 14.3,
+     "remplit": 0.148,
+     "score": 89.7
+    },
+    "neige": {
+     "contraste": 46.4,
+     "dE": 55.7,
+     "bord": 24.4,
+     "remplit": 0.148,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 44.9,
+     "dE": 47.6,
+     "bord": 24.1,
+     "remplit": 0.148,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 24.3,
+     "dE": 32.5,
+     "bord": 13.9,
+     "remplit": 0.148,
+     "score": 88.7
+    }
+   }
+  },
+  {
+   "sprite": "sylve_6_licorne.png",
+   "pire_sol": "terre",
+   "score": 89.8,
+   "par_sol": {
+    "herbe": {
+     "contraste": 7.0,
+     "dE": 29.5,
+     "bord": 16.5,
+     "remplit": 0.127,
+     "score": 95.9
+    },
+    "terre": {
+     "contraste": 0.2,
+     "dE": 20.8,
+     "bord": 17.3,
+     "remplit": 0.127,
+     "score": 89.8
+    },
+    "marais": {
+     "contraste": 29.5,
+     "dE": 34.2,
+     "bord": 15.7,
+     "remplit": 0.127,
+     "score": 93.5
+    },
+    "neige": {
+     "contraste": 23.3,
+     "dE": 25.8,
+     "bord": 22.0,
+     "remplit": 0.127,
+     "score": 100
+    },
+    "sable": {
+     "contraste": 23.0,
+     "dE": 26.1,
+     "bord": 21.7,
+     "remplit": 0.127,
+     "score": 100
+    },
+    "lave": {
+     "contraste": 44.2,
+     "dE": 44.6,
+     "bord": 17.3,
+     "remplit": 0.127,
+     "score": 98.0
+    }
+   }
+  }
+ ]
+}

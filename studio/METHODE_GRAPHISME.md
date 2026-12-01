@@ -42,6 +42,13 @@ Une page courte, lue au début de chaque passe graphique (comme CLAUDE.md pour l
   peut générer des images de concept (`generate_image`, payant à chaque appel, extension du Mac à mettre à jour) : à proposer à Victor
   avant tout usage.
 
+## 3 ter. Outils maison (01/12)
+- **Étalonnage d'après la référence** (`etalonnage_ref.py`) : une LUT qui rapproche nos couleurs de celles du jeu modèle, à une force
+  choisie ; on l'essaie d'abord en aperçu, puis dans le jeu (`etalonnage.js`).
+- **Réglage automatique** (`reglage_auto.py`) : au lieu d'essayer des valeurs une à une, on donne la constante et 3-6 valeurs, l'outil
+  rend la planche et désigne la plus proche de la cible. On regarde la planche avant d'appliquer : la cible est un repère.
+- **Lisibilité** (`lisibilite.py`) : avant une passe « créatures », le classement dit lesquelles refaire en premier.
+
 ## 4. Produire des ressources
 - **Reprendre avant de fabriquer** : kits CC0 (Poly Haven, Kenney, Quaternius, ambientCG) puis ajuster. Blender sert à assembler,
   éclairer, pré-rendre et convertir ; modéliser de zéro y est lent et rarement beau (constat partagé par les guides Blender MCP).

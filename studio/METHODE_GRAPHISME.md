@@ -30,6 +30,18 @@ Une page courte, lue au début de chaque passe graphique (comme CLAUDE.md pour l
 5. En fin de série de passes : `frise.py <vues.json> --vues carte,combat --n 5` = la même vue sur les N dernières versions
    côte à côte (progrès lisible d'un coup d'œil, régressions repérées). C'est aussi la meilleure image pour le bilan à Victor.
 
+## 3 bis. Ce que disent les deux vidéos envoyées par Victor (transcriptions lues le 01/12)
+- **Clydiie (12 jours, Godot → Unity → Unreal)** : trois leçons qu'il met en avant à la fin. 1) Régler le cœur du jeu avec des formes
+  simples avant tout graphisme. 2) **Donner à l'IA une image à viser, pas seulement une description** : son décor « trop simple » n'a
+  progressé que quand Claude a eu une image de concept du niveau, faite avec les ressources déjà possédées. 3) **Quand ça se complique,
+  un seul changement à la fois, testé avant de passer au suivant** (son Unreal ne s'est débloqué qu'ainsi). Le plus grand saut visuel
+  est venu de la lumière (clair de lune, fumée, feu, sols mouillés qui reflètent).
+- **Thomas Berton** : filmer une partie du jeu qui inspire (10-15 min, en commentant à voix haute ce qu'on fait), la donner à Claude,
+  qui la découpe image par image, puis répondre soigneusement à ses questions avant la V1.
+- Chez nous : l'image à viser = une image de référence (vidéo du jeu modèle) ou un rendu Blender du décor voulu ; Blender MCP sur le Mac
+  peut générer des images de concept (`generate_image`, payant à chaque appel, extension du Mac à mettre à jour) : à proposer à Victor
+  avant tout usage.
+
 ## 4. Produire des ressources
 - **Reprendre avant de fabriquer** : kits CC0 (Poly Haven, Kenney, Quaternius, ambientCG) puis ajuster. Blender sert à assembler,
   éclairer, pré-rendre et convertir ; modéliser de zéro y est lent et rarement beau (constat partagé par les guides Blender MCP).

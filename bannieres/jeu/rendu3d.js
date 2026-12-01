@@ -612,7 +612,10 @@ A.rendre=()=>{if(!A.actif||!G)return;const t=performance.now()/1000;U.t.value=t;
  const hs=V.sel&&V.sel.t==='heros'?heroPar(V.sel.id):null;anneau.visible=!!hs;if(hs){const [hx,hy]=posHeros(hs);anneau.position.set(hx+.5,sol(Math.round(hx),Math.round(hy))+.04,hy+.5);anneau.material.opacity=.85+.15*Math.sin(t*4);anneau.rotation.y=t*.4;}
  croixG.visible=graalConnu(vueJoueur());if(croixG.visible){const [gx,gy]=xy(G.carte.graal);croixG.position.set(gx+.5,sol(gx,gy)+.05,gy+.5);}
  if(eau.material.normalMap){eau.material.normalMap.offset.set(t*.012,t*.007);}
- surveiller();borner3();placerCam();PAN_A=C3.tang*.5;PAN_K=1/Math.cos(C3.tang*.5);ren.render(scene,cam);V.images++;};
+ surveiller();borner3();placerCam();PAN_A=C3.tang*.5;PAN_K=1/Math.cos(C3.tang*.5);
+ {/* 01/12 (fluidité) : carte d'ombres recalculée seulement quand la vue bouge ou qu'un héros se déplace, sinon une image sur 3 (balancement des arbres) — la passe d'ombres redessinait tout le décor à chaque image */
+  const ce=cam.matrixWorld.elements;let k=0;for(let i=0;i<16;i++)k+=ce[i]*(i+1);ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=Math.abs(k-(A._ombK||0))>1e-4||!!V.anim||V.images%3===0;A._ombK=k;}
+ ren.render(scene,cam);V.images++;};
 function opaque(hh){const im=hh.object.material.map&&hh.object.material.map.image;if(!im||!hh.uv)return true;let u=hh.uv.x;if(hh.object.material.map.repeat.x<0)u=1-u;try{const g=im.getContext('2d');const d=g.getImageData(Math.floor(u*(im.width-1)),Math.floor((1-hh.uv.y)*(im.height-1)),1,1).data;return d[3]>60;}catch(e){return true;}}
 /* 24/11 : case survolée à la souris (ordinateur) : cadre doré arrondi posé sur le sol, plus vif sur un objet ou un héros */
 let CURS=null;A.survol=(i)=>{if(!scene)return;if(!CURS){const c=mkC(128,128),q=c.getContext('2d');q.strokeStyle='rgba(255,226,140,.95)';q.lineWidth=7;q.shadowColor='rgba(255,200,90,.9)';q.shadowBlur=10;const r=22;q.beginPath();q.moveTo(14+r,14);q.arcTo(114,14,114,114,r);q.arcTo(114,114,14,114,r);q.arcTo(14,114,14,14,r);q.arcTo(14,14,114,14,r);q.closePath();q.stroke();
@@ -720,7 +723,7 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=
     let nm=TF[rt.i(0,TF.length-1)];if(!bord&&nm==='touffe_c')nm='touffe_a';if(!RES.imp[nm+'_h'])continue;imp(nm,x,hS(x,z),z,(bord?.26:.18)+rt.f()*.1);}}}
  // rendu
  const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure,cc=R0.getClearColor(new T.Color()),ca=R0.getClearAlpha();
- R0.setPixelRatio(dpr);R0.setSize(W,Hs,false);R0.toneMappingExposure=lave?1:1.3;/* 01/12 : 1,24 → 1,3, compense la lisière assombrie (champ aussi lumineux qu’avant) */R0.shadowMap.enabled=true;R0.shadowMap.needsUpdate=true;
+ R0.setPixelRatio(dpr);R0.setSize(W,Hs,false);R0.toneMappingExposure=lave?1:1.3;/* 01/12 : 1,24 → 1,3, compense la lisière assombrie (champ aussi lumineux qu’avant) */R0.shadowMap.enabled=true;R0.shadowMap.needsUpdate=true;A._ombK=1e9;
  const out={fond:null,obst:new Map()};
  R0.render(sc,cam);out.fond=mkC(W*dpr,Hs*dpr);out.fond.getContext('2d').drawImage(R0.domElement,0,0);const ETC={w:W,sx:-.1,sy:-.15,chaud:lave?'rgba(255,120,60,.35)':'rgba(255,200,140,.18)',filtre:'contrast(1.12) saturate(.86)'/* 01/12 : verts moins criards, comme Olden Era */};etalonner(out.fond,0,0,W,Hs,ETC);if(!geo.port)try{lisiere(out.fond,W,Hs,cam,lave,neige,ter);}catch(e){console.warn('lisière',e);}/* relecture 01/12 : jamais en portrait (caméra orthographique tournée), et un échec ne doit jamais coûter le fond */
  // obstacles détourés (redessinés dans l'ordre des rangées pour cacher les créatures derrière eux)
@@ -904,7 +907,7 @@ A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;W=Math.round(W);H=Math
    const tx=new T.CanvasTexture(spriteCreature(cre,256,true));tx.colorSpace=T.SRGBColorSpace;texV.push(tx);const mc=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.04,toneMapped:false,color:nuit?0xa8a8c0:0xf4f0ea});matV.push(mc);
    const pc=new T.Mesh(GCRV,mc);pc.scale.setScalar(Sw);{const [cx,cz]=posCre(b,gr,u);pc.position.set(cx,.03,cz);}pc.quaternion.copy(cam.quaternion);pc.renderOrder=3;pc.userData.bidx=objs.length-1;{const sv=mkC(256,256),sg=sv.getContext('2d');sg.drawImage(spriteCreature(cre,256,true),0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#fff';sg.fillRect(0,0,256,256);const st=new T.CanvasTexture(sv);texV.push(st);pc.userData.sil=st;}sc.add(pc);}}
  const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure;
- const mIb=MPI.bm,cIb=mIb&&mIb.color.getHex();if(mIb&&nuit)mIb.color.setRGB(.42,.44,.6);R0.setPixelRatio(1);R0.setSize(W,H,false);R0.toneMappingExposure=nuit?1.1:ciel?1.06:.95;R0.shadowMap.needsUpdate=true;R0.render(sc,cam);if(mIb)mIb.color.setHex(cIb);
+ const mIb=MPI.bm,cIb=mIb&&mIb.color.getHex();if(mIb&&nuit)mIb.color.setRGB(.42,.44,.6);R0.setPixelRatio(1);R0.setSize(W,H,false);R0.toneMappingExposure=nuit?1.1:ciel?1.06:.95;R0.shadowMap.needsUpdate=true;A._ombK=1e9;R0.render(sc,cam);if(mIb)mIb.color.setHex(cIb);
  const c=mkC(W,H);const cg=c.getContext('2d');cg.drawImage(R0.domElement,0,0);if(ciel)etalonner(c,0,0,W,H,{sx:-.05,sy:.1,chaud:hd?'rgba(255,170,90,.5)':'rgba(255,200,130,.45)',vignette:'rgba(180,166,152,1)'});if(nuit){/* 01/12 : nuit de la Nécropole — brume basse bleu-vert qui traîne entre les cryptes (dessinée une fois sur le panorama) */const rb=creeRng(91);cg.save();cg.globalCompositeOperation='screen';const y0=H*(yh+.12),y1=H*Math.min(.92,yh+.5);
   for(let k=0;k<34;k++){const x=rb.f()*W,y=y0+rb.f()*(y1-y0),rx=W*(.08+rb.f()*.14),ry=rx*(.16+rb.f()*.12);const gr=cg.createRadialGradient(0,0,0,0,0,rx);const a=(.10+rb.f()*.10)*(1-.5*(y-y0)/(y1-y0));gr.addColorStop(0,`rgba(120,150,150,${a.toFixed(3)})`);gr.addColorStop(1,'rgba(120,150,150,0)');cg.save();cg.translate(x,y);cg.scale(1,ry/rx);cg.fillStyle=gr;cg.fillRect(-rx,-rx,rx*2,rx*2);cg.restore();}
   cg.restore();}

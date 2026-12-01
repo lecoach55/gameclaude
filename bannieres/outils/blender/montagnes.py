@@ -25,6 +25,29 @@ def relief(seed, pics):
     me = bpy.data.meshes.new('m'); bm.to_mesh(me); o = bpy.data.objects.new('mont', me); bpy.context.scene.collection.objects.link(o)
     for p in me.polygons: p.use_smooth = True
     return o
+AIGUILLES = os.environ.get('AIGUILLES') == '1'  # 01/12 (vidéo Olden Era) : grappes d'aiguilles rocheuses grises, raides, au lieu de dômes ocre
+def relief_aiguilles(seed, pics):
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=180, y_segments=180, size=10)
+    random.seed(seed * 3 + 1); n = 7 + pics * 3
+    cs = []
+    for k in range(n):
+        a = random.uniform(0, 6.283); rr = random.uniform(0, 3.4) * (0.35 if k < 2 else 1)
+        cs.append((math.cos(a) * rr * 1.25, math.sin(a) * rr * .8, random.uniform(.45, 1.0) * (1.2 if k < 2 else 1), random.uniform(1.5, 2.6)))
+    off = Vector((seed * 13.1, seed * 7.7, 0))
+    for v in bm.verts:
+        x, y = v.co.x, v.co.y; h = 0
+        for cx, cy, a, rad in cs:
+            r = math.hypot(x - cx, (y - cy) * 1.1); t = max(0, 1 - r / rad)
+            h = max(h, a * 7.0 * t ** 1.15)
+        base = max(0, 1 - math.hypot(x / 5.4, y / 4.0)) ** .9 * 2.9
+        det = noise.fractal(Vector((x * 1.4, y * 1.4, 0)) + off, .6, 2.0, 5)
+        fac = abs(noise.noise(Vector((x * 2.2, y * 2.2, 0)) + off))  # facettes : creux nets entre les arêtes
+        h = max(h, base) + det * 1.1 * min(1, h / 1.5) - fac * .9 * min(1, h / 2)
+        edge = max(0, 1 - max(0, math.hypot(x, y * 1.2) - 6.0) / 2.0)
+        v.co.z = h * edge - (1 - edge) * .6
+    me = bpy.data.meshes.new('m'); bm.to_mesh(me); o = bpy.data.objects.new('mont', me); bpy.context.scene.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth = False
+    return o
 def materiau():
     m = bpy.data.materials.new('roche'); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; b = N['Principled BSDF']
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.12, .12, .12); L.new(tc.outputs['Object'], mp.inputs[0])
@@ -64,6 +87,7 @@ def materiau_peint():
     wv = N.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value = .7; wv.inputs['Detail'].default_value = 7; wv.inputs['Roughness'].default_value = .62
     L.new(geo.outputs['Position'], wv.inputs['Vector'])
     cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].position = .3; e[1].position = .7; e[0].color = (.08, .055, .035, 1); e[1].color = (.48, .36, .22, 1); e.new(.5).color = (.25, .18, .11, 1)
+    if AIGUILLES: e[0].color = (.025, .026, .03, 1); e[1].color = (.25, .25, .25, 1); e[2].color = (.1, .1, .105, 1)
     L.new(wv.outputs['Fac'], cr.inputs['Fac'])
     vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.6; L.new(geo.outputs['Position'], vo.inputs['Vector'])
     no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 3; no.inputs['Detail'].default_value = 8; L.new(geo.outputs['Position'], no.inputs['Vector'])
@@ -72,11 +96,11 @@ def materiau_peint():
     pe = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], pe.inputs[0]); pe.inputs[1].default_value = .78; pe.inputs[2].default_value = .92
     hz = N.new('ShaderNodeMapRange'); L.new(pos.outputs['Z'], hz.inputs[0]); hz.inputs[1].default_value = 3.6; hz.inputs[2].default_value = .6
     mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; L.new(hz.outputs[0], mul.inputs[0]); L.new(pe.outputs[0], mul.inputs[1])
-    mx = N.new('ShaderNodeMixRGB'); L.new(mul.outputs[0], mx.inputs[0]); L.new(cr.outputs[0], mx.inputs[1]); mx.inputs[2].default_value = (.12, .24, .04, 1)
+    mx = N.new('ShaderNodeMixRGB'); L.new(mul.outputs[0], mx.inputs[0]); L.new(cr.outputs[0], mx.inputs[1]); mx.inputs[2].default_value = (.12, .24, .04, 1) if not AIGUILLES else ((.7, .74, .82, 1) if NEIGE else (.1, .15, .05, 1))
     out = mx
     if NEIGE:
-        sn = N.new('ShaderNodeMapRange'); L.new(pos.outputs['Z'], sn.inputs[0]); sn.inputs[1].default_value = 3.4; sn.inputs[2].default_value = 4.4
-        sp = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], sp.inputs[0]); sp.inputs[1].default_value = .4; sp.inputs[2].default_value = .65
+        sn = N.new('ShaderNodeMapRange'); L.new(pos.outputs['Z'], sn.inputs[0]); sn.inputs[1].default_value = 3.4 if not AIGUILLES else 2.2; sn.inputs[2].default_value = 4.4 if not AIGUILLES else 3.6
+        sp = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], sp.inputs[0]); sp.inputs[1].default_value = .4 if not AIGUILLES else .25; sp.inputs[2].default_value = .65 if not AIGUILLES else .5
         m2 = N.new('ShaderNodeMath'); m2.operation = 'MULTIPLY'; L.new(sn.outputs[0], m2.inputs[0]); L.new(sp.outputs[0], m2.inputs[1])
         mx2 = N.new('ShaderNodeMixRGB'); L.new(m2.outputs[0], mx2.inputs[0]); L.new(mx.outputs[0], mx2.inputs[1]); mx2.inputs[2].default_value = (.85, .88, .95, 1); out = mx2
     L.new(out.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9
@@ -89,7 +113,7 @@ def materiau_peint():
 for k, (seed, pics) in enumerate([(3, 2), (11, 3), (17, 1), (23, 2), (31, 3), (41, 1)]):
     nom = 'mont_' + 'abcdef'[k] + ('_n' if NEIGE else '')
     bpy.ops.wm.read_homefile(use_empty=True); sc = bpy.context.scene
-    o = relief(seed, pics); o.data.materials.append(materiau_peint() if PEINT else materiau()); bpy.context.view_layer.update()
+    o = relief_aiguilles(seed, pics) if AIGUILLES else relief(seed, pics); o.data.materials.append(materiau_peint() if PEINT else materiau()); bpy.context.view_layer.update()
     pts = [o.matrix_world @ v.co for v in o.data.vertices if v.co.z > .3]
     larg = max(p.x for p in pts) - min(p.x for p in pts); prof = max(p.y for p in pts) - min(p.y for p in pts); haut = max(p.z for p in pts)
     d = Vector((-.75, -.45, .62)).normalized()

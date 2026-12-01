@@ -56,6 +56,13 @@ select{background:#2a2420;color:var(--encre);border:1px solid #6a5a44;font:inher
 /* écran de jeu */
 #jeu{position:fixed;inset:0;display:grid;grid-template-columns:1fr var(--col)}
 #scene{position:relative;overflow:hidden;background:#0d0c0b}
+#scene #cadre{transition:filter 1.5s}
+#scene.reve #cadre{filter:blur(3px) saturate(.35) hue-rotate(220deg) brightness(.6)}
+#scene::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;z-index:3}
+#scene.blesse::after{opacity:1;box-shadow:inset 0 0 140px 30px rgba(150,10,10,.75);animation:pouls 1.1s ease-in-out infinite}
+#scene.abattu::after{opacity:1;box-shadow:inset 0 0 140px 30px rgba(20,40,140,.7);animation:pouls 1.6s ease-in-out infinite}
+#scene.blesse.abattu::after{box-shadow:inset 0 0 140px 30px rgba(110,20,100,.75)}
+@keyframes pouls{50%{opacity:.55}}
 #scene-flou{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.45)}
 #cadre{position:absolute}
 #scene-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
@@ -135,7 +142,11 @@ select{background:#2a2420;color:var(--encre);border:1px solid #6a5a44;font:inher
 .jet.ok{border-color:#5d7a4a}.jet.rate{border-color:#7a3a32}.jet.rouge{box-shadow:inset 3px 0 0 var(--rouge)}
 .jet small{opacity:.7}
 .des{display:inline-flex;gap:3px;vertical-align:middle}
-.de{width:20px;height:20px}.de rect{fill:#e9dfcc;stroke:#000}.de circle{fill:#1a1512}
+.de{width:20px;height:20px}
+.jet.neuf .de{animation:roule .6s cubic-bezier(.2,.8,.3,1.2)}.jet.neuf .de:nth-child(2){animation-duration:.75s}
+@keyframes roule{0%{transform:translate(-40px,-12px) rotate(-540deg) scale(.6);opacity:0}70%{opacity:1}100%{transform:none}}
+.jet.neuf b:last-child{animation:verdict .9s ease-out}
+@keyframes verdict{0%,55%{opacity:0;letter-spacing:.4em}100%{opacity:1}}.de rect{fill:#e9dfcc;stroke:#000}.de circle{fill:#1a1512}
 .neuf{animation:apparait .4s ease-out}
 @keyframes apparait{from{opacity:0;transform:translateY(6px)}}
 #choix{border-top:1px solid #3a3128;padding:8px 10px 12px;max-height:46%;overflow-y:auto;flex:none}
@@ -1550,7 +1561,7 @@ function majTeinte() {
 }
 function majHud() {
   if (!G) return;
-  majTeinte();
+  majTeinte(); majEtat();
   $('#jour').textContent = 'Jour ' + G.j + ' · ' + heure();
   $('#reals').textContent = G.r + ' réal' + (G.r > 1 ? 's' : '');
   const barre = (id, v, m) => { const b = $(id); b.innerHTML = ''; for (let k = 0; k < m; k++) b.appendChild(el('i', k < v ? 'plein' : '')); };
@@ -1628,6 +1639,12 @@ function de(n) {
   const P = { 1: [[5, 5]], 2: [[3, 3], [7, 7]], 3: [[3, 3], [5, 5], [7, 7]], 4: [[3, 3], [7, 3], [3, 7], [7, 7]], 5: [[3, 3], [7, 3], [5, 5], [3, 7], [7, 7]], 6: [[3, 3], [7, 3], [3, 5], [7, 5], [3, 7], [7, 7]] }[n];
   return '<svg viewBox="0 0 10 10" class="de"><rect x=".5" y=".5" width="9" height="9" rx="2"/>' + P.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1"/>').join('') + '</svg>';
 }
+function majEtat() {   // rêves : scène floutée et violacée ; santé ou moral au bord du gouffre : vignette rouge ou bleue qui bat
+  const sc = $('#scene'); if (!sc || !G) return;
+  sc.classList.toggle('reve', !!(G.dial && /^reve_/.test(G.dial.id)));
+  sc.classList.toggle('blesse', G.pv <= 1 && !G.fin);
+  sc.classList.toggle('abattu', G.mo <= 1 && !G.fin);
+}
 function majDossier() {
   const d = $('#dossier'); if (!d) return;
   const en = G && G.dial && /^(rap_|rapport|marthe_aveu|marthe_nie)/.test(G.dial.id);
@@ -1639,7 +1656,7 @@ function majDossier() {
     (faits.length ? '<div class="faits">Établi : ' + faits.join(' · ') + '</div>' : '');
 }
 function majChoix() {
-  majDossier();
+  majDossier(); majEtat();
   const ch = $('#choix'); ch.innerHTML = '';
   if (G.fin) { ch.appendChild(el('p', 'aide', 'L\'enquête est terminée.')); return; }
   if (!G.dial) {
@@ -1870,6 +1887,46 @@ function ambiance(type) {
     const l = AC.createOscillator(); l.frequency.value = .05 + Math.random() * .1; const lg = AC.createGain(); lg.gain.value = v * .6; l.connect(lg); lg.connect(g.gain); l.start(); os.push(l);
   }
   ambNoeuds = [src, ...os, out];
+  musique(type);
+}
+// musique générative : piano électrique feutré dans une réverbération, accords mineurs lents (façon jazz de port, la nuit)
+let musiqueMinuteur = null, reverb = null;
+function musique(type) {
+  if (musiqueMinuteur) { clearTimeout(musiqueMinuteur); musiqueMinuteur = null; }
+  if (!sonActif || !AC) return;
+  if (!reverb) {
+    reverb = AC.createConvolver(); const n = AC.sampleRate * 3.2, ir = AC.createBuffer(2, n, AC.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
+    reverb.buffer = ir; const rg = AC.createGain(); rg.gain.value = .55; reverb.connect(rg); rg.connect(AC.destination);
+  }
+  const GRILLES = {   // accords (demi-tons au-dessus de ré 2), un par mesure
+    quai: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [3, 7, 10, 14]],
+    bar: [[0, 3, 7, 10], [5, 9, 12, 15], [-2, 2, 5, 9], [7, 10, 14, 17], [3, 7, 10, 14], [-4, 0, 3, 7]],
+    interieur: [[0, 3, 7, 10], [-2, 2, 5, 9], [-4, 0, 3, 7], [-5, -1, 2, 5]],
+  };
+  const grille = GRILLES[type] || GRILLES.quai, base = 73.42, densite = type === 'bar' ? .75 : type === 'quai' ? .45 : .35;
+  let mesure = 0;
+  const note = (demi, t, dur, vol) => {
+    const f = base * Math.pow(2, demi / 12), o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), filt = AC.createBiquadFilter();
+    o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2.001;
+    filt.type = 'lowpass'; filt.frequency.value = 1400;
+    const g2 = AC.createGain(); g2.gain.value = .25; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(filt);
+    filt.connect(AC.destination); filt.connect(reverb);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05);
+  };
+  const tour = () => {
+    if (!sonActif) return;
+    const t = AC.currentTime + .05, acc = grille[mesure++ % grille.length], temps = type === 'bar' ? 2.4 : 3.6;
+    note(acc[0] - 12, t, temps * 1.6, .05);                                           // basse
+    if (Math.random() < .8) acc.slice(1).forEach((d, k) => note(d + 12, t + .03 * k, temps * 1.3, .018));   // accord égrené
+    for (let k = 0; k < 4; k++) if (Math.random() < densite * .5) {                     // mélodie clairsemée dans la gamme de l'accord
+      const d = acc[Math.floor(Math.random() * 4)] + 24 + (Math.random() < .3 ? 2 : 0);
+      note(d, t + temps * (k / 4) + Math.random() * .08, temps * .9, .022);
+    }
+    musiqueMinuteur = setTimeout(tour, temps * 1000);
+  };
+  musiqueMinuteur = setTimeout(tour, 1500);
 }
 function son(type) {
   if (!sonActif || !AC) return;
@@ -1891,7 +1948,7 @@ function son(type) {
     s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t + k * .28);
   }
 }
-function basculeSon() { initSon(); sonActif = !sonActif; try { localStorage.setItem(CLE + '-son', sonActif ? '1' : '0'); } catch (e) {} if (sonActif) { AC.resume(); ambiance(LIEUX[G ? G.lieu : 'quai'].amb); } else if (ambNoeuds) { for (const n of ambNoeuds) try { n.stop ? n.stop() : n.disconnect(); } catch (e) {} ambNoeuds = null; } }
+function basculeSon() { initSon(); sonActif = !sonActif; try { localStorage.setItem(CLE + '-son', sonActif ? '1' : '0'); } catch (e) {} if (sonActif) { AC.resume(); ambiance(LIEUX[G ? G.lieu : 'quai'].amb); } else { if (ambNoeuds) { for (const n of ambNoeuds) try { n.stop ? n.stop() : n.disconnect(); } catch (e) {} ambNoeuds = null; } if (musiqueMinuteur) { clearTimeout(musiqueMinuteur); musiqueMinuteur = null; } } }
 
 // ------------------------------------------------------------------ titre et création du personnage
 function titre() {

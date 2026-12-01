@@ -6414,6 +6414,14 @@ let CLIM=null;function animClimat(t){if(!scene||S.qual<=0)return;const n=640;
   else if(tr==='herbe'&&p.v>1.3){const a=.35+.35*Math.sin(t*.6+p.ph);pb[nb*3]=wx+Math.sin(t*.3+p.ph)*.6;pb[nb*3+1]=y0+.3+p.y*.8+Math.sin(t*.7+p.ph)*.15;pb[nb*3+2]=wz+Math.cos(t*.25+p.ph)*.6;cb[nb*3]=.95*a+.05;cb[nb*3+1]=.92*a+.05;cb[nb*3+2]=.7*a;nb++;}}
  CLIM.a.geometry.setDrawRange(0,na);CLIM.b.geometry.setDrawRange(0,nb);CLIM.a.geometry.attributes.position.needsUpdate=CLIM.a.geometry.attributes.color.needsUpdate=true;CLIM.b.geometry.attributes.position.needsUpdate=CLIM.b.geometry.attributes.color.needsUpdate=true;
  CLIM.a.visible=na>0;CLIM.b.visible=nb>0;}
+/* 01/12 : lumière par zone (vidéo de Clydiie : l'éclairage change quand on entre dans une région) — la vignette de la carte (#vig3d,
+   calque CSS, coût nul) prend une teinte selon les terrains autour du point regardé : bleutée sur la neige, rougeoyante près de la lave,
+   verdâtre sur les marais, dorée sur le sable ; transition douce (≈ 2 s) */
+const TZ={neige:[110,140,190],lave:[190,70,25],marais:[60,90,55],sable:[200,150,70]};let TZE=null;
+function teinteZone(t){const el=document.getElementById('vig3d');if(!el)return;if(!TZE)TZE={t:0,c:[26,16,6],a:.18,v:''};if(t-TZE.t<.25)return;const dt=Math.min(1,t-TZE.t);TZE.t=t;
+ const cx=Math.round(C3.cible.x),cz=Math.round(C3.cible.z),R=Math.max(3,Math.round(C3.dist*.35));const cnt={};let n=0;for(let dz=-R;dz<=R;dz+=2)for(let dx=-R;dx<=R;dx+=2){const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=N||z>=N)continue;const tr=TER[G.carte.ter[z*N+x]];cnt[tr]=(cnt[tr]||0)+1;n++;}
+ let cible=[26,16,6],a=.18;for(const k in TZ){const f=(cnt[k]||0)/Math.max(1,n);if(f>.25){const w=Math.min(1,(f-.25)/.35);cible=cible.map((v,i)=>v+(TZ[k][i]-v)*w);a=.18+.2*w;break;}}
+ const k=1-Math.pow(.25,dt);TZE.c=TZE.c.map((v,i)=>v+(cible[i]-v)*k);TZE.a+=(a-TZE.a)*k;const css=`radial-gradient(ellipse 75% 70% at 46% 46%,rgba(0,0,0,0) 45%,rgba(${TZE.c.map(Math.round).join(',')},${TZE.a.toFixed(3)}) 100%)`;if(css!==TZE.v){TZE.v=css;el.style.background=css;}}
 /* 24/11 : un vol d'oiseaux traverse de temps en temps la carte (silhouettes qui battent des ailes, ombre au sol) */
 let OIS=null;function animOiseaux(t){if(!scene)return;if(!OIS){const c=mkC(64,32),q=c.getContext('2d');q.strokeStyle='#1c1814';q.lineWidth=3.2;q.lineCap='round';q.beginPath();q.moveTo(4,10);q.quadraticCurveTo(18,4,32,16);q.quadraticCurveTo(46,4,60,10);q.stroke();const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
   const m=new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.85}),mo=new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.18,color:0x000000});OIS={g:new T.Group(),b:[]};
@@ -6503,7 +6511,7 @@ A.redim=()=>{if(!ren)return;const dpr=Math.min(devicePixelRatio||1,S.qual>=2?1.5
 A.rendre=()=>{if(!A.actif||!G)return;const t=performance.now()/1000;U.t.value=t;if(V.anim&&V.anim.h&&typeof posHeros==='function'){const [px,py]=posHeros(V.anim.h);U.pas.value.set(px+.5,py+.6,1,0);}else U.pas.value.z*=.9;U.loin.value=C3.dist>24?1:0;// vue dézoomée : relief fin du sol inutile à cette distance (compense l'eau et le sable du 19/11)
 
  if(V.fogDirty){majBrume();V.fogDirty=false;}
- try{animOiseaux(t);animPoussiere(t);animClimat(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
+ try{animOiseaux(t);animPoussiere(t);animClimat(t);teinteZone(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
  majObjets();majHeros();majChemin();
  // animations : ailes des moulins, roues, artefacts, drapeaux
  for(const g of objets.values()){if(!g.visible)continue;if(g.userData.tourne)g.userData.tourne.rotation.z=t*1.2;if(g.userData.flotte){g.userData.flotte.position.y=.38+Math.sin(t*2+g.userData.id)*.05;g.userData.flotte.rotation.y=t;}if(g.userData.sprite)g.userData.sprite.position.y=Math.abs(Math.sin(t*2+g.userData.id))*.03;if(g.userData.fumee)animFumee(g,t);if(g.userData.halo)animHalo(g,t);if(g.userData.eclat){const e=g.userData.eclat,p=((t*.45+(g.userData.id||0)*.61)%1.6);const a=p<.5?Math.sin(Math.PI*p/.5):0;e.material.opacity=a*.95;e.scale.setScalar(.12+a*.3);e.material.rotation=t*.8;}}
@@ -6998,11 +7006,15 @@ function terrePietinee(g,x,y,hw,id){const t=CB&&CB.C&&(CB.C.terrain==='eau'?'her
 // [couleur, force, luminosité du sol (0-100), écart en dessous duquel la créature reçoit le contre-jour] : seules les créatures qui se confondent avec ce sol
 const HALO_TER={lave:['rgb(255,140,60)',.7,14,13]};/* mesuré par lisibilite.py : utile seulement aux créatures sombres sur la lave (zombie 22 → 43, béhémoth 31 → 42) ; ailleurs le flou adoucissait les contours */
 const LUMC={};function lumCre(id){if(LUMC[id]!=null)return LUMC[id];try{const [im,sx,sy,sw,sh]=cadre3D(id,'idle',0);const c=mkC(48,48),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,sx,sy,sw,sh,0,0,48,48);const d=g.getImageData(0,0,48,48).data;let s=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>128){s+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];n++;}return LUMC[id]=n?s/n/2.55:50;}catch(e){return LUMC[id]=50;}}
+// 01/12 : anneau doré lumineux sous la troupe qui joue (comme l'anneau du héros sur la carte, v154), pulsé, dessiné sous la créature
+function anneauActif(g,x,y,hw,now){const p=.5+.5*Math.sin(now/220);g.save();g.translate(x,y);g.scale(1,.36);g.globalCompositeOperation='lighter';const r=hw*.78;
+ const gr=g.createRadialGradient(0,0,r*.55,0,0,r*1.08);gr.addColorStop(0,'rgba(255,200,90,0)');gr.addColorStop(.75,`rgba(255,210,110,${(.35+.25*p).toFixed(2)})`);gr.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,r*1.08,0,7);g.fill();
+ g.strokeStyle=`rgba(255,230,150,${(.55+.3*p).toFixed(2)})`;g.lineWidth=2.2/.36*.4;g.beginPath();g.arc(0,0,r*.86,0,7);g.stroke();g.restore();}
 function ombreContact(g,x,y,hw,a){y+=hw*.06;ombreSol(g,x,y,hw*.62,hw*.2,.42*a);ombreSol(g,x,y,hw*.34,hw*.1,.55*a);}
 function dessinerPile(g,q,pos,al,now){const G2=CB.geo;const ps=pos.s||centreHex(q.h).s||1;const hexL=(G2.port?G2.h:G2.w)*ps*2.1;let S=G2.w*(G2.W<700?2.75:2.2)*ps;
  if(a3d(q.c)){g.save();g.globalAlpha=Math.max(al,q.n<=0?0:al);const [an,k]=etat3D(q,now);let ppu=G2.w*(G2.W<700?1.25:1.45)*ps;const by=pos.y+G2.h*.22*(G2.port?SQP:SQ);
   {const D=SPR3D[q.c];const [im,sx,sy,sw,sh]=cadre3D(q.c,'idle',0);const niv=((typeof CRE!=='undefined'&&(CRE[q.c]||CRE[String(q.c).replace(/2$/,'')]))||{}).niv||3;const T=G2.w*ps*(G2.W<700?.9:1)*(1.4+.15*niv)*(ECH3D[String(q.c).replace(/2$/,'')]||1);const ho=hauteurOpaque('3'+q.c,im,sx,sy,sw,sh)*sh;if(ho>0)ppu=T*D.pxu/ho;const lim=hexL*(niv>=6?1.45:niv>=4?1.15:1);const l=largeurOpaque('3'+q.c,im,sx,sy,sw,sh)*sw*ppu/D.pxu;if(l>lim)ppu*=lim/l;}
-  if(q.n>0)terrePietinee(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.id);if(q.n>0&&!CB.sansOmbre)ombre3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,.4);ombreContact(g,pos.x,by,G2.w*ps,q.n>0?1:.5);const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
+  if(q.n>0)terrePietinee(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.id);if(q.n>0&&CB.C.actif===q)anneauActif(g,pos.x,by+G2.w*ps*.06,G2.w*ps,now);if(q.n>0&&!CB.sansOmbre)ombre3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,.4);ombreContact(g,pos.x,by,G2.w*ps,q.n>0?1:.5);const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
   {const H=HALO_TER[CB.C.terrain];if(H&&q.n>0&&Math.abs(lumCre(q.c)-H[2])<H[3])dessinerHalo3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,H[0],H[1]);}
   dessiner3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1);if(fl){g.globalCompositeOperation='lighter';g.globalAlpha=.45*(1-(now-fl.t0)/fl.d);dessiner3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1);g.globalCompositeOperation='source-over';}
   g.restore();return;}const spr=q.cote===0?spriteCreature(q.c,160):spriteMiroir(q.c,160);{const l=largeurOpaque('2'+q.c+q.cote,spr,0,0,spr.width,spr.height)*S;if(l>hexL)S*=hexL/l;}g.save();g.globalAlpha=al;

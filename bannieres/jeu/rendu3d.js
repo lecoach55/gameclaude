@@ -496,6 +496,14 @@ let CLIM=null;function animClimat(t){if(!scene||S.qual<=0)return;const n=640;
   else if(tr==='herbe'&&p.v>1.3){const a=.35+.35*Math.sin(t*.6+p.ph);pb[nb*3]=wx+Math.sin(t*.3+p.ph)*.6;pb[nb*3+1]=y0+.3+p.y*.8+Math.sin(t*.7+p.ph)*.15;pb[nb*3+2]=wz+Math.cos(t*.25+p.ph)*.6;cb[nb*3]=.95*a+.05;cb[nb*3+1]=.92*a+.05;cb[nb*3+2]=.7*a;nb++;}}
  CLIM.a.geometry.setDrawRange(0,na);CLIM.b.geometry.setDrawRange(0,nb);CLIM.a.geometry.attributes.position.needsUpdate=CLIM.a.geometry.attributes.color.needsUpdate=true;CLIM.b.geometry.attributes.position.needsUpdate=CLIM.b.geometry.attributes.color.needsUpdate=true;
  CLIM.a.visible=na>0;CLIM.b.visible=nb>0;}
+/* 01/12 : lumière par zone (vidéo de Clydiie : l'éclairage change quand on entre dans une région) — la vignette de la carte (#vig3d,
+   calque CSS, coût nul) prend une teinte selon les terrains autour du point regardé : bleutée sur la neige, rougeoyante près de la lave,
+   verdâtre sur les marais, dorée sur le sable ; transition douce (≈ 2 s) */
+const TZ={neige:[110,140,190],lave:[190,70,25],marais:[60,90,55],sable:[200,150,70]};let TZE=null;
+function teinteZone(t){const el=document.getElementById('vig3d');if(!el)return;if(!TZE)TZE={t:0,c:[26,16,6],a:.18,v:''};if(t-TZE.t<.25)return;const dt=Math.min(1,t-TZE.t);TZE.t=t;
+ const cx=Math.round(C3.cible.x),cz=Math.round(C3.cible.z),R=Math.max(3,Math.round(C3.dist*.35));const cnt={};let n=0;for(let dz=-R;dz<=R;dz+=2)for(let dx=-R;dx<=R;dx+=2){const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=N||z>=N)continue;const tr=TER[G.carte.ter[z*N+x]];cnt[tr]=(cnt[tr]||0)+1;n++;}
+ let cible=[26,16,6],a=.18;for(const k in TZ){const f=(cnt[k]||0)/Math.max(1,n);if(f>.25){const w=Math.min(1,(f-.25)/.35);cible=cible.map((v,i)=>v+(TZ[k][i]-v)*w);a=.18+.2*w;break;}}
+ const k=1-Math.pow(.25,dt);TZE.c=TZE.c.map((v,i)=>v+(cible[i]-v)*k);TZE.a+=(a-TZE.a)*k;const css=`radial-gradient(ellipse 75% 70% at 46% 46%,rgba(0,0,0,0) 45%,rgba(${TZE.c.map(Math.round).join(',')},${TZE.a.toFixed(3)}) 100%)`;if(css!==TZE.v){TZE.v=css;el.style.background=css;}}
 /* 24/11 : un vol d'oiseaux traverse de temps en temps la carte (silhouettes qui battent des ailes, ombre au sol) */
 let OIS=null;function animOiseaux(t){if(!scene)return;if(!OIS){const c=mkC(64,32),q=c.getContext('2d');q.strokeStyle='#1c1814';q.lineWidth=3.2;q.lineCap='round';q.beginPath();q.moveTo(4,10);q.quadraticCurveTo(18,4,32,16);q.quadraticCurveTo(46,4,60,10);q.stroke();const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
   const m=new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.85}),mo=new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.18,color:0x000000});OIS={g:new T.Group(),b:[]};
@@ -585,7 +593,7 @@ A.redim=()=>{if(!ren)return;const dpr=Math.min(devicePixelRatio||1,S.qual>=2?1.5
 A.rendre=()=>{if(!A.actif||!G)return;const t=performance.now()/1000;U.t.value=t;if(V.anim&&V.anim.h&&typeof posHeros==='function'){const [px,py]=posHeros(V.anim.h);U.pas.value.set(px+.5,py+.6,1,0);}else U.pas.value.z*=.9;U.loin.value=C3.dist>24?1:0;// vue dézoomée : relief fin du sol inutile à cette distance (compense l'eau et le sable du 19/11)
 
  if(V.fogDirty){majBrume();V.fogDirty=false;}
- try{animOiseaux(t);animPoussiere(t);animClimat(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
+ try{animOiseaux(t);animPoussiere(t);animClimat(t);teinteZone(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
  majObjets();majHeros();majChemin();
  // animations : ailes des moulins, roues, artefacts, drapeaux
  for(const g of objets.values()){if(!g.visible)continue;if(g.userData.tourne)g.userData.tourne.rotation.z=t*1.2;if(g.userData.flotte){g.userData.flotte.position.y=.38+Math.sin(t*2+g.userData.id)*.05;g.userData.flotte.rotation.y=t;}if(g.userData.sprite)g.userData.sprite.position.y=Math.abs(Math.sin(t*2+g.userData.id))*.03;if(g.userData.fumee)animFumee(g,t);if(g.userData.halo)animHalo(g,t);if(g.userData.eclat){const e=g.userData.eclat,p=((t*.45+(g.userData.id||0)*.61)%1.6);const a=p<.5?Math.sin(Math.PI*p/.5):0;e.material.opacity=a*.95;e.scale.setScalar(.12+a*.3);e.material.rotation=t*.8;}}

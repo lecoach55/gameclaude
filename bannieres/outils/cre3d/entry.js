@@ -213,7 +213,10 @@ async function preparer(id, sc, anims) {
   // ~400 sommets (repère du modèle) pour poser au sol les poses penchées sans parcourir tout le maillage
   const ech = []; if (!mixer) {outer.updateMatrixWorld(true); const inv = inner.matrixWorld.clone().invert(); sc.traverse(o => {if (!o.isMesh) return; const a = o.geometry.attributes.position, pas = Math.max(1, Math.floor(a.count / 60));
     let bas = null; for (let i = 0; i < a.count; i++) {const v = new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (i % pas === 0) ech.push(v); if (!bas || v.y < bas.y) bas = v;} if (bas) ech.push(bas);});}   // + le plus bas de chaque maillage (sabot, griffe)
-  const O = {outer, inner, avant, lat, mixer, clips, aile, ech, k: 2.0, cam, FW, FH, AX: (p.x + 1) / 2 * FW, AY: (1 - p.y) / 2 * FH};
+  // cadre élargi pour la mort (bête couchée : sa hauteur devient sa largeur, elle sortait du cadre et apparaissait coupée net)
+  const FWm = Math.max(FW, Math.round(FH * 1.6)), camM = cam.clone(); camM.left = -U * FWm / FH / 2; camM.right = U * FWm / FH / 2; camM.updateProjectionMatrix(); camM.updateMatrixWorld(true);
+  const pm = new THREE.Vector3(0, 0, 0).project(camM);
+  const O = {outer, inner, avant, lat, mixer, clips, aile, ech, k: 2.0, cam, FW, FH, AX: (p.x + 1) / 2 * FW, AY: (1 - p.y) / 2 * FH, camM, FWm, AXm: (pm.x + 1) / 2 * FWm};
   O.k = await caler(id, O);
   // shaders compilés en parallèle (KHR_parallel_shader_compile) et textures envoyées une à une, chacune dans son image :
   // sinon le premier rendu de la créature compile et téléverse tout d'un bloc (images de ~1 s au début des combats sur le Mac)
@@ -299,17 +302,17 @@ function image(id0, an, t, ech, fond, forcer) {
   const now = performance.now(); if (now - budgetT > 30) {budgetT = now; budget = 0; budgetMs = 0;}
   if (!forcer && (budget >= (fond ? 1 : 2) || budgetMs > 6)) {if (fond) return null; const p = proche(id, an, qi, nq, rs); if (p) STATS.proches++; else STATS.nuls++; return p;} // au plus 2 rendus ou ~6 ms par image (02/12 : 4 rendus + retouches faisaient des images de 100-200 ms en début de combat sur le Mac)
   budget++;
-  const W = Math.round(O.FW * rs), H = Math.round(O.FH * rs);
+  const mort = an === 'die', W = Math.round((mort ? O.FWm : O.FW) * rs), H = Math.round(O.FH * rs);
   const p0 = performance.now(); taille(W, H); const p1 = performance.now();
   for (const o of OUTERS) o.visible = false; O.outer.visible = true;
   poser(O, an, qi / nq); const p2 = performance.now();
-  ren.setClearColor(0, 0); ren.clear(); ren.render(scene, O.cam); const p3 = performance.now();
+  ren.setClearColor(0, 0); ren.clear(); ren.render(scene, mort ? O.camM : O.cam); const p3 = performance.now();
   O.outer.visible = false;
   let c; if (ren.domElement.transferToImageBitmap) {let oc = TOILES.get(W + 'x' + H); if (!oc) {oc = new OffscreenCanvas(W, H); TOILES.set(W + 'x' + H, oc); if (TOILES.size > 24) TOILES.delete(TOILES.keys().next().value);} oc.getContext('2d').drawImage(ren.domElement, 0, 0, W, H, 0, 0, W, H); c = oc.transferToImageBitmap();}
   else {c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ren.domElement, 0, 0, W, H, 0, 0, W, H);}
   const p4 = performance.now(); STATS.msTaille += p1 - p0; STATS.msPose += p2 - p1; STATS.msRendu += p3 - p2; STATS.msCopie += p4 - p3;
   budgetMs += performance.now() - now; STATS.rendus++; STATS.msRendus += performance.now() - now;
-  e = {c, w: W, h: H, ax: O.AX * rs, ay: O.AY * rs, pxu: PXU * rs};
+  e = {c, w: W, h: H, ax: (mort ? O.AXm : O.AX) * rs, ay: O.AY * rs, pxu: PXU * rs};
   CACHE.set(k, e); cachePx += W * H;
   while (cachePx > MAXPX && CACHE.size > 1) {const [k0, e0] = CACHE.entries().next().value; CACHE.delete(k0); cachePx -= e0.w * e0.h; if (e0.c && e0.c.close) e0.c.close();}
   return e;

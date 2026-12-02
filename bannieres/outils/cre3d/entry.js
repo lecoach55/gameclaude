@@ -33,15 +33,19 @@ function deformer(sc, av0, id) {
   const l0 = av0.clone().cross(new THREE.Vector3(0, 1, 0)).normalize(), aile = AILES[id] || {s: 9, a: 0};
   const quad = QUADRU[id], h = SANS_PATTES[id] ? 0 : quad || .36;
   const U = {uL: {value: l0}, uF: {value: av0.clone()}, uPh: {value: 0}, uA: {value: aile.a}, uS: {value: aile.s},
-    uPm: {value: 0}, uAm: {value: 0}, uJ: {value: h}, uQ: {value: quad ? 1 : 0}, uBa: {value: 0}};
+    uPm: {value: 0}, uAm: {value: 0}, uJ: {value: h}, uQ: {value: quad ? 1 : 0}, uBa: {value: 0}, uCote: {value: 0}, uAng: {value: 0}};
+  // bras armé (bipèdes) : le côté le plus chargé au-dessus de la taille, loin de l'axe (arme, bouclier ou bras levé)
+  if (!quad && !SANS_PATTES[id]) {let g = 0; sc.updateMatrixWorld(true); sc.traverse(o => {if (!o.isMesh) return; const a = o.geometry.attributes.position, v = new THREE.Vector3(), pas = Math.max(1, Math.floor(a.count / 3000));
+    for (let i = 0; i < a.count; i += pas) {v.fromBufferAttribute(a, i); const d = v.dot(l0); if (v.y > .45 && Math.abs(d) > .15) g += d;}}); U.uCote.value = g >= 0 ? 1 : -1;}
   sc.traverse(o => {if (!o.isMesh || o.isSkinnedMesh) return;
     for (const mt of Array.isArray(o.material) ? o.material : [o.material]) {
       mt.onBeforeCompile = sh => {Object.assign(sh.uniforms, U);
-        sh.vertexShader = 'uniform vec3 uL,uF;uniform float uPh,uA,uS,uPm,uAm,uJ,uQ,uBa;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        sh.vertexShader = 'uniform vec3 uL,uF;uniform float uPh,uA,uS,uPm,uAm,uJ,uQ,uBa,uCote,uAng;\n' + sh.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\nfloat dl=dot(transformed,uL),al=abs(dl);float wl=smoothstep(uS,uS+.2,al);transformed.y+=uA*wl*(al-uS)*sin(uPh);transformed-=uL*sign(dl)*wl*(al-uS)*.25*(1.-cos(uPh));' +
           '\nif(uAm>0.&&uJ>0.){float wj=clamp((uJ-transformed.y)/uJ,0.,1.);float cote=dl>0.?1.:-1.;float av=dot(transformed,uF)>0.?1.:-1.;float ph=uPm+(uQ>.5?(cote*av>0.?0.:3.1416):(cote>0.?0.:3.1416));' +
           'transformed+=uF*uAm*wj*sin(ph);transformed.y+=uAm*.35*wj*max(0.,cos(ph));}' +
-          '\nfloat wb=smoothstep(.35,1.,transformed.y);transformed+=(uF*sin(uPm)+uL*.6*sin(uPm*.5+1.3))*uBa*wb;');};
+          '\nfloat wb=smoothstep(.35,1.,transformed.y);transformed+=(uF*sin(uPm)+uL*.6*sin(uPm*.5+1.3))*uBa*wb;' +
+          '\nif(uAng!=0.){float wa=smoothstep(.08,.2,dl*uCote)*smoothstep(.42,.6,transformed.y);vec3 pv=vec3(0.,.78,0.)+uL*uCote*.12;vec3 r=transformed-pv;float a=uAng*wa,ca=cos(a),sa=sin(a);r=r*ca+cross(uL,r)*sa+uL*dot(uL,r)*(1.-ca);transformed=pv+r;}');};
       mt.customProgramCacheKey = () => 'deforme'; mt.needsUpdate = true;}});
   return U;
 }
@@ -165,7 +169,7 @@ async function preparer(id, sc, anims) {
   // robes blanches (pégase, licorne) : albédo baissé vers un blanc cassé, comme sur la planche (revue graphiste)
   const alb = typeof MODELES[id] === 'object' && MODELES[id].albedo;
   if (alb) sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) if (mt.color) mt.color.multiplyScalar(alb);});
-  // textures ramenées à 512 px (l'image finale fait au plus ~340 px) : mémoire graphique ÷ 4 (revue fluidité 02/12)
+  // couleurs ramenées à 512 px (l'image finale fait au plus ~340 px) : mémoire graphique réduite (revue fluidité 02/12)
   const RED = new Map();
   const reduire = t => {if (!t || !t.image || !(t.image.width > 512)) return t; if (RED.has(t)) return RED.get(t);
     let r = t; try {const im = t.image, k = 512 / Math.max(im.width, im.height), c = document.createElement('canvas');
@@ -174,7 +178,7 @@ async function preparer(id, sc, anims) {
       t.dispose(); if (im.close) im.close();} catch (e) {r = t;}
     RED.set(t, r); return r;};
   sc.traverse(o => {if (!o.isMesh) return; for (const mt of Array.isArray(o.material) ? o.material : [o.material])
-    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) if (mt[k]) mt[k] = reduire(mt[k]);});
+    for (const k of ['map', 'emissiveMap']) if (mt[k]) mt[k] = reduire(mt[k]);});   // pas les cartes de données (métal, rugosité, relief) : le canevas 2D les prémultiplie par leur alpha et efface le métal
   sc.traverse(o => {if (o.isMesh) {o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material];
     for (const mt of ms) {if (mt.map) mt.map.anisotropy = 4; if (mt.transparent && mt.opacity > .95) {mt.transparent = false; mt.alphaTest = .5;}}}});
   const inner = new THREE.Group(); inner.add(sc);
@@ -227,7 +231,8 @@ function poser(O, an, t, k = O.k) {
   const s = Math.sin(Math.PI * t), s2 = Math.sin(2 * Math.PI * t);
   O.inner.scale.set(k, k, k); O.outer.position.set(0, 0, 0); O.outer.quaternion.identity();
   if (O.aile) {O.aile.uPh.value = an === 'idle' ? Math.PI * 2 * t : an === 'atk' || an === 'marche' ? Math.PI * 4 * t : an === 'hit' ? Math.PI * 2 * t : Math.PI * .5 * Math.min(1, t);
-    O.aile.uAm.value = an === 'marche' ? (O.aile.uQ.value ? .12 : .11) : 0; O.aile.uPm.value = Math.PI * 2 * t; O.aile.uBa.value = an === 'idle' ? .012 : 0;}   // repos : le haut du corps se balance un peu
+    O.aile.uAm.value = an === 'marche' ? (O.aile.uQ.value ? .12 : .11) : 0; O.aile.uPm.value = Math.PI * 2 * t; O.aile.uBa.value = an === 'idle' ? .012 : 0;
+    O.aile.uAng.value = an === 'atk' && O.aile.uCote.value ? .9 * Math.sin(2 * Math.PI * t) * (1 - .3 * t) : 0;}   // coup : bras armé levé en arrière puis abattu vers l'avant   // repos : le haut du corps se balance un peu
   if (O.mixer) {
     const c = O.clips[an] || O.clips.idle; O.mixer.stopAllAction();
     const anime = O.clips[an] && O.clips[an].fixe == null;   // vraie animation jouée (sinon image fixe)

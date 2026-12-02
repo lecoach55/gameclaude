@@ -21,6 +21,20 @@ const MODELES = {piquier: 61, archer: 61, griffon: 60, croise: 61, moine: 61, ca
 // {r, clips} : modèle animé (squelette gardé dans le GLB) — les poses nommées jouent les vraies animations (ou une
 // image fixe {c, t}), les autres prennent la pose de « idle » plus le mouvement du corps entier
 const rot = id => typeof MODELES[id] === 'number' ? MODELES[id] : MODELES[id].r;
+// ailes battantes sans squelette (modèles figés) : dans le nuanceur de sommets, tout ce qui dépasse la demi-largeur
+// « seuil » sur l'axe latéral se soulève et s'abaisse (amplitude proportionnelle à la distance au corps)
+const AILES = {pegase: {s: .2, a: .55}, roc: {s: .18, a: .7}, dragonvert: {s: .16, a: .6},
+  vampire: {s: .16, a: .6}, ange: {s: .2, a: .3}};
+function ailes(sc, l0, cfg) {
+  const U = {uL: {value: l0}, uPh: {value: 0}, uA: {value: cfg.a}, uS: {value: cfg.s}};
+  sc.traverse(o => {if (!o.isMesh || o.isSkinnedMesh) return;
+    for (const mt of Array.isArray(o.material) ? o.material : [o.material]) {
+      mt.onBeforeCompile = sh => {Object.assign(sh.uniforms, U);
+        sh.vertexShader = 'uniform vec3 uL;uniform float uPh,uA,uS;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\nfloat dl=dot(transformed,uL),al=abs(dl);float wl=smoothstep(uS,uS+.2,al);transformed.y+=uA*wl*(al-uS)*sin(uPh);transformed-=uL*sign(dl)*wl*(al-uS)*.25*(1.-cos(uPh));');};
+      mt.customProgramCacheKey = () => 'aile'; mt.needsUpdate = true;}});
+  return U;
+}
 const dpr0 = () => Math.max(1, Math.min(2, Math.round((window.devicePixelRatio || 1) * 2) / 2));
 const PITCH = .42, PXU = 168 / 2.35; // 71,5 px par unité, comme toutes les planches (pack.py)
 let ren = null, scene = null;
@@ -126,6 +140,7 @@ async function preparer(id, sc, anims) {
     for (const mt of ms) {if (mt.map) mt.map.anisotropy = 4; if (mt.transparent && mt.opacity > .95) {mt.transparent = false; mt.alphaTest = .5;}}}});
   const inner = new THREE.Group(); inner.add(sc);
   const av0 = devinerAvant(sc);
+  const aile = !mixer && AILES[id] ? ailes(sc, av0.clone().cross(new THREE.Vector3(0, 1, 0)).normalize(), AILES[id]) : null;
   const yaw = rot(id) * Math.PI / 180;
   inner.rotation.y = yaw;
   const outer = new THREE.Group(); outer.add(inner); outer.visible = false; scene.add(outer);
@@ -137,7 +152,7 @@ async function preparer(id, sc, anims) {
   const cam = new THREE.OrthographicCamera(-U * FW / FH / 2, U * FW / FH / 2, U / 2, -U / 2, .1, 60);
   const cz = U * .38; cam.position.set(0, Math.sin(PITCH) * 12 + cz, Math.cos(PITCH) * 12); cam.lookAt(0, cz, 0); cam.updateMatrixWorld(true);
   const p = new THREE.Vector3(0, 0, 0).project(cam);
-  const O = {outer, inner, avant, lat, mixer, clips, k: 2.0, cam, FW, FH, AX: (p.x + 1) / 2 * FW, AY: (1 - p.y) / 2 * FH};
+  const O = {outer, inner, avant, lat, mixer, clips, aile, k: 2.0, cam, FW, FH, AX: (p.x + 1) / 2 * FW, AY: (1 - p.y) / 2 * FH};
   O.k = await caler(id, O);
   return O;
 }
@@ -171,6 +186,7 @@ const _b = new THREE.Box3();
 function poser(O, an, t, k = O.k) {
   const s = Math.sin(Math.PI * t), s2 = Math.sin(2 * Math.PI * t);
   O.inner.scale.set(k, k, k); O.outer.position.set(0, 0, 0); O.outer.quaternion.identity();
+  if (O.aile) O.aile.uPh.value = an === 'idle' ? Math.PI * 2 * t : an === 'atk' ? Math.PI * 4 * t : an === 'hit' ? Math.PI * 2 * t : Math.PI * .5 * Math.min(1, t);
   if (O.mixer) {
     const c = O.clips[an] || O.clips.idle; O.mixer.stopAllAction();
     const anime = O.clips[an] && O.clips[an].fixe == null;   // vraie animation jouée (sinon image fixe)

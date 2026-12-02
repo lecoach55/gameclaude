@@ -71,6 +71,15 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Portraits** : foulard de Marthe en laine brique à plis (il faisait casque), Castagne en blond cendré foncé (le blond clair se confondait avec la peau), chignon d'Odile derrière la tête.
 - `decors.py` : `SEUL='*'` rend tous les calques sans refaire le fond.
 
+## Application Mac (02/12/2026)
+Écluse n°3 existe aussi en application pour Mac Intel (Electron 33.2.1, recette de Président de Club), sans la limite de 16 Mo de la page en ligne.
+- Images HD : `jeu/img_hd/` (décors 2400×1500, portraits 800×1000) remplacent celles de `jeu/img/` dans la version Mac ; une image absente de `img_hd` reste en 1600 px.
+  Rendus : `decors.py <scène> /tmp/hd 2400 32` (avec `AMBIANCE=jour|nuit` pour les variantes), `PORTRAIT_HD=1 portraits.py`, `titre3d.py /tmp/hd/titre.png 2400 40` ;
+  peinture : `ECHELLE=1.5 IMG_SORTIE=jeu/img_hd QUALITE=86 python3 outils/repeindre.py /tmp/hd <scène>` et `affiche.py` (taille HD détectée).
+- Construire : `python3 jeu/build.py --mac` → `build/ecluse3_mac.html` (fixe `window.ECLUSE_MAC`), puis `sh outils/app-mac/fabriquer.sh /home/claude/Ecluse-3-Mac.zip`
+  (app « Ecluse 3.app » au nom ASCII, `Installer.command`, LISEZ-MOI, version navigateur HD). Envoyer le zip avec SendUserFile.
+- Sauvegardes séparées (app / en ligne) ; Menu → « Transférer la partie » donne un code `ECL3:` à coller dans l'autre version.
+
 ## Construire et publier
 ```
 python3 enquete/jeu/build.py              # → enquete/build/ecluse3.html (≈ 2 Mo, polices intégrées)

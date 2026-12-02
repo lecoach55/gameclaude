@@ -45,7 +45,7 @@ for s in SCENES:
         Image.fromarray(np.clip(im, 0, 255).astype('uint8')).save(f, quality=int(Q or 82))
     for c in sorted(glob.glob(os.path.join(SRC, s + '_*.png'))):
         nom = os.path.basename(c)[:-4]
-        if nom.endswith('_p') or 'grille' in nom:
+        if nom.endswith('_p') or 'grille' in nom or (nom[len(s):].startswith(('_jour', '_nuit')) and not s.endswith(('_jour', '_nuit'))):   # les variantes jour/nuit ne sont pas des calques de la scène de base
             continue
         t2 = '/tmp/_huile_%s.png' % nom
         run(os.path.join(ICI, 'huile.py'), c, t2, '--alpha', '--rayons', R(10, 5, 3))

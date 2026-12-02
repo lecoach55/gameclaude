@@ -1,0 +1,214 @@
+{
+ "jeu": "bannieres",
+ "date": "2026-12-02T09:44:40",
+ "plafond": false,
+ "tours": 2,
+ "cpu": null,
+ "duree_s": 168,
+ "charge": {
+  "debut": 0.44,
+  "fin": 0.55
+ },
+ "attente_verrou_s": 0,
+ "avant_rev": "4e8f0d2",
+ "avant": {
+  "ordinateur": {
+   "scenes": {
+    "carte": {
+     "fps": 2.0,
+     "bas1": 0.9,
+     "pire": 1098.8,
+     "ms": 495.37,
+     "med": 900.85,
+     "p95": 1098.8,
+     "n": 13.0,
+     "bruit": 2.7,
+     "valeurs": [
+      502.133,
+      488.607
+     ],
+     "infos": {
+      "calls": 135,
+      "tris": 96466,
+      "geo": 109,
+      "tex": 48
+     }
+    },
+    "carte_dezoom_tout_vu": {
+     "fps": 1.9,
+     "bas1": 0.85,
+     "pire": 1184.0,
+     "ms": 515.61,
+     "med": 884.2,
+     "p95": 1184.0,
+     "n": 13.0,
+     "bruit": 10.3,
+     "valeurs": [
+      489.157,
+      542.058
+     ],
+     "infos": {
+      "calls": 363,
+      "tris": 99548,
+      "geo": 328,
+      "tex": 66
+     }
+    },
+    "combat": {
+     "fps": 114.5,
+     "bas1": 71.3,
+     "pire": 16.85,
+     "ms": 8.74,
+     "med": 8.0,
+     "p95": 12.4,
+     "n": 120.0,
+     "bruit": 4.7,
+     "valeurs": [
+      8.535,
+      8.948
+     ]
+    },
+    "ville": {
+     "fps": 867.25,
+     "bas1": 366.65,
+     "pire": 3.95,
+     "ms": 1.16,
+     "med": 1.0,
+     "p95": 2.3,
+     "n": 120.0,
+     "bruit": 9.9,
+     "valeurs": [
+      1.099,
+      1.213
+     ]
+    }
+   },
+   "chronos": {},
+   "chargement_ms": 8816,
+   "erreurs": []
+  }
+ },
+ "apres": {
+  "ordinateur": {
+   "scenes": {
+    "carte": {
+     "fps": 1.9,
+     "bas1": 0.85,
+     "pire": 1176.15,
+     "ms": 521.38,
+     "med": 933.15,
+     "p95": 1176.15,
+     "n": 12.0,
+     "bruit": 2.2,
+     "valeurs": [
+      527.225,
+      515.542
+     ],
+     "infos": {
+      "calls": 141,
+      "tris": 96790,
+      "geo": 112,
+      "tex": 48
+     }
+    },
+    "carte_dezoom_tout_vu": {
+     "fps": 2.15,
+     "bas1": 0.95,
+     "pire": 1012.65,
+     "ms": 473.11,
+     "med": 897.3,
+     "p95": 1012.65,
+     "n": 14.0,
+     "bruit": 5.9,
+     "valeurs": [
+      459.043,
+      487.179
+     ],
+     "infos": {
+      "calls": 416,
+      "tris": 99952,
+      "geo": 371,
+      "tex": 70
+     }
+    },
+    "combat": {
+     "fps": 105.65,
+     "bas1": 46.45,
+     "pire": 27.25,
+     "ms": 9.49,
+     "med": 8.5,
+     "p95": 14.7,
+     "n": 120.0,
+     "bruit": 11.1,
+     "valeurs": [
+      8.967,
+      10.02
+     ]
+    },
+    "ville": {
+     "fps": 843.0,
+     "bas1": 278.1,
+     "pire": 6.9,
+     "ms": 1.24,
+     "med": 1.0,
+     "p95": 2.8,
+     "n": 120.0,
+     "bruit": 43.1,
+     "valeurs": [
+      0.976,
+      1.513
+     ]
+    }
+   },
+   "chronos": {},
+   "chargement_ms": 8602,
+   "erreurs": []
+  }
+ },
+ "ecarts": [
+  {
+   "appareil": "ordinateur",
+   "scene": "carte",
+   "avant_ms": 495.37,
+   "apres_ms": 521.38,
+   "ecart_pct": 5.3,
+   "bruit_pct": 2.7,
+   "avant_bas1": 0.9,
+   "apres_bas1": 0.85,
+   "verdict": "égal (bruit)"
+  },
+  {
+   "appareil": "ordinateur",
+   "scene": "carte_dezoom_tout_vu",
+   "avant_ms": 515.61,
+   "apres_ms": 473.11,
+   "ecart_pct": -8.2,
+   "bruit_pct": 10.3,
+   "avant_bas1": 0.85,
+   "apres_bas1": 0.95,
+   "verdict": "égal (bruit)"
+  },
+  {
+   "appareil": "ordinateur",
+   "scene": "combat",
+   "avant_ms": 8.74,
+   "apres_ms": 9.49,
+   "ecart_pct": 8.6,
+   "bruit_pct": 11.1,
+   "avant_bas1": 71.3,
+   "apres_bas1": 46.45,
+   "verdict": "égal (bruit)"
+  },
+  {
+   "appareil": "ordinateur",
+   "scene": "ville",
+   "avant_ms": 1.16,
+   "apres_ms": 1.24,
+   "ecart_pct": 6.9,
+   "bruit_pct": 43.1,
+   "avant_bas1": 366.65,
+   "apres_bas1": 278.1,
+   "verdict": "égal (bruit)"
+  }
+ ]
+}

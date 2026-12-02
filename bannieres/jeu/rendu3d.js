@@ -766,7 +766,7 @@ function lisiere(c,W,Hs,cam,lave,neige,ter){const f={lave:0,sable:.3,neige:.65}[
  const [,yT]=py(0,-.9),[,yB]=py(0,CH*.866+.4),[xL]=py(-7.6,CH*.866*.5),[xR]=py(7.6,CH*.866*.5);const cx=(xL+xR)/2,cy=(yT+yB)/2,rx=(xR-xL)/2,ry=(yB-yT)/2;if(!(rx>4&&ry>4))return;const w=c.width,h=c.height;
  g.save();g.globalAlpha=f;
  // 1) arrière-plan (au-dessus du champ) : plus sombre et plus froid, comme une forêt dans la brume
- g.globalCompositeOperation='multiply';let lg=g.createLinearGradient(0,0,0,yT+(yB-yT)*.08);lg.addColorStop(0,lave?'rgb(170,140,130)':neige?'rgb(186,192,202)':'rgb(168,180,158)');lg.addColorStop(.72,lave?'rgb(220,205,195)':'rgb(222,228,234)');lg.addColorStop(1,'rgb(255,255,255)');g.fillStyle=lg;g.fillRect(0,0,w,h);
+ g.globalCompositeOperation='multiply';let lg=g.createLinearGradient(0,0,0,yT+(yB-yT)*.08);lg.addColorStop(0,lave?'rgb(170,140,130)':neige?'rgb(186,192,202)':'rgb(186,196,174)'/* 02/12 : lisière moins sombre */);lg.addColorStop(.72,lave?'rgb(220,205,195)':'rgb(222,228,234)');lg.addColorStop(1,'rgb(255,255,255)');g.fillStyle=lg;g.fillRect(0,0,w,h);
  // 2) bords du champ : ellipse claire au centre, lisière assombrie (multiply) et désaturée (mode saturation)
  g.save();g.translate(cx,cy);g.scale(1,ry/rx);const rg=g.createRadialGradient(0,0,rx*1.02,0,0,rx*1.5);rg.addColorStop(0,'rgb(255,255,255)');rg.addColorStop(1,lave?'rgb(180,160,150)':'rgb(186,186,184)');g.fillStyle=rg;g.fillRect(-w*2,-h*4,w*4,h*8);g.restore();
  g.globalCompositeOperation='saturation';g.save();g.translate(cx,cy);g.scale(1,ry/rx);const sg=g.createRadialGradient(0,0,rx*1.0,0,0,rx*1.5);sg.addColorStop(0,'rgba(128,128,128,0)');sg.addColorStop(1,'rgba(128,128,128,.18)');g.fillStyle=sg;g.fillRect(-w*2,-h*4,w*4,h*8);g.restore();

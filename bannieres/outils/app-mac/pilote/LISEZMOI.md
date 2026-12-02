@@ -9,8 +9,11 @@ L'application (app/main.js) relit chaque seconde `~/Documents/claude_blender/pil
   propre code : voir banc_combat.js qui attend la carte).
 - Journal de la console de la page (erreurs comprises) : `pilote/console.log`.
 - Mise à jour sans réinstaller : `sh ../maj.sh` (ou `sh ../maj.sh modeles`) prépare
-  /mnt/user-data/outputs/bannieres-app/index.html (+ modeles.js) ; les déposer dans
-  `~/Documents/claude_blender/bannieres-app/` : l'application recharge d'elle-même 3 s après la fin de la copie.
+  /mnt/user-data/outputs/bannieres-app/index_HHMMSS.html (+ modeles_HHMMSS.js) ; les déposer sous les noms
+  index.html / modeles.js dans `~/Documents/claude_blender/bannieres-app/` : l'application recharge d'elle-même
+  3 s après la fin de la copie. **Nom unique obligatoire** : device_commit_files renvoie sa copie déjà envoyée
+  quand le même stagedPath resservit (le Mac garderait l'ancienne page). Vérifier la taille avec device_list_dir.
+  Même règle pour les commandes du pilote : un nouveau nom de fichier à chaque fois.
   Sans modeles.js dans ce dossier, celui livré avec l'application y est copié.
 - Banc d'entrée en combat sur le vrai GPU : `banc_combat.js` (champ "js"), après une commande
   `{"js": "location.search='?app=1&graine=7&taille=54';return 1", "attendre": 3000}`. Ajouter `&viv=0` pour le repli.

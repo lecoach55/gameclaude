@@ -67,6 +67,7 @@ const STATS = {charge: {}, rendus: 0, msRendus: 0, hits: 0, proches: 0, nuls: 0,
 const source = id => {const el = document.getElementById('c3r-' + id); if (el) return {lire: () => el.textContent.trim(), vider: () => {el.textContent = '';}};
   const C = window.C3R; return C && C[id] ? {lire: () => C[id], vider: () => {delete C[id];}} : null;};
 // file d'attente à priorités : le combat en cours et le héros passent avant les gardes de la carte
+const OUTERS = [];   // toutes les créatures de la scène (y compris celles en préparation)
 let COMBAT = new Set();   // créatures du combat en cours : chargées avant tout le reste, gardes en pause
 function charger(id, prio) {
   if (!ren || perdu) return; if (ETAT[id] === 'attente' && prio) {ATT.splice(ATT.indexOf(id), 1); ATT.unshift(id); return;}
@@ -84,7 +85,7 @@ async function ouvrier() {
   await new Promise(r => requestAnimationFrame(r));   // jamais dans l'image qui a demandé le chargement (entrée en combat)
   while (ATT.length && !perdu) {
     const id = suivant(); if (!id) break; const el = source(id); ETAT[id] = 'encours';
-    try {const m0 = performance.now(); const g = await new GLTFLoader().parseAsync(b64(el.lire()), ''); el.vider(); const m1 = performance.now();
+    try {const m0 = performance.now(); const g = await new GLTFLoader().parseAsync(await b64(el.lire()), ''); el.vider(); const m1 = performance.now();
       await new Promise(r => requestAnimationFrame(r));   // une image entre décodage et calage : pas de longue tâche d'un bloc
       OBJ[id] = await preparer(id, g.scene, g.animations || []); ETAT[id] = 'pret';
       STATS.charge[id] = {decodage: Math.round(m1 - m0), preparation: Math.round(performance.now() - m1)};
@@ -112,7 +113,9 @@ const charge = id0 => {const id = base(id0); if (!ren || perdu || MODELES[id] ==
   if (OBJ[id] || ETAT[id] === 'erreur' || ETAT[id] === 'absent') return Promise.resolve(!!OBJ[id]);
   return new Promise(r => (ATTENTES[id] = ATTENTES[id] || []).push(() => r(!!OBJ[id])));};
 const preparerCombat = ids => {if (!ren || perdu) return; COMBAT = new Set(ids.map(base).filter(id => MODELES[id] !== undefined)); for (const id of COMBAT) charger(id); ouvrier();};
-const b64 = s => {const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer;};
+// base64 → octets hors du fil principal (fetch d'une adresse data:) ; repli sur atob
+const b64 = async s => {try {return await (await fetch('data:application/octet-stream;base64,' + s)).arrayBuffer();}
+  catch (e) {const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer;}};
 
 const pret = (async () => {
   try {
@@ -198,7 +201,7 @@ async function preparer(id, sc, anims) {
   const aile = !mixer ? deformer(sc, av0, id) : null;
   const yaw = rot(id) * Math.PI / 180;
   inner.rotation.y = yaw;
-  const outer = new THREE.Group(); outer.add(inner); outer.visible = false; scene.add(outer);
+  const outer = new THREE.Group(); outer.add(inner); outer.visible = false; scene.add(outer); OUTERS.push(outer);
   const avant = av0.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).normalize();
   const lat = avant.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
   // cadre : au moins 168 × 168 px (2,35 u), assez large pour les grandes bêtes de la planche et l'élan de l'attaque
@@ -212,6 +215,12 @@ async function preparer(id, sc, anims) {
     for (let i = 0; i < a.count; i += pas) ech.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv));});}
   const O = {outer, inner, avant, lat, mixer, clips, aile, ech, k: 2.0, cam, FW, FH, AX: (p.x + 1) / 2 * FW, AY: (1 - p.y) / 2 * FH};
   O.k = await caler(id, O);
+  // shaders compilés en parallèle (KHR_parallel_shader_compile) et textures envoyées une à une, chacune dans son image :
+  // sinon le premier rendu de la créature compile et téléverse tout d'un bloc (images de ~1 s au début des combats sur le Mac)
+  try {for (const o of OUTERS) o.visible = false; outer.visible = true;
+    if (ren.compileAsync) await ren.compileAsync(scene, cam);} catch (e) {} finally {outer.visible = false;}
+  const texs = new Set(); for (const mt of mats) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) if (mt[k]) texs.add(mt[k]);
+  for (const t of texs) {try {ren.initTexture(t);} catch (e) {} await new Promise(r => requestAnimationFrame(r));}
   return O;
 }
 
@@ -231,7 +240,7 @@ async function caler(id, O) {
   const {FW, FH} = O;
   for (let it = 0; it < 4; it++) {
     poser(O, 'idle', 0, k); const y0 = taille(FW, FH);
-    for (const x in OBJ) OBJ[x].outer.visible = false; O.outer.visible = true;
+    for (const o of OUTERS) o.visible = false; O.outer.visible = true;
     ren.setClearColor(0, 0); ren.clear(); ren.render(scene, O.cam); O.outer.visible = false;
     const gl = ren.getContext(), px = new Uint8Array(FW * FH * 4); gl.readPixels(0, y0, FW, FH, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const a = aire(px, FW * FH); if (!a) break;
@@ -291,7 +300,7 @@ function image(id0, an, t, ech, fond, forcer) {
   budget++;
   const W = Math.round(O.FW * rs), H = Math.round(O.FH * rs);
   const p0 = performance.now(); taille(W, H); const p1 = performance.now();
-  for (const x in OBJ) OBJ[x].outer.visible = x === id;
+  for (const o of OUTERS) o.visible = false; O.outer.visible = true;
   poser(O, an, qi / nq); const p2 = performance.now();
   ren.setClearColor(0, 0); ren.clear(); ren.render(scene, O.cam); const p3 = performance.now();
   O.outer.visible = false;

@@ -212,3 +212,7 @@ h1 span{color:#e8b850;font-style:italic}
  #minicarte{box-shadow:0 0 0 1px #e2bf6a,0 0 0 3px #3a2208,0 3px 6px rgba(0,0,0,.6)}
 }
 .fonduCombat{position:fixed;inset:0;background:#0d0a07;opacity:1;z-index:60;pointer-events:none}/* 02/12 : fondu d’entrée en combat */
+.fs-tete{display:flex;gap:8px;align-items:center;margin-bottom:3px}.fs-por{width:64px;height:64px;flex:none;border:2px solid #7a5520;border-radius:4px;box-shadow:0 0 0 1px rgba(226,191,106,.45),inset 0 2px 6px rgba(0,0,0,.6);background:#1a0f06}.fs-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.jauge{height:6px;background:#1a1008;border:1px solid #4a3418;border-radius:3px;overflow:hidden}.jauge i{display:block;height:100%}.jauge.mv i{background:linear-gradient(#e0c06a,#a8802e)}.jauge.mn i{background:linear-gradient(#6a98e0,#3a62a8)}/* 02/12 : fiche du héros */
+.mini-armee .s b{font-size:11px}
+@media (max-width:860px){.fs-por{width:40px;height:40px}.fs-tete{gap:5px}}
+@media (min-width:861px){.listes{flex:0 0 auto}.fiche-sel{flex:1;display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px solid rgba(201,162,74,.25)}.fiche-sel .mini-armee{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.fiche-sel .mini-armee .s b{font-size:13px}.fs-por{width:80px;height:80px}}/* 02/12 : la fiche du héros prend la place des cases vides */

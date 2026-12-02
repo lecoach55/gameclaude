@@ -501,7 +501,7 @@ function modal(nom) { ferme(); const f = el('div', 'fond'); const m = el('div', 
 function ferme() { if (modalOuvert) modalOuvert.remove(); modalOuvert = null; if (G) { dessineScene(); majChoix(); } }
 function fiche() {
   const m = modal('fiche');
-  let h = '<h2>Lazare Valette' + (G.f.nom ? '' : ' <small>(c\'est ce que dit la carte)</small>') + '</h2><p class="sous">Niveau ' + G.niv + ' · expérience ' + G.xp + ' / ' + G.niv * 100 + ' · <b>' + G.libres + ' point' + (G.libres > 1 ? 's' : '') + ' à dépenser</b></p>';
+  let h = '<div class="fiche-tete"><img class="fiche-portrait" alt="" src="' + img('p_heros') + '"><div><h2>Lazare Valette' + (G.f.nom ? '' : ' <small>(c\'est ce que dit la carte)</small>') + '</h2><p class="sous">Niveau ' + G.niv + ' · expérience ' + G.xp + ' / ' + G.niv * 100 + ' · <b>' + G.libres + ' point' + (G.libres > 1 ? 's' : '') + ' à dépenser</b></p></div></div>';
   h += '<div class="attrs">';
   for (const a in ATTRS) {
     h += '<div class="attr" style="--c:' + ATTRS[a].coul + '"><div class="anom"><b>' + ATTRS[a].nom + '</b> ' + G.attrs[a] + '<small>' + esc(ATTRS[a].desc) + '</small></div><div class="comps">';

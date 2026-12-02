@@ -21,18 +21,27 @@ const MODELES = {piquier: 61, archer: 61, griffon: 60, croise: 61, moine: 61, ca
 // {r, clips} : modèle animé (squelette gardé dans le GLB) — les poses nommées jouent les vraies animations (ou une
 // image fixe {c, t}), les autres prennent la pose de « idle » plus le mouvement du corps entier
 const rot = id => typeof MODELES[id] === 'number' ? MODELES[id] : MODELES[id].r;
-// ailes battantes sans squelette (modèles figés) : dans le nuanceur de sommets, tout ce qui dépasse la demi-largeur
-// « seuil » sur l'axe latéral se soulève et s'abaisse (amplitude proportionnelle à la distance au corps)
+// déformations sans squelette (modèles figés), dans le nuanceur de sommets, en coordonnées du modèle (hauteur 1) :
+// - ailes : tout ce qui dépasse la demi-largeur « s » sur l'axe latéral se soulève et s'abaisse
+// - pattes : sous la hauteur « h », les jambes avancent et reculent pendant la marche (quadrupèdes : paires en
+//   diagonale ; bipèdes : gauche/droite en opposition), avec un léger lever du pied
 const AILES = {pegase: {s: .2, a: .55}, roc: {s: .18, a: .7}, dragonvert: {s: .16, a: .6},
   vampire: {s: .16, a: .6}, ange: {s: .2, a: .3}};
-function ailes(sc, l0, cfg) {
-  const U = {uL: {value: l0}, uPh: {value: 0}, uA: {value: cfg.a}, uS: {value: cfg.s}};
+const QUADRU = {cavalier: .38, chevloup: .36, centaure: .34, pegase: .42, licorne: .42, griffon: .3, chevnoir: .35};
+const SANS_PATTES = {roc: 1, dragonvert: 1, dragonos: 1, spectre: 1, vampire: 1, ange: 1};
+function deformer(sc, av0, id) {
+  const l0 = av0.clone().cross(new THREE.Vector3(0, 1, 0)).normalize(), aile = AILES[id] || {s: 9, a: 0};
+  const quad = QUADRU[id], h = SANS_PATTES[id] ? 0 : quad || .36;
+  const U = {uL: {value: l0}, uF: {value: av0.clone()}, uPh: {value: 0}, uA: {value: aile.a}, uS: {value: aile.s},
+    uPm: {value: 0}, uAm: {value: 0}, uJ: {value: h}, uQ: {value: quad ? 1 : 0}};
   sc.traverse(o => {if (!o.isMesh || o.isSkinnedMesh) return;
     for (const mt of Array.isArray(o.material) ? o.material : [o.material]) {
       mt.onBeforeCompile = sh => {Object.assign(sh.uniforms, U);
-        sh.vertexShader = 'uniform vec3 uL;uniform float uPh,uA,uS;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-          '#include <begin_vertex>\nfloat dl=dot(transformed,uL),al=abs(dl);float wl=smoothstep(uS,uS+.2,al);transformed.y+=uA*wl*(al-uS)*sin(uPh);transformed-=uL*sign(dl)*wl*(al-uS)*.25*(1.-cos(uPh));');};
-      mt.customProgramCacheKey = () => 'aile'; mt.needsUpdate = true;}});
+        sh.vertexShader = 'uniform vec3 uL,uF;uniform float uPh,uA,uS,uPm,uAm,uJ,uQ;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\nfloat dl=dot(transformed,uL),al=abs(dl);float wl=smoothstep(uS,uS+.2,al);transformed.y+=uA*wl*(al-uS)*sin(uPh);transformed-=uL*sign(dl)*wl*(al-uS)*.25*(1.-cos(uPh));' +
+          '\nif(uAm>0.&&uJ>0.){float wj=clamp((uJ-transformed.y)/uJ,0.,1.);float cote=dl>0.?1.:-1.;float av=dot(transformed,uF)>0.?1.:-1.;float ph=uPm+(uQ>.5?(cote*av>0.?0.:3.1416):(cote>0.?0.:3.1416));' +
+          'transformed+=uF*uAm*wj*sin(ph);transformed.y+=uAm*.35*wj*max(0.,cos(ph));}');};
+      mt.customProgramCacheKey = () => 'deforme'; mt.needsUpdate = true;}});
   return U;
 }
 const dpr0 = () => Math.max(1, Math.min(2, Math.round((window.devicePixelRatio || 1) * 2) / 2));
@@ -150,7 +159,7 @@ async function preparer(id, sc, anims) {
     for (const mt of ms) {if (mt.map) mt.map.anisotropy = 4; if (mt.transparent && mt.opacity > .95) {mt.transparent = false; mt.alphaTest = .5;}}}});
   const inner = new THREE.Group(); inner.add(sc);
   const av0 = devinerAvant(sc);
-  const aile = !mixer && AILES[id] ? ailes(sc, av0.clone().cross(new THREE.Vector3(0, 1, 0)).normalize(), AILES[id]) : null;
+  const aile = !mixer ? deformer(sc, av0, id) : null;
   const yaw = rot(id) * Math.PI / 180;
   inner.rotation.y = yaw;
   const outer = new THREE.Group(); outer.add(inner); outer.visible = false; scene.add(outer);
@@ -196,7 +205,8 @@ const _b = new THREE.Box3();
 function poser(O, an, t, k = O.k) {
   const s = Math.sin(Math.PI * t), s2 = Math.sin(2 * Math.PI * t);
   O.inner.scale.set(k, k, k); O.outer.position.set(0, 0, 0); O.outer.quaternion.identity();
-  if (O.aile) O.aile.uPh.value = an === 'idle' ? Math.PI * 2 * t : an === 'atk' ? Math.PI * 4 * t : an === 'hit' ? Math.PI * 2 * t : Math.PI * .5 * Math.min(1, t);
+  if (O.aile) {O.aile.uPh.value = an === 'idle' ? Math.PI * 2 * t : an === 'atk' || an === 'marche' ? Math.PI * 4 * t : an === 'hit' ? Math.PI * 2 * t : Math.PI * .5 * Math.min(1, t);
+    O.aile.uAm.value = an === 'marche' ? (O.aile.uQ.value ? .12 : .11) : 0; O.aile.uPm.value = Math.PI * 2 * t;}
   if (O.mixer) {
     const c = O.clips[an] || O.clips.idle; O.mixer.stopAllAction();
     const anime = O.clips[an] && O.clips[an].fixe == null;   // vraie animation jouée (sinon image fixe)

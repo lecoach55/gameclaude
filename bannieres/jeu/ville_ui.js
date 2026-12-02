@@ -5,7 +5,8 @@
 var VI=null;
 function ouvrirVille(v){if(!v)return Promise.resolve();SON.porte(1);return new Promise(res=>{bulle(null);VI={v,res,survol:null,dirty:true};
  VI.fermer=()=>{SON.porte(0);SON.musique('carte');const r=VI.res;VI=null;ecran('aventure');V.fogDirty=true;V.miniDirty=true;majUI();r();};
- ecran('ville');majVille();redimVille();SON.musique(v.fac);});}
+ ecran('ville');majVille();redimVille();SON.musique(v.fac);
+ {/* 02/12 : fondu sombre pendant le rendu unique du panorama de la ville (comme à l'entrée en combat) */if(!window.__horloge){const ov=document.createElement('div');ov.className='fonduCombat';document.body.appendChild(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(VI&&VI.v===v)dessinerVille();}catch(e){}let t0=performance.now(),k=0;const pas=()=>{const t=performance.now();k+=Math.max((t-t0)/320,1/12);t0=t;/* au moins 12 images : finit aussi sous horloge figée (robots) */if(k>=1){ov.remove();return;}ov.style.opacity=String(1-k*k*(3-2*k));requestAnimationFrame(pas);};requestAnimationFrame(pas);}));}}});}
 function herosVille(){const v=VI.v;const h=heroPar(G.hpos[idx(v.x,v.y)]);return h&&h.j===v.prop?h:null;}
 function redimVille(){if(!VI)return;const cv=$('cvVille');const d=Math.min(2,devicePixelRatio||1);const bas=document.querySelector('.ville-bas').offsetHeight;const H=Math.max(160,innerHeight-bas);cv.style.height=H+'px';cv.width=innerWidth*d;cv.height=H*d;VI.dpr=d;VI.W=innerWidth;VI.H=H;VI.dirty=true;}
 function dessinerVille(){if(!VI)return;const cv=$('cvVille');const g=cv.getContext('2d');

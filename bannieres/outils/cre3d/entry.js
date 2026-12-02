@@ -169,16 +169,19 @@ async function preparer(id, sc, anims) {
   // robes blanches (pégase, licorne) : albédo baissé vers un blanc cassé, comme sur la planche (revue graphiste)
   const alb = typeof MODELES[id] === 'object' && MODELES[id].albedo;
   if (alb) sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) if (mt.color) mt.color.multiplyScalar(alb);});
-  // couleurs ramenées à 512 px (l'image finale fait au plus ~340 px) : mémoire graphique réduite (revue fluidité 02/12)
-  const RED = new Map();
-  const reduire = t => {if (!t || !t.image || !(t.image.width > 512)) return t; if (RED.has(t)) return RED.get(t);
-    let r = t; try {const im = t.image, k = 512 / Math.max(im.width, im.height), c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      r = new THREE.CanvasTexture(c); r.flipY = t.flipY; r.colorSpace = t.colorSpace; r.wrapS = t.wrapS; r.wrapT = t.wrapT; r.channel = t.channel;
-      t.dispose(); if (im.close) im.close();} catch (e) {r = t;}
-    RED.set(t, r); return r;};
-  sc.traverse(o => {if (!o.isMesh) return; for (const mt of Array.isArray(o.material) ? o.material : [o.material])
-    for (const k of ['map', 'emissiveMap']) if (mt[k]) mt[k] = reduire(mt[k]);});   // pas les cartes de données (métal, rugosité, relief) : le canevas 2D les prémultiplie par leur alpha et efface le métal
+  // textures ramenées à 512 px (l'image finale fait au plus ~340 px) : mémoire graphique ÷ 4 (revue fluidité 02/12).
+  // createImageBitmap sans prémultiplication ni conversion de couleurs : les cartes de données (métal, rugosité, relief)
+  // et les couleurs à canal alpha restent exactes (un canevas 2D les aurait abîmées)
+  const RED = new Map(), mats = [];
+  sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) mats.push(mt);});
+  for (const mt of mats) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) {
+    const t = mt[k]; if (!t || !t.image || !(t.image.width > 512)) continue;
+    if (!RED.has(t)) RED.set(t, (async () => {try {const im = t.image, f = 512 / Math.max(im.width, im.height);
+      const b = await createImageBitmap(im, {resizeWidth: Math.max(1, Math.round(im.width * f)), resizeHeight: Math.max(1, Math.round(im.height * f)),
+        resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
+      t.image = b; t.needsUpdate = true; if (im.close) im.close();} catch (e) {}})());
+  }
+  await Promise.all(RED.values());
   sc.traverse(o => {if (o.isMesh) {o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material];
     for (const mt of ms) {if (mt.map) mt.map.anisotropy = 4; if (mt.transparent && mt.opacity > .95) {mt.transparent = false; mt.alphaTest = .5;}}}});
   const inner = new THREE.Group(); inner.add(sc);

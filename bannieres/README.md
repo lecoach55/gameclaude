@@ -106,6 +106,12 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **v170 — végétation refaite** : feuillus, arbustes, buissons, jeunes arbres et sapins rendus à nouveau dans Blender (`GRAPPES=1 QUOI=feuillus|petits|sapins arbres_peints.py`, et `SUF=b ELEV=8` pour les villes) : houppier en grappes trouées, feuillage fin olive sombre au lieu des boules « chou-fleur » ; arbres de forêt plus petits (×0,78-1,04) et plus nombreux (6-7 par case) ; plaques de terre battue et de mousse dans l'herbe ; montagnes rendues avec soleil chaud, ambiance plus faible et socle bas (plus de dôme gris lisse) ; socles de camp plus marqués ; villes `saturate(.8)`.
 - **Fluidité** : le sol ne mélange les 4 terrains voisins qu'aux limites (`coucheG` avec gradients pris hors de la branche) : banc carte −29 %, dézoom −34 % (rendu logiciel, images identiques à 0,0 %). Carte d'ombres recalculée seulement quand la vue bouge ou qu'un héros marche (sinon 1 image sur 3).
 
+### Finitions (02/12 midi) — v174
+- Au dézoom maximal, plus de bande noire : nuées assombries jusqu'à l'horizon (mer de nuées agrandie, `cam.far` 450, `hors` ≥ 0,5).
+- Sans MSAA (Intel), panorama de ville suréchantillonné ×1,5 (passe d'identifiants inchangée) ; fiche de ville illustrée dans le panneau ; filets de lave des rochers, fontaine et flacon de mercure moins criards.
+- **Rochers** : retour aux rochers arrondis et moussus d’avant ROC2 (les rochers à arêtes vives faisaient « papier froissé » à trous noirs en combat, revue graphiste) ; filets de lave atténués.
+- Banc de la journée (v170d → v174, rendu logiciel, qui ne voit pas le gain du MSAA coupé sur Intel) : carte +5 % malgré 15 % de terrain en plus à l'écran, dézoom −8 %, combat et ville dans le bruit (`mesures/banc_02dec_journee.json`). Planche : `mesures/planche_02dec_journee.jpg`.
+
 ### Panneau, accueil et montagnes (02/12 fin de matinée) — v173
 - **Panneau de droite** : fiche du héros avec portrait 80 px, jauges de mouvement (or) et de mana (bleu), armée en grandes cases (4 colonnes) ; 3 cases vides au lieu de 5 ; minicarte : inexploré en parchemin sombre au lieu du noir.
 - **Écran d'accueil** : la ville du Bastion pré-rendue (`tex3d/accueil.jpg`, 137 Kio, refaite par capture de `V.acc3`) s'affiche tout de suite, au lieu de l'ancienne carte dessinée en attendant la 3D (et en 2D).

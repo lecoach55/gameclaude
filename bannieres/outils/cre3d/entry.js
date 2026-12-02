@@ -45,17 +45,25 @@ let budget = 0, budgetT = 0, budgetMs = 0;
 // chargement à la demande : la première image demandée d'une créature lance son décodage (ou CRE3D.preparer(ids) à
 // l'entrée en combat) ; d'ici là la planche pré-rendue s'affiche. Ensuite les images de repos sont préparées en
 // tâche de fond (chauffe), pour ne pas payer leurs rendus pendant les premières secondes du combat.
-const ETAT = {}, FILE = []; let chaine = Promise.resolve();
-function charger(id) {
-  if (ETAT[id] || !ren || perdu) return; const el = document.getElementById('c3r-' + id); if (!el) {ETAT[id] = 'absent'; return;}
-  ETAT[id] = 'encours';
-  chaine = chaine.then(async () => {
+const ETAT = {}, FILE = [], ATT = [], ATTENTES = {}; let travail = false;
+// file d'attente à priorités : le combat en cours et le héros passent avant les gardes de la carte
+function charger(id, prio) {
+  if (!ren || perdu) return; if (ETAT[id] === 'attente' && prio) {ATT.splice(ATT.indexOf(id), 1); ATT.unshift(id); return;}
+  if (ETAT[id]) return; const el = document.getElementById('c3r-' + id); if (!el) {ETAT[id] = 'absent'; return;}
+  ETAT[id] = 'attente'; if (prio) ATT.unshift(id); else ATT.push(id); ouvrier();
+}
+async function ouvrier() {
+  if (travail) return; travail = true;
+  while (ATT.length && !perdu) {
+    const id = ATT.shift(), el = document.getElementById('c3r-' + id); ETAT[id] = 'encours';
     try {const g = await new GLTFLoader().parseAsync(b64(el.textContent.trim()), ''); el.textContent = '';
       await new Promise(r => requestAnimationFrame(r));   // une image entre décodage et calage : pas de longue tâche d'un bloc
       OBJ[id] = await preparer(id, g.scene, g.animations || []); ETAT[id] = 'pret';
       for (let q = 0; q <= 16; q++) FILE.push([id, q]); chauffer();
     } catch (e) {console.warn('créature 3D', id, e); ETAT[id] = 'erreur';}
-  });
+    for (const f of ATTENTES[id] || []) f(); delete ATTENTES[id];
+  }
+  travail = false;
 }
 let chauffe = false;
 function chauffer() {
@@ -72,8 +80,9 @@ function chauffer() {
 }
 // promesse résolue quand le modèle est prêt (true) ou indisponible (false) : bandes animées des gardes de la carte
 const charge = id0 => {const id = base(id0); if (!ren || perdu || MODELES[id] === undefined) return Promise.resolve(false); charger(id);
-  return chaine.then(() => !!OBJ[id]);};
-const preparerCombat = ids => {if (!ren || perdu) return; for (const id of ids) charger(base(id));};
+  if (OBJ[id] || ETAT[id] === 'erreur' || ETAT[id] === 'absent') return Promise.resolve(!!OBJ[id]);
+  return new Promise(r => (ATTENTES[id] = ATTENTES[id] || []).push(() => r(!!OBJ[id])));};
+const preparerCombat = ids => {if (!ren || perdu) return; for (const id of [...ids].reverse()) charger(base(id), true);};
 const b64 = s => {const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer;};
 
 const pret = (async () => {
@@ -96,6 +105,7 @@ const pret = (async () => {
     const key = new THREE.DirectionalLight(0xffe6c8, 3.0); key.position.set(-3, 5, 4); scene.add(key);
     const rim = new THREE.DirectionalLight(0xa8c6ff, 2.2); rim.position.set(3, 3, -4); scene.add(rim);
     const fill = new THREE.DirectionalLight(0xffd8a8, .8); fill.position.set(4, 1, 3); scene.add(fill);
+    charger('cavalier', true);   // héros de la carte en premier
     return true;   // modèles décodés à la demande (charger) : démarrage rapide, mémoire pour les seules créatures vues
   } catch (e) {console.warn('créatures 3D en direct indisponibles', e); return false;}
 })();
@@ -197,12 +207,14 @@ function poser(O, an, t, k = O.k) {
   else if (an === 'atk') {O.outer.quaternion.setFromAxisAngle(O.lat, -14 * s * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(.14 * k * s);}
   else if (an === 'hit') {O.outer.quaternion.setFromAxisAngle(O.lat, 10 * s * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(-.06 * k * s);}
   else if (an === 'die') O.outer.quaternion.setFromAxisAngle(O.avant, 88 * Math.pow(Math.min(1, t), 1.5) * Math.PI / 180);
+  else if (an === 'marche') {const g = Math.sin(2 * Math.PI * t); O.outer.quaternion.setFromAxisAngle(O.lat, 5 * g * Math.PI / 180); O.outer.position.y = .035 * k * Math.abs(Math.sin(2 * Math.PI * t));}   // héros au galop sur la carte
   O.outer.updateMatrixWorld(true);
-  if (an !== 'idle') {_b.setFromObject(O.outer, !!O.mixer); O.outer.position.y -= _b.min.y; O.outer.updateMatrixWorld(true);}
+  if (an !== 'idle' && an !== 'marche') {_b.setFromObject(O.outer, !!O.mixer); O.outer.position.y -= _b.min.y; O.outer.updateMatrixWorld(true);}
 }
 
 function base(id) {return MODELES[id] !== undefined ? id : String(id).replace(/2$/, '');}
-const peut = id => {if (!ren || perdu) return false; const b = base(id); if (!OBJ[b]) {charger(b); return false;} return true;};
+const peut = id => {if (!ren || perdu) return false; const b = base(id); if (!OBJ[b]) {charger(b, b === 'cavalier' || VIV_PRIO()); return false;} return true;};
+const VIV_PRIO = () => typeof VIV_ICI !== 'undefined' && VIV_ICI && typeof VIV_FORCE !== 'undefined' && !VIV_FORCE;   // demandé par le combat en cours
 
 let tailleW = 0, tailleH = 0, perdu = false;
 function taille(W, H) {if (W !== tailleW || H !== tailleH) {ren.setSize(W, H, false); tailleW = W; tailleH = H;}}
@@ -214,7 +226,7 @@ function proche(id, an, qi, nq, rs) {
 }
 function image(id0, an, t, ech, fond, forcer) {
   if (!ren || perdu) return null; const id = base(id0); const O = OBJ[id]; if (!O) {charger(id); return null;}
-  const rs = Math.max(1, Math.min(2, Math.round(ech * 2) / 2)); if (!fond) O.rs = rs; const nq = an === 'idle' ? 16 : an === 'hit' ? 8 : 12; // instants par animation (assez pour un mouvement continu)
+  const rs = Math.max(1, Math.min(2, Math.round(ech * 2) / 2)); if (!fond) O.rs = rs; const nq = an === 'idle' ? 16 : an === 'hit' || an === 'marche' ? 8 : 12; // instants par animation (assez pour un mouvement continu)
   const qi = Math.max(0, Math.min(nq, Math.round(t * nq)));
   const k = id + '|' + an + '|' + qi + '|' + rs;
   let e = CACHE.get(k); if (e) {CACHE.delete(k); CACHE.set(k, e); return e;}
@@ -234,4 +246,4 @@ function image(id0, an, t, ech, fond, forcer) {
   while (cachePx > MAXPX && CACHE.size > 1) {const [k0, e0] = CACHE.entries().next().value; CACHE.delete(k0); cachePx -= e0.w * e0.h;}
   return e;
 }
-window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge};
+window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, etat: () => Object.assign({}, ETAT)};

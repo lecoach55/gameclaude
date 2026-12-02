@@ -276,7 +276,7 @@ function termine(fin) {
     marche: 'Le marché', arrete: 'La coupable', fuite: 'Les mouettes', delai: 'Trop tard', mort: 'Fin de service', abandon: 'Le premier train' };
   setTimeout(() => {
     const m = modal('fin');
-    const IMG_FIN = { publie: G.f.gazette_ok ? 'gazette' : 'syndicat', arrete: 'maison', marche: 'bar', fuite: 'quai', castagne: 'bar', morel: 'syndicat', accident: 'quai', delai: 'piquet', mort: 'chambre', abandon: 'piquet' };
+    const IMG_FIN = { publie: G.f.gazette_ok ? 'gazette' : 'syndicat', arrete: 'maison', marche: 'bar', fuite: 'quai', castagne: 'bar', morel: 'syndicat', accident: 'quai', delai: 'piquet', mort: 'chambre', abandon: typeof IMAGES !== 'undefined' && IMAGES.quai_jour ? 'quai_jour' : 'piquet' };
     m.classList.add('fin-illus'); m.style.setProperty('--fond', 'url(' + img(IMG_FIN[fin] || 'quai') + ')');
     m.innerHTML = '<h2>FIN — ' + esc(titres[fin] || fin) + '</h2><p>Jour ' + G.j + ', ' + heure() + '. Indices trouvés : ' + Object.keys(G.ind).length + ' sur ' + Object.keys(INDICES).length +
       '. Jets de dés : ' + G.stats.reussis + ' réussis sur ' + G.stats.jets + '.</p>' +
@@ -852,8 +852,9 @@ function creation() {
   const rend = () => {
     const tot = Object.values(attrs).reduce((a, b) => a + b, 0);
     let h = '<div id="titre-fond" style="background-image:url(' + img('chambre') + ')"></div><div class="titre-boite large"><h2>Qui étais-tu, avant ?</h2><p class="sous">Choisis ce qu\'il reste de toi. Chaque attribut fixe la valeur de départ de ses six compétences et leur plafond.</p><div class="archs">';
-    for (const k in ARCHETYPES) h += '<button class="arch' + (choix === k ? ' choisi' : '') + '" data-a="' + k + '"><b>' + esc(ARCHETYPES[k].nom) + '</b><small>' + esc(ARCHETYPES[k].desc) + '</small></button>';
-    h += '<button class="arch' + (choix === 'perso' ? ' choisi' : '') + '" data-a="perso"><b>Sur mesure</b><small>12 points à répartir, de 1 à 6.</small></button></div><div class="attrs-crea">';
+    const vign = (coul) => '<span class="arch-v" style="background-image:linear-gradient(' + coul + ',' + coul + '),url(' + img('p_heros') + ')"></span>';   // le même visage, sous une autre lumière
+    for (const k in ARCHETYPES) { const dom = Object.keys(ARCHETYPES[k].a).reduce((x, y) => ARCHETYPES[k].a[y] > ARCHETYPES[k].a[x] ? y : x); h += '<button class="arch' + (choix === k ? ' choisi' : '') + '" data-a="' + k + '">' + vign(ATTRS[dom].coul) + '<b>' + esc(ARCHETYPES[k].nom) + '</b><small>' + esc(ARCHETYPES[k].desc) + '</small></button>'; }
+    h += '<button class="arch' + (choix === 'perso' ? ' choisi' : '') + '" data-a="perso">' + vign(ATTRS.geste.coul) + '<b>Sur mesure</b><small>12 points à répartir, de 1 à 6.</small></button></div><div class="attrs-crea">';
     for (const a in ATTRS) h += '<div class="ac" style="--c:' + ATTRS[a].coul + '"><b>' + ATTRS[a].nom + '</b>' + (choix === 'perso' ? '<button data-m="' + a + '">−</button>' : '') + '<span>' + attrs[a] + '</span>' + (choix === 'perso' ? '<button data-p="' + a + '">+</button>' : '') + '<div class="mini-cartes">' + ORDRE[a].map(k => '<img src="' + img('c_' + k) + '" title="' + esc(COMP[k].nom + ' — ' + COMP[k].desc) + '" alt="">').join('') + '</div><small>' + ORDRE[a].map(k => COMP[k].nom).join(' · ') + '</small></div>';
     h += '</div><p class="sous">Total : ' + tot + ' / 12. Compétence fétiche (+1, plafond +1) : <select id="sig">' + Object.keys(COMP).map(k => '<option value="' + k + '"' + (k === sig ? ' selected' : '') + '>' + COMP[k].nom + '</option>').join('') + '</select></p>' +
       '<div class="bts"><button id="c-ret">Retour</button><button id="c-go"' + (tot > 12 || tot < 4 ? ' disabled' : '') + '>Ouvrir les yeux</button></div></div>';

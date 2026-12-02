@@ -1,4 +1,4 @@
-# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers
+# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds
 #  neige   : sol de neige ambientCG Snow014 (CC0) — télécharger d'abord :
 #            curl -sL -A valdragon-asset-tool/1.0 "https://ambientcg.com/get?file=Snow014_1K-JPG.zip" -o /tmp/s.zip && unzip -o /tmp/s.zip -d /tmp/Snow014
 #            couleur × occlusion (ombres bleutées), moyenne ramenée à 214 puis ×(.91,.92,.95) ; relief = NormalGL 256 px
@@ -34,6 +34,15 @@ def rochers():
         if os.path.basename(f)[5]=='l':continue
         a=np.asarray(Image.open(f).convert('RGBA'),dtype=np.float32);l=a[...,:3].mean(2,keepdims=True)
         l2=np.where(l<80,l+34*(1-l/80),l);a[...,:3]*=l2/np.maximum(l,1);k=np.clip((80-l)/80,0,1)[...,0];a[...,2]+=6*k;a[...,0]-=2*k
+        Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=86,method=6)
+def pieds():
+    """buissons et arbustes de la carte : bas fondu et irrégulier (plus de bord coupé à plat), pied assombri (graphiste 02/12)"""
+    rng=np.random.default_rng(5)
+    for f in sorted(glob.glob(f'{J}/imp/buisson_*_h.webp')+glob.glob(f'{J}/imp/arbuste_*_h.webp')):
+        a=np.asarray(Image.open(f).convert('RGBA'),dtype=np.float32);H,W=a.shape[:2];ymax=np.where(a[...,3].max(1)>20)[0].max();band=H*.13
+        n=np.interp(np.arange(W),np.linspace(0,W,9),rng.random(9));n2=np.interp(np.arange(W),np.linspace(0,W,25),rng.random(25))
+        cut=ymax-band*(.25+.55*n+.2*n2);y=np.arange(H)[:,None];k=np.clip((cut[None,:]-y)/(H*.05),0,1);a[...,3]*=k
+        d=np.clip(1-(cut[None,:]-y)/(H*.12),0,1)*k;a[...,:3]*=(1-.35*d)[...,None]
         Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=86,method=6)
 if __name__=='__main__':
     for q in sys.argv[1:]:globals()[q]();print('fait',q)

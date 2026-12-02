@@ -53,7 +53,7 @@ const CALES = {ange: 1.8505, archer: 1.9556, behemoth: 2.0985, cavalier: 2.5594,
 const dpr0 = () => Math.max(1, Math.min(2, Math.round((window.devicePixelRatio || 1) * 2) / 2));
 const PITCH = .42, PXU = 168 / 2.35; // 71,5 px par unité, comme toutes les planches (pack.py)
 let ren = null, scene = null;
-const OBJ = {}, CACHE = new Map(), MAXPX = 30e6; // cache borné en pixels (~120 Mo, ×3 avec les versions retouchée et ombre de sprites.js) : les grandes bêtes ont de grandes images
+const OBJ = {}, CACHE = new Map(), MAXPX = 45e6; // cache borné en pixels (~120 Mo, ×3 avec les versions retouchée et ombre de sprites.js) : les grandes bêtes ont de grandes images
 let cachePx = 0;
 let budget = 0, budgetT = 0, budgetMs = 0;
 
@@ -61,6 +61,8 @@ let budget = 0, budgetT = 0, budgetMs = 0;
 // l'entrée en combat) ; d'ici là la planche pré-rendue s'affiche. Ensuite les images de repos sont préparées en
 // tâche de fond (chauffe), pour ne pas payer leurs rendus pendant les premières secondes du combat.
 const ETAT = {}, FILE = [], ATT = [], ATTENTES = {}; let travail = false;
+// mesures pour le pilote de l'application (CRE3D.stats()) : durées de chargement par modèle, rendus, succès du cache
+const STATS = {charge: {}, rendus: 0, msRendus: 0, hits: 0, proches: 0, nuls: 0, programmes: 0};
 // source d'un modèle : <script id="c3r-…"> dans la page, ou window.C3R (modeles.js à côté de la page de l'application)
 const source = id => {const el = document.getElementById('c3r-' + id); if (el) return {lire: () => el.textContent.trim(), vider: () => {el.textContent = '';}};
   const C = window.C3R; return C && C[id] ? {lire: () => C[id], vider: () => {delete C[id];}} : null;};
@@ -82,9 +84,10 @@ async function ouvrier() {
   await new Promise(r => requestAnimationFrame(r));   // jamais dans l'image qui a demandé le chargement (entrée en combat)
   while (ATT.length && !perdu) {
     const id = suivant(); if (!id) break; const el = source(id); ETAT[id] = 'encours';
-    try {const g = await new GLTFLoader().parseAsync(b64(el.lire()), ''); el.vider();
+    try {const m0 = performance.now(); const g = await new GLTFLoader().parseAsync(b64(el.lire()), ''); el.vider(); const m1 = performance.now();
       await new Promise(r => requestAnimationFrame(r));   // une image entre décodage et calage : pas de longue tâche d'un bloc
       OBJ[id] = await preparer(id, g.scene, g.animations || []); ETAT[id] = 'pret';
+      STATS.charge[id] = {decodage: Math.round(m1 - m0), preparation: Math.round(performance.now() - m1)};
       if (!COMBAT.size || COMBAT.has(id)) {for (let q = 0; q <= 16; q++) FILE.push([id, q]); chauffer();}
     } catch (e) {console.warn('créature 3D', id, e); ETAT[id] = 'erreur';}
     for (const f of ATTENTES[id] || []) f(); delete ATTENTES[id];
@@ -115,7 +118,10 @@ const pret = (async () => {
   try {
     const els = Object.keys(MODELES).filter(id => source(id));
     if (!els.length || /[?&]viv=0/.test(location.search)) return false; // viv=0 : ni décodage ni calage (démarrage plus rapide)
-    ren = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+    // rendu sur un OffscreenCanvas : chaque image sort en ImageBitmap (transferToImageBitmap) qui reste sur la puce
+    // graphique, sans relecture GPU → processeur à chaque rendu (18 ms mesurés sur l'Iris Plus avec un canevas ordinaire)
+    const hors = typeof OffscreenCanvas !== 'undefined' && !/[?&]horsecran=0/.test(location.search) ? new OffscreenCanvas(168, 168) : null;
+    ren = new THREE.WebGLRenderer(Object.assign({antialias: true, alpha: true, preserveDrawingBuffer: !hors, powerPreference: 'high-performance'}, hors ? {canvas: hors} : {}));
     ren.setPixelRatio(1); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping;
     ren.toneMappingExposure = 1.35;   // revue graphiste 02/12 : −7 %, blancs et ivoires moins délavés que la planche
     // contexte WebGL perdu (veille, pilote) : plus de rendus vides mis en cache, retour aux planches
@@ -270,9 +276,9 @@ function image(id0, an, t, ech, fond, forcer) {
   const rs = Math.max(1, Math.min(2, Math.round(ech * 2) / 2)); if (!fond) O.rs = rs; const nq = an === 'idle' ? 16 : an === 'hit' || an === 'marche' ? 8 : 12; // instants par animation (assez pour un mouvement continu)
   const qi = Math.max(0, Math.min(nq, Math.round(t * nq)));
   const k = id + '|' + an + '|' + qi + '|' + rs;
-  let e = CACHE.get(k); if (e) {CACHE.delete(k); CACHE.set(k, e); return e;}
+  let e = CACHE.get(k); if (e) {CACHE.delete(k); CACHE.set(k, e); if (!fond) STATS.hits++; return e;}
   const now = performance.now(); if (now - budgetT > 30) {budgetT = now; budget = 0; budgetMs = 0;}
-  if (!forcer && (budget >= (fond ? 2 : 4) || budgetMs > 7)) return fond ? null : proche(id, an, qi, nq, rs); // au plus 4 rendus ou ~7 ms par image : pas d'à-coup
+  if (!forcer && (budget >= (fond ? 2 : 4) || budgetMs > 7)) {if (fond) return null; const p = proche(id, an, qi, nq, rs); if (p) STATS.proches++; else STATS.nuls++; return p;} // au plus 4 rendus ou ~7 ms par image : pas d'à-coup
   budget++;
   const W = Math.round(O.FW * rs), H = Math.round(O.FH * rs);
   taille(W, H);
@@ -280,13 +286,14 @@ function image(id0, an, t, ech, fond, forcer) {
   poser(O, an, qi / nq);
   ren.setClearColor(0, 0); ren.clear(); ren.render(scene, O.cam);
   O.outer.visible = false;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ren.domElement, 0, 0);
-  budgetMs += performance.now() - now;
+  let c; if (ren.domElement.transferToImageBitmap) c = ren.domElement.transferToImageBitmap();
+  else {c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ren.domElement, 0, 0);}
+  budgetMs += performance.now() - now; STATS.rendus++; STATS.msRendus += performance.now() - now;
   e = {c, w: W, h: H, ax: O.AX * rs, ay: O.AY * rs, pxu: PXU * rs};
   CACHE.set(k, e); cachePx += W * H;
-  while (cachePx > MAXPX && CACHE.size > 1) {const [k0, e0] = CACHE.entries().next().value; CACHE.delete(k0); cachePx -= e0.w * e0.h;}
+  while (cachePx > MAXPX && CACHE.size > 1) {const [k0, e0] = CACHE.entries().next().value; CACHE.delete(k0); cachePx -= e0.w * e0.h; if (e0.c && e0.c.close) e0.c.close();}
   return e;
 }
 // armées des héros du joueur : chargées avant les gardes (elles seront de tous les combats)
 const avancer = ids => {if (!ren || perdu) return; for (const id of new Set(ids.map(base))) if (MODELES[id] !== undefined && !OBJ[id]) charger(id, true);};
-window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, avancer, etat: () => Object.assign({}, ETAT), cales: () => Object.fromEntries(Object.entries(OBJ).map(([id, O]) => [id, +O.k.toFixed(4)]))};
+window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, avancer, etat: () => Object.assign({}, ETAT), stats: () => Object.assign({}, STATS, {cache: CACHE.size, cachePx, programmes: ren ? ren.info.programs.length : 0}), cales: () => Object.fromEntries(Object.entries(OBJ).map(([id, O]) => [id, +O.k.toFixed(4)]))};

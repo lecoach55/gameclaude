@@ -25,4 +25,6 @@ const tranche = (a, b) => {const x = dts.filter(([t]) => t >= a * 1000 && t < b 
 const gl = document.createElement('canvas').getContext('webgl'), dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
 return {viv: typeof VIV_ON !== 'undefined' && VIV_ON, gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?', ecran: innerWidth + 'x' + innerHeight + '@' + devicePixelRatio,
   t0_3: tranche(0, 3), t3_6: tranche(3, 6), t6_15: tranche(6, 15), t15_45: tranche(15, DUREE), prets,
+  stats3d: window.CRE3D && CRE3D.stats ? CRE3D.stats() : null, retouches: typeof VIV_STATS !== 'undefined' ? VIV_STATS : null,
+  par_seconde: Array.from({length: DUREE}, (_, i) => dts.filter(([t]) => t >= i * 1000 && t < (i + 1) * 1000).length),
   tous_prets_ms: ids.every(id => prets[id] != null) ? Math.max(...ids.map(id => prets[id])) : null, combat_fini: !window.CB};

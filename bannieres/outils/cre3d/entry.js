@@ -276,4 +276,6 @@ function image(id0, an, t, ech, fond, forcer) {
   while (cachePx > MAXPX && CACHE.size > 1) {const [k0, e0] = CACHE.entries().next().value; CACHE.delete(k0); cachePx -= e0.w * e0.h;}
   return e;
 }
-window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, etat: () => Object.assign({}, ETAT), cales: () => Object.fromEntries(Object.entries(OBJ).map(([id, O]) => [id, +O.k.toFixed(4)]))};
+// armées des héros du joueur : chargées avant les gardes (elles seront de tous les combats)
+const avancer = ids => {if (!ren || perdu) return; for (const id of new Set(ids.map(base))) if (MODELES[id] !== undefined && !OBJ[id]) charger(id, true);};
+window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, avancer, etat: () => Object.assign({}, ETAT), cales: () => Object.fromEntries(Object.entries(OBJ).map(([id, O]) => [id, +O.k.toFixed(4)]))};

@@ -360,4 +360,5 @@ function bandeRepos(id,S){const k='br'+id+':'+S;if(SPR_CACHE[k])return SPR_CACHE
  let ppu=S*.62/1.7;const [im,sx,sy,sw,sh]=cadre3D(id,'idle',0);const e0=ppu/D.pxu;const larg=Math.max(D.ax,sw-D.ax)*2*e0,haut=D.ay*e0;ppu*=Math.min(1,S*.98/larg,S*.86/haut);
  for(let f=0;f<4;f++){g.save();g.translate(f*S+S,0);g.scale(-1,1);ombreSol(g,S*.5,S*.896,S*.3,S*.06,.4);dessiner3D(g,id,'idle',f%n,S*.5,S*.896,ppu,false);g.restore();}
  SPR_CACHE[k]=c;return c;}
-window.addEventListener('load',()=>{if(window.CRE3D)CRE3D.pret.then(ok=>{VIV_ON=!!ok&&!/[?&]viv=0/.test(location.search);});});/* 02/12 : créatures 3D en direct quand l'application les embarque */
+window.addEventListener('load',()=>{if(window.CRE3D)CRE3D.pret.then(ok=>{VIV_ON=!!ok&&!/[?&]viv=0/.test(location.search);
+ if(VIV_ON&&CRE3D.avancer)setInterval(()=>{try{if(typeof G==='undefined'||!G||!G.heros||(typeof ECRAN!=='undefined'&&ECRAN==='combat'))return;const ids=[];for(const h of G.heros)if(G.joueurs[h.j]&&G.joueurs[h.j].humain)for(const a of h.armee)if(a)ids.push(a.c);CRE3D.avancer(ids);}catch(e){}},3000);/* armées du joueur préparées d'avance */});});/* 02/12 : créatures 3D en direct quand l'application les embarque */

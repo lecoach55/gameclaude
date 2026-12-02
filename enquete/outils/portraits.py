@@ -57,10 +57,10 @@ P = {
                   peau=(.72, .48, .38), cheveux=None, barbe=('courte', (.05, .035, .03)), barbe_force=.7, habit=((.16, .17, .2), (.4, .35, .3)),
                   yeux=(.2, .15, .1), rouge=.3, traits={'machoire': 1.2, 'menton': .5, 'nez_l': .8, 'nez': .3, 'arcade': 1.2, 'joues': .3}),
     'castagne': dict(lacet=3.5, hauteur_cam=-.5, cote=-1, manteau=((.38, .37, .38), 'long'), cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .7},
-                     peau=(.88, .7, .6), cheveux=('tire', (.72, .58, .38)), habit=((.45, .45, .47), (.92, .9, .86)),
+                     peau=(.88, .7, .6), cheveux=('tire', (.42, .32, .2)), habit=((.45, .45, .47), (.92, .9, .86)),
                      yeux=(.25, .4, .45), levres=(.5, .25, .25), traits={'nez': .5, 'nez_l': -.5, 'machoire': -.3, 'joues': -.8, 'menton': .3, 'long': .5, 'arcade': .3}),
     'marthe': dict(cibles={'caucasian-female-young': .8, 'universal-female-young-averagemuscle-maxweight': .7},
-                   peau=(.8, .6, .5), cheveux=('foulard', (.18, .22, .3)), habit=((.2, .22, .2), (.5, .45, .4)),
+                   peau=(.8, .6, .5), cheveux=('foulard', (.3, .13, .1)), habit=((.2, .22, .2), (.5, .45, .4)),
                    yeux=(.35, .45, .5), age=1.0, traits={'joues': -1.2, 'affaisse': 1.5, 'nez': .7, 'machoire': -.2, 'long': .4, 'arcade': .6}),
     'simone': dict(lacet=1.0, cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .9},
                    peau=(.86, .66, .56), cheveux=('carre', (.28, .16, .09)), habit=((.22, .3, .2), (.88, .84, .76)),
@@ -411,8 +411,9 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
             # cheveux gris qui dépassent du foulard, puis le foulard plissé, noué derrière (plus de « casque »)
             meches('meches', V, N, F, m_ & (z > .35), (.52, .5, .47), 'court', dy, dz, graine=7, densite=14000)
             m2 = m_ & (z < .95)
-            pts, ff = coque(V, N, F, m2, .2, .05)
-            maillage('cheveux', pts, ff, mc)
+            pts, ff = coque(V, N, F, m2, .15, .1, graine=4)   # plis plus marqués : le foulard faisait casque
+            o_ = maillage('cheveux', pts, ff, mc)
+            md = o_.modifiers.new('sub', 'SUBSURF'); md.levels = 1; md.render_levels = 2
         elif corps_entier:   # à l'échelle du décor : une vraie masse de cheveux, plus épaisse, mate et plus sombre (sinon la lampe du haut la blanchit : crâne chauve)
             mc = mat('cheveux', tuple(c * .7 for c in coul), .8)
             pts, ff = coque(V, N, F, m_ | ((y > 7.4) & (z < 1.25)), ep * 2.2, br * 2.5, graine=len(nom))
@@ -421,7 +422,7 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
             pts, ff = coque(V, N, F, m_, ep, br)
             maillage('cheveux', pts, ff, mc)
         if style == 'chignon':
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=.42, location=(0, -(-.05 + dz), 8.35 + dy))
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=.46, location=(0, -(-.75 + dz), 7.95 + dy))   # chignon derrière la tête (au sommet, il faisait boule de bonbon)
             bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(mc)
         if style == 'tire':
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.3, location=(0, -(-.75 + dz), 7.55 + dy))

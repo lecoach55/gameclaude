@@ -66,6 +66,7 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
 - **Écran titre** : image peinte dédiée (`outils/titre3d.py`, caméra en perspective sur la rive sud : le policier et Iris sous le réverbère, la maison de l'éclusière dans la brume) → `jeu/img/titre.jpg` ; repli sur le quai si absente.
 - **Matin gris sur les quais** : `AMBIANCE=jour` (decors.py `jour()` : réverbères éteints, ciel couvert, soleil voilé) → `quai_jour`, `piquet_jour` (+ calques). Le jeu les montre de 7 h à 17 h 30 (`sufJour()` dans jeu.js), bascule sur place quand l'heure passe ; de jour, plus de halos de réverbères (seul le braséro).
 - **Fiche** : portrait peint du policier en tête.
+- **Portraits** : foulard de Marthe en laine brique à plis (il faisait casque), Castagne en blond cendré foncé (le blond clair se confondait avec la peau), chignon d'Odile derrière la tête.
 - `decors.py` : `SEUL='*'` rend tous les calques sans refaire le fond.
 
 ## Construire et publier

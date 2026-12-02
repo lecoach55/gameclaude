@@ -1,0 +1,39 @@
+# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers
+#  neige   : sol de neige ambientCG Snow014 (CC0) — télécharger d'abord :
+#            curl -sL -A valdragon-asset-tool/1.0 "https://ambientcg.com/get?file=Snow014_1K-JPG.zip" -o /tmp/s.zip && unzip -o /tmp/s.zip -d /tmp/Snow014
+#            couleur × occlusion (ombres bleutées), moyenne ramenée à 214 puis ×(.91,.92,.95) ; relief = NormalGL 256 px
+#  sable   : vaguelettes adoucies à 60 % autour d'un flou de 10 px (couleur et relief) — à appliquer UNE fois après tex3d.py
+#  puits   : eau du puits rendue très sombre, tuiles moins orange (jeu/imp/lv_puits.webp, après lieux_peints2.py)
+#  rochers : ombres relevées (plus de trous noirs) et bleutées sur roc_* sauf lave (après rochers_peints.py ROC2=1)
+import sys,os,glob,numpy as np
+from PIL import Image,ImageFilter
+J=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../jeu')
+def neige(src='/tmp/Snow014'):
+    c=np.asarray(Image.open(f'{src}/Snow014_1K-JPG_Color.jpg').convert('RGB').resize((512,512),Image.LANCZOS),dtype=np.float32)/255
+    a=np.asarray(Image.open(f'{src}/Snow014_1K-JPG_AmbientOcclusion.jpg').convert('L').resize((512,512),Image.LANCZOS),dtype=np.float32)[...,None]/255
+    r=c*(a+(1-a)*np.array([.62,.7,.86]))*.93*255;r=r*(214/r.mean());r[...,2]*=1.03;r*=np.array([.91,.92,.95])
+    Image.fromarray(np.clip(r,0,255).astype(np.uint8)).save(f'{J}/tex3d/sol_neige.jpg',quality=82,optimize=True)
+    Image.open(f'{src}/Snow014_1K-JPG_NormalGL.jpg').convert('RGB').resize((256,256),Image.LANCZOS).save(f'{J}/tex3d/sol_neige_n.jpg',quality=80,optimize=True)
+def sable():
+    p=f'{J}/tex3d/sol_sable.jpg';im=Image.open(p).convert('RGB');W=im.width;t=Image.new('RGB',(W*3,W*3))
+    for i in range(3):
+        for k in range(3):t.paste(im,(k*W,i*W))
+    b=np.asarray(t.filter(ImageFilter.GaussianBlur(10)),dtype=np.float32)[W:2*W,W:2*W];a=np.asarray(im,dtype=np.float32)
+    Image.fromarray(np.clip(b+(a-b)*.6,0,255).astype(np.uint8)).save(p,quality=82,optimize=True)
+    n=f'{J}/tex3d/sol_sable_n.jpg';a=np.asarray(Image.open(n).convert('RGB'),dtype=np.float32);a[...,:2]=128+(a[...,:2]-128)*.6
+    Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(n,quality=80,optimize=True)
+def puits():
+    p=f'{J}/imp/lv_puits.webp';a=np.asarray(Image.open(p).convert('RGBA'),dtype=np.float32);r,g,b=a[...,0].copy(),a[...,1].copy(),a[...,2].copy()
+    eau=(b>r*1.35)&(g>r*1.2)&(a[...,3]>10);k=np.clip((r+g+b)/765,0,1)
+    a[...,0]=np.where(eau,10+k*30,r);a[...,1]=np.where(eau,16+k*38,g);a[...,2]=np.where(eau,20+k*42,b)
+    toit=(r>g*1.25)&(r>b*1.5)&~eau;gr=(r+g+b)/3
+    for c in range(3):a[...,c]=np.where(toit,a[...,c]*.75+gr*.25,a[...,c])
+    a[...,0]=np.where(toit,a[...,0]*.88,a[...,0]);Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(p,'WEBP',quality=88)
+def rochers():
+    for f in sorted(glob.glob(f'{J}/imp/roc_*.webp')):
+        if os.path.basename(f)[5]=='l':continue
+        a=np.asarray(Image.open(f).convert('RGBA'),dtype=np.float32);l=a[...,:3].mean(2,keepdims=True)
+        l2=np.where(l<80,l+34*(1-l/80),l);a[...,:3]*=l2/np.maximum(l,1);k=np.clip((80-l)/80,0,1)[...,0];a[...,2]+=6*k;a[...,0]-=2*k
+        Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=86,method=6)
+if __name__=='__main__':
+    for q in sys.argv[1:]:globals()[q]();print('fait',q)

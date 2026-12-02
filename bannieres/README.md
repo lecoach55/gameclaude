@@ -106,6 +106,13 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **v170 — végétation refaite** : feuillus, arbustes, buissons, jeunes arbres et sapins rendus à nouveau dans Blender (`GRAPPES=1 QUOI=feuillus|petits|sapins arbres_peints.py`, et `SUF=b ELEV=8` pour les villes) : houppier en grappes trouées, feuillage fin olive sombre au lieu des boules « chou-fleur » ; arbres de forêt plus petits (×0,78-1,04) et plus nombreux (6-7 par case) ; plaques de terre battue et de mousse dans l'herbe ; montagnes rendues avec soleil chaud, ambiance plus faible et socle bas (plus de dôme gris lisse) ; socles de camp plus marqués ; villes `saturate(.8)`.
 - **Fluidité** : le sol ne mélange les 4 terrains voisins qu'aux limites (`coucheG` avec gradients pris hors de la branche) : banc carte −29 %, dézoom −34 % (rendu logiciel, images identiques à 0,0 %). Carte d'ombres recalculée seulement quand la vue bouge ou qu'un héros marche (sinon 1 image sur 3).
 
+### Terrains, caméra et combats (02/12 matin) — v171
+- **Caméra de carte reculée de 15 %** au zoom 1 (`DIST0` 16 → 18,4 dans `A.centrer`/`A.zoomer`) : plus de monde visible, façon Olden Era (demande art-bannieres-8). Banc carte +4 %, dézoom +2,5 % (dans le bruit).
+- **Neige** : sol ambientCG Snow014 (CC0, couleur × occlusion bleutée, moyenne 214) au lieu des vagues blanches ; sapins enneigés refaits depuis les nouveaux sapins (`sapins_neige.py`).
+- **Désert** : palmiers à palmes pennées (folioles fines, `desert_peints.py`), cactus vert sauge, dunes adoucies à 60 % (couleur et relief) ; palmes teintées plus sombres sur la carte ; combats au désert plus chauds (`saturate(1.12)`).
+- **Combat** : liseré sombre des créatures plus léger (0,9 → 0,6, 1,5 → 1,2 px ; troupes améliorées inchangées) ; fissures de lave incandescentes par plaques au sol des combats de lave (`matSolSimple`, fond rendu une fois : coût nul).
+- **Rochers** refaits à arêtes vives (`ROC2=1`), **puits** à l'eau sombre, puce Intel + Retina → 1,2 pixel par point d'emblée.
+
 ### Villes et finitions (30/11) — v157
 - Villes : créatures du niveau 3 écartées du puits (grands elfes cachés) et du niveau 6 décalées vers le centre (pégases derrière les licornes) : `villes_clics.py … tout` = 28/28 créatures visibles et cliquables. Une ville ouverte avant la fin du chargement des maisons rendues dans Blender affichait les bâtiments de repli (colombages partout) et les gardait en mémoire : le panorama est maintenant refait dès que tout est chargé (`VI.provisoire`). `villes_clics.py` attend ce chargement (`R3.pret()`), PORT réglable.
 - Icônes au trait ✂ Diviser et ⛏ Creuser (Lucide `scissors`, `pickaxe`).

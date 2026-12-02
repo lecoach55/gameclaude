@@ -33,14 +33,15 @@ function deformer(sc, av0, id) {
   const l0 = av0.clone().cross(new THREE.Vector3(0, 1, 0)).normalize(), aile = AILES[id] || {s: 9, a: 0};
   const quad = QUADRU[id], h = SANS_PATTES[id] ? 0 : quad || .36;
   const U = {uL: {value: l0}, uF: {value: av0.clone()}, uPh: {value: 0}, uA: {value: aile.a}, uS: {value: aile.s},
-    uPm: {value: 0}, uAm: {value: 0}, uJ: {value: h}, uQ: {value: quad ? 1 : 0}};
+    uPm: {value: 0}, uAm: {value: 0}, uJ: {value: h}, uQ: {value: quad ? 1 : 0}, uBa: {value: 0}};
   sc.traverse(o => {if (!o.isMesh || o.isSkinnedMesh) return;
     for (const mt of Array.isArray(o.material) ? o.material : [o.material]) {
       mt.onBeforeCompile = sh => {Object.assign(sh.uniforms, U);
-        sh.vertexShader = 'uniform vec3 uL,uF;uniform float uPh,uA,uS,uPm,uAm,uJ,uQ;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        sh.vertexShader = 'uniform vec3 uL,uF;uniform float uPh,uA,uS,uPm,uAm,uJ,uQ,uBa;\n' + sh.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\nfloat dl=dot(transformed,uL),al=abs(dl);float wl=smoothstep(uS,uS+.2,al);transformed.y+=uA*wl*(al-uS)*sin(uPh);transformed-=uL*sign(dl)*wl*(al-uS)*.25*(1.-cos(uPh));' +
           '\nif(uAm>0.&&uJ>0.){float wj=clamp((uJ-transformed.y)/uJ,0.,1.);float cote=dl>0.?1.:-1.;float av=dot(transformed,uF)>0.?1.:-1.;float ph=uPm+(uQ>.5?(cote*av>0.?0.:3.1416):(cote>0.?0.:3.1416));' +
-          'transformed+=uF*uAm*wj*sin(ph);transformed.y+=uAm*.35*wj*max(0.,cos(ph));}');};
+          'transformed+=uF*uAm*wj*sin(ph);transformed.y+=uAm*.35*wj*max(0.,cos(ph));}' +
+          '\nfloat wb=smoothstep(.35,1.,transformed.y);transformed+=(uF*sin(uPm)+uL*.6*sin(uPm*.5+1.3))*uBa*wb;');};
       mt.customProgramCacheKey = () => 'deforme'; mt.needsUpdate = true;}});
   return U;
 }
@@ -206,7 +207,7 @@ function poser(O, an, t, k = O.k) {
   const s = Math.sin(Math.PI * t), s2 = Math.sin(2 * Math.PI * t);
   O.inner.scale.set(k, k, k); O.outer.position.set(0, 0, 0); O.outer.quaternion.identity();
   if (O.aile) {O.aile.uPh.value = an === 'idle' ? Math.PI * 2 * t : an === 'atk' || an === 'marche' ? Math.PI * 4 * t : an === 'hit' ? Math.PI * 2 * t : Math.PI * .5 * Math.min(1, t);
-    O.aile.uAm.value = an === 'marche' ? (O.aile.uQ.value ? .12 : .11) : 0; O.aile.uPm.value = Math.PI * 2 * t;}
+    O.aile.uAm.value = an === 'marche' ? (O.aile.uQ.value ? .12 : .11) : 0; O.aile.uPm.value = Math.PI * 2 * t; O.aile.uBa.value = an === 'idle' ? .012 : 0;}   // repos : le haut du corps se balance un peu
   if (O.mixer) {
     const c = O.clips[an] || O.clips.idle; O.mixer.stopAllAction();
     const anime = O.clips[an] && O.clips[an].fixe == null;   // vraie animation jouée (sinon image fixe)

@@ -14,6 +14,7 @@ const C3={cible:new T.Vector3(10,0,10),dist:16,tang:.95,yaw:0};
 const S={pret:false,glb:{},qual:2};
 const RC=new T.Raycaster();const v2=new T.Vector2();
 // ---------- brouillard et ondulation : injectés dans les matériaux standard ----------
+function hemOK(m,opt){return opt.cle!=='eau'&&opt.cle!=='sol'&&!(m.metalness>.3)&&(m.roughness??1)>=.6&&S.hemi!==false;}
 function brume(m,opt={}){m.onBeforeCompile=sh=>{sh.uniforms.bsFog=U.fog;sh.uniforms.bsBrF={value:texBruitGL()};sh.uniforms.bsTF=U.t;sh.uniforms.bsN=U.N;sh.uniforms.bsT=U.t;sh.uniforms.bsHaze=U.haze;sh.uniforms.bsHazeD=U.hazeD;
   const tri=!!opt.tri;if(tri){sh.uniforms.bsEch={value:opt.ech||1};sh.uniforms.bsNeige={value:opt.neige??9};sh.uniforms.bsTexN={value:RES.tx.neige||null};}
   sh.vertexShader='varying vec2 vBsW;\nvarying vec3 vBsP;varying vec3 vBsNw;\nuniform float bsT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(opt.vent?'{vec4 w0=modelMatrix*vec4(0.,0.,0.,1.);\n#ifdef USE_INSTANCING\nw0=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);\n#endif\nfloat k=max(0.,position.y)*'+opt.vent+';transformed.x+=sin(bsT*1.6+w0.x*.7+w0.z*.5)*k;transformed.z+=cos(bsT*1.3+w0.x*.4)*k*.6;}':'')+(opt.onde?'transformed.z+=sin(bsT*1.2+position.x*1.3+position.y*.9)*.02;':''))
@@ -25,8 +26,9 @@ function brume(m,opt={}){m.onBeforeCompile=sh=>{sh.uniforms.bsFog=U.fog;sh.unifo
  if(bsNeige<8.){float sn=smoothstep(bsNeige-.15,bsNeige+.15,vBsP.y+(tc.g-.45)*.6)*smoothstep(.3,.65,nw.y);vec4 ns=texture2D(bsTexN,q.xz*1.4);tc=mix(tc,ns,sn);}
  diffuseColor*=tc;}
 #endif`);
+  if(hemOK(m,opt)){const hm=hemCiel();if(hm.ok){sh.uniforms.bsHemC={value:hm.c};sh.uniforms.bsHemS={value:hm.s};sh.fragmentShader=sh.fragmentShader.replace('#include <envmap_physical_pars_fragment>',HEM_GLSL);}}/* 02/12 : ciel hémisphérique aussi pour les objets mats (voir hemCiel) */
   if(opt.extra)opt.extra(sh);};
- m.customProgramCacheKey=()=>'bs'+(opt.vent||'')+(opt.onde?'o':'')+(opt.tri?'t'+opt.tri+(opt.neige??''):'')+(opt.cle||'')+((opt.cle==='sol'||opt.cle==='eau'||opt.tri)&&S.qual<=0?'0':'');return m;}
+ m.customProgramCacheKey=()=>(hemOK(m,opt)?'h':'')+'bs'+(opt.vent||'')+(opt.onde?'o':'')+(opt.tri?'t'+opt.tri+(opt.neige??''):'')+(opt.cle||'')+((opt.cle==='sol'||opt.cle==='eau'||opt.tri)&&S.qual<=0?'0':'');return m;}
 const PM={tri:'mur',r:.92},PM2={tri:'mur2',r:.92},PT={tri:'ardoise',r:.75,ech:1.2},PTU={tri:'tuile',r:.8,ech:1.2},PC={tri:'chaume',r:.95,ech:1.4},PB={tri:'bois',r:.85,ech:1.1};
 let ECH=3;// répétitions des textures par unité (carte 3, combat 1.4, ville .55)
 const MATS={};function mat(c,o={}){if(o.map===null)delete o.map;if(o.tri&&!RES.tx[o.tri])o=Object.assign({},o,{tri:null});if(o.tri)o=Object.assign({},o,{ech:(o.ech||1)*ECH});const k=c+JSON.stringify(o,(n,v)=>n==='map'?(v&&v.uuid):v);if(MATS[k])return MATS[k];const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:o.r??.85,metalness:o.m||0,flatShading:!!o.plat},o.map?{map:o.map}:{},o.tri?{map:RES.tx[o.tri]}:{}));if(o.em){m.emissive=new T.Color(o.em);m.emissiveIntensity=o.ei||1;}if(o.vc)m.vertexColors=true;if(o.transp){m.transparent=true;m.opacity=o.transp;}return MATS[k]=brume(m,o);}

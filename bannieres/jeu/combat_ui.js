@@ -138,8 +138,8 @@ function dessinerCombat(){if(!CB)return;const C=CB.C;const cv=$('cvCombat');cons
  // héros
  for(let k=0;k<2;k++){const s=C.cotes[k];if(!s.heros)continue;const x=k?G2.W-58:8,y=8;{/* 24/11 : plaque sombre cerclée d’or derrière le portrait, le nom et le mana */g.font='12px Palatino,Georgia,serif';const lw=Math.max(g.measureText(s.heros.nom).width,g.measureText(`Mana ${C.mana[k]}${C.sort[k]?' (sort lancé)':''}`).width)+16;const px=k?x-lw-2:x-3,pw=lw+58;g.save();g.fillStyle='rgba(22,14,6,.78)';g.strokeStyle='rgba(192,154,72,.9)';g.lineWidth=1.5;g.beginPath();g.roundRect?g.roundRect(px,y-3,pw,56,6):g.rect(px,y-3,pw,56);g.fill();g.stroke();g.restore();}g.drawImage(portrait(s.heros,64),x,y,50,50);g.font='12px Palatino,Georgia,serif';g.textAlign=k?'right':'left';g.lineWidth=3;g.strokeStyle='#000';const tx=k?x-4:x+56;
   g.strokeText(s.heros.nom,tx,y+16);g.fillStyle='#f6d77a';g.fillText(s.heros.nom,tx,y+16);g.strokeText(`Mana ${C.mana[k]}${C.sort[k]?' (sort lancé)':''}`,tx,y+32);g.fillStyle='#9ad0ff';g.fillText(`Mana ${C.mana[k]}${C.sort[k]?' (sort lancé)':''}`,tx,y+32);}}
-function etat3D(q,now){const e=CB.anim3d&&CB.anim3d[q.id];if(q.n<=0||(e&&e.a==='die')){const t=e?Math.min(1,(now-e.t0)/500):1;return['die',Math.min(2,Math.floor(t*3))];}
- if(e&&now-e.t0<e.d){const t=(now-e.t0)/e.d;return[e.a,Math.floor(t*(e.a==='hit'?2:4))];}return['idle',Math.floor((now/260+q.id*1.7))%4];}
+function etat3D(q,now){VIV_ICI=1;const e=CB.anim3d&&CB.anim3d[q.id];if(q.n<=0||(e&&e.a==='die')){const t=e?Math.min(1,(now-e.t0)/500):1;VIV_T=.3+.7*t;return['die',Math.min(2,Math.floor(t*3))];}
+ if(e&&now-e.t0<e.d){const t=(now-e.t0)/e.d;VIV_T=e.a==='hit'?.2+.5*t:.1+.75*t;return[e.a,Math.floor(t*(e.a==='hit'?2:4))];}VIV_T=((now/2600+q.id*.37)%1);return['idle',Math.floor((now/260+q.id*1.7))%4];}/* VIV_T : instant continu pour les créatures 3D en direct (application) */
 // hauteur réellement peinte (fraction du cadre) : la taille affichée suit le niveau de la créature, quel que soit le modèle d'origine
 const HAUT={};// 21/11 : correction de taille pour les créatures longues et basses, que la règle « hauteur selon le niveau » grossit trop
 const ECH3D={licorne:.8};
@@ -180,7 +180,7 @@ function dessinerPile(g,q,pos,al,now){const G2=CB.geo;const ps=pos.s||centreHex(
   if(q.n>0){terrePietinee(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.id);socleCamp(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.cote);}if(q.n>0&&CB.C.actif===q)anneauActif(g,pos.x,by+G2.w*ps*.06,G2.w*ps,now);if(q.n>0&&!CB.sansOmbre)ombre3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,.4);ombreContact(g,pos.x,by,G2.w*ps,q.n>0?1:.5);const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
   {const H=HALO_TER[CB.C.terrain];if(H&&q.n>0&&Math.abs(lumCre(q.c)-H[2])<H[3])dessinerHalo3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,H[0],H[1]);}
   dessiner3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1);if(fl){g.globalCompositeOperation='lighter';g.globalAlpha=.45*(1-(now-fl.t0)/fl.d);dessiner3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1);g.globalCompositeOperation='source-over';}
-  g.restore();return;}const spr=q.cote===0?spriteCreature(q.c,160):spriteMiroir(q.c,160);{const l=largeurOpaque('2'+q.c+q.cote,spr,0,0,spr.width,spr.height)*S;if(l>hexL)S*=hexL/l;}g.save();g.globalAlpha=al;
+  VIV_ICI=0;g.restore();return;}const spr=q.cote===0?spriteCreature(q.c,160):spriteMiroir(q.c,160);{const l=largeurOpaque('2'+q.c+q.cote,spr,0,0,spr.width,spr.height)*S;if(l>hexL)S*=hexL/l;}g.save();g.globalAlpha=al;
  if(q.n<=0){const r=CB.mortT&&CB.mortT[q.id]!=null?CB.mortT[q.id]:1;const fy=pos.y+G2.h*.28*SQ*ps;g.translate(pos.x,fy);g.rotate((q.cote===0?-1:1)*r*Math.PI/2*.92);g.globalAlpha=1-.4*r;
   g.filter=r>.5?'grayscale(.55) brightness(.75)':'none';g.drawImage(spr,-S/2,-S*.87+G2.h*.28*SQ*0,S,S);g.filter='none';g.restore();return;}
  const actif=CB.C.actif===q;const b=actif?Math.sin(now/160)*2:0;const resp=1+Math.sin(now/520+q.id*1.3)*.012;

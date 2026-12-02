@@ -21,6 +21,9 @@ blobs=''.join(f'<script type="text/plain" id="snd-{os.path.basename(f)[:-4]}">'+
 blobs+=''.join(f'<script type="text/plain" id="t3-{os.path.basename(f)[:-4]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in sorted(glob.glob(os.path.join(d,'tex3d','*.jpg'))))
 blobs+=''.join(f'<script type="text/plain" id="i3-{os.path.basename(f)[:-5]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in sorted(glob.glob(os.path.join(d,'imp','*.webp'))))
 blobs+='<script type="application/json" id="imp-json">'+open(os.path.join(d,'imp','imp.json')).read()+'</script>\n'
+if os.environ.get('APP')=='1':# 02/12 : page de l'APPLICATION Mac (pas de limite de 16 Mio) : créatures 3D en direct (cre3d.js + modèles Sketchfab allégés dans Blender : outils/cre3d/modeles)
+    blobs+=''.join(f'<script type="text/plain" id="c3r-{os.path.basename(f)[:-4]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in sorted(glob.glob(os.path.join(d,'..','outils','cre3d','modeles','*.glb'))))
+    blobs+='<script>\n/* cre3d.js */\n'+open(os.path.join(d,'cre3d.js'),encoding='utf-8').read().replace('</script','<\\/script')+'\n</script>\n'
 html=html.replace('</body>',blobs+'</body>')
 out=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..','build','bannieres.html')
 os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True)

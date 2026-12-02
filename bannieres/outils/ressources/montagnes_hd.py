@@ -3,6 +3,8 @@
 #  - couleurs calées sur les montagnes actuelles (histogramme par canal, opaque seulement) : même teinte que la v172,
 #  - variantes lave (_l) et neige (_n) : rendu neige Blender quand il existe, sinon transfert de couleur appris
 #    pixel à pixel entre l'ancienne image _h et l'ancienne variante (mêmes dimensions).
+# ATTENTION : à usage unique — les couleurs sont calées sur les mont_*.webp présents dans jeu/imp (v172). Pour recommencer,
+#   restaurer d'abord ces images : git checkout 8a71d18 -- bannieres/jeu/imp/mont_* bannieres/jeu/imp/imp.json
 # Usage : python3 montagnes_hd.py /tmp/mhr /tmp/mhrn jeu/imp   (écrit mont_X_h/_l_h/_n_h.webp et met à jour imp.json)
 import sys, os, json, numpy as np
 from PIL import Image, ImageFilter

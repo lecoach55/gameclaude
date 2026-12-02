@@ -106,6 +106,13 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **v170 — végétation refaite** : feuillus, arbustes, buissons, jeunes arbres et sapins rendus à nouveau dans Blender (`GRAPPES=1 QUOI=feuillus|petits|sapins arbres_peints.py`, et `SUF=b ELEV=8` pour les villes) : houppier en grappes trouées, feuillage fin olive sombre au lieu des boules « chou-fleur » ; arbres de forêt plus petits (×0,78-1,04) et plus nombreux (6-7 par case) ; plaques de terre battue et de mousse dans l'herbe ; montagnes rendues avec soleil chaud, ambiance plus faible et socle bas (plus de dôme gris lisse) ; socles de camp plus marqués ; villes `saturate(.8)`.
 - **Fluidité** : le sol ne mélange les 4 terrains voisins qu'aux limites (`coucheG` avec gradients pris hors de la branche) : banc carte −29 %, dézoom −34 % (rendu logiciel, images identiques à 0,0 %). Carte d'ombres recalculée seulement quand la vue bouge ou qu'un héros marche (sinon 1 image sur 3).
 
+### Panneau, accueil et montagnes (02/12 fin de matinée) — v173
+- **Panneau de droite** : fiche du héros avec portrait 80 px, jauges de mouvement (or) et de mana (bleu), armée en grandes cases (4 colonnes) ; 3 cases vides au lieu de 5 ; minicarte : inexploré en parchemin sombre au lieu du noir.
+- **Écran d'accueil** : la ville du Bastion pré-rendue (`tex3d/accueil.jpg`, 137 Kio, refaite par capture de `V.acc3`) s'affiche tout de suite, au lieu de l'ancienne carte dessinée en attendant la 3D (et en 2D).
+- **Montagnes en haute définition** : rendu Blender à 900 px (`RES_M=900 AIGUILLES=1 PEINT=1 montagnes.py`, puis `outils/ressources/montagnes_hd.py` : nettoyage, recadrage, teinte calée sur l'ancienne version, variantes lave/neige) — ×1,76 de détail, +220 Kio.
+- **Lave de la carte en coulées** (masque basse fréquence) ; lisière des combats moins sombre ; **gardes cliquables sur tout leur dessin** (test d'opacité qui tient compte de la bande d'animation).
+- Banc v173 contre v172 : carte −0,3 %, dézoom +7 % (bruit 14 %), combat −7 %, ville −7 % (dans le bruit).
+
 ### Fluidité et finitions (02/12 fin de matinée) — v172
 - **Pas de MSAA sur puce Intel** (le Mac de Victor) : banc carte −33 % sans anticrénelage (rendu logiciel), image presque identique (arbres, montagnes et bâtiments sont des imposteurs découpés que le MSAA ne lisse pas) ; le fond de combat, rendu une seule fois, est alors suréchantillonné ×1,6. `?msaa=0` / `?msaa=1` pour forcer.
 - **Ciel pré-calculé** pour le sol et les objets mats (`hemCiel`, deux couleurs tirées une fois de l'image du ciel) au lieu du ciel préfiltré (plusieurs lectures de texture par pixel) : images à 1/255 près, banc carte −6 %.
@@ -136,3 +143,5 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **Halo de flamme** additif qui vacille au-dessus des feux de camp et des autels (`haloFeu`, `animHalo`, sprite sans lumière en plus).
 - **Brouillard de guerre** en ciel de nuit bleu sombre avec nuées bleu-gris (au lieu du gris violacé), fond de scène assorti.
 
+
+**Atlas des imposteurs (vue `h`)** : 2048 px de large, hauteur arrondie à la puissance de 2 ; après les montagnes HD (v173) il occupe 3316 px sur 4096. Il reste ≈ 780 px avant de passer à 2048×8192 (128 Mio, au-delà des 4096 garantis au téléphone) : toute nouvelle passe HD (arbres, rochers) doit d'abord élargir l'atlas à 4096 px ou réduire ailleurs.

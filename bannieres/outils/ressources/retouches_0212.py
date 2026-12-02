@@ -1,4 +1,4 @@
-# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes
+# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles
 #  neige   : sol de neige ambientCG Snow014 (CC0) — télécharger d'abord :
 #            curl -sL -A valdragon-asset-tool/1.0 "https://ambientcg.com/get?file=Snow014_1K-JPG.zip" -o /tmp/s.zip && unzip -o /tmp/s.zip -d /tmp/Snow014
 #            couleur × occlusion (ombres bleutées), moyenne ramenée à 214 puis ×(.91,.92,.95) ; relief = NormalGL 256 px
@@ -50,5 +50,13 @@ def touffes():
         a=np.asarray(Image.open(f).convert('RGBA'),dtype=np.float32);c=a[...,:3];l=c.mean(2,keepdims=True)
         c=l+(c-l)*.7;c*=np.array([.86,.82,.66]);a[...,:3]=c
         Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6)
+def piles():
+    """tas de gemmes, soufre et cristal : couleurs « bonbon » → pierres précieuses plus profondes (saturation ×0,72, valeur ×0,86 sur les pixels saturés)"""
+    for n,ks,kv in (('gemmes',.72,.84),('soufre',.68,.9),('cristal',.8,.88)):
+        f=f'{J}/imp/lv_pile_{n}.webp';im=Image.open(f).convert('RGBA');a=np.asarray(im,dtype=np.float32)
+        h,sat,v=[np.asarray(x,dtype=np.float32) for x in im.convert('RGB').convert('HSV').split()]
+        m=np.clip((sat/255-.35)/.2,0,1);sat2=sat*(1-m*(1-ks));v2=v*(1-m*(1-kv))
+        rgb=np.asarray(Image.merge('HSV',[Image.fromarray(x.astype(np.uint8)) for x in (h,np.clip(sat2,0,255),np.clip(v2,0,255))]).convert('RGB'),dtype=np.float32)
+        a[...,:3]=rgb;Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6)
 if __name__=='__main__':
     for q in sys.argv[1:]:globals()[q]();print('fait',q)

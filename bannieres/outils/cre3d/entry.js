@@ -296,7 +296,7 @@ function image(id0, an, t, ech, fond, forcer) {
   const k = id + '|' + an + '|' + qi + '|' + rs;
   let e = CACHE.get(k); if (e) {CACHE.delete(k); CACHE.set(k, e); if (!fond) STATS.hits++; return e;}
   const now = performance.now(); if (now - budgetT > 30) {budgetT = now; budget = 0; budgetMs = 0;}
-  if (!forcer && (budget >= (fond ? 2 : 4) || budgetMs > 7)) {if (fond) return null; const p = proche(id, an, qi, nq, rs); if (p) STATS.proches++; else STATS.nuls++; return p;} // au plus 4 rendus ou ~7 ms par image : pas d'à-coup
+  if (!forcer && (budget >= (fond ? 1 : 2) || budgetMs > 6)) {if (fond) return null; const p = proche(id, an, qi, nq, rs); if (p) STATS.proches++; else STATS.nuls++; return p;} // au plus 2 rendus ou ~6 ms par image (02/12 : 4 rendus + retouches faisaient des images de 100-200 ms en début de combat sur le Mac)
   budget++;
   const W = Math.round(O.FW * rs), H = Math.round(O.FH * rs);
   const p0 = performance.now(); taille(W, H); const p1 = performance.now();

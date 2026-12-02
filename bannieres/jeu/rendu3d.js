@@ -490,10 +490,16 @@ let MOMB=null;function ombrePied(l){if(!MOMB){const c=mkC(128,128),g=c.getContex
  const t=new T.CanvasTexture(c);MOMB=brume(new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}),{cle:'ombp'});}
  const o=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),MOMB);o.scale.set(l,1,l*.55);o.position.y=.02;o.renderOrder=1;o.raycast=()=>{};return o;}
 /* 24/11 : monstres de la carte animés (4 images de repos dans une bande, décalage de texture : aucun coût de rendu en plus) */
+/* 02/12 (application) : la bande de 4 images des gardes est remplacée, dès que le modèle 3D est prêt, par 16 images rendues
+   en direct (respiration continue) ; toutes les copies du panneau partagent l'image, chacune garde son décalage. */
+const VIVG=new Set();async function vivifierGarde(id,cle){if(VIVG.has(cle)||typeof VIV_ON==='undefined'||!VIV_ON||typeof bandeReposVivante!=='function')return;VIVG.add(cle);
+ try{const b=await bandeReposVivante(id,160,16);const m0=PANM.get(cle);if(!b||!m0)return;const nf=b.nf,ancien=m0.map;const t=new T.CanvasTexture(b);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(1/nf,1);m0.userData.nf=nf;m0.map=t;m0.needsUpdate=true;
+  for(const m of PANA)if(m.map&&m.map.source===ancien.source){const v=m.map;m.map=t.clone();m.map.needsUpdate=true;m.needsUpdate=true;v.dispose();m.userData.nf=nf;m.userData.ph=Math.random()*nf;m.userData.v=nf/2.6*(.9+Math.random()*.2);}
+  ancien.dispose();}catch(e){console.warn('garde 3D',id,e);}}
 const PANA=new Set();function panneauAnime(bande,cle,taille,id){let m0=PANM.get(cle);if(!m0){const t=new T.CanvasTexture(bande);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(.25,1);
   m0=brume(new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.12,side:T.DoubleSide}));PANM.set(cle,m0);}
  /* chaque monstre a son propre décalage (texture clonée, même image) : ils ne respirent pas tous en même temps */
- const m=m0.clone();m.onBeforeCompile=m0.onBeforeCompile;m.customProgramCacheKey=m0.customProgramCacheKey;m.map=m0.map.clone();m.map.needsUpdate=true;m.userData.ph=Math.random()*4;m.userData.v=4+Math.random()*1.2;PANA.add(m);
+ const m=m0.clone();m.onBeforeCompile=m0.onBeforeCompile;m.customProgramCacheKey=m0.customProgramCacheKey;m.map=m0.map.clone();m.map.needsUpdate=true;m.userData.nf=m0.userData.nf||4;m.userData.ph=Math.random()*m.userData.nf;m.userData.v=m.userData.nf===4?4+Math.random()*1.2:m.userData.nf/2.6*(.9+Math.random()*.2);if(m.userData.nf!==4)m.map.repeat.set(1/m.userData.nf,1);PANA.add(m);
  const s=new T.Mesh(GPAN,m);s.userData.pan=1;s.scale.set(taille,taille*PAN_K,1);s.rotation.x=-PAN_A;s.renderOrder=2;return s;}
 function panneau(canvas,cle,taille,miroir){const k=cle+(miroir?'-':'');let m=PANM.get(k);if(!m){const t=texCanvas(canvas,cle);m=brume(new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.12,side:T.DoubleSide}));if(miroir){m.map=t.clone();m.map.repeat.x=-1;m.map.offset.x=1;m.map.needsUpdate=true;}PANM.set(k,m);}
  const s=new T.Mesh(GPAN,m);s.userData.pan=1;s.scale.set(taille,taille*PAN_K,1);s.rotation.x=-PAN_A;s.renderOrder=2;return s;}
@@ -552,7 +558,7 @@ function animHalo(g,t){const ph=(g.userData.id||0)*1.7;for(const s of g.userData
 function objet3D(o){let g=null;
  switch(o.t){case 'ville':g=villeMesh(o,true);fumeeVille(g);break;case 'mine':g=mineMesh(o);break;case 'res':g=pileMesh(o);if(o.res==='or'||o.res==='gemmes'||o.res==='cristal')scintille(g,.05,.25);break;case 'coffre':g=coffreMesh();scintille(g,.1,.35);break;case 'artefact':g=artefactMesh(o);scintille(g,.08,.45);break;
   case 'bat':g=lieuMesh(o);if(o.b==='feu')haloFeu(g,0,.28,.15,1.1);else if(o.b==='autel')haloFeu(g,0,.55,0,.8);if(o.b==='habitation'&&o.cre){const s=panneau(spriteCreature(o.cre,128),'c'+o.cre+'128',.9);s.position.set(.25,0,.3);g.add(s);}break;
-  case 'monstre':{g=new T.Group();const br=bandeRepos(o.cre,160);const s=br?panneauAnime(br,'ma'+o.cre+'160',1.58,o.cre):panneau(spriteMiroir(o.cre,160),'m'+o.cre+'160',1.58);g.add(ombrePied(.86),s);/* 02/12 (graphiste) : gardes de la carte −10 % (à l'échelle des bâtiments, comme Olden Era) */g.userData.sprite=s;break;}}
+  case 'monstre':{g=new T.Group();const br=bandeRepos(o.cre,160);const s=br?panneauAnime(br,'ma'+o.cre+'160',1.58,o.cre):panneau(spriteMiroir(o.cre,160),'m'+o.cre+'160',1.58);if(br)vivifierGarde(o.cre,'ma'+o.cre+'160');g.add(ombrePied(.86),s);/* 02/12 (graphiste) : gardes de la carte −10 % (à l'échelle des bâtiments, comme Olden Era) */g.userData.sprite=s;break;}}
  if(!g)return null;const y=o.t==='ville'?sol(o.x,o.y-.4):sol(o.x,o.y);g.position.set(o.x+.5,y,o.y+.5+(o.t==='ville'?-1.05:o.t==='mine'?-.45:0));
  g.userData.id=o.id;g.userData.prop=o.prop;g.userData.tile=o.y*N+o.x;g.traverse(m=>m.userData.tile=o.y*N+o.x);return g;}
 // ---------- chemin, sélection ----------
@@ -624,7 +630,7 @@ A.redim=()=>{if(!ren)return;const dpr=Math.min(devicePixelRatio||1,S.qual>=2?(S.
 A.rendre=()=>{if(!A.actif||!G)return;const t=performance.now()/1000;U.t.value=t;if(V.anim&&V.anim.h&&typeof posHeros==='function'){const [px,py]=posHeros(V.anim.h);U.pas.value.set(px+.5,py+.6,1,0);}else U.pas.value.z*=.9;U.loin.value=C3.dist>27.6?1:0;// vue dézoomée : relief fin du sol inutile à cette distance (compense l'eau et le sable du 19/11)
 
  if(V.fogDirty){majBrume();V.fogDirty=false;}
- try{animOiseaux(t);animPoussiere(t);animClimat(t);teinteZone(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
+ try{animOiseaux(t);animPoussiere(t);animClimat(t);teinteZone(t);}catch(e){}for(const m of PANA){const nf=m.userData.nf||4,f=Math.floor(t*m.userData.v+m.userData.ph)%nf;m.map.offset.x=f/nf;}
  majObjets();majHeros();majChemin();
  // animations : ailes des moulins, roues, artefacts, drapeaux
  for(const g of objets.values()){if(!g.visible)continue;if(g.userData.tourne)g.userData.tourne.rotation.z=t*1.2;if(g.userData.flotte){g.userData.flotte.position.y=.38+Math.sin(t*2+g.userData.id)*.05;g.userData.flotte.rotation.y=t;}if(g.userData.sprite)g.userData.sprite.position.y=Math.abs(Math.sin(t*2+g.userData.id))*.03;if(g.userData.fumee)animFumee(g,t);if(g.userData.halo)animHalo(g,t);if(g.userData.eclat){const e=g.userData.eclat,p=((t*.45+(g.userData.id||0)*.61)%1.6);const a=p<.5?Math.sin(Math.PI*p/.5):0;e.material.opacity=a*.95;e.scale.setScalar(.12+a*.3);e.material.rotation=t*.8;}}

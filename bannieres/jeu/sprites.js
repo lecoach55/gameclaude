@@ -204,11 +204,11 @@ const PL_NOIR=new WeakMap();function plancheNoire(im){let c=PL_NOIR.get(im);if(c
 function ombre3D(g,id,an,k,x,y,ppu,miroir,a){const D=SPR3D[id];{const L=vivant(id,an,ppu/D.pxu);if(L){if(!L.P.n)L.P.n=plancheNoire(L.P.p);const e=ppu/L.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);g.transform(1,0,-.75,.32,0,0);if(miroir)g.scale(-1,1);g.drawImage(L.P.n,-L.ax*e,-L.ay*e,L.w*e,L.h*e);g.restore();return;}}const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=plancheNoire(planche3D(im0));const e=ppu/D.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);g.transform(1,0,-.75,.32,0,0);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
 /* 02/12 : créatures 3D EN DIRECT (application Mac : jeu/cre3d.js) — même cadrage que les planches, animation continue.
    VIV_T = instant 0..1 dans l'animation (posé par dessinerPile), VIV_ON = rendu 3D prêt et activé. Repli : planches pré-rendues. */
-var VIV_ON=false,VIV_T=0,VIV_ICI=0;const VIV_BETES={loup:1,chevloup:1,roc:1,behemoth:1,centaure:1,griffon:1,pegase:1,licorne:1,treant:1},VIV_LUM={};
-/* VIV_ICI : posé par etat3D seulement pour les troupes du champ de bataille — icônes, vignettes et monstres de la carte
-   (images mises en cache pour toujours) gardent les planches. Image retouchée par identifiant d'origine (L.pp[id]) :
+var VIV_ON=false,VIV_T=0,VIV_ICI=0,VIV_FORCE=0;const VIV_BETES={loup:1,chevloup:1,roc:1,behemoth:1,centaure:1,griffon:1,pegase:1,licorne:1,treant:1},VIV_LUM={};
+/* VIV_ICI : posé par etat3D seulement pour les troupes du champ de bataille — icônes et vignettes (images mises en cache
+   pour toujours) gardent les planches ; les gardes de la carte passent par bandeReposVivante. Image retouchée par identifiant d'origine (L.pp[id]) :
    le liseré doré des troupes améliorées (piquier2) ne passe pas aux autres. */
-function vivant(id,an,e){if(!VIV_ON||!VIV_ICI||typeof CRE3D==='undefined'||!CRE3D.peut(id))return null;const L=CRE3D.image(id,an,VIV_T,e*(window.devicePixelRatio||1));if(!L)return null;
+function vivant(id,an,e){if(!VIV_ON||!VIV_ICI||typeof CRE3D==='undefined'||!CRE3D.peut(id))return null;const L=CRE3D.image(id,an,VIV_T,e*(window.devicePixelRatio||1),false,VIV_FORCE);if(!L)return null;
  const P=L.pp||(L.pp={});if(!P[id]){const b=String(id).replace(/2$/,'');let lum=VIV_LUM[b];const c=document.createElement('canvas');c.width=L.w;c.height=L.h;const cg=c.getContext('2d');
   if(lum===undefined){try{const t=document.createElement('canvas');t.width=48;t.height=48;const tg=t.getContext('2d',{willReadFrequently:true});tg.drawImage(L.c,0,0,48,48);const d=tg.getImageData(0,0,48,48).data;let s0=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>40){s0+=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;n++;}lum=VIV_LUM[b]=n?s0/n:.42;}catch(err){lum=VIV_LUM[b]=.42;}}
   const be=VIV_BETES[b];const br=Math.max(be?.95:.9,Math.min(be?1.15:1.3,.42/Math.max(.05,lum)));/* comme pack.py (traiter) */
@@ -221,7 +221,7 @@ const HALO3D=new Map();function plancheHalo(im,coul){const k=coul;let m=HALO3D.g
  try{const w=im.width,h=im.height,p=6;/* p : flou en px */c=document.createElement('canvas');c.width=w;c.height=h;const s=document.createElement('canvas');s.width=w;s.height=h;const sg=s.getContext('2d');sg.drawImage(im,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=coul;sg.fillRect(0,0,w,h);
   const g=c.getContext('2d');g.filter=`blur(${p/2}px)`;for(let r=0;r<3;r++)g.drawImage(s,0,0);g.filter='none';g.globalCompositeOperation='destination-out';g.drawImage(im,0,0);}catch(e){c=null;}
  m.set(k,c);return c;}
-function dessinerHalo3D(g,id,an,k,x,y,ppu,miroir,coul,a){if(VIV_ON&&typeof CRE3D!=='undefined'&&CRE3D.peut(id))return;const D=SPR3D[id];const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=plancheHalo(im0,coul);if(!im)return;const e=ppu/D.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
+function dessinerHalo3D(g,id,an,k,x,y,ppu,miroir,coul,a){if(VIV_ON&&VIV_ICI&&typeof CRE3D!=='undefined'&&CRE3D.peut(id)&&vivant(id,an,ppu/SPR3D[id].pxu))return;const D=SPR3D[id];const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=plancheHalo(im0,coul);if(!im)return;const e=ppu/D.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
 charger3D();
 // sprite d'une créature (face à droite), taille S, avec ombre
 function spriteCreature(id,S,brut){const k=id+':'+S+(brut?'b':'');if(SPR_CACHE[k])return SPR_CACHE[k];const c=mkC(S,S);
@@ -346,6 +346,15 @@ function emblemeCombat(gagne,fuite){const W=300,H=120,c=mkC(W,H),g=c.getContext(
   if(!fuite){epee(-.9,true);}g.fillStyle='rgba(40,30,20,.35)';g.beginPath();g.ellipse(cx,cy+50,60,6,0,0,7);g.fill();}
  return c;}
 
+/* 02/12 (application) : bande de N images de repos rendues en 3D en direct (respiration continue, vraie animation de
+   repos des modèles animés) pour les gardes de la carte ; mêmes cadrage, ombre et retouches que bandeRepos. Rendue
+   image par image (une par rafraîchissement) pour ne pas figer la carte. null si le rendu en direct est indisponible. */
+async function bandeReposVivante(id,S,n){if(!VIV_ON||typeof CRE3D==='undefined'||!CRE3D.charge||!a3d(id))return null;if(!(await CRE3D.charge(id)))return null;
+ const D=SPR3D[id];const c=mkC(S*n,S),g=c.getContext('2d');let ppu=S*.62/1.7;const [im,sx,sy,sw,sh]=cadre3D(id,'idle',0);const e0=ppu/D.pxu;const larg=Math.max(D.ax,sw-D.ax)*2*e0,haut=D.ay*e0;ppu*=Math.min(1,S*.98/larg,S*.86/haut);
+ for(let f=0;f<n;f++){await new Promise(r=>requestAnimationFrame(r));VIV_ICI=1;VIV_FORCE=1;VIV_T=f/n;let ok=true;
+  try{const L=vivant(id,'idle',ppu/D.pxu);if(!L)ok=false;else{g.save();g.translate(f*S+S,0);g.scale(-1,1);ombreSol(g,S*.5,S*.896,S*.3,S*.06,.4);dessiner3D(g,id,'idle',0,S*.5,S*.896,ppu,false);g.restore();}}finally{VIV_ICI=0;VIV_FORCE=0;}
+  if(!ok)return null;}
+ c.nf=n;return c;}
 /* 24/11 : bande des 4 images de repos d’une créature 3D (regard à gauche), pour animer les monstres de la carte en décalant la texture */
 function bandeRepos(id,S){const k='br'+id+':'+S;if(SPR_CACHE[k])return SPR_CACHE[k];if(!a3d(id))return null;const D=SPR3D[id];const n=Math.min(4,D.n.idle||1);if(n<2)return null;const c=mkC(S*4,S),g=c.getContext('2d');
  let ppu=S*.62/1.7;const [im,sx,sy,sw,sh]=cadre3D(id,'idle',0);const e0=ppu/D.pxu;const larg=Math.max(D.ax,sw-D.ax)*2*e0,haut=D.ay*e0;ppu*=Math.min(1,S*.98/larg,S*.86/haut);

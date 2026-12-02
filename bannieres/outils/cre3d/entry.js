@@ -11,16 +11,55 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 // rotation (degrés autour de la verticale) de chaque modèle, comme dans la table de STYLE.md
 const MODELES = {piquier: 61, archer: 61, griffon: 60, croise: 61, moine: 61, cavalier: 90, ange: 61.4,
-  gobelin: 61, orque: 61, ogre: 61, cyclope: {r: 30, clips: {idle: 'Idle'}}, roc: -60, behemoth: 61};
-// {r, clips} : modèle animé (squelette gardé dans le GLB) — les poses nommées jouent les vraies animations, les autres
-// prennent la première image de « idle » plus le mouvement du corps entier
+  gobelin: 61, chevloup: 61, orque: 61, ogre: 61, cyclope: {r: 30, clips: {idle: 'Idle'}}, roc: -60, behemoth: 61,
+  centaure: 30, nain: 61, elfe: 30, pegase: {r: 61, albedo: .84}, licorne: {r: 61, albedo: .84}, dragonvert: 120,
+  treant: {r: 61, clips: {idle: {c: 'Armature|ArmatureAction', t: 1 / 56}}},
+  squelette: {r: 30, clips: {idle: 'Idle', atk: 'Take 001'}},
+  zombie: {r: 61, clips: {idle: {c: 'Slash', t: 5 / 40}, atk: 'Slash'}},
+  spectre: 61, vampire: 30, liche: {r: 30, clips: {idle: 'Take 001'}}, chevnoir: 180,
+  dragonos: {r: 45, os: 1}};   // figé en position de repos dans Blender (son squelette se disloque dans Three.js)
+// {r, clips} : modèle animé (squelette gardé dans le GLB) — les poses nommées jouent les vraies animations (ou une
+// image fixe {c, t}), les autres prennent la pose de « idle » plus le mouvement du corps entier
 const rot = id => typeof MODELES[id] === 'number' ? MODELES[id] : MODELES[id].r;
+const dpr0 = () => Math.max(1, Math.min(2, Math.round((window.devicePixelRatio || 1) * 2) / 2));
 const PITCH = .42, PXU = 168 / 2.35; // 71,5 px par unité, comme toutes les planches (pack.py)
 let ren = null, scene = null;
 const OBJ = {}, CACHE = new Map(), MAXPX = 30e6; // cache borné en pixels (~120 Mo, ×3 avec les versions retouchée et ombre de sprites.js) : les grandes bêtes ont de grandes images
 let cachePx = 0;
 let budget = 0, budgetT = 0, budgetMs = 0;
 
+// chargement à la demande : la première image demandée d'une créature lance son décodage (ou CRE3D.preparer(ids) à
+// l'entrée en combat) ; d'ici là la planche pré-rendue s'affiche. Ensuite les images de repos sont préparées en
+// tâche de fond (chauffe), pour ne pas payer leurs rendus pendant les premières secondes du combat.
+const ETAT = {}, FILE = []; let chaine = Promise.resolve();
+function charger(id) {
+  if (ETAT[id] || !ren || perdu) return; const el = document.getElementById('c3r-' + id); if (!el) {ETAT[id] = 'absent'; return;}
+  ETAT[id] = 'encours';
+  chaine = chaine.then(async () => {
+    try {const g = await new GLTFLoader().parseAsync(b64(el.textContent.trim()), ''); el.textContent = '';
+      await new Promise(r => requestAnimationFrame(r));   // une image entre décodage et calage : pas de longue tâche d'un bloc
+      OBJ[id] = await preparer(id, g.scene, g.animations || []); ETAT[id] = 'pret';
+      for (let q = 0; q <= 16; q++) FILE.push([id, q]); chauffer();
+    } catch (e) {console.warn('créature 3D', id, e); ETAT[id] = 'erreur';}
+  });
+}
+let chauffe = false;
+function chauffer() {
+  if (chauffe) return; chauffe = true;
+  const pas = () => {
+    try {
+      for (let i = 0; i < 2 && FILE.length; i++) {const [id, q] = FILE[0]; const O = OBJ[id];
+        if (O && !image(id, 'idle', q / 16, O.rs || dpr0(), true)) break;   // budget pris par le combat : on réessaiera
+        FILE.shift();}
+    } catch (e) {console.warn('chauffe 3D', e); FILE.length = 0;}
+    if (FILE.length && !perdu) requestAnimationFrame(pas); else chauffe = false;
+  };
+  requestAnimationFrame(pas);
+}
+// promesse résolue quand le modèle est prêt (true) ou indisponible (false) : bandes animées des gardes de la carte
+const charge = id0 => {const id = base(id0); if (!ren || perdu || MODELES[id] === undefined) return Promise.resolve(false); charger(id);
+  return chaine.then(() => !!OBJ[id]);};
+const preparerCombat = ids => {if (!ren || perdu) return; for (const id of ids) charger(base(id));};
 const b64 = s => {const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer;};
 
 const pret = (async () => {
@@ -29,7 +68,7 @@ const pret = (async () => {
     if (!els.length || /[?&]viv=0/.test(location.search)) return false; // viv=0 : ni décodage ni calage (démarrage plus rapide)
     ren = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
     ren.setPixelRatio(1); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping;
-    ren.toneMappingExposure = 1.45;
+    ren.toneMappingExposure = 1.35;   // revue graphiste 02/12 : −7 %, blancs et ivoires moins délavés que la planche
     // contexte WebGL perdu (veille, pilote) : plus de rendus vides mis en cache, retour aux planches
     ren.domElement.addEventListener('webglcontextlost', ev => {ev.preventDefault(); perdu = true; CACHE.clear(); cachePx = 0;});
     scene = new THREE.Scene(); const pm = new THREE.PMREMGenerator(ren);
@@ -43,14 +82,7 @@ const pret = (async () => {
     const key = new THREE.DirectionalLight(0xffe6c8, 3.0); key.position.set(-3, 5, 4); scene.add(key);
     const rim = new THREE.DirectionalLight(0xa8c6ff, 2.2); rim.position.set(3, 3, -4); scene.add(rim);
     const fill = new THREE.DirectionalLight(0xffd8a8, .8); fill.position.set(4, 1, 3); scene.add(fill);
-    const L = new GLTFLoader();
-    for (const [id, el] of els) {
-      try {
-        const g = await L.parseAsync(b64(el.textContent.trim()), ''); el.textContent = '';
-        OBJ[id] = await preparer(id, g.scene, g.animations || []);
-      } catch (e) {console.warn('créature 3D', id, e);}
-    }
-    return Object.keys(OBJ).length > 0;
+    return true;   // modèles décodés à la demande (charger) : démarrage rapide, mémoire pour les seules créatures vues
   } catch (e) {console.warn('créatures 3D en direct indisponibles', e); return false;}
 })();
 
@@ -71,13 +103,25 @@ async function preparer(id, sc, anims) {
   const cfg = typeof MODELES[id] === 'object' ? MODELES[id].clips || {} : {};
   if (anims.length && Object.keys(cfg).length) {
     mixer = new THREE.AnimationMixer(sc);
-    for (const an in cfg) {const c = anims.find(a => a.name === cfg[an]); if (c) clips[an] = mixer.clipAction(c);}
-    if (clips.idle) {clips.idle.play(); mixer.setTime(0);}
+    for (const an in cfg) {const n = typeof cfg[an] === 'string' ? cfg[an] : cfg[an].c, c = anims.find(a => a.name === n);
+      if (c) {clips[an] = mixer.clipAction(c); clips[an].fixe = typeof cfg[an] === 'object' ? cfg[an].t : null;}}
+    if (clips.idle) {clips.idle.play(); mixer.setTime(clips.idle.fixe != null ? clips.idle.fixe * clips.idle.getClip().duration : 0);}
   }
   // modèle animé : remis à l'échelle ici (pieds à l'origine, hauteur 1), les modèles figés l'ont été dans Blender
   if (mixer) {sc.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(sc, true), h = Math.max(1e-6, b.max.y - b.min.y);
     const n = new THREE.Group(); n.add(sc); sc.scale.multiplyScalar(1 / h); sc.position.set(-(b.min.x + b.max.x) / 2 / h, -b.min.y / h, -(b.min.z + b.max.z) / 2 / h);
     sc = n;}
+  // dragon d'os : matériau non éclairé d'origine remplacé (comme outils/blender/eclaire.py), teinte os
+  if (typeof MODELES[id] === 'object' && MODELES[id].os) sc.traverse(o => {if (o.isMesh && o.material && o.material.isMeshBasicMaterial) {
+    const m0 = o.material; let map = m0.map;
+    if (map && map.image) {try {const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d'); g.filter = 'saturate(.15)'; g.drawImage(im, 0, 0); const t = new THREE.CanvasTexture(c);
+      t.flipY = map.flipY; t.colorSpace = map.colorSpace; t.wrapS = map.wrapS; t.wrapT = map.wrapT; map = t;} catch (e) {}}
+    m0.dispose(); if (m0.map && m0.map !== map) {m0.map.dispose(); if (m0.map.image && m0.map.image.close) m0.map.image.close();}
+    o.material = new THREE.MeshStandardMaterial({map, color: new THREE.Color(1, .95, .85), roughness: .85, metalness: 0, transparent: m0.transparent, alphaTest: m0.alphaTest, side: m0.side});}});
+  // robes blanches (pégase, licorne) : albédo baissé vers un blanc cassé, comme sur la planche (revue graphiste)
+  const alb = typeof MODELES[id] === 'object' && MODELES[id].albedo;
+  if (alb) sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) if (mt.color) mt.color.multiplyScalar(alb);});
   sc.traverse(o => {if (o.isMesh) {o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material];
     for (const mt of ms) {if (mt.map) mt.map.anisotropy = 4; if (mt.transparent && mt.opacity > .95) {mt.transparent = false; mt.alphaTest = .5;}}}});
   const inner = new THREE.Group(); inner.add(sc);
@@ -108,7 +152,8 @@ async function aireSprite(id) {
   g.drawImage(im, 0, 0, D.w, D.h, 0, 0, D.w, D.h); return aire(g.getImageData(0, 0, D.w, D.h).data, D.w * D.h);
 }
 async function caler(id, O) {
-  const cible = await aireSprite(id); let k = 2.0; if (!cible) return k;
+  const cible = await aireSprite(id); const D = (typeof SPR3D !== 'undefined') && SPR3D[id];
+  let k = D ? Math.max(.4, D.h / PXU) : 2.0; if (!cible) return k;   // départ : hauteur de la planche (pas de bête coupée par le cadre)
   const {FW, FH} = O;
   for (let it = 0; it < 4; it++) {
     poser(O, 'idle', 0, k); taille(FW, FH);
@@ -128,9 +173,9 @@ function poser(O, an, t, k = O.k) {
   O.inner.scale.set(k, k, k); O.outer.position.set(0, 0, 0); O.outer.quaternion.identity();
   if (O.mixer) {
     const c = O.clips[an] || O.clips.idle; O.mixer.stopAllAction();
-    if (c) {c.reset().play(); O.mixer.setTime(O.clips[an] ? Math.min(t, .999) * c.getClip().duration : 0);}
-    if (O.clips[an]) {O.outer.updateMatrixWorld(true); return;}   // vraie animation : pas de mouvement ajouté
-    if (an === 'idle') {O.outer.updateMatrixWorld(true); return;}
+    const anime = O.clips[an] && O.clips[an].fixe == null;   // vraie animation jouée (sinon image fixe)
+    if (c) {c.reset().play(); O.mixer.setTime((anime ? Math.min(t, .999) : (c.fixe || 0)) * c.getClip().duration);}
+    if (anime) {O.outer.updateMatrixWorld(true); return;}   // vraie animation : pas de mouvement ajouté
   }
   if (an === 'idle') O.inner.scale.set(k * (1 - .006 * s2), k * (1 + .015 * s2), k * (1 - .006 * s2));
   else if (an === 'atk') {O.outer.quaternion.setFromAxisAngle(O.lat, -14 * s * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(.14 * k * s);}
@@ -140,8 +185,8 @@ function poser(O, an, t, k = O.k) {
   if (an !== 'idle') {_b.setFromObject(O.outer, !!O.mixer); O.outer.position.y -= _b.min.y; O.outer.updateMatrixWorld(true);}
 }
 
-function base(id) {return OBJ[id] ? id : String(id).replace(/2$/, '');}
-const peut = id => !!ren && !!OBJ[base(id)];
+function base(id) {return MODELES[id] !== undefined ? id : String(id).replace(/2$/, '');}
+const peut = id => {if (!ren || perdu) return false; const b = base(id); if (!OBJ[b]) {charger(b); return false;} return true;};
 
 let tailleW = 0, tailleH = 0, perdu = false;
 function taille(W, H) {if (W !== tailleW || H !== tailleH) {ren.setSize(W, H, false); tailleW = W; tailleH = H;}}
@@ -151,14 +196,14 @@ function proche(id, an, qi, nq, rs) {
   for (let d = 1; d <= nq; d++) for (const q of [qi - d, qi + d]) {if (q < 0 || q > nq) continue; const e = CACHE.get(id + '|' + an + '|' + q + '|' + rs); if (e) return e;}
   return an !== 'idle' ? proche(id, 'idle', 0, 16, rs) : null;
 }
-function image(id0, an, t, ech) {
-  if (!ren || perdu) return null; const id = base(id0); const O = OBJ[id]; if (!O) return null;
-  const rs = Math.max(1, Math.min(2, Math.round(ech * 2) / 2)); const nq = an === 'idle' ? 16 : an === 'hit' ? 8 : 12; // instants par animation (assez pour un mouvement continu)
+function image(id0, an, t, ech, fond, forcer) {
+  if (!ren || perdu) return null; const id = base(id0); const O = OBJ[id]; if (!O) {charger(id); return null;}
+  const rs = Math.max(1, Math.min(2, Math.round(ech * 2) / 2)); if (!fond) O.rs = rs; const nq = an === 'idle' ? 16 : an === 'hit' ? 8 : 12; // instants par animation (assez pour un mouvement continu)
   const qi = Math.max(0, Math.min(nq, Math.round(t * nq)));
   const k = id + '|' + an + '|' + qi + '|' + rs;
   let e = CACHE.get(k); if (e) {CACHE.delete(k); CACHE.set(k, e); return e;}
   const now = performance.now(); if (now - budgetT > 30) {budgetT = now; budget = 0; budgetMs = 0;}
-  if (budget >= 4 || budgetMs > 7) return proche(id, an, qi, nq, rs); // au plus 4 rendus ou ~7 ms par image : pas d'à-coup
+  if (!forcer && (budget >= (fond ? 2 : 4) || budgetMs > 7)) return fond ? null : proche(id, an, qi, nq, rs); // au plus 4 rendus ou ~7 ms par image : pas d'à-coup
   budget++;
   const W = Math.round(O.FW * rs), H = Math.round(O.FH * rs);
   taille(W, H);
@@ -173,4 +218,4 @@ function image(id0, an, t, ech) {
   while (cachePx > MAXPX && CACHE.size > 1) {const [k0, e0] = CACHE.entries().next().value; CACHE.delete(k0); cachePx -= e0.w * e0.h;}
   return e;
 }
-window.CRE3D = {pret, peut, image};
+window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge};

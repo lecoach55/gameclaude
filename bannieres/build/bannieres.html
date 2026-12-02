@@ -1494,11 +1494,11 @@ const PL_NOIR=new WeakMap();function plancheNoire(im){let c=PL_NOIR.get(im);if(c
 function ombre3D(g,id,an,k,x,y,ppu,miroir,a){const D=SPR3D[id];{const L=vivant(id,an,ppu/D.pxu);if(L){if(!L.P.n)L.P.n=plancheNoire(L.P.p);const e=ppu/L.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);g.transform(1,0,-.75,.32,0,0);if(miroir)g.scale(-1,1);g.drawImage(L.P.n,-L.ax*e,-L.ay*e,L.w*e,L.h*e);g.restore();return;}}const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=plancheNoire(planche3D(im0));const e=ppu/D.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);g.transform(1,0,-.75,.32,0,0);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
 /* 02/12 : créatures 3D EN DIRECT (application Mac : jeu/cre3d.js) — même cadrage que les planches, animation continue.
    VIV_T = instant 0..1 dans l'animation (posé par dessinerPile), VIV_ON = rendu 3D prêt et activé. Repli : planches pré-rendues. */
-var VIV_ON=false,VIV_T=0,VIV_ICI=0;const VIV_BETES={loup:1,chevloup:1,roc:1,behemoth:1,centaure:1,griffon:1,pegase:1,licorne:1,treant:1},VIV_LUM={};
-/* VIV_ICI : posé par etat3D seulement pour les troupes du champ de bataille — icônes, vignettes et monstres de la carte
-   (images mises en cache pour toujours) gardent les planches. Image retouchée par identifiant d'origine (L.pp[id]) :
+var VIV_ON=false,VIV_T=0,VIV_ICI=0,VIV_FORCE=0;const VIV_BETES={loup:1,chevloup:1,roc:1,behemoth:1,centaure:1,griffon:1,pegase:1,licorne:1,treant:1},VIV_LUM={};
+/* VIV_ICI : posé par etat3D seulement pour les troupes du champ de bataille — icônes et vignettes (images mises en cache
+   pour toujours) gardent les planches ; les gardes de la carte passent par bandeReposVivante. Image retouchée par identifiant d'origine (L.pp[id]) :
    le liseré doré des troupes améliorées (piquier2) ne passe pas aux autres. */
-function vivant(id,an,e){if(!VIV_ON||!VIV_ICI||typeof CRE3D==='undefined'||!CRE3D.peut(id))return null;const L=CRE3D.image(id,an,VIV_T,e*(window.devicePixelRatio||1));if(!L)return null;
+function vivant(id,an,e){if(!VIV_ON||!VIV_ICI||typeof CRE3D==='undefined'||!CRE3D.peut(id))return null;const L=CRE3D.image(id,an,VIV_T,e*(window.devicePixelRatio||1),false,VIV_FORCE);if(!L)return null;
  const P=L.pp||(L.pp={});if(!P[id]){const b=String(id).replace(/2$/,'');let lum=VIV_LUM[b];const c=document.createElement('canvas');c.width=L.w;c.height=L.h;const cg=c.getContext('2d');
   if(lum===undefined){try{const t=document.createElement('canvas');t.width=48;t.height=48;const tg=t.getContext('2d',{willReadFrequently:true});tg.drawImage(L.c,0,0,48,48);const d=tg.getImageData(0,0,48,48).data;let s0=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>40){s0+=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;n++;}lum=VIV_LUM[b]=n?s0/n:.42;}catch(err){lum=VIV_LUM[b]=.42;}}
   const be=VIV_BETES[b];const br=Math.max(be?.95:.9,Math.min(be?1.15:1.3,.42/Math.max(.05,lum)));/* comme pack.py (traiter) */
@@ -1511,7 +1511,7 @@ const HALO3D=new Map();function plancheHalo(im,coul){const k=coul;let m=HALO3D.g
  try{const w=im.width,h=im.height,p=6;/* p : flou en px */c=document.createElement('canvas');c.width=w;c.height=h;const s=document.createElement('canvas');s.width=w;s.height=h;const sg=s.getContext('2d');sg.drawImage(im,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=coul;sg.fillRect(0,0,w,h);
   const g=c.getContext('2d');g.filter=`blur(${p/2}px)`;for(let r=0;r<3;r++)g.drawImage(s,0,0);g.filter='none';g.globalCompositeOperation='destination-out';g.drawImage(im,0,0);}catch(e){c=null;}
  m.set(k,c);return c;}
-function dessinerHalo3D(g,id,an,k,x,y,ppu,miroir,coul,a){if(VIV_ON&&typeof CRE3D!=='undefined'&&CRE3D.peut(id))return;const D=SPR3D[id];const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=plancheHalo(im0,coul);if(!im)return;const e=ppu/D.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
+function dessinerHalo3D(g,id,an,k,x,y,ppu,miroir,coul,a){if(VIV_ON&&VIV_ICI&&typeof CRE3D!=='undefined'&&CRE3D.peut(id)&&vivant(id,an,ppu/SPR3D[id].pxu))return;const D=SPR3D[id];const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const im=plancheHalo(im0,coul);if(!im)return;const e=ppu/D.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);if(miroir)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);g.restore();}
 charger3D();
 // sprite d'une créature (face à droite), taille S, avec ombre
 function spriteCreature(id,S,brut){const k=id+':'+S+(brut?'b':'');if(SPR_CACHE[k])return SPR_CACHE[k];const c=mkC(S,S);
@@ -1636,6 +1636,15 @@ function emblemeCombat(gagne,fuite){const W=300,H=120,c=mkC(W,H),g=c.getContext(
   if(!fuite){epee(-.9,true);}g.fillStyle='rgba(40,30,20,.35)';g.beginPath();g.ellipse(cx,cy+50,60,6,0,0,7);g.fill();}
  return c;}
 
+/* 02/12 (application) : bande de N images de repos rendues en 3D en direct (respiration continue, vraie animation de
+   repos des modèles animés) pour les gardes de la carte ; mêmes cadrage, ombre et retouches que bandeRepos. Rendue
+   image par image (une par rafraîchissement) pour ne pas figer la carte. null si le rendu en direct est indisponible. */
+async function bandeReposVivante(id,S,n){if(!VIV_ON||typeof CRE3D==='undefined'||!CRE3D.charge||!a3d(id))return null;if(!(await CRE3D.charge(id)))return null;
+ const D=SPR3D[id];const c=mkC(S*n,S),g=c.getContext('2d');let ppu=S*.62/1.7;const [im,sx,sy,sw,sh]=cadre3D(id,'idle',0);const e0=ppu/D.pxu;const larg=Math.max(D.ax,sw-D.ax)*2*e0,haut=D.ay*e0;ppu*=Math.min(1,S*.98/larg,S*.86/haut);
+ for(let f=0;f<n;f++){await new Promise(r=>requestAnimationFrame(r));VIV_ICI=1;VIV_FORCE=1;VIV_T=f/n;let ok=true;
+  try{const L=vivant(id,'idle',ppu/D.pxu);if(!L)ok=false;else{g.save();g.translate(f*S+S,0);g.scale(-1,1);ombreSol(g,S*.5,S*.896,S*.3,S*.06,.4);dessiner3D(g,id,'idle',0,S*.5,S*.896,ppu,false);g.restore();}}finally{VIV_ICI=0;VIV_FORCE=0;}
+  if(!ok)return null;}
+ c.nf=n;return c;}
 /* 24/11 : bande des 4 images de repos d’une créature 3D (regard à gauche), pour animer les monstres de la carte en décalant la texture */
 function bandeRepos(id,S){const k='br'+id+':'+S;if(SPR_CACHE[k])return SPR_CACHE[k];if(!a3d(id))return null;const D=SPR3D[id];const n=Math.min(4,D.n.idle||1);if(n<2)return null;const c=mkC(S*4,S),g=c.getContext('2d');
  let ppu=S*.62/1.7;const [im,sx,sy,sw,sh]=cadre3D(id,'idle',0);const e0=ppu/D.pxu;const larg=Math.max(D.ax,sw-D.ax)*2*e0,haut=D.ay*e0;ppu*=Math.min(1,S*.98/larg,S*.86/haut);
@@ -6433,10 +6442,16 @@ let MOMB=null;function ombrePied(l){if(!MOMB){const c=mkC(128,128),g=c.getContex
  const t=new T.CanvasTexture(c);MOMB=brume(new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}),{cle:'ombp'});}
  const o=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),MOMB);o.scale.set(l,1,l*.55);o.position.y=.02;o.renderOrder=1;o.raycast=()=>{};return o;}
 /* 24/11 : monstres de la carte animés (4 images de repos dans une bande, décalage de texture : aucun coût de rendu en plus) */
+/* 02/12 (application) : la bande de 4 images des gardes est remplacée, dès que le modèle 3D est prêt, par 16 images rendues
+   en direct (respiration continue) ; toutes les copies du panneau partagent l'image, chacune garde son décalage. */
+const VIVG=new Set();async function vivifierGarde(id,cle){if(VIVG.has(cle)||typeof VIV_ON==='undefined'||!VIV_ON||typeof bandeReposVivante!=='function')return;VIVG.add(cle);
+ try{const b=await bandeReposVivante(id,160,16);const m0=PANM.get(cle);if(!b||!m0)return;const nf=b.nf,ancien=m0.map;const t=new T.CanvasTexture(b);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(1/nf,1);m0.userData.nf=nf;m0.map=t;m0.needsUpdate=true;
+  for(const m of PANA)if(m.map&&m.map.source===ancien.source){const v=m.map;m.map=t.clone();m.map.needsUpdate=true;m.needsUpdate=true;v.dispose();m.userData.nf=nf;m.userData.ph=Math.random()*nf;m.userData.v=nf/2.6*(.9+Math.random()*.2);}
+  ancien.dispose();}catch(e){console.warn('garde 3D',id,e);}}
 const PANA=new Set();function panneauAnime(bande,cle,taille,id){let m0=PANM.get(cle);if(!m0){const t=new T.CanvasTexture(bande);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(.25,1);
   m0=brume(new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.12,side:T.DoubleSide}));PANM.set(cle,m0);}
  /* chaque monstre a son propre décalage (texture clonée, même image) : ils ne respirent pas tous en même temps */
- const m=m0.clone();m.onBeforeCompile=m0.onBeforeCompile;m.customProgramCacheKey=m0.customProgramCacheKey;m.map=m0.map.clone();m.map.needsUpdate=true;m.userData.ph=Math.random()*4;m.userData.v=4+Math.random()*1.2;PANA.add(m);
+ const m=m0.clone();m.onBeforeCompile=m0.onBeforeCompile;m.customProgramCacheKey=m0.customProgramCacheKey;m.map=m0.map.clone();m.map.needsUpdate=true;m.userData.nf=m0.userData.nf||4;m.userData.ph=Math.random()*m.userData.nf;m.userData.v=m.userData.nf===4?4+Math.random()*1.2:m.userData.nf/2.6*(.9+Math.random()*.2);if(m.userData.nf!==4)m.map.repeat.set(1/m.userData.nf,1);PANA.add(m);
  const s=new T.Mesh(GPAN,m);s.userData.pan=1;s.scale.set(taille,taille*PAN_K,1);s.rotation.x=-PAN_A;s.renderOrder=2;return s;}
 function panneau(canvas,cle,taille,miroir){const k=cle+(miroir?'-':'');let m=PANM.get(k);if(!m){const t=texCanvas(canvas,cle);m=brume(new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.12,side:T.DoubleSide}));if(miroir){m.map=t.clone();m.map.repeat.x=-1;m.map.offset.x=1;m.map.needsUpdate=true;}PANM.set(k,m);}
  const s=new T.Mesh(GPAN,m);s.userData.pan=1;s.scale.set(taille,taille*PAN_K,1);s.rotation.x=-PAN_A;s.renderOrder=2;return s;}
@@ -6495,7 +6510,7 @@ function animHalo(g,t){const ph=(g.userData.id||0)*1.7;for(const s of g.userData
 function objet3D(o){let g=null;
  switch(o.t){case 'ville':g=villeMesh(o,true);fumeeVille(g);break;case 'mine':g=mineMesh(o);break;case 'res':g=pileMesh(o);if(o.res==='or'||o.res==='gemmes'||o.res==='cristal')scintille(g,.05,.25);break;case 'coffre':g=coffreMesh();scintille(g,.1,.35);break;case 'artefact':g=artefactMesh(o);scintille(g,.08,.45);break;
   case 'bat':g=lieuMesh(o);if(o.b==='feu')haloFeu(g,0,.28,.15,1.1);else if(o.b==='autel')haloFeu(g,0,.55,0,.8);if(o.b==='habitation'&&o.cre){const s=panneau(spriteCreature(o.cre,128),'c'+o.cre+'128',.9);s.position.set(.25,0,.3);g.add(s);}break;
-  case 'monstre':{g=new T.Group();const br=bandeRepos(o.cre,160);const s=br?panneauAnime(br,'ma'+o.cre+'160',1.58,o.cre):panneau(spriteMiroir(o.cre,160),'m'+o.cre+'160',1.58);g.add(ombrePied(.86),s);/* 02/12 (graphiste) : gardes de la carte −10 % (à l'échelle des bâtiments, comme Olden Era) */g.userData.sprite=s;break;}}
+  case 'monstre':{g=new T.Group();const br=bandeRepos(o.cre,160);const s=br?panneauAnime(br,'ma'+o.cre+'160',1.58,o.cre):panneau(spriteMiroir(o.cre,160),'m'+o.cre+'160',1.58);if(br)vivifierGarde(o.cre,'ma'+o.cre+'160');g.add(ombrePied(.86),s);/* 02/12 (graphiste) : gardes de la carte −10 % (à l'échelle des bâtiments, comme Olden Era) */g.userData.sprite=s;break;}}
  if(!g)return null;const y=o.t==='ville'?sol(o.x,o.y-.4):sol(o.x,o.y);g.position.set(o.x+.5,y,o.y+.5+(o.t==='ville'?-1.05:o.t==='mine'?-.45:0));
  g.userData.id=o.id;g.userData.prop=o.prop;g.userData.tile=o.y*N+o.x;g.traverse(m=>m.userData.tile=o.y*N+o.x);return g;}
 // ---------- chemin, sélection ----------
@@ -6567,7 +6582,7 @@ A.redim=()=>{if(!ren)return;const dpr=Math.min(devicePixelRatio||1,S.qual>=2?(S.
 A.rendre=()=>{if(!A.actif||!G)return;const t=performance.now()/1000;U.t.value=t;if(V.anim&&V.anim.h&&typeof posHeros==='function'){const [px,py]=posHeros(V.anim.h);U.pas.value.set(px+.5,py+.6,1,0);}else U.pas.value.z*=.9;U.loin.value=C3.dist>27.6?1:0;// vue dézoomée : relief fin du sol inutile à cette distance (compense l'eau et le sable du 19/11)
 
  if(V.fogDirty){majBrume();V.fogDirty=false;}
- try{animOiseaux(t);animPoussiere(t);animClimat(t);teinteZone(t);}catch(e){}for(const m of PANA){const f=Math.floor(t*m.userData.v+m.userData.ph)%4;m.map.offset.x=f*.25;}
+ try{animOiseaux(t);animPoussiere(t);animClimat(t);teinteZone(t);}catch(e){}for(const m of PANA){const nf=m.userData.nf||4,f=Math.floor(t*m.userData.v+m.userData.ph)%nf;m.map.offset.x=f/nf;}
  majObjets();majHeros();majChemin();
  // animations : ailes des moulins, roues, artefacts, drapeaux
  for(const g of objets.values()){if(!g.visible)continue;if(g.userData.tourne)g.userData.tourne.rotation.z=t*1.2;if(g.userData.flotte){g.userData.flotte.position.y=.38+Math.sin(t*2+g.userData.id)*.05;g.userData.flotte.rotation.y=t;}if(g.userData.sprite)g.userData.sprite.position.y=Math.abs(Math.sin(t*2+g.userData.id))*.03;if(g.userData.fumee)animFumee(g,t);if(g.userData.halo)animHalo(g,t);if(g.userData.eclat){const e=g.userData.eclat,p=((t*.45+(g.userData.id||0)*.61)%1.6);const a=p<.5?Math.sin(Math.PI*p/.5):0;e.material.opacity=a*.95;e.scale.setScalar(.12+a*.3);e.material.rotation=t*.8;}}
@@ -6922,7 +6937,7 @@ function hexSous(px,py){const P=CB.geo.port;let best=-1,bd=1e9;for(let h=0;h<CW*
 function cheminHex(g,c){const G2=CB.geo;const P=G2.port;const k=c.s||1;const rx=(P?G2.h/2:G2.w/2)*k,ry=(P?G2.w/2*SQP*1.1547:G2.h/2*SQ)*k;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+(P?0:Math.PI/6);const x=c.x+rx*Math.cos(a),y=c.y+ry*Math.sin(a);k?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();}
 function couleurCote(k){const j=CB.C.cotes[k].joueur;return j>=0?COULEURS[G.joueurs[j].coul].c:'#8a7a9a';}
 
-async function combatInteractif(A,D,opts){const C=creerCombat(A,D,Object.assign({graine:R.i(1,1e9)},opts));
+async function combatInteractif(A,D,opts){const C=creerCombat(A,D,Object.assign({graine:R.i(1,1e9)},opts));if(window.CRE3D&&CRE3D.preparer&&VIV_ON)try{CRE3D.preparer(C.piles.map(q=>q.c));}catch(e){}
  CB={C,humain:[humain(A.joueur),humain(D.joueur)],auto:!!opts.banc,banc:!!opts.banc,aff:new Map(),fx:[],alpha:new Map(),mode:null,survol:-1,log:[],t0:performance.now(),attente:null,fini:false};
  ecran('combat');redimCombat();SON.musique('combat');majBarreCombat();if(($('combat').querySelector('.barre-combat').offsetHeight||56)!==CB.basH)redimCombat();// la file d'initiative remplie change la hauteur de la barre (téléphone)
  {/* 02/12 (fluidité ressentie) : le champ de bataille 3D est rendu une fois à l'entrée (≈ 0,1-0,3 s sur un Mac) : un fondu sombre couvre ce temps au lieu d'une image figée à moitié dessinée */if(!window.__horloge){/* pas sous l'horloge figée des robots de capture */const ov=document.createElement('div');ov.className='fonduCombat';document.body.appendChild(ov);await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r));setTimeout(r,120);});/* onglet en arrière-plan : pas d'attente sans fin */try{if(CB&&CB.C===C)dessinerCombat();}catch(e){}let t0=performance.now(),k=0;const pas=()=>{const t=performance.now();k+=Math.max((t-t0)/380,1/12);t0=t;/* au moins 12 images : finit aussi sous horloge figée (robots) */if(k>=1){ov.remove();return;}ov.style.opacity=String(1-k*k*(3-2*k));requestAnimationFrame(pas);};requestAnimationFrame(pas);}}

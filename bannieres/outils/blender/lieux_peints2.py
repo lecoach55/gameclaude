@@ -1,5 +1,6 @@
 """Scierie peinte (remplace la maison à pilotis trop réaliste) et puits revu (toit plus petit et plus haut : on voit l'eau),
-avec les outils de lieux_peints.py. Usage : /home/claude/bpyenv/bin/python lieux_peints2.py dossier_sortie → lv_scierie, lv_puits."""
+avec les outils de lieux_peints.py. Usage : /home/claude/bpyenv/bin/python lieux_peints2.py dossier_sortie → lv_scierie, lv_puits.
+02/12 : lv_puits.webp retouché ensuite (PIL) : eau du puits rendue très sombre (puits profond, plus de disque turquoise au ras de la margelle), tuiles moins orange."""
 import os
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lieux_peints.py')).read()
 exec(src.split('\n# puits')[0])

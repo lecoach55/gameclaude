@@ -498,7 +498,8 @@ def portrait_rendu(nom, spec, dy, dz):
     sc.camera = co
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 40; sc.cycles.use_denoising = True; sc.cycles.device = 'CPU'
     sc.render.film_transparent = True
-    sc.render.resolution_x = 480; sc.render.resolution_y = 600
+    hd = int(os.environ.get('PORTRAIT_HD', '0'))   # 1 : 960×1200 pour l'app Mac
+    sc.render.resolution_x = 960 if hd else 480; sc.render.resolution_y = 1200 if hd else 600
     sc.view_settings.view_transform = 'AgX'
     sc.render.filepath = os.path.join(OUT, nom + '.png')
     bpy.ops.render.render(write_still=True)

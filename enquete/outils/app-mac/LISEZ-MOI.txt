@@ -1,0 +1,27 @@
+ÉCLUSE N°3 — pour Mac (processeur Intel, macOS 11 ou plus récent)
+
+INSTALLATION (une seule fois)
+1. Double-cliquez sur le fichier zip téléchargé pour le décompresser (c'est déjà fait si vous lisez ceci).
+2. Ouvrez l'application Terminal (Applications > Utilitaires > Terminal).
+3. Tapez « bash » suivi d'un espace, glissez le fichier « Installer.command »
+   dans la fenêtre du Terminal, puis appuyez sur Entrée.
+   → Le jeu est copié dans Applications, autorisé, puis il s'ouvre.
+Ensuite, lancez « Ecluse 3 » depuis le Launchpad ou le dossier Applications.
+
+Pourquoi le Terminal ? L'application n'est pas signée par Apple : sans cette étape,
+macOS refuse de l'ouvrir (« endommagée » ou « développeur non identifié »).
+Ne lancez pas le jeu directement depuis le dossier Téléchargements.
+
+CE QUI CHANGE PAR RAPPORT À LA VERSION EN LIGNE
+- Décors peints en haute définition (2400 pixels) pour l'écran Retina.
+- Une vraie fenêtre de jeu, plein écran avec Ctrl+Cmd+F, sans navigateur.
+- Fonctionne sans internet.
+
+SAUVEGARDE
+La partie est enregistrée automatiquement dans l'application (sur ce Mac).
+Elle est séparée de la partie de la version en ligne.
+
+SANS RIEN INSTALLER
+Double-cliquez sur « Ecluse 3 (navigateur).html » : le même jeu HD s'ouvre dans Safari ou Chrome.
+
+Crédits : modèles et textures Poly Haven et ambientCG (CC0), corps MakeHuman (CC0), polices OFL.

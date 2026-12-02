@@ -1939,12 +1939,33 @@ function regleDeTrois() {   // Obra Dinn : on ne confirme que par groupes de tro
 function menu() {
   const m = modal('menu');
   m.innerHTML = '<h2>Menu</h2><div class="bts col"><button id="m-son">' + (sonActif ? 'Couper le son' : 'Activer le son') + '</button><button id="m-aide">Comment jouer</button><button id="m-recommencer">Recommencer une enquête</button>' +
-    '<button id="m-signaler">Signaler un problème à Claude</button><button class="fermer">Reprendre</button></div><p class="sous">La partie est enregistrée automatiquement dans ce navigateur.</p>';
+    '<button id="m-transfert">Transférer la partie (en ligne ⇄ Mac)</button><button id="m-signaler">Signaler un problème à Claude</button><button class="fermer">Reprendre</button></div><p class="sous">La partie est enregistrée automatiquement ' + (window.ECLUSE_MAC ? 'sur ce Mac.' : 'dans ce navigateur.') + '</p>';
   $('#m-son').onclick = () => { basculeSon(); menu(); };
   $('#m-aide').onclick = aide;
+  $('#m-transfert').onclick = transfert;
   $('#m-recommencer').onclick = e => { const b = e.currentTarget; if (b.dataset.sur || window.__autoOui) { try { localStorage.removeItem(CLE); } catch (x) {} location.reload(); } else { b.dataset.sur = 1; b.textContent = 'Sûr ? Cliquer encore pour tout effacer'; } };
   $('#m-signaler').onclick = async () => { if (TK) { const ok = await TK.signaler(); $('#m-signaler').textContent = ok ? 'Envoyé, merci !' : 'Envoi impossible (rapport ouvert)'; if (!ok && TK.dernier) TK.rapport(TK.dernier, 'Signalement'); } };
   m.querySelector('.fermer').onclick = ferme;
+}
+// code de partie : la même enquête se poursuit dans l'app Mac ou dans la version en ligne (deux sauvegardes séparées)
+function transfert() {
+  const m = modal('menu'); let code = '';
+  try { code = 'ECL3:' + btoa(unescape(encodeURIComponent(JSON.stringify(G)))); } catch (e) {}
+  m.innerHTML = '<h2>Transférer la partie</h2><p class="sous">Copie ce code, puis colle-le dans l\'autre version du jeu (Menu → Transférer la partie).</p>' +
+    '<textarea id="t-code" readonly rows="4" style="width:100%;font-size:11px">' + esc(code) + '</textarea><div class="bts"><button id="t-copier">Copier</button></div>' +
+    '<p class="sous">Ou colle ici un code venu de l\'autre version :</p><textarea id="t-colle" rows="3" style="width:100%;font-size:11px" placeholder="ECL3:…"></textarea>' +
+    '<div class="bts"><button id="t-charger">Charger ce code</button><button class="fermer">Retour</button></div><p class="sous" id="t-msg"></p>';
+  $('#t-copier').onclick = async () => { const t = $('#t-code'); t.select(); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) {} } $('#t-msg').textContent = ok ? 'Code copié.' : 'Sélectionne le code et copie-le (Cmd+C).'; };
+  $('#t-charger').onclick = e => {
+    let g = null;
+    try { const c = $('#t-colle').value.trim().replace(/^ECL3:/, ''); g = completer(JSON.parse(decodeURIComponent(escape(atob(c))))); } catch (x) {}
+    if (!g || typeof g.h !== 'number' || !g.lieu || !LIEUX[g.lieu]) { $('#t-msg').textContent = 'Ce code n\'est pas une partie d\'Écluse n°3.'; return; }
+    const b = e.currentTarget;
+    if (!b.dataset.sur && !window.__autoOui) { b.dataset.sur = 1; b.textContent = 'Sûr ? La partie en cours sera remplacée'; $('#t-msg').textContent = 'Partie trouvée : jour ' + (g.j || 1) + ', ' + LIEUX[g.lieu].nom + '.'; return; }
+    try { localStorage.setItem(CLE, JSON.stringify(g)); } catch (x) {}
+    location.reload();
+  };
+  m.querySelector('.fermer').onclick = menu;
 }
 function aide() {
   const m = modal('aide');

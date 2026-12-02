@@ -77,7 +77,8 @@ def portrait_huile(img, alpha, nom, graine=5):
     from huile import peindre_touches
     fond_hex, ramp = PAL.get(nom, PAL['heros'])
     h, w = img.shape[:2]
-    p = peindre_touches(img, (12, 6, 3), 18, graine, alpha).astype(np.float32) / 255
+    e = w / 480   # rendu HD (960 px) : touches plus larges en pixels, même aspect
+    p = peindre_touches(img, tuple(max(2, round(r * e)) for r in (12, 6, 3)), 18, graine, alpha).astype(np.float32) / 255
     lum = p[..., 0] * .114 + p[..., 1] * .587 + p[..., 2] * .299
     lo, hi = np.percentile(lum[alpha > 128], [2, 98])
     l2 = np.clip((lum - lo) / (hi - lo + 1e-6), 0, 1)
@@ -107,6 +108,7 @@ if __name__ == '__main__':
     alpha = im[..., 3]
     rgb = cv2.inpaint(im[..., :3], (alpha < 8).astype(np.uint8), 3, cv2.INPAINT_TELEA)
     out = portrait_huile(rgb, alpha, nom) if '--affiche' not in sys.argv else affiche(rgb, alpha, nom)
-    out = cv2.resize(out, (400, 500), interpolation=cv2.INTER_AREA)
+    L = 800 if im.shape[1] >= 900 else 400   # rendu HD → portrait 800×1000 pour l'écran Retina de l'app Mac
+    out = cv2.resize(out, (L, L * 5 // 4), interpolation=cv2.INTER_AREA)
     cv2.imwrite(dst, out, [cv2.IMWRITE_WEBP_QUALITY, 86] if dst.endswith('.webp') else [])
     print(dst)

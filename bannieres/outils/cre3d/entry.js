@@ -66,11 +66,13 @@ function charger(id, prio) {
 }
 function suivant() {
   for (const id of COMBAT) if (!OBJ[id]) {const i = ATT.indexOf(id); if (i >= 0) return ATT.splice(i, 1)[0];}
-  if ([...COMBAT].some(id => ETAT[id] === 'attente' || ETAT[id] === 'encours')) return null;
+  // pendant un combat, rien d'autre (gardes de la carte en pause) ; la file reprend sur la carte (peut() relance l'ouvrier)
+  if (typeof ECRAN !== 'undefined' && ECRAN === 'combat') return null;
   COMBAT = new Set(); return ATT.shift();
 }
 async function ouvrier() {
   if (travail) return; travail = true;
+  await new Promise(r => requestAnimationFrame(r));   // jamais dans l'image qui a demandé le chargement (entrée en combat)
   while (ATT.length && !perdu) {
     const id = suivant(); if (!id) break; const el = document.getElementById('c3r-' + id); ETAT[id] = 'encours';
     try {const g = await new GLTFLoader().parseAsync(b64(el.textContent.trim()), ''); el.textContent = '';
@@ -87,7 +89,7 @@ function chauffer() {
   if (chauffe) return; chauffe = true;
   const pas = () => {
     try {
-      for (let i = 0; i < 2 && FILE.length; i++) {const [id, q] = FILE[0]; const O = OBJ[id];
+      for (let i = 0; i < (typeof ECRAN !== 'undefined' && ECRAN === 'combat' ? 1 : 2) && FILE.length; i++) {const [id, q] = FILE[0]; const O = OBJ[id];
         if (O && !image(id, 'idle', q / 16, O.rs || dpr0(), true)) break;   // budget pris par le combat : on réessaiera
         FILE.shift();}
     } catch (e) {console.warn('chauffe 3D', e); FILE.length = 0;}
@@ -242,7 +244,7 @@ function poser(O, an, t, k = O.k) {
 }
 
 function base(id) {return MODELES[id] !== undefined ? id : String(id).replace(/2$/, '');}
-const peut = id => {if (!ren || perdu) return false; const b = base(id); if (!OBJ[b]) {charger(b, b === 'cavalier'); return false;} return true;};
+const peut = id => {if (!ren || perdu) return false; const b = base(id); if (!travail && ATT.length) ouvrier(); if (!OBJ[b]) {charger(b, b === 'cavalier'); return false;} return true;};
 
 let tailleW = 0, tailleH = 0, perdu = false;
 function taille(W, H) {if (W !== tailleW || H !== tailleH) {ren.setSize(W, H, false); tailleW = W; tailleH = H;}}

@@ -291,8 +291,15 @@ def scene_quai(vue='ecluse'):
     brique = mat('brique', (.7, .55, .48), 'brick_4', .45)
     brique_peinte = mat('brique_p', (.72, .78, .8), 'painted_worn_brick', .5)
     bois_sombre = mat('bois_s', (.5, .42, .35), 'dark_wooden_planks', .8)
-    tole = mat('tole', (.6, .45, .35), 'rusty_corrugated_iron', .6, metal=.2)
-    eau = mat('eau', (.1, .2, .19), rugo=.18)
+    tole = mat('tole', (.95, .72, .55), 'rusty_corrugated_iron', .6, metal=.2, rugo=.55)   # plus claire : le toit se lisait comme un trou noir
+    eau = mat('eau', (.05, .09, .1), rugo=.05)
+    # eau : petites rides (bruit en relief) pour que les lampes s'y reflètent en traînées brisées
+    nt = eau.node_tree; bs = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.2, 3.5, 1)
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.2; nz.inputs['Detail'].default_value = 6
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .05
+    nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
+    nt.links.new(nz.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], bs.inputs['Normal'])
     # péniche « La Constance » amarrée dans le sas (coque, rouf, bâche de cale)
     coque = mat('coque', (.12, .16, .2), 'rusty_metal_02', 1.2, metal=.3)
     boite('coque', (13, 4.2, 1.4), (-6.5, -1.5, -1.7), coque)
@@ -392,7 +399,7 @@ def scene_quai(vue='ecluse'):
         h = .32 * math.exp(-((x / .95) ** 2 + (y / .38) ** 2)) + .22 * math.exp(-(((x + .75) / .28) ** 2 + (y / .3) ** 2))
         v.co.z = h + random.uniform(-.015, .015)
     bpy.ops.object.shade_smooth()
-    _fin(o, mat('bache', (.32, .4, .22), rugo=.6), 'bache')
+    _fin(o, mat('bache', (.17, .2, .14), 'old_painted' if False else None, rugo=.75), 'bache')   # bâche de toile sombre (le vert menthe criait)
     sphere('chaussure', .12, (5.65, 3.75, .08), mat('cuir', (.08, .05, .04), rugo=.4), sx=1.6, sz=.7)
     # flaques (miroirs sombres)
     for (x, y, sx, sy) in ((1.2, 5.4, 1.3, .6), (-3, -8, 1.8, .7), (10, -8.5, 1.1, .5), (-11, 4.6, 1.2, .5)):
@@ -761,7 +768,7 @@ def rendre(nom, dossier, largeur=1600, echantillons=48):
     if not seul:
         bpy.ops.render.render(write_still=True)
     for qui, pos, rot in CALQUES.get(nom, []):
-        if (seul and qui != seul) or os.environ.get('DECOR_SEUL'):   # DECOR_SEUL=1 : le fond seulement
+        if (seul and seul != '*' and qui != seul) or os.environ.get('DECOR_SEUL'):   # SEUL=* : tous les calques, sans le fond   # DECOR_SEUL=1 : le fond seulement
             continue
         for o in list(bpy.data.objects):
             if o.type == 'MESH':

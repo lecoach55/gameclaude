@@ -257,10 +257,18 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
     if bras:   # bras le long du corps : rotation autour de l'épaule, fondue près de l'aisselle
         for sx in (-1, 1):
             piv = np.array([sx * 1.45, 6.1, .15])
-            a = math.radians(-26) * sx
+            a = math.radians(-30 if corps_entier else -26) * sx   # dans les décors : bras plus près du corps
             w = np.clip((sx * V[:, 0] - 1.25) / .35, 0, 1) * (V[:, 1] > -1.5)
             dx, dyy = V[:, 0] - piv[0], V[:, 1] - piv[1]
             ang = a * w
+            V[:, 0] = piv[0] + dx * np.cos(ang) - dyy * np.sin(ang)
+            V[:, 1] = piv[1] + dx * np.sin(ang) + dyy * np.cos(ang)
+    if corps_entier:   # jambes un peu resserrées (la pose de base est écartée en A)
+        for sx in (-1, 1):
+            piv = np.array([sx * .75, -.3, 0])
+            w = np.clip((-.3 - V[:, 1]) / 1.2, 0, 1) * (sx * V[:, 0] > .05)
+            ang = -math.radians(6) * sx * w
+            dx, dyy = V[:, 0] - piv[0], V[:, 1] - piv[1]
             V[:, 0] = piv[0] + dx * np.cos(ang) - dyy * np.sin(ang)
             V[:, 1] = piv[1] + dx * np.sin(ang) + dyy * np.cos(ang)
     N = voisins_normales(V, F)
@@ -327,7 +335,7 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
         buste = (y < 6.05) & (y > 1.0 - dy)
         pts, ff = coque(V, N, F, buste, .26, .0)
         maillage('manteau', pts, ff, mat('manteau', coul_m, .8))
-        hanche = (np.abs(V[:, 1] - 0.0) < .15) & (np.abs(V[:, 0]) < 2.0)
+        hanche = (np.abs(V[:, 1] - 0.0) < .15) & (np.abs(V[:, 0]) < 1.45)   # sans les mains (bras rapprochés)
         hx = np.abs(V[hanche, 0]).max() + .2; zc = (V[hanche, 2].max() + V[hanche, 2].min()) / 2; hz = (V[hanche, 2].max() - V[hanche, 2].min()) / 2 + .25
         bas = -4.4 if longueur == 'long' else -1.6
         seg, ptc, fac = 36, [], []
@@ -348,7 +356,7 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
         pts, ff = coque(V, N, F, jambes, .2)
         maillage('pantalon', pts, ff, mat('pantalon', spec.get('pantalon', tuple(np.array(habit) * .6)), .85))
         pieds = y < .55 - dy
-        pts, ff = coque(V, N, F, pieds, .26)
+        pts, ff = coque(V, N, F, pieds, .23)   # juste au-dessus du pantalon (.2) : des souliers, pas des sabots
         maillage('chaussures', pts, ff, mat('chaussures', (.04, .03, .03), .4))
     # col roulé lisse (remplace les cols en coque, aux bords en escalier) : surface tournée autour du cou
     anneau = np.abs(y - 6.15) < .06
@@ -404,6 +412,10 @@ def fabrique(nom, spec, echelle=1.0, pos=(0, 0, 0), rot=0.0, bras=False, corps_e
             meches('meches', V, N, F, m_ & (z > .35), (.52, .5, .47), 'court', dy, dz, graine=7, densite=14000)
             m2 = m_ & (z < .95)
             pts, ff = coque(V, N, F, m2, .2, .05)
+            maillage('cheveux', pts, ff, mc)
+        elif corps_entier:   # à l'échelle du décor : une vraie masse de cheveux, plus épaisse, mate et plus sombre (sinon la lampe du haut la blanchit : crâne chauve)
+            mc = mat('cheveux', tuple(c * .7 for c in coul), .8)
+            pts, ff = coque(V, N, F, m_ | ((y > 7.4) & (z < 1.25)), ep * 2.2, br * 2.5, graine=len(nom))
             maillage('cheveux', pts, ff, mc)
         else:
             pts, ff = coque(V, N, F, m_, ep, br)

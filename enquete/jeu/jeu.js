@@ -818,7 +818,7 @@ function basculeSon() { initSon(); sonActif = !sonActif; try { localStorage.setI
 function titre() {
   const t = $('#titre'); t.hidden = false; $('#jeu').hidden = true;
   const s = charger();
-  t.innerHTML = '<div id="titre-fond" style="background-image:url(' + img('quai') + ')"></div><canvas id="titre-pluie"></canvas><div class="titre-boite"><h1>ÉCLUSE N°3</h1><p class="accroche">Un policier sans mémoire. Un noyé dans un sas. Trois jours avant que la Compagnie ferme le dossier.</p>' +
+  t.innerHTML = '<div id="titre-fond" class="affiche" style="background-image:url(' + img(typeof IMAGES !== 'undefined' && !IMAGES.titre ? 'quai' : 'titre') + ')"></div><canvas id="titre-pluie"></canvas><div class="titre-boite"><h1>ÉCLUSE N°3</h1><p class="accroche">Un policier sans mémoire. Un noyé dans un sas. Trois jours avant que la Compagnie ferme le dossier.</p>' +
     '<div class="bts col">' + (s && !s.fin ? '<button id="t-cont">Reprendre l\'enquête <small>(jour ' + s.j + ', ' + heure(s.h) + ')</small></button>' : '') +
     '<button id="t-neuf">Nouvelle enquête</button><button id="t-aide">Comment jouer</button><button id="t-test" class="discret">Mode test (mesure de fluidité)</button></div>' +
     '<p class="credits">Un jeu de rôle d\'enquête inspiré du système de Disco Elysium (ZA/UM) — histoire, personnages et lieux originaux. Décors et portraits : 3D Blender repeinte · corps MakeHuman (CC0) · textures Poly Haven (CC0) · polices Libre Baskerville, Oswald, Special Elite, Caveat (SIL OFL).</p></div>';

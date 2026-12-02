@@ -59,6 +59,13 @@ une grève des dockers à Port-Vérane. Une page HTML hors ligne (aucune dépend
   Le braséro du quai est une source large (1 m) : les visages proches ne brûlent plus à blanc.
 - **Le décor respire** : étincelles du braséro, vapeur de la soupe (`VIV.feux`, `VIV.vapeurs` dans jeu.js).
 
+## Graphisme v5 (02/12/2026, 3 h)
+- **Personnages des décors** (`portraits.py`, `corps_entier`) : vraie masse de cheveux (coque 2,2× plus épaisse, mate, plus sombre : la lampe du haut les blanchissait en crânes chauves), bras rapprochés du corps (−30°), jambes resserrées (6°), souliers plus fins.
+  La largeur de la jupe du manteau ne compte plus les mains (`|x| < 1,45`).
+- **Quai** : eau sombre à rides (bruit en relief) qui casse les reflets, toit de tôle plus clair (il se lisait comme un trou), bâche du corps en toile sombre.
+- **Écran titre** : image peinte dédiée (`outils/titre3d.py`, caméra en perspective sur la rive sud : le policier et Iris sous le réverbère, la maison de l'éclusière dans la brume) → `jeu/img/titre.jpg` ; repli sur le quai si absente.
+- `decors.py` : `SEUL='*'` rend tous les calques sans refaire le fond.
+
 ## Construire et publier
 ```
 python3 enquete/jeu/build.py              # → enquete/build/ecluse3.html (≈ 2 Mo, polices intégrées)

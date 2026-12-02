@@ -54,7 +54,7 @@ P = {
                  peau=(.84, .6, .48), cheveux=('ebouriffe', (.5, .32, .16)), habit=((.25, .3, .22), (.55, .2, .15)),
                  jeune=True, yeux=(.3, .3, .2), traits={'machoire': -.5, 'nez': -.4, 'menton': -.4, 'long': -.5, 'joues': .3}),
     'morel': dict(lacet=-4.5, hauteur_cam=-1.2, manteau=((.1, .11, .14), 'court'), cibles={'caucasian-male-young': .7, 'universal-male-young-maxmuscle-maxweight': 1},
-                  peau=(.72, .48, .38), cheveux=None, barbe=('courte', (.05, .035, .03)), barbe_force=.7, habit=((.16, .17, .2), (.4, .35, .3)),
+                  peau=(.72, .48, .38), cheveux=None, chapeau='fishermans_hat', barbe=('courte', (.05, .035, .03)), barbe_force=.7, habit=((.16, .17, .2), (.4, .35, .3)),
                   yeux=(.2, .15, .1), rouge=.3, traits={'machoire': 1.2, 'menton': .5, 'nez_l': .8, 'nez': .3, 'arcade': 1.2, 'joues': .3}),
     'castagne': dict(lacet=3.5, hauteur_cam=-.5, cote=-1, manteau=((.38, .37, .38), 'long'), cibles={'caucasian-female-young': 1, 'universal-female-young-averagemuscle-minweight': .7},
                      peau=(.88, .7, .6), cheveux=('tire', (.42, .32, .2)), habit=((.45, .45, .47), (.92, .9, .86)),

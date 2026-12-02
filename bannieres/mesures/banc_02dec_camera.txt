@@ -1,0 +1,8 @@
+ordinateur carte                     479.96    501.05    +4.4%    4 %  égal (bruit)
+ordinateur carte_dezoom_tout_vu      475.91    487.74    +2.5%    6 %  égal (bruit)
+ordinateur combat                      8.58      8.18    -4.7%    7 %  égal (bruit)
+ordinateur ville                       1.04      0.96    -7.7%   23 %  égal (bruit)
+
+Aucun ralentissement au-delà de 10 % et du bruit.
+écrit : /tmp/banc_02a.json
+durée : 170 s

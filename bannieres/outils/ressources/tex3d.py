@@ -22,8 +22,8 @@ L={
  'sol_herbe':lambda:regle(teinter(charge('rocky_terrain_02'),(92,128,52),.25),sat=1.1,lum=1.1),
  'sol_terre':lambda:regle(charge('dry_ground_rocks'),sat=.95,lum=.95),
  'sol_rude':lambda:regle(teinter(charge('rocky_trail'),(150,132,104),.3),lum=.95),
- 'sol_neige':lambda:regle(charge('snow_field_aerial'),lum=1.12,sat=.8),
- 'sol_sable':lambda:regle(teinter(charge('aerial_sand'),(214,180,118),.45),lum=1.02),
+ 'sol_neige':None,# 02/12 : remplacée par ambientCG Snow014 (couleur × occlusion bleutée, moyenne 214) — ne plus régénérer d’ici
+ 'sol_sable':lambda:regle(teinter(charge('aerial_sand'),(214,180,118),.45),lum=1.02),# 02/12 : vaguelettes ensuite adoucies à 60 % autour d’un flou de 10 px (couleur et relief)
  'sol_marais':lambda:regle(teinter(charge('brown_mud_leaves_01'),(66,78,44),.45),lum=.8),
  'sol_lave':lambda:regle(charge('burned_ground_01'),lum=.7,sat=.8),
  'sol_fond':lambda:regle(teinter(charge('coast_sand_01'),(120,112,84),.4),lum=.85),
@@ -42,7 +42,7 @@ L={
  'bois':lambda:regle(teinter(charge('brown_planks_05'),(130,96,62),.6),lum=.95),'ecorce':lambda:charge('pine_bark'),
 }
 # reliefs des sols (normal maps 256 px, même ordre que les couches)
-SRC_SOL={'sol_herbe':'rocky_terrain_02','sol_terre':'dry_ground_rocks','sol_rude':'rocky_trail','sol_neige':'snow_field_aerial','sol_sable':'aerial_sand','sol_marais':'brown_mud_leaves_01','sol_lave':'burned_ground_01','sol_fond':'coast_sand_01','sol_route':'grass_path_3'}
+SRC_SOL={'sol_herbe':'rocky_terrain_02','sol_terre':'dry_ground_rocks','sol_rude':'rocky_trail','sol_sable':'aerial_sand','sol_marais':'brown_mud_leaves_01','sol_lave':'burned_ground_01','sol_fond':'coast_sand_01','sol_route':'grass_path_3'}
 for k,src in SRC_SOL.items():L[k+'_n']=(lambda src:lambda:charge(src,'nor',256))(src)
-for n,f in L.items():
+for n,f in [(n,f) for n,f in L.items() if f]:
     im=f();q=80 if n.endswith('_n') else 82;p=os.path.join(OUT,n+'.jpg');im.save(p,'JPEG',quality=q,optimize=True);print(n,os.path.getsize(p)//1024,'Kio')

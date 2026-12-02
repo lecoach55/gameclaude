@@ -552,7 +552,7 @@ function animHalo(g,t){const ph=(g.userData.id||0)*1.7;for(const s of g.userData
 function objet3D(o){let g=null;
  switch(o.t){case 'ville':g=villeMesh(o,true);fumeeVille(g);break;case 'mine':g=mineMesh(o);break;case 'res':g=pileMesh(o);if(o.res==='or'||o.res==='gemmes'||o.res==='cristal')scintille(g,.05,.25);break;case 'coffre':g=coffreMesh();scintille(g,.1,.35);break;case 'artefact':g=artefactMesh(o);scintille(g,.08,.45);break;
   case 'bat':g=lieuMesh(o);if(o.b==='feu')haloFeu(g,0,.28,.15,1.1);else if(o.b==='autel')haloFeu(g,0,.55,0,.8);if(o.b==='habitation'&&o.cre){const s=panneau(spriteCreature(o.cre,128),'c'+o.cre+'128',.9);s.position.set(.25,0,.3);g.add(s);}break;
-  case 'monstre':{g=new T.Group();const br=bandeRepos(o.cre,160);const s=br?panneauAnime(br,'ma'+o.cre+'160',1.75,o.cre):panneau(spriteMiroir(o.cre,160),'m'+o.cre+'160',1.75);g.add(ombrePied(.95),s);g.userData.sprite=s;break;}}
+  case 'monstre':{g=new T.Group();const br=bandeRepos(o.cre,160);const s=br?panneauAnime(br,'ma'+o.cre+'160',1.58,o.cre):panneau(spriteMiroir(o.cre,160),'m'+o.cre+'160',1.58);g.add(ombrePied(.86),s);/* 02/12 (graphiste) : gardes de la carte −10 % (à l'échelle des bâtiments, comme Olden Era) */g.userData.sprite=s;break;}}
  if(!g)return null;const y=o.t==='ville'?sol(o.x,o.y-.4):sol(o.x,o.y);g.position.set(o.x+.5,y,o.y+.5+(o.t==='ville'?-1.05:o.t==='mine'?-.45:0));
  g.userData.id=o.id;g.userData.prop=o.prop;g.userData.tile=o.y*N+o.x;g.traverse(m=>m.userData.tile=o.y*N+o.x);return g;}
 // ---------- chemin, sélection ----------

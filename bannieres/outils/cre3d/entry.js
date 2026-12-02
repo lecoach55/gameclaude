@@ -26,7 +26,7 @@ const b64 = s => {const bin = atob(s), u = new Uint8Array(bin.length); for (let 
 const pret = (async () => {
   try {
     const els = Object.keys(MODELES).map(id => [id, document.getElementById('c3r-' + id)]).filter(x => x[1]);
-    if (!els.length) return false;
+    if (!els.length || /[?&]viv=0/.test(location.search)) return false; // viv=0 : ni décodage ni calage (démarrage plus rapide)
     ren = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
     ren.setPixelRatio(1); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping;
     ren.toneMappingExposure = 1.45;

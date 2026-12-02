@@ -1,4 +1,4 @@
-# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles|tourmage|dilater (essayé le 02/12 : gain invisible, +1 Mio de page — non appliqué)
+# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles|tourmage|roclave|dilater (essayé le 02/12 : gain invisible, +1 Mio de page — non appliqué)
 #  neige   : sol de neige ambientCG Snow014 (CC0) — télécharger d'abord :
 #            curl -sL -A valdragon-asset-tool/1.0 "https://ambientcg.com/get?file=Snow014_1K-JPG.zip" -o /tmp/s.zip && unzip -o /tmp/s.zip -d /tmp/Snow014
 #            couleur × occlusion (ombres bleutées), moyenne ramenée à 214 puis ×(.91,.92,.95) ; relief = NormalGL 256 px
@@ -66,6 +66,13 @@ def tourmage():
     sat2=sat*(1-.55*m);v2=v*(1-.15*m)
     rgb=np.asarray(Image.merge('HSV',[Image.fromarray(x.astype(np.uint8)) for x in (h,np.clip(sat2,0,255),np.clip(v2,0,255))]).convert('RGB'),dtype=np.float32)
     a[...,:3]=rgb;Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6)
+def roclave():
+    """rochers de lave : filets orange moins vifs (« cookies au néon », graphiste 02/12) — luminance des veines ×0,62"""
+    for f in sorted(glob.glob(f'{J}/imp/roc_?l_h.webp')):
+        a=np.asarray(Image.open(f).convert('RGBA'),dtype=np.float32);r,g,b=a[...,0],a[...,1],a[...,2]
+        m=np.clip(((r-b)-60)/60,0,1)*np.clip((r-g-20)/40,0,1)
+        for c in range(3):a[...,c]=a[...,c]*(1-.38*m)
+        Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=86,method=6)
 def dilater(motif='*'):
     """couleur étendue sous les zones transparentes des imposteurs (8 px) : plus de liseré sombre aux bords découpés ni de halo noir dans les mipmaps"""
     from PIL import ImageFilter

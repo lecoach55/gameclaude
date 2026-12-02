@@ -123,7 +123,7 @@ for k, (seed, pics) in enumerate([(3, 2), (11, 3), (17, 1), (23, 2), (31, 3), (4
     el = math.radians(52); cd = bpy.data.cameras.new('c'); cd.type = 'ORTHO'; cd.ortho_scale = 22
     cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
     cam.location = (0, -100 * math.cos(el), 100 * math.sin(el) + 2.5); cam.rotation_euler = (math.pi / 2 - el, 0, 0)
-    R = 512; sc.render.resolution_x = sc.render.resolution_y = R
+    R = int(os.environ.get('RES_M', '512')); sc.render.resolution_x = sc.render.resolution_y = R  # 02/12 : RES_M=900 pour des montagnes nettes sur Retina
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 40; sc.cycles.use_denoising = True; sc.render.film_transparent = True
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast' if PEINT else 'AgX - Base Contrast'
     png = f'/tmp/{nom}_brut.png'; sc.render.filepath = png; bpy.ops.render.render(write_still=True)

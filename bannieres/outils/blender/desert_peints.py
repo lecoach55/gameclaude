@@ -31,30 +31,56 @@ def acacia(g):
     for k, (x, y, r) in enumerate([(0, 0, .7), (-.75, .15, .5), (.75, -.05, .55), (.1, .45, .45), (-.2, -.45, .45)]):
         o = boule((x, y, 1.75), r, F, g + k, rug=.35); o.scale = (1.25, 1.25, .28)
     return sc
+def mat_palme():
+    m = bpy.data.materials.new('palme2'); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; b = N['Principled BSDF']
+    no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 3; no.inputs['Detail'].default_value = 3
+    cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].color = (.05, .08, .015, 1); e[1].color = (.2, .25, .06, 1); e.new(.5).color = (.12, .17, .035, 1)
+    L.new(no.outputs['Fac'], cr.inputs['Fac']); L.new(cr.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .75
+    try:
+        b.inputs['Subsurface Weight'].default_value = .1; b.inputs['Subsurface Radius'].default_value = (.3, .6, .2)
+    except KeyError: pass
+    return m
+def palme(top, a, L, chute, M, g):
+    """Palme pennée : rachis qui retombe + 2 rangées de folioles fines (triangles allongés) — 02/12, remplace les nappes « bulles »."""
+    import bmesh
+    random.seed(g); bm = bmesh.new(); n = 26
+    ca, sa = math.cos(a), math.sin(a)
+    def pt(u):  # point du rachis (u de 0 à 1)
+        r = u * L; return Vector((ca * r, sa * r, .25 * u - chute * u * u))
+    for i in range(2, n):
+        u = i / n; p = pt(u); q = pt(min(1, u + .02)); d = (q - p).normalized()
+        cote = Vector((-sa, ca, 0))
+        lf = .42 * math.sin(math.pi * min(1, u * 1.05)) * (1 - .35 * u) + .05
+        for s in (-1, 1):
+            tip = p + cote * s * lf + d * lf * .45 + Vector((0, 0, -lf * (.35 + .3 * u + random.uniform(-.1, .1))))
+            v0 = bm.verts.new(p - d * .025); v1 = bm.verts.new(p + d * .025); v2 = bm.verts.new(tip)
+            bm.faces.new((v0, v1, v2))
+    # rachis
+    for i in range(n):
+        u0, u1 = i / n, (i + 1) / n; p0, p1 = pt(u0), pt(u1); w = .025 * (1 - u0)
+        c = Vector((0, 0, w)); vs = [bm.verts.new(p0 - c), bm.verts.new(p1 - c * .8), bm.verts.new(p1 + c * .8), bm.verts.new(p0 + c)]
+        bm.faces.new(vs)
+    me = bpy.data.meshes.new('palme'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('palme', me); bpy.context.scene.collection.objects.link(o)
+    o.location = top; o.data.materials.append(M)
+    mod = o.modifiers.new('s', 'SOLIDIFY'); mod.thickness = .008
+    return o
 def palmier(g):
-    sc = scene_vide(); random.seed(g); E = mat_ecorce()
-    F = mat_feuillage('palme', (.02, .06, .01, 1), (.12, .3, .04, 1), (.36, .5, .1, 1))
-    # tronc courbe : anneaux empilés qui se décalent
+    sc = scene_vide(); random.seed(g); E = mat_ecorce(); F = mat_palme()
     x = y = 0; z = 0; h = 2.6; n = 14
     for k in range(n):
-        t = k / n; r = .14 - .05 * t; x = .35 * t * t; zc = z + h / n / 2
-        bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=r * 1.12, radius2=r, depth=h / n * 1.05, location=(x, 0, zc), rotation=(0, .25 * t, 0)); o = bpy.context.object; o.data.materials.append(E); bpy.ops.object.shade_smooth()
+        t = k / n; r = .13 - .05 * t; x = .35 * t * t; zc = z + h / n / 2
+        bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=r * 1.15, radius2=r * .95, depth=h / n * 1.05, location=(x, 0, zc), rotation=(0, .25 * t, 0)); o = bpy.context.object; o.data.materials.append(E); bpy.ops.object.shade_smooth()
         z += h / n
     top = Vector((x, 0, z))
-    for k in range(9):  # palmes : nappes allongées qui retombent
-        a = k / 9 * math.pi * 2 + random.random() * .3; L = 1.1 + random.random() * .3
-        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0)); o = bpy.context.object
-        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.subdivide(number_cuts=8); bpy.ops.object.mode_set(mode='OBJECT')
-        for v in o.data.vertices:
-            u = v.co.x + .5; w = v.co.y
-            v.co.x = u * L; v.co.y = w * .32 * math.sin(math.pi * min(1, u * 1.1)) ; v.co.z = -u * u * .7 + abs(w) * .12
-        o.rotation_euler = (0, 0, a); o.location = top; o.data.materials.append(F)
-        mod = o.modifiers.new('s', 'SOLIDIFY'); mod.thickness = .02
-    boule(top + Vector((0, 0, -.05)), .16, F, g)
+    for k in range(13):
+        a = k / 13 * math.pi * 2 + random.uniform(-.2, .2); L = 1.15 + random.uniform(-.15, .25)
+        palme(top, a, L, .9 + random.uniform(-.25, .35), F, g * 31 + k)
+    for k in range(4):  # jeunes palmes dressées au centre
+        a = random.uniform(0, 6.28); palme(top, a, .7, .1, F, g * 7 + k)
     return sc
 def cactus(g):
     sc = scene_vide(); random.seed(g)
-    C = bpy.data.materials.new('cactus'); C.use_nodes = True; bC = C.node_tree.nodes['Principled BSDF']; bC.inputs['Base Color'].default_value = (.05, .15, .06, 1); bC.inputs['Roughness'].default_value = .7
+    C = bpy.data.materials.new('cactus'); C.use_nodes = True; bC = C.node_tree.nodes['Principled BSDF']; bC.inputs['Base Color'].default_value = (.085, .15, .045, 1); bC.inputs['Roughness'].default_value = .7
     nzC = C.node_tree.nodes.new('ShaderNodeTexNoise'); nzC.inputs['Scale'].default_value = 40; buC = C.node_tree.nodes.new('ShaderNodeBump'); buC.inputs['Strength'].default_value = .35; C.node_tree.links.new(nzC.outputs['Fac'], buC.inputs['Height']); C.node_tree.links.new(buC.outputs['Normal'], bC.inputs['Normal'])
     def colonne(base, h, r):
         bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=h, location=(base[0], base[1], base[2] + h / 2)); o = bpy.context.object

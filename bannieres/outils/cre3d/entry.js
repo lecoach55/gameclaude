@@ -45,6 +45,7 @@ function deformer(sc, av0, id) {
       mt.customProgramCacheKey = () => 'deforme'; mt.needsUpdate = true;}});
   return U;
 }
+const CALES = {ange: 1.8505, archer: 1.9556, behemoth: 2.0985, cavalier: 2.5594, centaure: 2.0841, chevloup: 1.6654, chevnoir: 1.8328, croise: 1.873, cyclope: 1.9092, dragonos: 1.12, dragonvert: 2.6328, elfe: 1.7544, gobelin: 1.3124, griffon: 1.1913, liche: 2.0255, licorne: 1.7591, moine: 2.0315, nain: 1.366, ogre: 2.075, orque: 1.8211, pegase: 2.0754, piquier: 2.2177, roc: 2.2189, spectre: 2.0589, squelette: 1.7985, treant: 2.5502, vampire: 1.846, zombie: 1.7374};   // rempli par cales.py
 const dpr0 = () => Math.max(1, Math.min(2, Math.round((window.devicePixelRatio || 1) * 2) / 2));
 const PITCH = .42, PXU = 168 / 2.35; // 71,5 px par unité, comme toutes les planches (pack.py)
 let ren = null, scene = null;
@@ -57,19 +58,25 @@ let budget = 0, budgetT = 0, budgetMs = 0;
 // tâche de fond (chauffe), pour ne pas payer leurs rendus pendant les premières secondes du combat.
 const ETAT = {}, FILE = [], ATT = [], ATTENTES = {}; let travail = false;
 // file d'attente à priorités : le combat en cours et le héros passent avant les gardes de la carte
+let COMBAT = new Set();   // créatures du combat en cours : chargées avant tout le reste, gardes en pause
 function charger(id, prio) {
   if (!ren || perdu) return; if (ETAT[id] === 'attente' && prio) {ATT.splice(ATT.indexOf(id), 1); ATT.unshift(id); return;}
   if (ETAT[id]) return; const el = document.getElementById('c3r-' + id); if (!el) {ETAT[id] = 'absent'; return;}
   ETAT[id] = 'attente'; if (prio) ATT.unshift(id); else ATT.push(id); ouvrier();
 }
+function suivant() {
+  for (const id of COMBAT) if (!OBJ[id]) {const i = ATT.indexOf(id); if (i >= 0) return ATT.splice(i, 1)[0];}
+  if ([...COMBAT].some(id => ETAT[id] === 'attente' || ETAT[id] === 'encours')) return null;
+  COMBAT = new Set(); return ATT.shift();
+}
 async function ouvrier() {
   if (travail) return; travail = true;
   while (ATT.length && !perdu) {
-    const id = ATT.shift(), el = document.getElementById('c3r-' + id); ETAT[id] = 'encours';
+    const id = suivant(); if (!id) break; const el = document.getElementById('c3r-' + id); ETAT[id] = 'encours';
     try {const g = await new GLTFLoader().parseAsync(b64(el.textContent.trim()), ''); el.textContent = '';
       await new Promise(r => requestAnimationFrame(r));   // une image entre décodage et calage : pas de longue tâche d'un bloc
       OBJ[id] = await preparer(id, g.scene, g.animations || []); ETAT[id] = 'pret';
-      for (let q = 0; q <= 16; q++) FILE.push([id, q]); chauffer();
+      if (!COMBAT.size || COMBAT.has(id)) {for (let q = 0; q <= 16; q++) FILE.push([id, q]); chauffer();}
     } catch (e) {console.warn('créature 3D', id, e); ETAT[id] = 'erreur';}
     for (const f of ATTENTES[id] || []) f(); delete ATTENTES[id];
   }
@@ -92,7 +99,7 @@ function chauffer() {
 const charge = id0 => {const id = base(id0); if (!ren || perdu || MODELES[id] === undefined) return Promise.resolve(false); charger(id);
   if (OBJ[id] || ETAT[id] === 'erreur' || ETAT[id] === 'absent') return Promise.resolve(!!OBJ[id]);
   return new Promise(r => (ATTENTES[id] = ATTENTES[id] || []).push(() => r(!!OBJ[id])));};
-const preparerCombat = ids => {if (!ren || perdu) return; for (const id of [...ids].reverse()) charger(base(id), true);};
+const preparerCombat = ids => {if (!ren || perdu) return; COMBAT = new Set(ids.map(base).filter(id => MODELES[id] !== undefined)); for (const id of COMBAT) charger(id); ouvrier();};
 const b64 = s => {const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer;};
 
 const pret = (async () => {
@@ -156,6 +163,16 @@ async function preparer(id, sc, anims) {
   // robes blanches (pégase, licorne) : albédo baissé vers un blanc cassé, comme sur la planche (revue graphiste)
   const alb = typeof MODELES[id] === 'object' && MODELES[id].albedo;
   if (alb) sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) if (mt.color) mt.color.multiplyScalar(alb);});
+  // textures ramenées à 512 px (l'image finale fait au plus ~340 px) : mémoire graphique ÷ 4 (revue fluidité 02/12)
+  const RED = new Map();
+  const reduire = t => {if (!t || !t.image || !(t.image.width > 512)) return t; if (RED.has(t)) return RED.get(t);
+    let r = t; try {const im = t.image, k = 512 / Math.max(im.width, im.height), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      r = new THREE.CanvasTexture(c); r.flipY = t.flipY; r.colorSpace = t.colorSpace; r.wrapS = t.wrapS; r.wrapT = t.wrapT; r.channel = t.channel;
+      t.dispose(); if (im.close) im.close();} catch (e) {r = t;}
+    RED.set(t, r); return r;};
+  sc.traverse(o => {if (!o.isMesh) return; for (const mt of Array.isArray(o.material) ? o.material : [o.material])
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) if (mt[k]) mt[k] = reduire(mt[k]);});
   sc.traverse(o => {if (o.isMesh) {o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material];
     for (const mt of ms) {if (mt.map) mt.map.anisotropy = 4; if (mt.transparent && mt.opacity > .95) {mt.transparent = false; mt.alphaTest = .5;}}}});
   const inner = new THREE.Group(); inner.add(sc);
@@ -187,6 +204,7 @@ async function aireSprite(id) {
   g.drawImage(im, 0, 0, D.w, D.h, 0, 0, D.w, D.h); return aire(g.getImageData(0, 0, D.w, D.h).data, D.w * D.h);
 }
 async function caler(id, O) {
+  if (CALES[id]) return CALES[id];   // facteur mesuré une fois pour toutes (outils/cre3d/cales.py) : pas de readPixels au chargement
   const cible = await aireSprite(id); const D = (typeof SPR3D !== 'undefined') && SPR3D[id];
   let k = D ? Math.max(.4, D.h / PXU) : 2.0; if (!cible) return k;   // départ : hauteur de la planche (pas de bête coupée par le cadre)
   const {FW, FH} = O;
@@ -224,8 +242,7 @@ function poser(O, an, t, k = O.k) {
 }
 
 function base(id) {return MODELES[id] !== undefined ? id : String(id).replace(/2$/, '');}
-const peut = id => {if (!ren || perdu) return false; const b = base(id); if (!OBJ[b]) {charger(b, b === 'cavalier' || VIV_PRIO()); return false;} return true;};
-const VIV_PRIO = () => typeof VIV_ICI !== 'undefined' && VIV_ICI && typeof VIV_FORCE !== 'undefined' && !VIV_FORCE;   // demandé par le combat en cours
+const peut = id => {if (!ren || perdu) return false; const b = base(id); if (!OBJ[b]) {charger(b, b === 'cavalier'); return false;} return true;};
 
 let tailleW = 0, tailleH = 0, perdu = false;
 function taille(W, H) {if (W !== tailleW || H !== tailleH) {ren.setSize(W, H, false); tailleW = W; tailleH = H;}}
@@ -257,4 +274,4 @@ function image(id0, an, t, ech, fond, forcer) {
   while (cachePx > MAXPX && CACHE.size > 1) {const [k0, e0] = CACHE.entries().next().value; CACHE.delete(k0); cachePx -= e0.w * e0.h;}
   return e;
 }
-window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, etat: () => Object.assign({}, ETAT)};
+window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, etat: () => Object.assign({}, ETAT), cales: () => Object.fromEntries(Object.entries(OBJ).map(([id, O]) => [id, +O.k.toFixed(4)]))};

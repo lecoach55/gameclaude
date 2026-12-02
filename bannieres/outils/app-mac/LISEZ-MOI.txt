@@ -1,0 +1,12 @@
+BANNIÈRES & SORTILÈGES — application pour Mac (processeur Intel)
+
+INSTALLATION (une seule fois)
+1. Double-cliquez sur le fichier .zip pour le décompresser (si ce n'est pas déjà fait).
+2. Ouvrez Terminal (Applications > Utilitaires > Terminal), tapez « bash » suivi d'un espace,
+   glissez « Installer.command » dans la fenêtre, puis appuyez sur Entrée.
+   → Le jeu est copié dans Applications, autorisé, puis il s'ouvre.
+Ensuite : Launchpad ou dossier Applications > « Bannieres ».
+
+SAUVEGARDES
+L'application garde ses propres parties (sur ce Mac). La sauvegarde en ligne de la page web
+ne s'y retrouve pas : pour l'instant, commencez une nouvelle partie dans l'application.

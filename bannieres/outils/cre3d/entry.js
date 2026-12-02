@@ -220,7 +220,7 @@ async function preparer(id, sc, anims) {
   try {for (const o of OUTERS) o.visible = false; outer.visible = true;
     if (ren.compileAsync) await ren.compileAsync(scene, cam);} catch (e) {} finally {outer.visible = false;}
   const texs = new Set(); for (const mt of mats) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) if (mt[k]) texs.add(mt[k]);
-  for (const t of texs) {try {ren.initTexture(t);} catch (e) {} await new Promise(r => requestAnimationFrame(r));}
+  let tt = performance.now(); for (const t of texs) {try {ren.initTexture(t);} catch (e) {} if (performance.now() - tt > 6) {await new Promise(r => requestAnimationFrame(r)); tt = performance.now();}}
   return O;
 }
 

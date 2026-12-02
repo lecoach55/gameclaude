@@ -747,6 +747,27 @@ ZONES = {
 SCENES = {'quai': scene_quai, 'piquet': lambda: scene_quai('piquet'), 'chambre': scene_chambre, 'bar': scene_bar, 'syndicat': scene_syndicat, 'maison': scene_maison, 'gazette': scene_gazette}
 
 
+def nuit():
+    """Intérieur après la tombée du jour : la lumière bleue des fenêtres disparaît, les lampes chaudes prennent le dessus."""
+    for o in bpy.data.objects:
+        if o.type != 'LIGHT':
+            continue
+        if o.name.startswith(('soir', 'jour', 'soleil', 'lune')):
+            o.data.energy *= .04
+        else:
+            o.data.energy *= 1.35
+            c = o.data.color; o.data.color = (min(1, c[0] * 1.0), c[1] * .93, c[2] * .82)
+    for m in bpy.data.materials:
+        if m.name.startswith('soir') and m.use_nodes:
+            b = m.node_tree.nodes.get('Principled BSDF')
+            b.inputs['Emission Strength'].default_value = .12
+            b.inputs['Base Color'].default_value = (.03, .04, .07, 1)
+    w = bpy.context.scene.world
+    bg = w.node_tree.nodes.get('Background') if w else None
+    if bg:
+        bg.inputs['Strength'].default_value *= .3
+
+
 def jour():
     """Transforme une scène extérieure de nuit en matin couvert : lampes éteintes, fenêtres ternes, ciel gris lumineux."""
     for o in bpy.data.objects:
@@ -784,6 +805,9 @@ def rendre(nom, dossier, largeur=1600, echantillons=48):
     if os.environ.get('AMBIANCE') == 'jour':   # matin gris de décembre : réverbères éteints, ciel couvert, ombres douces
         jour()
         nom_f = nom + '_jour'
+    elif os.environ.get('AMBIANCE') == 'nuit':   # intérieur la nuit : vitrine noire, seules les lampes de la salle
+        nuit()
+        nom_f = nom + '_nuit'
     else:
         nom_f = nom
     sc.render.engine = 'CYCLES'

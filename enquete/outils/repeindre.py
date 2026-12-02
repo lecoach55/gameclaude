@@ -10,7 +10,7 @@ SRC = sys.argv[1]
 SCENES = sys.argv[2].split(',') if len(sys.argv) > 2 else sorted({os.path.basename(f)[:-4] for f in glob.glob(os.path.join(SRC, '*.png')) if '_' not in os.path.basename(f)})
 GAIN = {'quai': 1.5, 'piquet': 1.72, 'chambre': 1.35, 'bar': 1.42, 'syndicat': 1.25, 'maison': 1.32, 'gazette': 1.4}
 CIBLE = {'piquet': .24, 'quai': .26, 'quai_jour': .33, 'piquet_jour': .31}
-SAT = {'quai_jour': .7, 'piquet_jour': .7, 'maison': .72, 'piquet': .8, 'bar': .82, 'gazette': .85}   # réglés sur les chiffres d'ART.md (luminance ~0,27, saturation ~0,25)
+SAT = {'bar_nuit': .85, 'quai_jour': .7, 'piquet_jour': .7, 'maison': .72, 'piquet': .8, 'bar': .82, 'gazette': .85}   # réglés sur les chiffres d'ART.md (luminance ~0,27, saturation ~0,25)
 py = sys.executable
 
 

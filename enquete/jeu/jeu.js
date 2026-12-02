@@ -297,7 +297,9 @@ let montrerZones = false;
 function sufJour(lieu) {
   if (!G) return '';
   const L = LIEUX[lieu || G.lieu], h = G.h % 1440;
-  return L && L.amb === 'quai' && h >= 420 && h < 1050 && typeof IMAGES !== 'undefined' && IMAGES[L.img + '_jour'] ? '_jour' : '';
+  if (!L || typeof IMAGES === 'undefined') return '';
+  if (L.amb === 'quai') return h >= 420 && h < 1050 && IMAGES[L.img + '_jour'] ? '_jour' : '';
+  return (h >= 1110 || h < 420) && IMAGES[L.img + '_nuit'] ? '_nuit' : '';   // intérieurs : version de nuit (vitrine noire) après 18 h 30
 }
 function dessineScene() {
   const L = LIEUX[G.lieu], sc = $('#scene-img'), suf = sufJour(), cle = G.lieu + suf, fond = img(L.img + suf);
@@ -678,7 +680,7 @@ function vivant(t) {
   g.clearRect(0, 0, W, H);
   const V = VIV[G ? G.lieu : 'quai'] || {};
   const nuit = 1 + 2.2 * (+($('#teinte').style.opacity) || 0);   // la nuit, les lampes comptent davantage
-  for (const [x, y, f] of (sufJour() ? (V.feux || []).map(([x, y]) => [x, y + .6, 1.1]) : V.lueurs || [])) {   // de jour : plus de halos de réverbères, seul le braséro rougeoie
+  for (const [x, y, f] of (sufJour() === '_jour' ? (V.feux || []).map(([x, y]) => [x, y + .6, 1.1]) : V.lueurs || [])) {   // de jour : plus de halos de réverbères, seul le braséro rougeoie
     const fl = .75 + .25 * Math.sin(t / 370 + x) * Math.sin(t / 913 + y);
     const r = H * .09 * f * (1 + (nuit - 1) * .4), gr = g.createRadialGradient(x / 100 * W, y / 100 * H, 0, x / 100 * W, y / 100 * H, r);
     gr.addColorStop(0, 'rgba(255,190,110,' + Math.min(.6, .16 * fl * f * nuit) + ')'); gr.addColorStop(1, 'rgba(255,190,110,0)');

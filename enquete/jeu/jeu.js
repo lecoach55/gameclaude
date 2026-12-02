@@ -293,14 +293,20 @@ const heure = (h = G.h) => String(Math.floor(h / 60) % 24).padStart(2, '0') + ' 
 const IMG = {};
 function img(nom) { return (typeof IMAGES !== 'undefined' && IMAGES[nom]) || ('img/' + nom + (nom.startsWith('p_') || nom.includes('_') ? '.webp' : '.jpg')); }
 let montrerZones = false;
+// extérieurs : un décor de jour (matin gris) entre 7 h et 17 h 30, s'il a été rendu ; la nuit sinon
+function sufJour(lieu) {
+  if (!G) return '';
+  const L = LIEUX[lieu || G.lieu], h = G.h % 1440;
+  return L && L.amb === 'quai' && h >= 420 && h < 1050 && typeof IMAGES !== 'undefined' && IMAGES[L.img + '_jour'] ? '_jour' : '';
+}
 function dessineScene() {
-  const L = LIEUX[G.lieu], sc = $('#scene-img');
-  if (sc.dataset.lieu !== G.lieu) { sc.src = img(L.img); sc.dataset.lieu = G.lieu; $('#scene-flou').style.backgroundImage = 'url(' + img(L.img) + ')'; $('#col-flou').style.backgroundImage = 'url(' + img(L.img) + ')'; }
+  const L = LIEUX[G.lieu], sc = $('#scene-img'), suf = sufJour(), cle = G.lieu + suf, fond = img(L.img + suf);
+  if (sc.dataset.lieu !== cle) { sc.src = fond; sc.dataset.lieu = cle; $('#scene-flou').style.backgroundImage = 'url(' + fond + ')'; $('#col-flou').style.backgroundImage = 'url(' + fond + ')'; }
   const cq = $('#calques'); cq.innerHTML = '';
   for (const c of (typeof CALQUES !== 'undefined' && CALQUES[G.lieu]) || []) {
     const z = c.zone && L.zones.find(z => z.id === c.zone);
     const vis = c.zone ? (z && evalue(z.si)) : evalue(c.si);
-    if (vis) { const im = el('img'); im.src = img(c.img); im.dataset.calque = c.img; cq.appendChild(im); }
+    if (vis) { const nomc = suf && IMAGES[c.img.replace(L.img + '_', L.img + suf + '_')] ? c.img.replace(L.img + '_', L.img + suf + '_') : c.img; const im = el('img'); im.src = img(nomc); im.dataset.calque = c.img; cq.appendChild(im); }
   }
   const zs = $('#zones'); zs.innerHTML = '';
   const tri = L.zones.slice().sort((a, b) => b.l * b.h - a.l * a.h);   // les petites zones par-dessus les grandes
@@ -337,6 +343,7 @@ function ajusteScene() {
 const TEINTES = [[0, '#2d3b6a', .5], [390, '#2d3b6a', .5], [450, '#7f8fbf', .32], [540, '#ffffff', 0], [1020, '#ffffff', 0], [1110, '#d9905e', .32], [1200, '#5a68a0', .42], [1290, '#2d3b6a', .5], [1440, '#2d3b6a', .5]];
 function majTeinte() {
   const t = $('#teinte'); if (!t || !G) return;
+  const sc = $('#scene-img'); if (sc && sc.dataset.lieu && sc.dataset.lieu !== G.lieu + sufJour()) dessineScene();   // le jour se lève / tombe pendant qu'on est là
   if (LIEUX[G.lieu].amb !== 'quai') { t.style.opacity = 0; return; }
   const h = G.h % 1440; let k = 0; while (k < TEINTES.length - 2 && TEINTES[k + 1][0] <= h) k++;
   const [h0, c0, o0] = TEINTES[k], [h1, c1, o1] = TEINTES[k + 1], f = (h - h0) / Math.max(1, h1 - h0);
@@ -671,7 +678,7 @@ function vivant(t) {
   g.clearRect(0, 0, W, H);
   const V = VIV[G ? G.lieu : 'quai'] || {};
   const nuit = 1 + 2.2 * (+($('#teinte').style.opacity) || 0);   // la nuit, les lampes comptent davantage
-  for (const [x, y, f] of V.lueurs || []) {
+  for (const [x, y, f] of (sufJour() ? (V.feux || []).map(([x, y]) => [x, y + .6, 1.1]) : V.lueurs || [])) {   // de jour : plus de halos de réverbères, seul le braséro rougeoie
     const fl = .75 + .25 * Math.sin(t / 370 + x) * Math.sin(t / 913 + y);
     const r = H * .09 * f * (1 + (nuit - 1) * .4), gr = g.createRadialGradient(x / 100 * W, y / 100 * H, 0, x / 100 * W, y / 100 * H, r);
     gr.addColorStop(0, 'rgba(255,190,110,' + Math.min(.6, .16 * fl * f * nuit) + ')'); gr.addColorStop(1, 'rgba(255,190,110,0)');

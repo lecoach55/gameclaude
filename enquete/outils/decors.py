@@ -747,9 +747,45 @@ ZONES = {
 SCENES = {'quai': scene_quai, 'piquet': lambda: scene_quai('piquet'), 'chambre': scene_chambre, 'bar': scene_bar, 'syndicat': scene_syndicat, 'maison': scene_maison, 'gazette': scene_gazette}
 
 
+def jour():
+    """Transforme une scène extérieure de nuit en matin couvert : lampes éteintes, fenêtres ternes, ciel gris lumineux."""
+    for o in bpy.data.objects:
+        if o.type != 'LIGHT':
+            continue
+        n = o.name
+        if n.startswith('feu'):
+            continue
+        if o.data.type == 'SUN':
+            o.data.energy = 1.6
+            o.data.color = (.86, .9, 1.0)
+            o.data.angle = math.radians(35)   # soleil voilé : ombres très douces
+            o.rotation_euler = (math.radians(38), 0, math.radians(140))
+        else:
+            o.data.energy *= .08
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.name.startswith('braises'):
+            continue
+        b = m.node_tree.nodes.get('Principled BSDF')
+        if b and b.inputs['Emission Strength'].default_value > 0:
+            b.inputs['Emission Strength'].default_value *= .06
+    w = bpy.context.scene.world
+    bg = w.node_tree.nodes.get('Background') if w else None
+    if bg:
+        bg.inputs['Color'].default_value = (.5, .54, .6, 1)
+        bg.inputs['Strength'].default_value = 1.05
+    for o in bpy.data.objects:
+        if o.name.startswith('brume_vol'):
+            o.hide_render = True
+
+
 def rendre(nom, dossier, largeur=1600, echantillons=48):
     sc = vider()
     SCENES[nom]()
+    if os.environ.get('AMBIANCE') == 'jour':   # matin gris de décembre : réverbères éteints, ciel couvert, ombres douces
+        jour()
+        nom_f = nom + '_jour'
+    else:
+        nom_f = nom
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
     sc.cycles.samples = echantillons
@@ -763,7 +799,7 @@ def rendre(nom, dossier, largeur=1600, echantillons=48):
     # compositeur : sortie couleur + profondeur normalisée
     sc.use_nodes = True
     os.makedirs(dossier, exist_ok=True)
-    sc.render.filepath = os.path.join(dossier, nom + '.png')
+    sc.render.filepath = os.path.join(dossier, nom_f + '.png')
     seul = os.environ.get('SEUL')   # SEUL=vigiles : ne rendre que ce calque (le décor est déjà fait)
     if not seul:
         bpy.ops.render.render(write_still=True)
@@ -782,7 +818,7 @@ def rendre(nom, dossier, largeur=1600, echantillons=48):
         else:
             figure(qui, pos, math.radians(rot), .95 if qui == 'lulu' else 1.0)
         sc.render.film_transparent = True
-        sc.render.filepath = os.path.join(dossier, nom + '_' + qui + '.png')
+        sc.render.filepath = os.path.join(dossier, nom_f + '_' + qui + '.png')
         bpy.ops.render.render(write_still=True)
         for o in set(bpy.data.objects) - avant:   # un calque par personnage
             bpy.data.objects.remove(o, do_unlink=True)

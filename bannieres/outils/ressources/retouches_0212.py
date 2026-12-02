@@ -1,4 +1,4 @@
-# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles|tourmage
+# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles|tourmage|dilater (essayé le 02/12 : gain invisible, +1 Mio de page — non appliqué)
 #  neige   : sol de neige ambientCG Snow014 (CC0) — télécharger d'abord :
 #            curl -sL -A valdragon-asset-tool/1.0 "https://ambientcg.com/get?file=Snow014_1K-JPG.zip" -o /tmp/s.zip && unzip -o /tmp/s.zip -d /tmp/Snow014
 #            couleur × occlusion (ombres bleutées), moyenne ramenée à 214 puis ×(.91,.92,.95) ; relief = NormalGL 256 px
@@ -66,5 +66,22 @@ def tourmage():
     sat2=sat*(1-.55*m);v2=v*(1-.15*m)
     rgb=np.asarray(Image.merge('HSV',[Image.fromarray(x.astype(np.uint8)) for x in (h,np.clip(sat2,0,255),np.clip(v2,0,255))]).convert('RGB'),dtype=np.float32)
     a[...,:3]=rgb;Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6)
+def dilater(motif='*'):
+    """couleur étendue sous les zones transparentes des imposteurs (8 px) : plus de liseré sombre aux bords découpés ni de halo noir dans les mipmaps"""
+    from PIL import ImageFilter
+    for f in sorted(glob.glob(f'{J}/imp/{motif}.webp')):
+        im=Image.open(f).convert('RGBA');a=np.asarray(im,dtype=np.float32);al=a[...,3:]/255
+        if (al<.99).mean()<.01:continue
+        rgb=a[...,:3]*(al>.5);w=(al[...,0]>.5).astype(np.float32)
+        acc=rgb.copy();wa=w.copy()
+        for k in range(4):
+            r=2**k
+            # diffusion simple : moyenne des voisins pondérée par le poids
+            for dy,dx in ((r,0),(-r,0),(0,r),(0,-r)):
+                sh=np.roll(np.roll(acc,dy,0),dx,1);sw=np.roll(np.roll(wa,dy,0),dx,1)
+                m=(wa==0)&(sw>0);acc[m]=sh[m];wa[m]=1
+        out=a.copy();keep=al[...,0]>.5;out[...,:3]=np.where(keep[...,None],a[...,:3],acc)
+        Image.fromarray(np.clip(out,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6,exact=True)
 if __name__=='__main__':
-    for q in sys.argv[1:]:globals()[q]();print('fait',q)
+    for q in sys.argv[1:]:
+        n,_,arg=q.partition(':');globals()[n](*([arg] if arg else []));print('fait',q)

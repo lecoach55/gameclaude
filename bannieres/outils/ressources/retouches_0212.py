@@ -1,4 +1,4 @@
-# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles|tourmage|roclave|dilater (essayé le 02/12 : gain invisible, +1 Mio de page — non appliqué)
+# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles|tourmage|roclave|eaux|dilater (essayé le 02/12 : gain invisible, +1 Mio de page — non appliqué)
 #  neige   : sol de neige ambientCG Snow014 (CC0) — télécharger d'abord :
 #            curl -sL -A valdragon-asset-tool/1.0 "https://ambientcg.com/get?file=Snow014_1K-JPG.zip" -o /tmp/s.zip && unzip -o /tmp/s.zip -d /tmp/Snow014
 #            couleur × occlusion (ombres bleutées), moyenne ramenée à 214 puis ×(.91,.92,.95) ; relief = NormalGL 256 px
@@ -73,6 +73,14 @@ def roclave():
         m=np.clip(((r-b)-60)/60,0,1)*np.clip((r-g-20)/40,0,1)
         for c in range(3):a[...,c]=a[...,c]*(1-.38*m)
         Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=86,method=6)
+def eaux():
+    """fontaine et flacon de mercure : turquoise « piscine » → eau plus profonde et moins saturée"""
+    for n,ks,kv in (('fontaine',.55,.72),('pile_mercure',.6,.82)):
+        f=f'{J}/imp/lv_{n}.webp';im=Image.open(f).convert('RGBA');a=np.asarray(im,dtype=np.float32)
+        h,sat,v=[np.asarray(x,dtype=np.float32) for x in im.convert('RGB').convert('HSV').split()]
+        m=((h>100)&(h<160)&(sat>70)).astype(np.float32)
+        rgb=np.asarray(Image.merge('HSV',[Image.fromarray(x.astype(np.uint8)) for x in (h,np.clip(sat*(1-m*(1-ks)),0,255),np.clip(v*(1-m*(1-kv)),0,255))]).convert('RGB'),dtype=np.float32)
+        a[...,:3]=rgb;Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6)
 def dilater(motif='*'):
     """couleur étendue sous les zones transparentes des imposteurs (8 px) : plus de liseré sombre aux bords découpés ni de halo noir dans les mipmaps"""
     from PIL import ImageFilter

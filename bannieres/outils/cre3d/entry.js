@@ -61,11 +61,14 @@ let budget = 0, budgetT = 0, budgetMs = 0;
 // l'entrée en combat) ; d'ici là la planche pré-rendue s'affiche. Ensuite les images de repos sont préparées en
 // tâche de fond (chauffe), pour ne pas payer leurs rendus pendant les premières secondes du combat.
 const ETAT = {}, FILE = [], ATT = [], ATTENTES = {}; let travail = false;
+// source d'un modèle : <script id="c3r-…"> dans la page, ou window.C3R (modeles.js à côté de la page de l'application)
+const source = id => {const el = document.getElementById('c3r-' + id); if (el) return {lire: () => el.textContent.trim(), vider: () => {el.textContent = '';}};
+  const C = window.C3R; return C && C[id] ? {lire: () => C[id], vider: () => {delete C[id];}} : null;};
 // file d'attente à priorités : le combat en cours et le héros passent avant les gardes de la carte
 let COMBAT = new Set();   // créatures du combat en cours : chargées avant tout le reste, gardes en pause
 function charger(id, prio) {
   if (!ren || perdu) return; if (ETAT[id] === 'attente' && prio) {ATT.splice(ATT.indexOf(id), 1); ATT.unshift(id); return;}
-  if (ETAT[id]) return; const el = document.getElementById('c3r-' + id); if (!el) {ETAT[id] = 'absent'; return;}
+  if (ETAT[id]) return; if (!source(id)) {ETAT[id] = 'absent'; return;}
   ETAT[id] = 'attente'; if (prio) ATT.unshift(id); else ATT.push(id); ouvrier();
 }
 function suivant() {
@@ -78,8 +81,8 @@ async function ouvrier() {
   if (travail) return; travail = true;
   await new Promise(r => requestAnimationFrame(r));   // jamais dans l'image qui a demandé le chargement (entrée en combat)
   while (ATT.length && !perdu) {
-    const id = suivant(); if (!id) break; const el = document.getElementById('c3r-' + id); ETAT[id] = 'encours';
-    try {const g = await new GLTFLoader().parseAsync(b64(el.textContent.trim()), ''); el.textContent = '';
+    const id = suivant(); if (!id) break; const el = source(id); ETAT[id] = 'encours';
+    try {const g = await new GLTFLoader().parseAsync(b64(el.lire()), ''); el.vider();
       await new Promise(r => requestAnimationFrame(r));   // une image entre décodage et calage : pas de longue tâche d'un bloc
       OBJ[id] = await preparer(id, g.scene, g.animations || []); ETAT[id] = 'pret';
       if (!COMBAT.size || COMBAT.has(id)) {for (let q = 0; q <= 16; q++) FILE.push([id, q]); chauffer();}
@@ -110,7 +113,7 @@ const b64 = s => {const bin = atob(s), u = new Uint8Array(bin.length); for (let 
 
 const pret = (async () => {
   try {
-    const els = Object.keys(MODELES).map(id => [id, document.getElementById('c3r-' + id)]).filter(x => x[1]);
+    const els = Object.keys(MODELES).filter(id => source(id));
     if (!els.length || /[?&]viv=0/.test(location.search)) return false; // viv=0 : ni décodage ni calage (démarrage plus rapide)
     ren = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
     ren.setPixelRatio(1); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assemble le jeu en UNE page autonome (hors ligne) : python3 build.py [sortie.html]"""
-import re,sys,os
+import re,sys,os,json
 d=os.path.dirname(os.path.abspath(__file__))
 html=open(os.path.join(d,'index.html'),encoding='utf-8').read()
 import base64 as _b
@@ -22,7 +22,14 @@ blobs+=''.join(f'<script type="text/plain" id="t3-{os.path.basename(f)[:-4]}">'+
 blobs+=''.join(f'<script type="text/plain" id="i3-{os.path.basename(f)[:-5]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in sorted(glob.glob(os.path.join(d,'imp','*.webp'))))
 blobs+='<script type="application/json" id="imp-json">'+open(os.path.join(d,'imp','imp.json')).read()+'</script>\n'
 if os.environ.get('APP')=='1':# 02/12 : page de l'APPLICATION Mac (pas de limite de 16 Mio) : créatures 3D en direct (cre3d.js + modèles Sketchfab allégés dans Blender : outils/cre3d/modeles)
-    blobs+=''.join(f'<script type="text/plain" id="c3r-{os.path.basename(f)[:-4]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in sorted(glob.glob(os.path.join(d,'..','outils','cre3d','modeles','*.glb'))))
+    _mods=sorted(glob.glob(os.path.join(d,'..','outils','cre3d','modeles','*.glb')))
+    if os.environ.get('APP_SEPARE')=='1':# modèles dans modeles.js à côté de la page (mise à jour de l'application sans les renvoyer)
+        _o=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..','build','bannieres.html')
+        with open(os.path.join(os.path.dirname(os.path.abspath(_o)),'modeles.js'),'w') as _f:
+            _f.write('window.C3R={'+','.join(json.dumps(os.path.basename(f)[:-4])+':'+json.dumps(base64.b64encode(open(f,'rb').read()).decode()) for f in _mods)+'};\n')
+        blobs+='<script src="modeles.js"></script>\n'
+    else:
+        blobs+=''.join(f'<script type="text/plain" id="c3r-{os.path.basename(f)[:-4]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in _mods)
     blobs+='<script>\n/* cre3d.js */\n'+open(os.path.join(d,'cre3d.js'),encoding='utf-8').read().replace('</script','<\\/script')+'\n</script>\n'
 html=html.replace('</body>',blobs+'</body>')
 out=sys.argv[1] if len(sys.argv)>1 else os.path.join(d,'..','build','bannieres.html')

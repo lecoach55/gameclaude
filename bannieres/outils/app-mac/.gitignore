@@ -2,3 +2,4 @@ node_modules/
 dist/
 app/index.html
 icon.icns
+app/modeles.js

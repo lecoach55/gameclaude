@@ -1,4 +1,4 @@
-# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds
+# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes
 #  neige   : sol de neige ambientCG Snow014 (CC0) — télécharger d'abord :
 #            curl -sL -A valdragon-asset-tool/1.0 "https://ambientcg.com/get?file=Snow014_1K-JPG.zip" -o /tmp/s.zip && unzip -o /tmp/s.zip -d /tmp/Snow014
 #            couleur × occlusion (ombres bleutées), moyenne ramenée à 214 puis ×(.91,.92,.95) ; relief = NormalGL 256 px
@@ -44,5 +44,11 @@ def pieds():
         cut=ymax-band*(.25+.55*n+.2*n2);y=np.arange(H)[:,None];k=np.clip((cut[None,:]-y)/(H*.05),0,1);a[...,3]*=k
         d=np.clip(1-(cut[None,:]-y)/(H*.12),0,1)*k;a[...,:3]*=(1-.35*d)[...,None]
         Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=86,method=6)
+def touffes():
+    """touffes d'herbe de la carte : vert pomme → olive (comme le sol), fleurs moins vives (graphiste 02/12)"""
+    for f in sorted(glob.glob(f'{J}/imp/touffe_*_h.webp')):
+        a=np.asarray(Image.open(f).convert('RGBA'),dtype=np.float32);c=a[...,:3];l=c.mean(2,keepdims=True)
+        c=l+(c-l)*.7;c*=np.array([.86,.82,.66]);a[...,:3]=c
+        Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6)
 if __name__=='__main__':
     for q in sys.argv[1:]:globals()[q]();print('fait',q)

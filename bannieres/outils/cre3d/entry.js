@@ -67,7 +67,7 @@ const STATS = {charge: {}, rendus: 0, msRendus: 0, hits: 0, proches: 0, nuls: 0,
 const source = id => {const el = document.getElementById('c3r-' + id); if (el) return {lire: () => el.textContent.trim(), vider: () => {el.textContent = '';}};
   const C = window.C3R; return C && C[id] ? {lire: () => C[id], vider: () => {delete C[id];}} : null;};
 // file d'attente à priorités : le combat en cours et le héros passent avant les gardes de la carte
-const OUTERS = [];   // toutes les créatures de la scène (y compris celles en préparation)
+const OUTERS = [], TOILES = new Map();   // TOILES : toiles 2D de copie, une par taille (remises à blanc par transferToImageBitmap)   // toutes les créatures de la scène (y compris celles en préparation)
 let COMBAT = new Set();   // créatures du combat en cours : chargées avant tout le reste, gardes en pause
 function charger(id, prio) {
   if (!ren || perdu) return; if (ETAT[id] === 'attente' && prio) {ATT.splice(ATT.indexOf(id), 1); ATT.unshift(id); return;}
@@ -128,7 +128,7 @@ const pret = (async () => {
     ren.setPixelRatio(1); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping;
     ren.toneMappingExposure = 1.35;   // revue graphiste 02/12 : −7 %, blancs et ivoires moins délavés que la planche
     // contexte WebGL perdu (veille, pilote) : plus de rendus vides mis en cache, retour aux planches
-    ren.domElement.addEventListener('webglcontextlost', ev => {ev.preventDefault(); perdu = true; CACHE.clear(); cachePx = 0;});
+    ren.domElement.addEventListener('webglcontextlost', ev => {ev.preventDefault(); perdu = true; for (const e of CACHE.values()) if (e.c && e.c.close) e.c.close(); CACHE.clear(); TOILES.clear(); cachePx = 0;});
     scene = new THREE.Scene(); const pm = new THREE.PMREMGenerator(ren);
     // ciel uniforme chaud comme le monde Blender des planches (bpy_outils.lumieres_studio : (.60, .58, .52) × .6) :
     // les métaux y prennent des reflets dorés au lieu de l'argent froid d'une pièce blanche
@@ -212,13 +212,14 @@ async function preparer(id, sc, anims) {
   const p = new THREE.Vector3(0, 0, 0).project(cam);
   // ~400 sommets (repère du modèle) pour poser au sol les poses penchées sans parcourir tout le maillage
   const ech = []; if (!mixer) {outer.updateMatrixWorld(true); const inv = inner.matrixWorld.clone().invert(); sc.traverse(o => {if (!o.isMesh) return; const a = o.geometry.attributes.position, pas = Math.max(1, Math.floor(a.count / 60));
-    for (let i = 0; i < a.count; i += pas) ech.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv));});}
+    let bas = null; for (let i = 0; i < a.count; i++) {const v = new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (i % pas === 0) ech.push(v); if (!bas || v.y < bas.y) bas = v;} if (bas) ech.push(bas);});}   // + le plus bas de chaque maillage (sabot, griffe)
   const O = {outer, inner, avant, lat, mixer, clips, aile, ech, k: 2.0, cam, FW, FH, AX: (p.x + 1) / 2 * FW, AY: (1 - p.y) / 2 * FH};
   O.k = await caler(id, O);
   // shaders compilés en parallèle (KHR_parallel_shader_compile) et textures envoyées une à une, chacune dans son image :
   // sinon le premier rendu de la créature compile et téléverse tout d'un bloc (images de ~1 s au début des combats sur le Mac)
   try {for (const o of OUTERS) o.visible = false; outer.visible = true;
-    if (ren.compileAsync) await ren.compileAsync(scene, cam);} catch (e) {} finally {outer.visible = false;}
+    if (ren.compileAsync) await Promise.race([ren.compileAsync(scene, cam), new Promise(r => setTimeout(r, 3000))]);} catch (e) {} finally {outer.visible = false;}   // 3 s au plus : contexte perdu = compileAsync sans fin (relecture)
+  if (perdu) throw new Error('contexte perdu');
   const texs = new Set(); for (const mt of mats) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) if (mt[k]) texs.add(mt[k]);
   let tt = performance.now(); for (const t of texs) {try {ren.initTexture(t);} catch (e) {} if (performance.now() - tt > 6) {await new Promise(r => requestAnimationFrame(r)); tt = performance.now();}}
   return O;
@@ -304,7 +305,7 @@ function image(id0, an, t, ech, fond, forcer) {
   poser(O, an, qi / nq); const p2 = performance.now();
   ren.setClearColor(0, 0); ren.clear(); ren.render(scene, O.cam); const p3 = performance.now();
   O.outer.visible = false;
-  let c; if (ren.domElement.transferToImageBitmap) {const oc = new OffscreenCanvas(W, H); oc.getContext('2d').drawImage(ren.domElement, 0, 0, W, H, 0, 0, W, H); c = oc.transferToImageBitmap();}
+  let c; if (ren.domElement.transferToImageBitmap) {let oc = TOILES.get(W + 'x' + H); if (!oc) {oc = new OffscreenCanvas(W, H); TOILES.set(W + 'x' + H, oc); if (TOILES.size > 24) TOILES.delete(TOILES.keys().next().value);} oc.getContext('2d').drawImage(ren.domElement, 0, 0, W, H, 0, 0, W, H); c = oc.transferToImageBitmap();}
   else {c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ren.domElement, 0, 0, W, H, 0, 0, W, H);}
   const p4 = performance.now(); STATS.msTaille += p1 - p0; STATS.msPose += p2 - p1; STATS.msRendu += p3 - p2; STATS.msCopie += p4 - p3;
   budgetMs += performance.now() - now; STATS.rendus++; STATS.msRendus += performance.now() - now;

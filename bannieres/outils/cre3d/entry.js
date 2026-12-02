@@ -62,7 +62,7 @@ let budget = 0, budgetT = 0, budgetMs = 0;
 // tâche de fond (chauffe), pour ne pas payer leurs rendus pendant les premières secondes du combat.
 const ETAT = {}, FILE = [], ATT = [], ATTENTES = {}; let travail = false;
 // mesures pour le pilote de l'application (CRE3D.stats()) : durées de chargement par modèle, rendus, succès du cache
-const STATS = {charge: {}, rendus: 0, msRendus: 0, hits: 0, proches: 0, nuls: 0, programmes: 0};
+const STATS = {charge: {}, rendus: 0, msRendus: 0, hits: 0, proches: 0, nuls: 0, programmes: 0, msTaille: 0, msPose: 0, msRendu: 0, msCopie: 0, redim: 0};
 // source d'un modèle : <script id="c3r-…"> dans la page, ou window.C3R (modeles.js à côté de la page de l'application)
 const source = id => {const el = document.getElementById('c3r-' + id); if (el) return {lire: () => el.textContent.trim(), vider: () => {el.textContent = '';}};
   const C = window.C3R; return C && C[id] ? {lire: () => C[id], vider: () => {delete C[id];}} : null;};
@@ -207,7 +207,10 @@ async function preparer(id, sc, anims) {
   const cam = new THREE.OrthographicCamera(-U * FW / FH / 2, U * FW / FH / 2, U / 2, -U / 2, .1, 60);
   const cz = U * .38; cam.position.set(0, Math.sin(PITCH) * 12 + cz, Math.cos(PITCH) * 12); cam.lookAt(0, cz, 0); cam.updateMatrixWorld(true);
   const p = new THREE.Vector3(0, 0, 0).project(cam);
-  const O = {outer, inner, avant, lat, mixer, clips, aile, k: 2.0, cam, FW, FH, AX: (p.x + 1) / 2 * FW, AY: (1 - p.y) / 2 * FH};
+  // ~400 sommets (repère du modèle) pour poser au sol les poses penchées sans parcourir tout le maillage
+  const ech = []; if (!mixer) {outer.updateMatrixWorld(true); const inv = inner.matrixWorld.clone().invert(); sc.traverse(o => {if (!o.isMesh) return; const a = o.geometry.attributes.position, pas = Math.max(1, Math.floor(a.count / 60));
+    for (let i = 0; i < a.count; i += pas) ech.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv));});}
+  const O = {outer, inner, avant, lat, mixer, clips, aile, ech, k: 2.0, cam, FW, FH, AX: (p.x + 1) / 2 * FW, AY: (1 - p.y) / 2 * FH};
   O.k = await caler(id, O);
   return O;
 }
@@ -227,17 +230,17 @@ async function caler(id, O) {
   let k = D ? Math.max(.4, D.h / PXU) : 2.0; if (!cible) return k;   // départ : hauteur de la planche (pas de bête coupée par le cadre)
   const {FW, FH} = O;
   for (let it = 0; it < 4; it++) {
-    poser(O, 'idle', 0, k); taille(FW, FH);
+    poser(O, 'idle', 0, k); const y0 = taille(FW, FH);
     for (const x in OBJ) OBJ[x].outer.visible = false; O.outer.visible = true;
     ren.setClearColor(0, 0); ren.clear(); ren.render(scene, O.cam); O.outer.visible = false;
-    const gl = ren.getContext(), px = new Uint8Array(FW * FH * 4); gl.readPixels(0, 0, FW, FH, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const gl = ren.getContext(), px = new Uint8Array(FW * FH * 4); gl.readPixels(0, y0, FW, FH, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const a = aire(px, FW * FH); if (!a) break;
     const f = Math.sqrt(cible / a); k *= Math.min(1.6, Math.max(.6, f)); if (Math.abs(f - 1) < .015) break;
   }
   return k;
 }
 
-const _b = new THREE.Box3();
+const _b = new THREE.Box3(), _v = new THREE.Vector3();
 // poses de remplacement (pose_remplacement de planche_sprites.py) : corps entier, reste posé au sol
 function poser(O, an, t, k = O.k) {
   const s = Math.sin(Math.PI * t), s2 = Math.sin(2 * Math.PI * t);
@@ -257,14 +260,20 @@ function poser(O, an, t, k = O.k) {
   else if (an === 'die') O.outer.quaternion.setFromAxisAngle(O.avant, 88 * Math.pow(Math.min(1, t), 1.5) * Math.PI / 180);
   else if (an === 'marche') {const g = Math.sin(2 * Math.PI * t); O.outer.quaternion.setFromAxisAngle(O.lat, 5 * g * Math.PI / 180); O.outer.position.y = .035 * k * Math.abs(Math.sin(2 * Math.PI * t));}   // héros au galop sur la carte
   O.outer.updateMatrixWorld(true);
-  if (an !== 'idle' && an !== 'marche') {_b.setFromObject(O.outer, !!O.mixer); O.outer.position.y -= _b.min.y; O.outer.updateMatrixWorld(true);}
+  if (an !== 'idle' && an !== 'marche') {if (O.ech && !O.mixer) {O.outer.updateMatrixWorld(true); let mn = 1e9; const m = O.inner.matrixWorld; for (const v of O.ech) {_v.copy(v).applyMatrix4(m); if (_v.y < mn) mn = _v.y;} O.outer.position.y -= mn; O.outer.updateMatrixWorld(true); return;}
+    _b.setFromObject(O.outer, !!O.mixer); O.outer.position.y -= _b.min.y; O.outer.updateMatrixWorld(true);}
 }
 
 function base(id) {return MODELES[id] !== undefined ? id : String(id).replace(/2$/, '');}
 const peut = id => {if (!ren || perdu) return false; const b = base(id); if (!travail && ATT.length) ouvrier(); if (!OBJ[b]) {charger(b, b === 'cavalier'); return false;} return true;};
 
 let tailleW = 0, tailleH = 0, perdu = false;
-function taille(W, H) {if (W !== tailleW || H !== tailleH) {ren.setSize(W, H, false); tailleW = W; tailleH = H;}}
+// toile de rendu à taille fixe (ne fait que grandir, par pas de 128 px) : chaque créature est rendue dans le coin haut-gauche
+// (viewport) puis recopiée à sa taille. Redimensionner la toile WebGL à chaque créature coûtait ~17 ms sur le Mac (Iris Plus).
+function taille(W, H) {
+  if (W > tailleW || H > tailleH) {tailleW = Math.max(tailleW, Math.ceil(W / 128) * 128); tailleH = Math.max(tailleH, Math.ceil(H / 128) * 128); ren.setSize(tailleW, tailleH, false); STATS.redim++;}
+  ren.setViewport(0, tailleH - H, W, H); return tailleH - H;
+}
 // image en cache la plus proche dans la même animation : servie quand le budget de rendus de cette image est épuisé,
 // plutôt que de rebasculer sur la planche pré-rendue (clignotement)
 function proche(id, an, qi, nq, rs) {
@@ -281,13 +290,14 @@ function image(id0, an, t, ech, fond, forcer) {
   if (!forcer && (budget >= (fond ? 2 : 4) || budgetMs > 7)) {if (fond) return null; const p = proche(id, an, qi, nq, rs); if (p) STATS.proches++; else STATS.nuls++; return p;} // au plus 4 rendus ou ~7 ms par image : pas d'à-coup
   budget++;
   const W = Math.round(O.FW * rs), H = Math.round(O.FH * rs);
-  taille(W, H);
+  const p0 = performance.now(); taille(W, H); const p1 = performance.now();
   for (const x in OBJ) OBJ[x].outer.visible = x === id;
-  poser(O, an, qi / nq);
-  ren.setClearColor(0, 0); ren.clear(); ren.render(scene, O.cam);
+  poser(O, an, qi / nq); const p2 = performance.now();
+  ren.setClearColor(0, 0); ren.clear(); ren.render(scene, O.cam); const p3 = performance.now();
   O.outer.visible = false;
-  let c; if (ren.domElement.transferToImageBitmap) c = ren.domElement.transferToImageBitmap();
-  else {c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ren.domElement, 0, 0);}
+  let c; if (ren.domElement.transferToImageBitmap) {const oc = new OffscreenCanvas(W, H); oc.getContext('2d').drawImage(ren.domElement, 0, 0, W, H, 0, 0, W, H); c = oc.transferToImageBitmap();}
+  else {c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ren.domElement, 0, 0, W, H, 0, 0, W, H);}
+  const p4 = performance.now(); STATS.msTaille += p1 - p0; STATS.msPose += p2 - p1; STATS.msRendu += p3 - p2; STATS.msCopie += p4 - p3;
   budgetMs += performance.now() - now; STATS.rendus++; STATS.msRendus += performance.now() - now;
   e = {c, w: W, h: H, ax: O.AX * rs, ay: O.AY * rs, pxu: PXU * rs};
   CACHE.set(k, e); cachePx += W * H;

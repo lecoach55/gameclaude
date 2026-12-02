@@ -112,6 +112,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **Désert** : palmiers à palmes pennées (folioles fines, `desert_peints.py`), cactus vert sauge, dunes adoucies à 60 % (couleur et relief) ; palmes teintées plus sombres sur la carte ; combats au désert plus chauds (`saturate(1.12)`).
 - **Combat** : liseré sombre des créatures plus léger (0,9 → 0,6, 1,5 → 1,2 px ; troupes améliorées inchangées) ; fissures de lave incandescentes par plaques au sol des combats de lave (`matSolSimple`, fond rendu une fois : coût nul).
 - **Rochers** refaits à arêtes vives (`ROC2=1`), **puits** à l'eau sombre, puce Intel + Retina → 1,2 pixel par point d'emblée.
+- Revue graphiste : rochers sans trous noirs (ombres relevées), buissons et arbustes au pied fondu et irrégulier, neige −8 %, flocons de combat moitié moins, fissures de lave plus rares ; relecture : bornes de zoom ×1,15, « Haute » choisie à la main = pleine résolution. Retouches d’images reproductibles : `outils/ressources/retouches_0212.py`.
 
 ### Villes et finitions (30/11) — v157
 - Villes : créatures du niveau 3 écartées du puits (grands elfes cachés) et du niveau 6 décalées vers le centre (pégases derrière les licornes) : `villes_clics.py … tout` = 28/28 créatures visibles et cliquables. Une ville ouverte avant la fin du chargement des maisons rendues dans Blender affichait les bâtiments de repli (colombages partout) et les gardait en mémoire : le panorama est maintenant refait dès que tout est chargé (`VI.provisoire`). `villes_clics.py` attend ce chargement (`R3.pret()`), PORT réglable.

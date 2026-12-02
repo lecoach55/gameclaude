@@ -1,0 +1,85 @@
+{
+ "jeu": "bannieres",
+ "date": "2026-12-02T08:02:03",
+ "plafond": false,
+ "tours": 2,
+ "cpu": null,
+ "duree_s": 90,
+ "charge": {
+  "debut": 0.23,
+  "fin": 0.53
+ },
+ "attente_verrou_s": 0,
+ "avant_rev": "HEAD",
+ "avant": {
+  "ordinateur": {
+   "scenes": {
+    "carte": {
+     "fps": 2.1,
+     "bas1": 1.0,
+     "pire": 1019.1,
+     "ms": 475.6,
+     "med": 861.8,
+     "p95": 1019.1,
+     "n": 14.0,
+     "bruit": 3.6,
+     "valeurs": [
+      467.007,
+      484.2
+     ],
+     "infos": {
+      "calls": 142,
+      "tris": 96792,
+      "geo": 112,
+      "tex": 48
+     }
+    }
+   },
+   "chronos": {},
+   "chargement_ms": 8073,
+   "erreurs": []
+  }
+ },
+ "apres": {
+  "ordinateur": {
+   "scenes": {
+    "carte": {
+     "fps": 3.15,
+     "bas1": 1.45,
+     "pire": 692.55,
+     "ms": 318.09,
+     "med": 545.2,
+     "p95": 692.55,
+     "n": 20.0,
+     "bruit": 1.5,
+     "valeurs": [
+      315.735,
+      320.44
+     ],
+     "infos": {
+      "calls": 141,
+      "tris": 96790,
+      "geo": 112,
+      "tex": 48
+     }
+    }
+   },
+   "chronos": {},
+   "chargement_ms": 8310,
+   "erreurs": []
+  }
+ },
+ "ecarts": [
+  {
+   "appareil": "ordinateur",
+   "scene": "carte",
+   "avant_ms": 475.6,
+   "apres_ms": 318.09,
+   "ecart_pct": -33.1,
+   "bruit_pct": 3.6,
+   "avant_bas1": 1.0,
+   "apres_bas1": 1.45,
+   "verdict": "plus rapide"
+  }
+ ]
+}

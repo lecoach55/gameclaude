@@ -106,6 +106,12 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - **v170 — végétation refaite** : feuillus, arbustes, buissons, jeunes arbres et sapins rendus à nouveau dans Blender (`GRAPPES=1 QUOI=feuillus|petits|sapins arbres_peints.py`, et `SUF=b ELEV=8` pour les villes) : houppier en grappes trouées, feuillage fin olive sombre au lieu des boules « chou-fleur » ; arbres de forêt plus petits (×0,78-1,04) et plus nombreux (6-7 par case) ; plaques de terre battue et de mousse dans l'herbe ; montagnes rendues avec soleil chaud, ambiance plus faible et socle bas (plus de dôme gris lisse) ; socles de camp plus marqués ; villes `saturate(.8)`.
 - **Fluidité** : le sol ne mélange les 4 terrains voisins qu'aux limites (`coucheG` avec gradients pris hors de la branche) : banc carte −29 %, dézoom −34 % (rendu logiciel, images identiques à 0,0 %). Carte d'ombres recalculée seulement quand la vue bouge ou qu'un héros marche (sinon 1 image sur 3).
 
+### Fluidité et finitions (02/12 fin de matinée) — v172
+- **Pas de MSAA sur puce Intel** (le Mac de Victor) : banc carte −33 % sans anticrénelage (rendu logiciel), image presque identique (arbres, montagnes et bâtiments sont des imposteurs découpés que le MSAA ne lisse pas) ; le fond de combat, rendu une seule fois, est alors suréchantillonné ×1,6. `?msaa=0` / `?msaa=1` pour forcer.
+- **Ciel pré-calculé** pour le sol et les objets mats (`hemCiel`, deux couleurs tirées une fois de l'image du ciel) au lieu du ciel préfiltré (plusieurs lectures de texture par pixel) : images à 1/255 près, banc carte −6 %.
+- **Fondu sombre** à l'entrée en combat et à l'ouverture d'une ville (couvre le rendu unique du décor au lieu d'une image figée) ; inactif sous l'horloge figée des robots.
+- Gardes de la carte −10 %, touffes d'herbe olive, tas de gemmes/soufre/cristal moins « bonbon », chemins de neige tassée, combats désert/neige moins délavés, **huttes de la Horde** refaites (`outils/blender/hutte2.py` : chaume en trois couches, rondins).
+
 ### Terrains, caméra et combats (02/12 matin) — v171
 - **Caméra de carte reculée de 15 %** au zoom 1 (`DIST0` 16 → 18,4 dans `A.centrer`/`A.zoomer`) : plus de monde visible, façon Olden Era (demande art-bannieres-8). Banc carte +4 %, dézoom +2,5 % (dans le bruit).
 - **Neige** : sol ambientCG Snow014 (CC0, couleur × occlusion bleutée, moyenne 214) au lieu des vagues blanches ; sapins enneigés refaits depuis les nouveaux sapins (`sapins_neige.py`).

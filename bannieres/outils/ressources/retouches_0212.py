@@ -1,4 +1,4 @@
-# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles
+# Retouches du 02/12 (reproductibles) : python3 retouches_0212.py neige|sable|puits|rochers|pieds|touffes|piles|tourmage
 #  neige   : sol de neige ambientCG Snow014 (CC0) — télécharger d'abord :
 #            curl -sL -A valdragon-asset-tool/1.0 "https://ambientcg.com/get?file=Snow014_1K-JPG.zip" -o /tmp/s.zip && unzip -o /tmp/s.zip -d /tmp/Snow014
 #            couleur × occlusion (ombres bleutées), moyenne ramenée à 214 puis ×(.91,.92,.95) ; relief = NormalGL 256 px
@@ -58,5 +58,13 @@ def piles():
         m=np.clip((sat/255-.35)/.2,0,1);sat2=sat*(1-m*(1-ks));v2=v*(1-m*(1-kv))
         rgb=np.asarray(Image.merge('HSV',[Image.fromarray(x.astype(np.uint8)) for x in (h,np.clip(sat2,0,255),np.clip(v2,0,255))]).convert('RGB'),dtype=np.float32)
         a[...,:3]=rgb;Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6)
+def tourmage():
+    """tour de mage du Bastion : toit violet vif → ardoise violacée (saturation ×0,5 sur le toit)"""
+    f=f'{J}/imp/mv_v_tourmage.webp';im=Image.open(f).convert('RGBA');a=np.asarray(im,dtype=np.float32)
+    h,sat,v=[np.asarray(x,dtype=np.float32) for x in im.convert('RGB').convert('HSV').split()]
+    m=((h>175)&(h<235)&(sat>30)).astype(np.float32)
+    sat2=sat*(1-.55*m);v2=v*(1-.15*m)
+    rgb=np.asarray(Image.merge('HSV',[Image.fromarray(x.astype(np.uint8)) for x in (h,np.clip(sat2,0,255),np.clip(v2,0,255))]).convert('RGB'),dtype=np.float32)
+    a[...,:3]=rgb;Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(f,'WEBP',quality=88,method=6)
 if __name__=='__main__':
     for q in sys.argv[1:]:globals()[q]();print('fait',q)

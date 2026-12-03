@@ -22,7 +22,7 @@ function couleurCote(k){const j=CB.C.cotes[k].joueur;return j>=0?COULEURS[G.joue
 
 // 03/12 : zone atteignable (remplissage, cases, liseré lumineux) tracée une fois par troupe active dans une toile gardée, recopiée à chaque image
 // (le liseré avec flou d'ombre retracé à chaque image coûtait cher au processeur graphique de l'Iris Plus)
-function porteeCuite(g0,por,p){const G2=CB.geo,d=CB.dpr,cle=p.id+'|'+p.h+'|'+por.size+'|'+G2.W+'x'+G2.H;
+function porteeCuite(g0,por,p){const G2=CB.geo,d=CB.dpr,cle=p.id+'|'+[...por.keys()].join(',')+'|'+G2.W+'x'+G2.H+'|'+d;
  if(!CB.porC||CB.porC.cle!==cle){const c=CB.porC&&CB.porC.c&&CB.porC.c.width===Math.ceil(G2.W*d)&&CB.porC.c.height===Math.ceil((G2.H+60)*d)?CB.porC.c:mkC(G2.W*d,(G2.H+60)*d);const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(d,0,0,d,0,0);
   if(por){g.fillStyle='rgba(225,232,150,.09)';/* 01/12 (Olden Era) : zone atteignable éclaircie, cases cernées de jaune-vert */for(const h of por.keys()){cheminHex(g,centreHex(h));g.fill();}}
  {const gp={moveTo:(x,y)=>g.moveTo(x,y),lineTo:(x,y)=>g.lineTo(x,y),closePath:()=>g.closePath(),beginPath:()=>{}};g.lineWidth=1;if(por){g.beginPath();for(const h of por.keys())cheminHex(gp,centreHex(h));g.strokeStyle='rgba(212,222,120,.42)';g.stroke();}}
@@ -110,8 +110,6 @@ function dessinerAura(g,f,t,G2){const x=f.x,yb=f.y+G2.h*.35,w=G2.w,H=G2.h,e=Math
  g.restore();}
 function dessinerCombat(){if(!CB)return;const C=CB.C;const cv=$('cvCombat');const g=cv.getContext('2d');const G2=CB.geo;g.setTransform(CB.dpr,0,0,CB.dpr,0,0);const now=performance.now();if(CB.secousse){const dt=now-CB.secousse.t0,D=240/AC();if(dt<D){const k=CB.secousse.a*(1-dt/D);g.fillStyle='#120c06';g.fillRect(0,0,G2.W,G2.H+60);g.translate(Math.sin(dt*.11)*k,Math.cos(dt*.13)*k*.6);}else CB.secousse=null;}
  if(!CB.fond&&CB.c3&&R3.pret&&!R3.pret()){g.fillStyle='#1a1610';g.fillRect(0,0,G2.W,G2.H+60);return;}
- /* 03/12 : une image sombre d'abord, le fond (≈ 0,4 s sur le Mac) se calcule à l'image suivante : la carte ne reste plus figée après le clic */
- if(!CB.fond&&!CB.attFond){CB.attFond=1;g.fillStyle='#1a1610';g.fillRect(0,0,G2.W,G2.H+60);return;}
  if(!CB.fond){let f3=null;if(CB.c3){try{f3=R3.fondCombat(C,G2,CB.c3.cam,G2.H+60,CB.dpr);}catch(e){console.error(e);}}if(f3){CB.fond=f3.fond;CB.obst3=f3.obst;}else{CB.fond=fondCombat(C.terrain,Math.round(G2.W),Math.round(G2.H+60),7,G2.port?.05:.24);CB.obst3=null;}CB.grilleCuite=false;}
  /* 03/12 (mesure sur le Mac : 56 img/s avec le fond seul, 36 avec la grille et le reste) : la grille, fixe, est tracée une seule fois dans le fond */
  if(!CB.grilleCuite&&CB.obst3&&CB.fond.width>=G2.W){try{const fg=CB.fond.getContext('2d');fg.save();fg.setTransform(CB.fond.width/G2.W,0,0,CB.fond.height/(G2.H+60),0,0);grilleCombat(fg,C);fg.restore();}catch(e){console.warn(e);}CB.grilleCuite=true;}
@@ -120,7 +118,7 @@ function dessinerCombat(){if(!CB)return;const C=CB.C;const cv=$('cvCombat');cons
  // grille
  const p=C.actif;const monTour=p&&CB.humain[p.cote]&&!CB.auto&&CB.attente;const por=monTour&&!CB.mode?C.portee(p):null;
  g.lineWidth=1;if(por)porteeCuite(g,por,p);
- {const gp={moveTo:(x,y)=>g.moveTo(x,y),lineTo:(x,y)=>g.lineTo(x,y),closePath:()=>g.closePath(),beginPath:()=>{}};if(!CB.grilleCuite)grilleCombat(g,C);/* 01/12 (testeur) : sur le marais sombre, grille plus claire */
+ {if(!CB.grilleCuite)grilleCombat(g,C);/* 01/12 (testeur) : sur le marais sombre, grille plus claire */
   }
  if(monTour){if(CB.mode){for(const h of C.ciblesSort(p.cote,CB.mode)){cheminHex(g,centreHex(h));g.fillStyle='rgba(150,200,255,.22)';g.fill();}}
   if(CB.survol>=0){cheminHex(g,centreHex(CB.survol));g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.stroke();g.lineWidth=1;}
@@ -137,7 +135,7 @@ function dessinerCombat(){if(!CB)return;const C=CB.C;const cv=$('cvCombat');cons
  /* 03/12 (partie sur le Mac) : une pile cachée derrière un rocher ou un arbre du champ (seul son compteur se voyait) reparaît en transparence par-dessus */
  if(CB.obst3)for(const q of C.piles){if(q.n<=0)continue;const pos=CB.aff.get(q.id)||centreHex(q.h);const pw=G2.w*1.1*(pos.s||1),ph=G2.h*1.7*(pos.s||1),px=pos.x-pw/2,py=pos.y-ph;let cache=0;
   for(const h of C.obst){const o3=CB.obst3.get(h);if(!o3||centreHex(h).y<=pos.y)continue;const ix=Math.max(0,Math.min(px+pw,o3.x+o3.w)-Math.max(px,o3.x)),iy=Math.max(0,Math.min(py+ph,o3.y+o3.h)-Math.max(py,o3.y));cache+=ix*iy;}
-  if(cache>pw*ph*.3){const al=CB.alpha.has(q.id)?CB.alpha.get(q.id):1;g.save();dessinerPile(g,q,pos,al*.42,now);g.restore();}}
+  if(cache>pw*ph*.3){const al=CB.alpha.has(q.id)?CB.alpha.get(q.id):1;g.save();dessinerPile(g,q,pos,al*.42,now,true);g.restore();}}
  // compteurs après toutes les créatures : jamais cachés par la rangée de devant
  for(const q of C.piles){if(q.n<=0)continue;const al=CB.alpha.has(q.id)?CB.alpha.get(q.id):1;const pos=CB.aff.get(q.id)||centreHex(q.h);g.save();g.globalAlpha=al;badgePile(g,q,pos,G2);g.restore();}
  try{ambianceCombat(g,G2,C.terrain,now/1000);}catch(e){}
@@ -193,18 +191,18 @@ function anneauActif(g,x,y,hw,now){const p=.5+.5*Math.sin(now/220);g.save();g.tr
  const gr=g.createRadialGradient(0,0,r*.55,0,0,r*1.08);gr.addColorStop(0,'rgba(255,200,90,0)');gr.addColorStop(.75,`rgba(255,210,110,${(.35+.25*p).toFixed(2)})`);gr.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,r*1.08,0,7);g.fill();
  g.strokeStyle=`rgba(255,230,150,${(.55+.3*p).toFixed(2)})`;g.lineWidth=2.2/.36*.4;g.beginPath();g.arc(0,0,r*.86,0,7);g.stroke();g.restore();}
 function ombreContact(g,x,y,hw,a){y+=hw*.06;ombreSol(g,x,y,hw*.62,hw*.2,.42*a);ombreSol(g,x,y,hw*.34,hw*.1,.55*a);}
-function dessinerPile(g,q,pos,al,now){const G2=CB.geo;const ps=pos.s||centreHex(q.h).s||1;const hexL=(G2.port?G2.h:G2.w)*ps*2.1;let S=G2.w*(G2.W<700?2.75:2.2)*ps;
+function dessinerPile(g,q,pos,al,now,corps){/* corps : seulement la créature (troupe cachée redessinée en transparence) */const G2=CB.geo;const ps=pos.s||centreHex(q.h).s||1;const hexL=(G2.port?G2.h:G2.w)*ps*2.1;let S=G2.w*(G2.W<700?2.75:2.2)*ps;
  if(a3d(q.c)){g.save();g.globalAlpha=Math.max(al,q.n<=0?0:al);const [an,k]=etat3D(q,now);let ppu=G2.w*(G2.W<700?1.25:1.45)*ps;const by=pos.y+G2.h*.22*(G2.port?SQP:SQ);
   {const D=SPR3D[q.c];const [im,sx,sy,sw,sh]=cadre3D(q.c,'idle',0);const niv=((typeof CRE!=='undefined'&&(CRE[q.c]||CRE[String(q.c).replace(/2$/,'')]))||{}).niv||3;const T=G2.w*ps*(G2.W<700?.9:1)*(1.4+.15*niv)*(ECH3D[String(q.c).replace(/2$/,'')]||1);const ho=hauteurOpaque('3'+q.c,im,sx,sy,sw,sh)*sh;if(ho>0)ppu=T*D.pxu/ho;const lim=hexL*(niv>=6?1.45:niv>=4?1.15:1);const l=largeurOpaque('3'+q.c,im,sx,sy,sw,sh)*sw*ppu/D.pxu;if(l>lim)ppu*=lim/l;}
-  if(q.n>0){terrePietinee(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.id);socleCamp(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.cote);}if(q.n>0&&CB.C.actif===q)anneauActif(g,pos.x,by+G2.w*ps*.06,G2.w*ps,now);if(q.n>0&&!CB.sansOmbre)ombre3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,.4);ombreContact(g,pos.x,by,G2.w*ps,q.n>0?1:.5);const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
-  {const H=HALO_TER[CB.C.terrain];if(H&&q.n>0&&Math.abs(lumCre(q.c)-H[2])<H[3])dessinerHalo3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,H[0],H[1]);}
+  if(!corps){if(q.n>0){terrePietinee(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.id);socleCamp(g,pos.x,by+G2.w*ps*.06,G2.w*ps,q.cote);}if(q.n>0&&CB.C.actif===q)anneauActif(g,pos.x,by+G2.w*ps*.06,G2.w*ps,now);if(q.n>0&&!CB.sansOmbre)ombre3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,.4);ombreContact(g,pos.x,by,G2.w*ps,q.n>0?1:.5);}const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
+  {const H=HALO_TER[CB.C.terrain];if(!corps&&H&&q.n>0&&Math.abs(lumCre(q.c)-H[2])<H[3])dessinerHalo3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1,H[0],H[1]);}
   dessiner3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1);if(fl){g.globalCompositeOperation='lighter';g.globalAlpha=.45*(1-(now-fl.t0)/fl.d);dessiner3D(g,q.c,an,k,pos.x,by,ppu,q.cote===1);g.globalCompositeOperation='source-over';}
   VIV_ICI=0;g.restore();return;}const spr=q.cote===0?spriteCreature(q.c,160):spriteMiroir(q.c,160);{const l=largeurOpaque('2'+q.c+q.cote,spr,0,0,spr.width,spr.height)*S;if(l>hexL)S*=hexL/l;}g.save();g.globalAlpha=al;
  if(q.n<=0){const r=CB.mortT&&CB.mortT[q.id]!=null?CB.mortT[q.id]:1;const fy=pos.y+G2.h*.28*SQ*ps;g.translate(pos.x,fy);g.rotate((q.cote===0?-1:1)*r*Math.PI/2*.92);g.globalAlpha=1-.4*r;
   g.filter=r>.5?'grayscale(.55) brightness(.75)':'none';g.drawImage(spr,-S/2,-S*.87+G2.h*.28*SQ*0,S,S);g.filter='none';g.restore();return;}
  const actif=CB.C.actif===q;const b=actif?Math.sin(now/160)*2:0;const resp=1+Math.sin(now/520+q.id*1.3)*.012;
  const fl=CB.fx.find(f=>f.t==='flash'&&f.id===q.id&&now-f.t0<f.d);
- {const yb=pos.y+G2.h*.22*(G2.port?SQP:SQ)*ps;terrePietinee(g,pos.x,yb+G2.w*ps*.06,G2.w*ps,q.id);ombreContact(g,pos.x,yb,G2.w*ps,1);}
+ if(!corps){const yb=pos.y+G2.h*.22*(G2.port?SQP:SQ)*ps;terrePietinee(g,pos.x,yb+G2.w*ps*.06,G2.w*ps,q.id);ombreContact(g,pos.x,yb,G2.w*ps,1);}
  g.drawImage(spr,pos.x-S/2,pos.y-S*.87*resp+G2.h*.28*SQ+b,S,S*resp);
  if(fl){g.globalCompositeOperation='lighter';g.globalAlpha=.5*(1-(now-fl.t0)/fl.d);g.drawImage(spr,pos.x-S/2,pos.y-S*.87+G2.h*.28*SQ,S,S);g.globalCompositeOperation='source-over';g.globalAlpha=al;}
  g.restore();}

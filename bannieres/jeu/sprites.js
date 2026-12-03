@@ -208,7 +208,7 @@ const PL_NOIR=new WeakMap();function plancheNoire(im){let c=PL_NOIR.get(im);if(c
 function ombre3D(g,id,an,k,x,y,ppu,miroir,a){const D=SPR3D[id];if(VIV_OMBRE){const L=vivant(id,an,ppu/D.pxu);if(L){if(!L.P.n)L.P.n=plancheNoire(L.P.p);const e=ppu/L.pxu;g.save();g.globalAlpha*=a;g.translate(x,y);g.transform(1,0,-.75,.32,0,0);if(miroir)g.scale(-1,1);g.drawImage(L.P.n,-L.ax*e,-L.ay*e,L.w*e,L.h*e);g.restore();return;}}const [im0,sx,sy,sw,sh]=cadre3D(id,an,k);const e=ppu/D.pxu;
  /* 03/12 (profil sur le Mac) : l'ombre était retracée chaque image depuis la grande planche noire avec une transformation oblique : 1,7 ms par troupe,
     22 ms par image à 14 troupes (la moitié du temps du combat). Elle est maintenant tracée une fois dans une petite image, gardée en cache. */
- const cle=id+'|'+an+'|'+k+'|'+(miroir?1:0)+'|'+Math.round(e*400);let o=OMB_C.get(cle);
+ const cle=id+'|'+an+'|'+k+'|'+(miroir?1:0)+'|'+Math.round(e*100);let o=OMB_C.get(cle);
  if(!o){const im=plancheNoire(planche3D(im0));const X=[],Y=[];for(const [px,py] of [[-D.ax*e,-D.ay*e],[(sw-D.ax)*e,-D.ay*e],[-D.ax*e,(sh-D.ay)*e],[(sw-D.ax)*e,(sh-D.ay)*e]]){const qx=miroir?-px:px;X.push(qx-.75*py);Y.push(.32*py);}
   const x0=Math.floor(Math.min(...X))-2,y0=Math.floor(Math.min(...Y))-2,w=Math.ceil(Math.max(...X))+2-x0,h=Math.ceil(Math.max(...Y))+2-y0;const c=mkC(Math.max(1,w),Math.max(1,h)),cg=c.getContext('2d');
   cg.translate(-x0,-y0);cg.transform(1,0,-.75,.32,0,0);if(miroir)cg.scale(-1,1);cg.drawImage(im,sx,sy,sw,sh,-D.ax*e,-D.ay*e,sw*e,sh*e);o={c,x0,y0};if(OMB_C.size>400)OMB_C.clear();OMB_C.set(cle,o);}

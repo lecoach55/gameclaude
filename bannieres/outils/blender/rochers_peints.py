@@ -22,11 +22,11 @@ def bloc(seed, sx, sy, sz, pos=(0, 0, 0), rot=0):
         p = p * (1 + f)
         p.x *= sx; p.y *= sy; p.z *= sz
         if p.z < -.15 * sz: p.z = -.15 * sz + (p.z + .15 * sz) * .15  # base aplatie, posée dans le sol
-        if VAR == 's' and p.z > .5 * sz: p.z = .5 * sz + (p.z - .5 * sz) * .45  # 03/12 : grès à sommet tabulaire
+        if VAR == 's': p.z = min(p.z, .66 * sz + noise.noise(p * 3 + off) * .06 * sz)  # 03/12 (graphiste) : grès à sommet tabulaire coupé net
         v.co = p
     me = bpy.data.meshes.new('r'); bm.to_mesh(me); o = bpy.data.objects.new('roc', me)
     o.location = pos; o.rotation_euler = (0, 0, rot); bpy.context.scene.collection.objects.link(o)
-    for pl in me.polygons: pl.use_smooth = not ROC2
+    for pl in me.polygons: pl.use_smooth = not ROC2 and VAR != 's'  # grès : arêtes vives
     return o
 
 def materiau():
@@ -40,18 +40,20 @@ def materiau():
     if VAR == 's': e[0].position = 0; e[1].position = 1; e[0].color = (.26, .155, .075, 1)
     L.new(wv.outputs['Fac'], cr.inputs['Fac'])
     if VAR == 's':  # 03/12 : grès stratifié (couches horizontales ondulées) au lieu du réseau de fissures
-        sz = N.new('ShaderNodeVectorMath'); sz.operation = 'MULTIPLY_ADD'; sz.inputs[1].default_value = (.11, .11, .11); L.new(wv.outputs['Color'], sz.inputs[0]); L.new(geo.outputs['Position'], sz.inputs[2])
+        sz = N.new('ShaderNodeVectorMath'); sz.operation = 'MULTIPLY_ADD'; sz.inputs[1].default_value = (.22, .22, .22); L.new(wv.outputs['Color'], sz.inputs[0]); L.new(geo.outputs['Position'], sz.inputs[2])
         sx = N.new('ShaderNodeSeparateXYZ'); L.new(sz.outputs[0], sx.inputs[0])
-        st = N.new('ShaderNodeMath'); st.operation = 'MULTIPLY'; st.inputs[1].default_value = 34.0; L.new(sx.outputs['Z'], st.inputs[0])
+        st = N.new('ShaderNodeMath'); st.operation = 'MULTIPLY'; st.inputs[1].default_value = 18.0; L.new(sx.outputs['Z'], st.inputs[0])
         sn = N.new('ShaderNodeMath'); sn.operation = 'SINE'; L.new(st.outputs[0], sn.inputs[0])
-        sb = N.new('ShaderNodeMapRange'); L.new(sn.outputs[0], sb.inputs[0]); sb.inputs[1].default_value = -1; sb.inputs[2].default_value = 1; sb.inputs[3].default_value = .55; sb.inputs[4].default_value = 1.2
-        sm = N.new('ShaderNodeMixRGB'); sm.blend_type = 'MULTIPLY'; sm.inputs[0].default_value = 1; L.new(cr.outputs[0], sm.inputs[1]); L.new(sb.outputs[0], sm.inputs[2])
+        sb = N.new('ShaderNodeMapRange'); L.new(sn.outputs[0], sb.inputs[0]); sb.inputs[1].default_value = -1; sb.inputs[2].default_value = 1; sb.inputs[3].default_value = .75; sb.inputs[4].default_value = 1.1
+        fl = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], fl.inputs[0]); fl.inputs[1].default_value = .55; fl.inputs[2].default_value = .85  # 1 = dessus (pas de couches)
+        sf = N.new('ShaderNodeMix'); sf.data_type = 'FLOAT'; L.new(fl.outputs[0], sf.inputs['Factor']); L.new(sb.outputs[0], sf.inputs['A']); sf.inputs['B'].default_value = 1.0; sb = sf
+        sm = N.new('ShaderNodeMixRGB'); sm.blend_type = 'MULTIPLY'; sm.inputs[0].default_value = 1; L.new(cr.outputs[0], sm.inputs[1]); L.new(sf.outputs['Result'], sm.inputs[2])
         CRS = sm
     vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.4; L.new(geo.outputs['Position'], vo.inputs['Vector'])
     no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 9; no.inputs['Detail'].default_value = 8; L.new(geo.outputs['Position'], no.inputs['Vector'])
     hb = N.new('ShaderNodeMath'); hb.operation = 'MULTIPLY_ADD'; hb.inputs[1].default_value = .35; L.new(no.outputs['Fac'], hb.inputs[0]); L.new(vo.outputs['Distance'], hb.inputs[2])
     if VAR == 's':
-        L.new(sb.outputs[0], hb.inputs[2]); hb.inputs[1].default_value = .25
+        L.new(sb.outputs['Result'], hb.inputs[2]); hb.inputs[1].default_value = .25
     bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .7; bu.inputs['Distance'].default_value = .08; L.new(hb.outputs[0], bu.inputs['Height']); L.new(bu.outputs['Normal'], b.inputs['Normal'])
     # fissures sombres (bords des cellules)
     fi = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], fi.inputs[0]); fi.inputs[1].default_value = .0; fi.inputs[2].default_value = .025

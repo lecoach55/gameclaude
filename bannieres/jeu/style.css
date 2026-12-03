@@ -217,3 +217,5 @@ h1 span{color:#e8b850;font-style:italic}
 @media (max-width:860px){.fs-por{width:40px;height:40px}.fs-tete{gap:5px}}
 @media (min-width:861px){.listes{flex:0 0 auto}.fiche-sel{flex:1;display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px solid rgba(201,162,74,.25)}.fiche-sel .mini-armee{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.fiche-sel .mini-armee .s b{font-size:13px}.fs-por{width:80px;height:80px}}/* 02/12 : la fiche du héros prend la place des cases vides */
 .fs-vil{width:96px;height:64px;flex:none;border:2px solid #7a5520;border-radius:4px;box-shadow:0 0 0 1px rgba(226,191,106,.45);background:#1a0f06}@media (max-width:860px){.fs-vil{width:54px;height:36px}}
+
+input[type=range]{accent-color:#b8862e}/* 03/12 (graphiste) : curseur doré au lieu du bleu du navigateur */

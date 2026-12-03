@@ -31,7 +31,7 @@ function porteeCuite(g0,por,p){const G2=CB.geo,d=CB.dpr,cle=p.id+'|'+[...por.key
  g0.save();g0.setTransform(1,0,0,1,0,0);g0.drawImage(CB.porC.c,0,0);g0.restore();}
 // grille gravée façon Heroes (trait sombre + reflet clair décalé d'un pixel), tracée en un seul chemin (30/11) ; 03/12 : plus discrète sur sable et neige, cuite dans le fond
 function grilleCombat(g,C){const gp={moveTo:(x,y)=>g.moveTo(x,y),lineTo:(x,y)=>g.lineTo(x,y),closePath:()=>g.closePath(),beginPath:()=>{}};g.beginPath();for(let h=0;h<CW*CH;h++)cheminHex(gp,centreHex(h));
- const mar=C.terrain==='marais',clair=C.terrain==='sable'||C.terrain==='neige';g.lineWidth=1;g.save();g.translate(0,1);g.strokeStyle=mar?'rgba(0,0,0,.5)':'rgba(255,236,190,'+(clair?.07:.1)+')';g.stroke();g.restore();g.strokeStyle=mar?'rgba(225,232,190,.34)':clair?'rgba(60,44,20,.2)':'rgba(14,20,6,.3)';g.stroke();}
+ const mar=C.terrain==='marais',clair=C.terrain==='sable'||C.terrain==='neige';g.lineWidth=1;g.save();g.translate(0,1);g.strokeStyle=mar?'rgba(0,0,0,.4)':'rgba(255,236,190,'+(clair?.07:C.terrain==='lave'?.14:.1)+')';g.stroke();g.restore();g.strokeStyle=mar?'rgba(225,232,190,.2)':clair?'rgba(60,44,20,.2)':C.terrain==='lave'?'rgba(0,0,0,.28)':'rgba(14,20,6,.3)';g.stroke();}
 async function combatInteractif(A,D,opts){/* 03/12 : messages de la carte (toast, notifications) effacés à l'entrée du combat : ils restaient par-dessus le champ */try{const t=document.getElementById('toast');if(t){t.style.display='none';clearTimeout(t._t);}const z=document.getElementById('notifs');if(z)z.innerHTML='';}catch(e){}const C=creerCombat(A,D,Object.assign({graine:R.i(1,1e9)},opts));if(window.CRE3D&&CRE3D.preparer&&VIV_ON)try{CRE3D.preparer(C.piles.map(q=>q.c));}catch(e){}
  CB={C,humain:[humain(A.joueur),humain(D.joueur)],auto:!!opts.banc,banc:!!opts.banc,aff:new Map(),fx:[],alpha:new Map(),mode:null,survol:-1,log:[],t0:performance.now(),attente:null,fini:false};
  ecran('combat');redimCombat();SON.musique('combat');majBarreCombat();if(($('combat').querySelector('.barre-combat').offsetHeight||56)!==CB.basH)redimCombat();// la file d'initiative remplie change la hauteur de la barre (téléphone)
@@ -135,7 +135,7 @@ function dessinerCombat(){if(!CB)return;const C=CB.C;const cv=$('cvCombat');cons
  /* 03/12 (partie sur le Mac) : une pile cachée derrière un rocher ou un arbre du champ (seul son compteur se voyait) reparaît en transparence par-dessus */
  if(CB.obst3)for(const q of C.piles){if(q.n<=0)continue;const pos=CB.aff.get(q.id)||centreHex(q.h);const pw=G2.w*1.1*(pos.s||1),ph=G2.h*1.7*(pos.s||1),px=pos.x-pw/2,py=pos.y-ph;let cache=0;
   for(const h of C.obst){const o3=CB.obst3.get(h);if(!o3||centreHex(h).y<=pos.y)continue;const ix=Math.max(0,Math.min(px+pw,o3.x+o3.w)-Math.max(px,o3.x)),iy=Math.max(0,Math.min(py+ph,o3.y+o3.h)-Math.max(py,o3.y));cache+=ix*iy;}
-  if(cache>pw*ph*.3){const al=CB.alpha.has(q.id)?CB.alpha.get(q.id):1;g.save();dessinerPile(g,q,pos,al*.42,now,true);g.restore();}}
+  if(cache>pw*ph*.3){const al=CB.alpha.has(q.id)?CB.alpha.get(q.id):1;g.save();dessinerPile(g,q,pos,al*.32,now,true);g.restore();}}
  // compteurs après toutes les créatures : jamais cachés par la rangée de devant
  for(const q of C.piles){if(q.n<=0)continue;const al=CB.alpha.has(q.id)?CB.alpha.get(q.id):1;const pos=CB.aff.get(q.id)||centreHex(q.h);g.save();g.globalAlpha=al;badgePile(g,q,pos,G2);g.restore();}
  try{ambianceCombat(g,G2,C.terrain,now/1000);}catch(e){}

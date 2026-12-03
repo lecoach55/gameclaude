@@ -19,3 +19,10 @@ L'application (app/main.js) relit chaque seconde `~/Documents/claude_blender/pil
   `{"js": "location.search='?app=1&graine=7&taille=54';return 1", "attendre": 3000}`. Ajouter `&viv=0` pour le repli.
 - Essai sans Mac : Electron Linux sous xvfb (`npm i electron@33.2.1` dans /tmp/elx, `HOME=/tmp/fh xvfb-run -a
   node_modules/electron/dist/electron --no-sandbox <dossier app>`), dossier partagé simulé dans /tmp/fh/Documents.
+
+## Trouver ce qui ralentit (03/12)
+- Robot dans l'application (`window._rob`, voir l'historique du 03/12 : joue au hasard pendant N minutes et compte les img/s par écran) ;
+  attribution des images lentes avec `PerformanceObserver({type:'long-animation-frame'})` : si `scripts` est presque vide alors que
+  l'image dure 60-150 ms, c'est le dessin (carte graphique), pas le JavaScript.
+- Expérience décisive : remplacer temporairement `dessinerPile` / `dessinerCombat` par des fonctions vides et mesurer les img/s
+  (normal → sans piles → fond seul → rien) : chaque écart dit ce que coûte la couche retirée.

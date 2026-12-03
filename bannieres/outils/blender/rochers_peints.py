@@ -7,7 +7,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import noise, Vector
 from PIL import Image
 OUT = sys.argv[-1]; os.makedirs(OUT, exist_ok=True); SUF = os.environ.get('SUF', 'h'); EL = float(os.environ.get('ELEV', '52'))
-# VAR (23/11) : '' = roche moussue ; s = grès du désert ; n = enneigée ; l = basalte à fissures de lave ; k (03/12) = basalte sans lueur ni fissures
+# VAR (23/11) : '' = roche moussue ; s = grès du désert ; n = enneigée ; l = basalte à fissures de lave ; k (03/12) = basalte sans lueur ni fissures ; m (03/12) = roche moussue sans le réseau de fissures (villes)
 VAR = os.environ.get('VAR', '')
 ROC2 = os.environ.get('ROC2') == '1'  # 02/12 : roches cassées à arêtes vives, sans le réseau de fissures « coquille d'œuf »
 
@@ -58,7 +58,7 @@ def materiau():
     # fissures sombres (bords des cellules)
     fi = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], fi.inputs[0]); fi.inputs[1].default_value = .0; fi.inputs[2].default_value = .025
     mf = N.new('ShaderNodeMixRGB'); mf.blend_type = 'MULTIPLY'; L.new((CRS if VAR == 's' else cr).outputs[0], mf.inputs[1]); mf.inputs[0].default_value = 1
-    cf = N.new('ShaderNodeMixRGB'); L.new(fi.outputs[0], cf.inputs[0]) if not ROC2 and VAR not in ('s', 'k') else None; cf.inputs[0].default_value = 1; cf.inputs[1].default_value = (.55, .5, .48, 1); cf.inputs[2].default_value = (1, 1, 1, 1); L.new(cf.outputs[0], mf.inputs[2])
+    cf = N.new('ShaderNodeMixRGB'); L.new(fi.outputs[0], cf.inputs[0]) if not ROC2 and VAR not in ('s', 'k', 'm') else None; cf.inputs[0].default_value = 1; cf.inputs[1].default_value = (.55, .5, .48, 1); cf.inputs[2].default_value = (1, 1, 1, 1); L.new(cf.outputs[0], mf.inputs[2])
     # mousse sur le dessus
     pe = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], pe.inputs[0]); pe.inputs[1].default_value = .88 if ROC2 else .72; pe.inputs[2].default_value = .97 if ROC2 else .9
     mn = N.new('ShaderNodeTexNoise'); mn.inputs['Scale'].default_value = 4; L.new(geo.outputs['Position'], mn.inputs['Vector'])

@@ -283,7 +283,8 @@ function poser(O, an, t, k = O.k) {
   }
   if (an === 'idle') O.inner.scale.set(k * (1 - .006 * s2), k * (1 + .015 * s2), k * (1 - .006 * s2));
   else if (an === 'atk') {const [pench, av] = coupAtk(t); O.outer.quaternion.setFromAxisAngle(O.lat, -pench * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(av * k);}
-  else if (an === 'hit') {O.outer.quaternion.setFromAxisAngle(O.lat, 10 * s * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(-.06 * k * s);}
+  else if (an === 'hit') {const u = Math.min(1, t * 3.2), a = (t < .31 ? Math.sin(Math.PI * .5 * u) : Math.cos((t - .31) / .69 * Math.PI * 1.5) * Math.exp(-(t - .31) * 3)) * 17;   // 03/12 : choc brusque en arrière puis retour amorti
+    O.outer.quaternion.setFromAxisAngle(O.lat, a * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(-.1 * k * Math.max(0, a) / 17);}
   else if (an === 'die') O.outer.quaternion.setFromAxisAngle(O.avant, 88 * Math.pow(Math.min(1, t), 1.5) * Math.PI / 180);
   else if (an === 'marche') {const g = Math.sin(2 * Math.PI * t); O.outer.quaternion.setFromAxisAngle(O.lat, 5 * g * Math.PI / 180); O.outer.position.y = .035 * k * Math.abs(Math.sin(2 * Math.PI * t));}   // héros au galop sur la carte
   O.outer.updateMatrixWorld(true);

@@ -727,7 +727,9 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const FT=[
  const hS=(x,z)=>{let y=(nz.fbm(x/6,z/6,3)-.5)*1.4*Math.min(1,(Math.max(0,Math.abs(x)-8.5)+Math.max(0,-.8-z)+Math.max(0,z-10))/4);if(z<-6)y+=Math.pow(Math.max(0,-z-6),1.35)*.35;return y;};
  for(let k=0;k<150;k++){let x,z;const zone=r.f();if(zone<.55){x=(r.f()-.5)*36;z=-1.6-r.f()*6.5;}else{const sd=r.f()<.5?-1:1;x=sd*(9.3+r.f()*6);z=-2+r.f()*13;}
   if(C.ville&&x>5&&z<6)continue;
-  if(reel){const nm=lave&&r.f()<.32?rocT(ter,'abcd'[r.i(0,3)]):arbresPour(ter,r);/* 03/12 (partie sur le Mac) : lisière volcanique moins encombrée de rochers identiques (60 % → 32 %), tailles plus variées */imp(nm,x,hS(x,z),z,nm.startsWith('roc')?(lave?.4+r.f()*r.f()*1.3:.55+r.f()*.6):hauteurArbre(nm,r)*2.4);continue;}
+  if(reel&&lave&&r.f()<.32){/* 03/12 (graphiste) : rochers volcaniques variés — basalte sans fissures une fois sur deux, taille et largeur au hasard, pied enfoui dans le sol */
+   const fis=r.f()<.5,l='abcd'[r.i(0,3)],nm=fis?rocT(ter,l):(RES.imp&&RES.imp['roc_'+l+'s_h']?'roc_'+l+'s':'roc_'+l),ht=.3+r.f()*r.f()*1.4;const o=imp(nm,x,hS(x,z)-ht*.2,z,ht);if(o){o.scale.x*=.75+r.f()*.6;if(!fis){o.material=o.material.clone();const k=.34+r.f()*.1;o.material.color.setRGB(k*1.08,k,k*.98);}}continue;}
+  if(reel){const nm=arbresPour(ter,r);/* 03/12 (partie sur le Mac) : lisière volcanique moins encombrée de rochers identiques (60 % → 32 %), tailles plus variées */imp(nm,x,hS(x,z),z,nm.startsWith('roc')?(lave?.4+r.f()*r.f()*1.3:.55+r.f()*.6):hauteurArbre(nm,r)*2.4);continue;}
   if(lave||ter==='sable'&&r.f()<.4){add(geoRocher(k%5,ter),mP,x,hS(x,z),z,2+r.f()*2.5,1.5+r.f()*2,r.f()*6);continue;}
   const ty=arbreType(ter,r);add(geoArbre(ty,k%3),mV,x,hS(x,z),z,2.6+r.f()*1.6,null,r.f()*6);}
  for(let k=0;k<7;k++){const x=-26+k*9+r.f()*3,z=-17-r.f()*5;add(geoMontagne(k%6,ter),mM,x,hS(x,z)-.5,z,4.5+r.f()*2,4+r.f()*3,r.f()*6);}

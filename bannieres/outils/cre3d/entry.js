@@ -258,12 +258,23 @@ async function caler(id, O) {
 
 const _b = new THREE.Box3(), _v = new THREE.Vector3();
 // poses de remplacement (pose_remplacement de planche_sprites.py) : corps entier, reste posé au sol
+// 03/12 (planche d'images sur le Mac : l'attaque se voyait à peine) : coup en trois temps — armer (recul, bras levé), frapper vite
+// (bascule et fente vers l'avant), revenir. Renvoie [penchement en degrés (positif = vers l'avant), avancée en unités du modèle].
+const lisse = u => u * u * (3 - 2 * u);
+function coupAtk(t) {
+  if (t < .35) {const u = lisse(t / .35); return [-10 * u, -.05 * u];}
+  if (t < .52) {const u = (t - .35) / .17; return [-10 + 34 * u, -.05 + .37 * u];}
+  const u = lisse((t - .52) / .48); return [24 * (1 - u), .32 * (1 - u)];}
+function brasAtk(t) {   // bras armé : levé en arrière, abattu vers l'avant, puis retour
+  if (t < .35) return 1.1 * lisse(t / .35);
+  if (t < .52) return 1.1 - 2.5 * ((t - .35) / .17);
+  return -1.4 * (1 - lisse((t - .52) / .48));}
 function poser(O, an, t, k = O.k) {
   const s = Math.sin(Math.PI * t), s2 = Math.sin(2 * Math.PI * t);
   O.inner.scale.set(k, k, k); O.outer.position.set(0, 0, 0); O.outer.quaternion.identity();
   if (O.aile) {O.aile.uPh.value = an === 'idle' ? Math.PI * 2 * t : an === 'atk' || an === 'marche' ? Math.PI * 4 * t : an === 'hit' ? Math.PI * 2 * t : Math.PI * .5 * Math.min(1, t);
     O.aile.uAm.value = an === 'marche' ? (O.aile.uQ.value ? .12 : .11) : 0; O.aile.uPm.value = Math.PI * 2 * t; O.aile.uBa.value = an === 'idle' ? .012 : 0;
-    O.aile.uAng.value = an === 'atk' && O.aile.uCote.value ? .9 * Math.sin(2 * Math.PI * t) * (1 - .3 * t) : 0;}   // coup : bras armé levé en arrière puis abattu vers l'avant   // repos : le haut du corps se balance un peu
+    O.aile.uAng.value = an === 'atk' && O.aile.uCote.value ? brasAtk(t) : 0;}   // coup : bras armé levé en arrière puis abattu vers l'avant   // repos : le haut du corps se balance un peu
   if (O.mixer) {
     const c = O.clips[an] || O.clips.idle; O.mixer.stopAllAction();
     const anime = O.clips[an] && O.clips[an].fixe == null;   // vraie animation jouée (sinon image fixe)
@@ -271,7 +282,7 @@ function poser(O, an, t, k = O.k) {
     if (anime) {O.outer.updateMatrixWorld(true); return;}   // vraie animation : pas de mouvement ajouté
   }
   if (an === 'idle') O.inner.scale.set(k * (1 - .006 * s2), k * (1 + .015 * s2), k * (1 - .006 * s2));
-  else if (an === 'atk') {O.outer.quaternion.setFromAxisAngle(O.lat, -14 * s * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(.14 * k * s);}
+  else if (an === 'atk') {const [pench, av] = coupAtk(t); O.outer.quaternion.setFromAxisAngle(O.lat, -pench * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(av * k);}
   else if (an === 'hit') {O.outer.quaternion.setFromAxisAngle(O.lat, 10 * s * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(-.06 * k * s);}
   else if (an === 'die') O.outer.quaternion.setFromAxisAngle(O.avant, 88 * Math.pow(Math.min(1, t), 1.5) * Math.PI / 180);
   else if (an === 'marche') {const g = Math.sin(2 * Math.PI * t); O.outer.quaternion.setFromAxisAngle(O.lat, 5 * g * Math.PI / 180); O.outer.position.y = .035 * k * Math.abs(Math.sin(2 * Math.PI * t));}   // héros au galop sur la carte

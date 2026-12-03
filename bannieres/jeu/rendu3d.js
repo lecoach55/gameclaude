@@ -670,7 +670,7 @@ A.ouvrir=()=>{document.getElementById('carte3d').style.display='block';V.vide=fa
 A.fermer=()=>{A.actif=false;document.getElementById('carte3d').style.display='none';V.fogDirty=true;V.vide=false;};
 A.pret=()=>RES.pret;A._scene=()=>scene;A._pi=(...a)=>planImp(...a);A._res=RES;A._ren=()=>ren;A._h=(x,z)=>h(x,z);
 A.pas=U.pas;/* essais : R3.pas.set(x,z,force,0) */
-A.info=()=>ren?{calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures}:null;
+A.info=()=>ren?{calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,prog:(ren.info.programs||[]).length}:null;
 
 // =========================================================
 // CHAMP DE BATAILLE EN 3D : décor rendu une fois par combat (sol, lisière, montagnes, ville assiégée, obstacles),
@@ -705,7 +705,7 @@ function arbreType(ter,r){return ter==='neige'?'sapinN':ter==='sable'?(r.f()<.5?
 const BLANC=(()=>{const t=new T.DataTexture(new Uint8Array([255]),1,1,T.RedFormat);t.needsUpdate=true;return t;})();
 let CR=null;// rendu des combats (contexte partagé avec la carte quand elle existe)
 function rendu(){if(ren)return ren;if(CR)return CR;try{CR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:false});CR.outputColorSpace=T.SRGBColorSpace;CR.toneMapping=T.ACESFilmicToneMapping;CR.shadowMap.enabled=true;CR.shadowMap.type=T.PCFSoftShadowMap;}catch(e){CR=null;}return CR;}
-A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=C.terrain==='eau'?'herbe':C.terrain;const W=Math.round(geo.W);Hs=Math.round(Hs);
+A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const FT=[performance.now()];/* 03/12 : temps de chaque étape (A.fcStats), mesuré sur le Mac */const ter=C.terrain==='eau'?'herbe':C.terrain;const W=Math.round(geo.W);Hs=Math.round(Hs);
  const sc=new T.Scene();const fog0=U.fog.value,n0=U.N.value;U.fog.value=BLANC;U.N.value=1;const hz0=U.haze.value.clone(),hd0=U.hazeD.value.clone();
  const lave=ter==='lave',neige=ter==='neige';
  sc.background=new T.Color(lave?0x2a0e0a:neige?0xc8d4e2:0x7aa0c8);
@@ -727,7 +727,7 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=
  const hS=(x,z)=>{let y=(nz.fbm(x/6,z/6,3)-.5)*1.4*Math.min(1,(Math.max(0,Math.abs(x)-8.5)+Math.max(0,-.8-z)+Math.max(0,z-10))/4);if(z<-6)y+=Math.pow(Math.max(0,-z-6),1.35)*.35;return y;};
  for(let k=0;k<150;k++){let x,z;const zone=r.f();if(zone<.55){x=(r.f()-.5)*36;z=-1.6-r.f()*6.5;}else{const sd=r.f()<.5?-1:1;x=sd*(9.3+r.f()*6);z=-2+r.f()*13;}
   if(C.ville&&x>5&&z<6)continue;
-  if(reel){const nm=lave&&r.f()<.6?rocT(ter,'abcd'[r.i(0,3)]):arbresPour(ter,r);imp(nm,x,hS(x,z),z,nm.startsWith('roc')?.55+r.f()*.6:hauteurArbre(nm,r)*2.4);continue;}
+  if(reel){const nm=lave&&r.f()<.32?rocT(ter,'abcd'[r.i(0,3)]):arbresPour(ter,r);/* 03/12 (partie sur le Mac) : lisière volcanique moins encombrée de rochers identiques (60 % → 32 %), tailles plus variées */imp(nm,x,hS(x,z),z,nm.startsWith('roc')?(lave?.4+r.f()*r.f()*1.3:.55+r.f()*.6):hauteurArbre(nm,r)*2.4);continue;}
   if(lave||ter==='sable'&&r.f()<.4){add(geoRocher(k%5,ter),mP,x,hS(x,z),z,2+r.f()*2.5,1.5+r.f()*2,r.f()*6);continue;}
   const ty=arbreType(ter,r);add(geoArbre(ty,k%3),mV,x,hS(x,z),z,2.6+r.f()*1.6,null,r.f()*6);}
  for(let k=0;k<7;k++){const x=-26+k*9+r.f()*3,z=-17-r.f()*5;add(geoMontagne(k%6,ter),mM,x,hS(x,z)-.5,z,4.5+r.f()*2,4+r.f()*3,r.f()*6);}
@@ -749,12 +749,16 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=
   for(let k=0;k<30;k++){const bord=k<13;const cx0=bord?(rt.f()<.5?-1:1)*(6.6+rt.f()*1.6):(rt.f()-.5)*14.6,cz0=bord?rt.f()*9:-.3+rt.f()*9.2;const nb=2+rt.i(0,1);
    for(let j=0;j<nb;j++){const x=cx0+(rt.f()-.5)*.6,z=cz0+(rt.f()-.5)*.45;if(occ.some(([ox,oz])=>Math.hypot(ox-x,oz-z)<.75))continue;
     let nm=TF[rt.i(0,TF.length-1)];if(!bord&&nm==='touffe_c')nm='touffe_a';if(!RES.imp[nm+'_h'])continue;imp(nm,x,hS(x,z),z,(bord?.26:.18)+rt.f()*.1);}}}
+ // 03/12 : préchauffage (A.prechauffer) : la scène est seulement compilée (compilation des nuanceurs en parallèle, sans rendu ni lecture d'image),
+ // pour que le premier vrai combat ne fige plus l'écran le temps de compiler (≈ 0,45 s sur le Mac de Victor)
+ if(A._pre){try{R0.compile(sc,cam);}finally{U.fog.value=fog0;U.N.value=n0;U.haze.value.copy(hz0);U.hazeD.value.copy(hd0);sc.traverse(o=>{if(o.geometry&&o.geometry===gs)o.geometry.dispose();});if(ms.map)ms.map.dispose();ms.dispose();if(!envH)envC.dispose();}return null;}
  // rendu
  const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure,cc=R0.getClearColor(new T.Color()),ca=R0.getClearAlpha();
  const SS=S.msaa===false?1.6:1;/* 02/12 (relecture) : sans MSAA (puce Intel), le fond de combat rendu une seule fois est suréchantillonné ×1,6 puis réduit (bords lisses, coût unique) */R0.setPixelRatio(dpr*SS);R0.setSize(W,Hs,false);R0.toneMappingExposure=lave?1:ter==='sable'?1.12:ter==='neige'?1.2:1.38;/* 02/12 : désert et neige moins délavés en combat *//* 01/12 : 1,24 → 1,3, compense la lisière assombrie (champ aussi lumineux qu’avant) */R0.shadowMap.enabled=true;R0.shadowMap.autoUpdate=true;R0.shadowMap.needsUpdate=true;A._ombK=1e9;
- const out={fond:null,obst:new Map()};
- R0.render(sc,cam);out.fond=mkC(W*dpr,Hs*dpr);out.fond.getContext('2d').drawImage(R0.domElement,0,0,R0.domElement.width,R0.domElement.height,0,0,W*dpr,Hs*dpr);const ETC={w:W,sx:-.1,sy:-.15,chaud:lave?'rgba(255,120,60,.35)':'rgba(255,200,140,.18)',filtre:ter==='sable'?'contrast(1.12) saturate(1.12)'/* 02/12 : le désert restait gris-blanc */:'contrast(1.1) saturate(.9)'/* 01/12 : verts moins criards, comme Olden Era */};etalonner(out.fond,0,0,W,Hs,ETC);if(!geo.port)try{lisiere(out.fond,W,Hs,cam,lave,neige,ter);}catch(e){console.warn('lisière',e);}
+ const out={fond:null,obst:new Map()};FT.push(performance.now());
+ R0.render(sc,cam);out.fond=mkC(W*dpr,Hs*dpr);out.fond.getContext('2d').drawImage(R0.domElement,0,0,R0.domElement.width,R0.domElement.height,0,0,W*dpr,Hs*dpr);const ETC={w:W,sx:-.1,sy:-.15,chaud:lave?'rgba(255,120,60,.35)':'rgba(255,200,140,.18)',filtre:ter==='sable'?'contrast(1.12) saturate(1.12)'/* 02/12 : le désert restait gris-blanc */:'contrast(1.1) saturate(.9)'/* 01/12 : verts moins criards, comme Olden Era */};FT.push(performance.now());etalonner(out.fond,0,0,W,Hs,ETC);FT.push(performance.now());if(!geo.port)try{lisiere(out.fond,W,Hs,cam,lave,neige,ter);}catch(e){console.warn('lisière',e);}
  if(!geo.port){/* 01/12 (vidéo Olden Era) : brume sur le fond du champ — les arbres lointains se perdent dans un voile clair, le champ reste net */const c=out.fond,g2=c.getContext('2d'),hh=c.height;const gr=g2.createLinearGradient(0,0,0,hh*.34);const cb=lave?'120,70,55':neige?'205,215,228':'150,163,160';gr.addColorStop(0,'rgba('+cb+',.38)');gr.addColorStop(.55,'rgba('+cb+',.16)');gr.addColorStop(1,'rgba('+cb+',0)');g2.save();g2.fillStyle=gr;g2.fillRect(0,0,c.width,hh*.34);g2.restore();}/* relecture 01/12 : jamais en portrait (caméra orthographique tournée), et un échec ne doit jamais coûter le fond */
+ FT.push(performance.now());
  // obstacles détourés (redessinés dans l'ordre des rangées pour cacher les créatures derrière eux)
  sc.background=null;R0.setClearColor(0,0);const autres=[];sc.traverse(o=>{if(o.isMesh&&o!==msol&&!obs.some(([h,g])=>g===o.parent||g===o))autres.push(o);});
  for(const o of autres)o.visible=false;msol.visible=false;for(const [,g] of obs)g.visible=false;
@@ -763,9 +767,11 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const ter=
   x0=Math.max(0,Math.floor(x0-2));y0=Math.max(0,Math.floor(y0-2));x1=Math.min(W,Math.ceil(x1+2));y1=Math.min(Hs,Math.ceil(y1+2));
   if(x1>x0&&y1>y0){R0.render(sc,cam);const c=mkC((x1-x0)*dpr,(y1-y0)*dpr);c.getContext('2d').drawImage(R0.domElement,x0*dpr*SS,y0*dpr*SS,(x1-x0)*dpr*SS,(y1-y0)*dpr*SS,0,0,c.width,c.height);etalonner(c,x0,y0,W,Hs,Object.assign({},ETC,{w:x1-x0,alpha:1}));out.obst.set(h,{c,x:x0,y:y0,w:x1-x0,h:y1-y0});}
   g.visible=false;}
+ FT.push(performance.now());
  // remise en état du rendu de la carte
  R0.setClearColor(cc,ca);R0.toneMappingExposure=exp0;R0.setPixelRatio(dpr0);R0.setSize(sz.x,sz.y,false);U.fog.value=fog0;U.N.value=n0;U.haze.value.copy(hz0);U.hazeD.value.copy(hd0);
  sc.traverse(o=>{if(o.geometry&&o.geometry===gs)o.geometry.dispose();});if(ms.map)ms.map.dispose();ms.dispose();if(!envH)envC.dispose();if(sun.shadow.map)sun.shadow.map.dispose();
+ FT.push(performance.now());A.fcStats={scene:FT[1]-FT[0],rendu:FT[2]-FT[1],etalon:FT[3]-FT[2],lisiere:FT[4]-FT[3],obst:FT[5]-FT[4],nObst:obs.length,fin:FT[6]-FT[5],px:W*dpr*SS+'x'+Hs*dpr*SS};
  return out;};
 
 // 01/12 : ambiance du champ de bataille d'après Heroes Olden Era (vidéo 4K de référence) : le champ reste éclairé, la lisière et les
@@ -866,7 +872,7 @@ function teinteHex(h,k){const c=new T.Color(h);c.multiplyScalar(1+k);return c.ge
 // profondeur et taille dans la scène pour chaque emplacement de l'ancien panorama
 const ZV={fort:-13,citadelle:-13,chateau:-13,capitole:-6.5,hotelville:-6.5,mairie:-6.5,conseil:-6.5,graal:-8,guilde1:-7,guilde2:-7,guilde3:-7,hab7:-7.5,hab1:-.5,hab2:0,hab3:0,hab4:-.5,hab5:6,hab6:6.5,taverne:6,marche:7,silo:6};
 const UV={capitole:4.4,hotelville:4.2,mairie:3.8,conseil:3.4,graal:1.7,guilde1:1.8,guilde2:1.8,guilde3:1.8,taverne:2.6,marche:2.8,silo:1.7,hab1:2.4,hab2:2.4,hab3:2.4,hab4:2.4,hab5:2.4,hab6:2.5,hab7:2.8};
-A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;W=Math.round(W);H=Math.round(H);const nuit=v.fac==='necro',hd=v.fac==='horde',syl=v.fac==='sylve';const r=creeRng(v.id*13);
+A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;const PVT=[performance.now()];W=Math.round(W);H=Math.round(H);const nuit=v.fac==='necro',hd=v.fac==='horde',syl=v.fac==='sylve';const r=creeRng(v.id*13);
  ECH=.55;const sc=new T.Scene();const fog0=U.fog.value,n0=U.N.value;U.fog.value=BLANC;U.N.value=1;
  const asp=W/H;const port=asp<1.2;const fov=port?44:38;const cam=new T.PerspectiveCamera(fov,asp,.5,400);const camZ=port?23:22,camY=port?3.2:4.2,tgY=port?3.9:2.6;cam.position.set(0,camY,camZ);cam.lookAt(0,tgY,0);cam.updateMatrixWorld();
  const tf=Math.tan(fov*Math.PI/360);const pitch=Math.atan((camY-tgY)/camZ);const yh=.5-.5*Math.tan(pitch)/tf;// horizon (fraction de la hauteur)
@@ -935,20 +941,22 @@ A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;W=Math.round(W);H=Math
   if(b.startsWith('hab')&&!v.sansCre){const niv=+b[3];const cre0=FAC[v.fac].crea[niv-1];const cre=v.bat['hab'+niv+'u']&&CRE[cre0].amelio?CRE[cre0].amelio:cre0;const Sw=u*1.25;
    const tx=new T.CanvasTexture(spriteCreature(cre,256,true));tx.colorSpace=T.SRGBColorSpace;texV.push(tx);const mc=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.04,toneMapped:false,color:nuit?0xa8a8c0:0xf4f0ea});matV.push(mc);
    const pc=new T.Mesh(GCRV,mc);pc.scale.setScalar(Sw);{const [cx,cz]=posCre(b,gr,u);pc.position.set(cx,.03,cz);}pc.quaternion.copy(cam.quaternion);pc.renderOrder=3;pc.userData.bidx=objs.length-1;{const sv=mkC(256,256),sg=sv.getContext('2d');sg.drawImage(spriteCreature(cre,256,true),0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#fff';sg.fillRect(0,0,256,256);const st=new T.CanvasTexture(sv);texV.push(st);pc.userData.sil=st;}sc.add(pc);}}
- const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure;
+ PVT.push(performance.now());if(A._pre){/* 03/12 : préchauffage, voir fondCombat */try{R0.compile(sc,cam);}finally{U.fog.value=fog0;U.N.value=n0;U.haze.value.copy(hz0);sc.traverse(o=>{if(o.geometry===gs)o.geometry.dispose();});{const mi=Object.values(MPI);sc.traverse(o=>{if(o.isMesh&&mi.includes(o.material))o.geometry.dispose();});}GCRV.dispose();texV.forEach(t=>t.dispose());matV.forEach(m=>m.dispose());if(ts)ts.dispose();ms.dispose();tb.dispose();if(!envH)envC.dispose();}return null;}const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure;
  const mIb=MPI.bm,cIb=mIb&&mIb.color.getHex();if(mIb&&nuit)mIb.color.setRGB(.42,.44,.6);const SSV=S.msaa===false&&W*H<2.5e6?1.5:1;/* 02/12 : sans MSAA (Intel), panorama de ville suréchantillonné ×1,5 puis réduit */R0.setPixelRatio(SSV);R0.setSize(W,H,false);R0.toneMappingExposure=nuit?1.1:ciel?1.06:.95;R0.shadowMap.autoUpdate=true;R0.shadowMap.needsUpdate=true;A._ombK=1e9;R0.render(sc,cam);if(mIb)mIb.color.setHex(cIb);
  const c=mkC(W,H);const cg=c.getContext('2d');cg.drawImage(R0.domElement,0,0,R0.domElement.width,R0.domElement.height,0,0,W,H);R0.setPixelRatio(1);R0.setSize(W,H,false);/* passe d'identifiants ensuite à 1:1 */if(ciel)etalonner(c,0,0,W,H,{filtre:'contrast(1.06) saturate(.8)'/* 01/12 (revue graphiste) : villes accordées à la carte et au combat, saturation ≈ 0,55 → 0,44 */,sx:-.05,sy:.1,chaud:hd?'rgba(255,170,90,.5)':'rgba(255,200,130,.45)',vignette:'rgba(180,166,152,1)'});if(nuit){/* 01/12 : nuit de la Nécropole — brume basse bleu-vert qui traîne entre les cryptes (dessinée une fois sur le panorama) */const rb=creeRng(91);cg.save();cg.globalCompositeOperation='screen';const y0=H*(yh+.12),y1=H*Math.min(.92,yh+.5);
   for(let k=0;k<34;k++){const x=rb.f()*W,y=y0+rb.f()*(y1-y0),rx=W*(.08+rb.f()*.14),ry=rx*(.16+rb.f()*.12);const gr=cg.createRadialGradient(0,0,0,0,0,rx);const a=(.10+rb.f()*.10)*(1-.5*(y-y0)/(y1-y0));gr.addColorStop(0,`rgba(120,150,150,${a.toFixed(3)})`);gr.addColorStop(1,'rgba(120,150,150,0)');cg.save();cg.translate(x,y);cg.scale(1,ry/rx);cg.fillStyle=gr;cg.fillRect(-rx,-rx,rx*2,rx*2);cg.restore();}
   cg.restore();}
+ PVT.push(performance.now());
  // passe d'identifiants (19/11) : chaque bâtiment et sa créature dans une couleur unique, cachés par ce qui est devant → le clic ouvre exactement ce qu'on voit
  let ids=null;try{const noir=new T.MeshBasicMaterial({color:0,toneMapped:false,fog:false});const tmpM=[noir],sauv=[];const parK=new Map();
   const coulK=k=>new T.Color().setRGB((k+1)*10/255,200/255,0,T.SRGBColorSpace);
   sc.traverse(o=>{if(!o.isMesh)return;const k=o.userData.bidx;let m=noir;if(k!==undefined){if(o.userData.sil){m=new T.MeshBasicMaterial({map:o.userData.sil,alphaTest:.5,toneMapped:false,fog:false,color:coulK(k)});tmpM.push(m);}else{m=parK.get(k);if(!m){m=new T.MeshBasicMaterial({color:coulK(k),toneMapped:false,fog:false,side:T.DoubleSide});parK.set(k,m);tmpM.push(m);}}}sauv.push([o,o.material]);o.material=m;});
-  const bg0=sc.background,fg0=sc.fog,tm0=R0.toneMapping,sh0=R0.shadowMap.enabled;sc.background=new T.Color(0);sc.fog=null;R0.toneMapping=T.NoToneMapping;R0.shadowMap.enabled=false;try{R0.render(sc,cam);
-  const ci=mkC(W,H),cx2=ci.getContext('2d',{willReadFrequently:true});cx2.drawImage(R0.domElement,0,0);const d=cx2.getImageData(0,0,W,H).data;const a=new Uint8Array(W*H);
-  for(let i=0;i<W*H;i++){const g=d[i*4+1];if(g<194||g>206||d[i*4+2]>12)continue;const k=Math.round(d[i*4]/10)-1;if(k>=0&&k<objs.length&&Math.abs(d[i*4]-(k+1)*10)<=3)a[i]=k+1;}
+  const bg0=sc.background,fg0=sc.fog,tm0=R0.toneMapping,sh0=R0.shadowMap.enabled;sc.background=new T.Color(0);sc.fog=null;R0.toneMapping=T.NoToneMapping;R0.shadowMap.enabled=false;try{/* 03/12 : passe rendue à demi-résolution puis agrandie (lecture GPU 4× plus petite : 160 → ≈ 40 ms sur le Mac) */const W2=Math.ceil(W/2),H2=Math.ceil(H/2);R0.setSize(W2,H2,false);R0.render(sc,cam);
+  const ci=mkC(W2,H2),cx2=ci.getContext('2d',{willReadFrequently:true});cx2.drawImage(R0.domElement,0,0);const d=cx2.getImageData(0,0,W2,H2).data;const a2=new Uint8Array(W2*H2);
+  for(let i=0;i<W2*H2;i++){const g=d[i*4+1];if(g<194||g>206||d[i*4+2]>12)continue;const k=Math.round(d[i*4]/10)-1;if(k>=0&&k<objs.length&&Math.abs(d[i*4]-(k+1)*10)<=3)a2[i]=k+1;}
+  const a=new Uint8Array(W*H);for(let y=0;y<H;y++){const o2=(y>>1)*W2,o=y*W;for(let x=0;x<W;x++)a[o+x]=a2[o2+(x>>1)];}
   ids={W,H,a,bs:objs.map(o=>o[0])};}finally{for(const [o,m] of sauv)o.material=m;sc.background=bg0;sc.fog=fg0;R0.toneMapping=tm0;R0.shadowMap.enabled=sh0;tmpM.forEach(m=>m.dispose());}}catch(e){console.warn('pano ids',e);}
- R0.toneMappingExposure=exp0;R0.setPixelRatio(dpr0);R0.setSize(sz.x,sz.y,false);U.fog.value=fog0;U.N.value=n0;U.haze.value.copy(hz0);
+ PVT.push(performance.now());R0.toneMappingExposure=exp0;R0.setPixelRatio(dpr0);R0.setSize(sz.x,sz.y,false);U.fog.value=fog0;U.N.value=n0;U.haze.value.copy(hz0);
  // zones cliquables + créatures devant leurs habitations (dessinées, comme sur la carte)
  const zones=[];const bb=new T.Box3(),q=new T.Vector3();const pr=(x,y,z)=>{q.set(x,y,z).project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H];};
  const tri=objs.slice().sort((a,b)=>a[1].position.z-b[1].position.z);
@@ -958,7 +966,13 @@ A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;W=Math.round(W);H=Math
  // drapeaux animés en 2D au sommet du château
  const drap=[];const fort=objs.find(o=>o[0]==='fort'||o[0]==='citadelle'||o[0]==='chateau');if(fort){const [b,gr,u]=fort;bb.setFromObject(gr);const [dx,dy]=pr(gr.position.x,bb.max.y,gr.position.z-1.6);drap.push([dx,Math.max(H*.12,dy)]);}
  sc.traverse(o=>{if(o.geometry===gs)o.geometry.dispose();});{const mi=Object.values(MPI);sc.traverse(o=>{if(o.isMesh&&mi.includes(o.material))o.geometry.dispose();});}GCRV.dispose();texV.forEach(t=>t.dispose());matV.forEach(m=>m.dispose());if(ts)ts.dispose();ms.dispose();tb.dispose();if(!envH)envC.dispose();if(sun.shadow.map)sun.shadow.map.dispose();
+ PVT.push(performance.now());A.pvStats={scene:PVT[1]-PVT[0],rendu:PVT[2]-PVT[1],ids:PVT[3]-PVT[2],fin:PVT[4]-PVT[3],px:W+'x'+H};
  return{c,zones,drap,ids};};
 A.panoVille=abri(A.panoVille);
+// 03/12 : compile d'avance les nuanceurs du combat et de la ville du joueur (appelé une fois, carte au repos, ressources chargées)
+A.prechauffer=(ville)=>{if(A._preFait||!RES.pret)return false;A._preFait=true;const R0=rendu();if(!R0)return false;A._pre=true;const t0=performance.now();
+ try{const geo={w:20,h:23.1,ox:10,oy:30,W:320,H:200,port:false};const cc=A.camCombat(geo,260).cam;A.fondCombat({terrain:'herbe',obst:[40,60,75],ville:null},geo,cc,260,1);}catch(e){console.warn('préchauffage combat',e);}
+ try{if(ville)A.panoVille(ville,320,200);}catch(e){console.warn('préchauffage ville',e);}
+ A._pre=false;A.preMs=Math.round(performance.now()-t0);return true;};
 return A;})();
 R3.stats=()=>{const o={};const sc=R3._scene&&R3._scene();if(!sc)return o;sc.traverse(m=>{if(!m.isMesh)return;const g=m.geometry;const t=(g.index?g.index.count:g.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);const k=m.isInstancedMesh?'inst':m.name||(m.parent&&m.parent.type)||'?';o[k]=(o[k]||0)+t;});return o;};

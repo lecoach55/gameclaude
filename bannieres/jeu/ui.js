@@ -91,7 +91,11 @@ function demarrer(opts){ecran('generation');roseVents();$('genMsg').textContent=
  setTimeout(()=>{try{const t0=performance.now();opts.joueurs=opts.joueurs.map(p=>Object.assign({},p,{fac:p.fac==='hasard'?FACS[Math.floor(Math.random()*FACS.length)]:p.fac}));
   nouvellePartie(opts);$('genMsg').textContent='Les peintres colorent le monde…';
   setTimeout(()=>{initRendu();entrerAventure();V.tGen=Math.round(performance.now()-t0);debutTour(true);},30);}catch(e){console.error(e);alerte('Erreur',String(e));ecran('accueil');}},60);}
-function entrerAventure(){ecran('aventure');redim();majUI();SON.musique('carte');}
+function entrerAventure(){ecran('aventure');redim();majUI();SON.musique('carte');prechauffer3D();}
+// 03/12 : nuanceurs du combat et de la ville compilés d'avance, une fois la carte chargée et au repos (le premier combat et la
+// première ville figeaient l'écran ≈ 0,4 s de plus le temps de compiler, mesuré sur le Mac de Victor)
+function prechauffer3D(){let n=0;const essai=()=>{try{if(!G||!R3.ok||!V.m3||!R3.prechauffer||R3._preFait)return;
+  if(ECRAN==='aventure'&&R3.pret()&&!V.occupe){R3.prechauffer(villesDe(G.courant)[0]);return;}}catch(e){console.warn(e);return;}if(++n<240)setTimeout(essai,500);};setTimeout(essai,1500);}
 function continuer(){let s=null;try{s=localStorage.getItem(CLE_SAUVE);}catch(e){}
  const charger=txt=>{ecran('generation');roseVents();$('genMsg').textContent='Retour sur vos terres…';setTimeout(()=>{try{deserialiser(txt);initRendu();entrerAventure();debutTour(false);}catch(e){console.error(e);alerte('Sauvegarde illisible',String(e));ecran('accueil');}},50);};
  if(V.nuageMeta){const m=V.nuageMeta;fenetre('<h2>Deux sauvegardes</h2><p>Une partie plus récente a été trouvée sur un autre appareil. Laquelle reprendre ?</p>',[{t:'☁ Celle de l’autre appareil',or:true},{t:'Celle de cet appareil',off:!s}]).then(async k=>{if(k===0){const txt=await NUAGE.full(m);if(txt)charger(txt);else alerte('Échec','Impossible de lire la sauvegarde en ligne.');}else charger(s);});return;}
@@ -230,10 +234,10 @@ async function fenetreEchange(a,b){V.porTmp=a;await fenetre(`<h2>Rencontre : ${e
 
 // ---------- menu ----------
 async function menu(){if(!G)return;const e=SON.etat();const nb=window.NUAGE?(NUAGE.ok?'active':NUAGE.err?'refusée ('+esc(NUAGE.err)+')':'en attente'):'—';
- const it=[{id:'sauver',t:'💾 Sauvegarder'},{id:'son',t:e.actif?'🔊 Sons : oui':'🔇 Sons : non'},{id:'musique',t:e.musique?'🎵 Musique : oui':'🎵 Musique : non'},{id:'journal',t:'📜 Journal'},{id:'graal',t:'🗺 Carte du Graal'},{id:'rapide',t:(()=>{let a=false;try{a=localStorage.getItem('bs-rapide')==='1';}catch(e){}return a?'⚡ Combats rapides auto : oui':'⚡ Combats rapides auto : non';})()},{id:'vitesse',t:'⏩ Vitesse des animations : '+NOMS_VIT[VITESSE]},{id:'3d',t:R3.ok?(V.m3?'🧊 Carte en 3D : oui':'🧊 Carte en 3D : non (2D)'):'🧊 3D indisponible sur cet appareil',off:!R3.ok},
-  ...(R3.ok&&V.m3&&R3.actif?[{id:'qualite',t:'🎚 Qualité 3D : '+NOMS_Q3D[R3.niveau()]+(R3.auto()?' (auto)':'')}]:[]),
-  {id:'aide',t:'📖 Aide'},{id:'bug',t:'🐞 Signaler un problème'},...(TEST?[{id:'banc',t:'▶ Banc de mesure'}]:[]),{id:'quitter',t:'🏠 Quitter vers l’accueil'},{id:'reprendre',t:'Reprendre',or:true}];
- const k=await fenetre(`<h2>Menu</h2><p style="font-size:13px;text-align:center">${dateTxt()} · Graine ${G.graine}${TEST?' · 🧪 Mode test':''}<br>☁ Sauvegarde en ligne : ${nb}</p>`,it);
+ const it=[{id:'sauver',t:'<svg class="ico pi"><use href="#i-save"/></svg>Sauvegarder'},{id:'son',t:e.actif?'<svg class="ico pi"><use href="#i-volume"/></svg>Sons : oui':'<svg class="ico pi"><use href="#i-volume-x"/></svg>Sons : non'},{id:'musique',t:'<svg class="ico pi"><use href="#i-music"/></svg>Musique : '+(e.musique?'oui':'non')},{id:'journal',t:'<svg class="ico pi"><use href="#i-scroll"/></svg>Journal'},{id:'graal',t:'<svg class="ico pi"><use href="#i-map"/></svg>Carte du Graal'},{id:'rapide',t:(()=>{let a=false;try{a=localStorage.getItem('bs-rapide')==='1';}catch(e){}return '<svg class="ico pi"><use href="#i-zap"/></svg>Combats rapides auto : '+(a?'oui':'non');})()},{id:'vitesse',t:'<svg class="ico pi"><use href="#i-fast-forward"/></svg>Vitesse des animations : '+NOMS_VIT[VITESSE]},{id:'3d',t:R3.ok?'<svg class="ico pi"><use href="#i-box"/></svg>'+(V.m3?'Carte en 3D : oui':'Carte en 3D : non (2D)'):'<svg class="ico pi"><use href="#i-box"/></svg>3D indisponible sur cet appareil',off:!R3.ok},
+  ...(R3.ok&&V.m3&&R3.actif?[{id:'qualite',t:'<svg class="ico pi"><use href="#i-sliders"/></svg>Qualité 3D : '+NOMS_Q3D[R3.niveau()]+(R3.auto()?' (auto)':'')}]:[]),
+  {id:'aide',t:'<svg class="ico pi"><use href="#i-book-open"/></svg>Aide'},{id:'bug',t:'<svg class="ico pi"><use href="#i-bug"/></svg>Signaler un problème'},...(TEST?[{id:'banc',t:'<svg class="ico pi"><use href="#i-play"/></svg>Banc de mesure'}]:[]),{id:'quitter',t:'<svg class="ico pi"><use href="#i-house"/></svg>Quitter vers l’accueil'},{id:'reprendre',t:'Reprendre',or:true}];
+ const k=await fenetre(`<h2>Menu</h2><p style="font-size:13px;text-align:center">${dateTxt()} · Graine ${G.graine}${TEST?' · 🧪 Mode test':''}<br>${window.CRE3D?(TEST?'Mode test : rien n’est sauvegardé':'💾 Sauvegarde sur ce Mac'):'☁ Sauvegarde en ligne : '+nb}</p>`/* 03/12 : dans l'application Mac il n'y a pas de sauvegarde en ligne (« refusée » inquiétait) */,it);
  const c=it[k]&&it[k].id;
  if(c==='sauver'){sauver();toast(TEST?'Mode test : rien n’est sauvegardé.':'Partie sauvegardée.');}
  else if(c==='son'){SON.basculerSon();menu();}else if(c==='musique'){SON.basculerMusique();menu();}

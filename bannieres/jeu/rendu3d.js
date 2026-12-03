@@ -668,7 +668,7 @@ A.autoQualite=()=>{S.choisie=false;try{localStorage.removeItem('bs-q3d');localSt
 A.auto=()=>!S.fixe&&!S.choisie;A.figer=b=>{S.banc=!!b;SURV.l=[];};
 A.ouvrir=()=>{document.getElementById('carte3d').style.display='block';V.vide=false;};
 A.fermer=()=>{A.actif=false;document.getElementById('carte3d').style.display='none';V.fogDirty=true;V.vide=false;};
-A.pret=()=>RES.pret;A._scene=()=>scene;A._pi=(...a)=>planImp(...a);A._res=RES;A._ren=()=>ren;A._h=(x,z)=>h(x,z);
+A.pret=()=>RES.pret;A._S=()=>S;/* 03/12 : réglages de qualité lisibles depuis le pilote */A._scene=()=>scene;A._pi=(...a)=>planImp(...a);A._res=RES;A._ren=()=>ren;A._h=(x,z)=>h(x,z);
 A.pas=U.pas;/* essais : R3.pas.set(x,z,force,0) */
 A.info=()=>ren?{calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,prog:(ren.info.programs||[]).length}:null;
 

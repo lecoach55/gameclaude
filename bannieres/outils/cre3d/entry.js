@@ -84,6 +84,9 @@ async function ouvrier() {
   if (travail) return; travail = true;
   await new Promise(r => requestAnimationFrame(r));   // jamais dans l'image qui a demandé le chargement (entrée en combat)
   while (ATT.length && !perdu) {
+    // 03/12 (mesure sur le Mac : carte à 22-42 img/s pendant les 13 premières secondes, le temps de charger 17 modèles) :
+    // hors combat, on attend que le joueur laisse la carte au repos (window.CRE3D_PAUSE, fourni par le jeu) avant chaque modèle
+    if (!COMBAT.size && window.CRE3D_PAUSE) {let n = 0; while (window.CRE3D_PAUSE() && !COMBAT.size && n++ < 600) await new Promise(r => setTimeout(r, 250));}
     const id = suivant(); if (!id) break; const el = source(id); ETAT[id] = 'encours';
     try {const m0 = performance.now(); const g = await new GLTFLoader().parseAsync(await b64(el.lire()), ''); el.vider(); const m1 = performance.now();
       await new Promise(r => requestAnimationFrame(r));   // une image entre décodage et calage : pas de longue tâche d'un bloc

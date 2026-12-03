@@ -94,6 +94,8 @@ function demarrer(opts){ecran('generation');roseVents();$('genMsg').textContent=
 function entrerAventure(){ecran('aventure');redim();majUI();SON.musique('carte');prechauffer3D();}
 // 03/12 : nuanceurs du combat et de la ville compilés d'avance, une fois la carte chargée et au repos (le premier combat et la
 // première ville figeaient l'écran ≈ 0,4 s de plus le temps de compiler, mesuré sur le Mac de Victor)
+// 03/12 : les modèles 3D des gardes se chargent quand la carte est au repos (pas pendant un déplacement ou un défilement)
+window.CRE3D_PAUSE=()=>typeof ECRAN!=='undefined'&&ECRAN==='aventure'&&!V.banc&&(!!V.anim||performance.now()-(V.activite||0)<1500);
 function prechauffer3D(){let n=0;const essai=()=>{try{if(!G||!R3.ok||!V.m3||!R3.prechauffer||R3._preFait||V.banc)return;
   if(ECRAN==='aventure'&&R3.pret()&&!V.occupe){R3.prechauffer(villesDe(G.courant)[0]);return;}}catch(e){console.warn(e);return;}if(++n<240)setTimeout(essai,500);};setTimeout(essai,1500);}
 function continuer(){let s=null;try{s=localStorage.getItem(CLE_SAUVE);}catch(e){}

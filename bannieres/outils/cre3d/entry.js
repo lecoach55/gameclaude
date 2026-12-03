@@ -264,6 +264,7 @@ const _b = new THREE.Box3(), _v = new THREE.Vector3();
 // poses de remplacement (pose_remplacement de planche_sprites.py) : corps entier, reste posé au sol
 // 03/12 (planche d'images sur le Mac : l'attaque se voyait à peine) : coup en trois temps — armer (recul, bras levé), frapper vite
 // (bascule et fente vers l'avant), revenir. Renvoie [penchement en degrés (positif = vers l'avant), avancée en unités du modèle].
+const QD = new THREE.Quaternion();   // mort : recul combiné à la bascule
 const lisse = u => u * u * (3 - 2 * u);
 function coupAtk(t) {
   if (t < .35) {const u = lisse(t / .35); return [-10 * u, -.05 * u];}
@@ -289,7 +290,10 @@ function poser(O, an, t, k = O.k) {
   else if (an === 'atk') {const [pench, av] = coupAtk(t); O.outer.quaternion.setFromAxisAngle(O.lat, -pench * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(av * k);}
   else if (an === 'hit') {const u = Math.min(1, t * 3.2), a = (t < .31 ? Math.sin(Math.PI * .5 * u) : Math.cos((t - .31) / .69 * Math.PI * 1.5) * Math.exp(-(t - .31) * 3)) * 17;   // 03/12 : choc brusque en arrière puis retour amorti
     O.outer.quaternion.setFromAxisAngle(O.lat, a * Math.PI / 180); O.outer.position.copy(O.avant).multiplyScalar(-.1 * k * Math.max(0, a) / 17);}
-  else if (an === 'die') O.outer.quaternion.setFromAxisAngle(O.avant, 88 * Math.pow(Math.min(1, t), 1.5) * Math.PI / 180);
+  else if (an === 'die') {/* 03/12 : chancelle en arrière, bascule de plus en plus vite sur le flanc, petit rebond au sol (fin = couché à 88°) */
+    const tt = Math.min(1, t), rec = tt < .18 ? 9 * Math.sin(Math.PI * .5 * tt / .18) : 9 * Math.max(0, 1 - (tt - .18) / .4),
+      u = Math.max(0, Math.min(1, (tt - .18) / .62)), cote = tt < .8 ? 88 * u * u : 88 - 6 * Math.sin(Math.PI * (tt - .8) / .2);
+    O.outer.quaternion.setFromAxisAngle(O.avant, cote * Math.PI / 180); QD.setFromAxisAngle(O.lat, rec * Math.PI / 180); O.outer.quaternion.multiply(QD);}
   else if (an === 'marche') {const g = Math.sin(2 * Math.PI * t); O.outer.quaternion.setFromAxisAngle(O.lat, 5 * g * Math.PI / 180); O.outer.position.y = .035 * k * Math.abs(Math.sin(2 * Math.PI * t));}   // héros au galop sur la carte
   O.outer.updateMatrixWorld(true);
   if (an !== 'idle' && an !== 'marche') {if (O.ech && !O.mixer) {O.outer.updateMatrixWorld(true); let mn = 1e9; const m = O.inner.matrixWorld; for (const v of O.ech) {_v.copy(v).applyMatrix4(m); if (_v.y < mn) mn = _v.y;} O.outer.position.y -= mn; O.outer.updateMatrixWorld(true); return;}

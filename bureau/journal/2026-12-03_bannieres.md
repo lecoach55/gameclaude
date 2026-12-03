@@ -1,3 +1,4 @@
 # Journal du 2026-12-03 — bannieres
 
 - 2026-12-03 08:54 · bannieres · arrivée — Jouer 1 h sur le Mac (pilote) pour repérer problèmes, vidéos de référence, puis 6 h de travail
+- 2026-12-03 11:17 · bannieres · 03/12 : 1 h de partie sur le Mac (robot + clics) puis travail. Combat 14 piles en direct 32 → 65 img/s (ombres portées/au sol en cache, grille cuite, zone atteignable en cache) ; robot 30 jours : combat 31,6 → 62,5 img/s, images > 50 ms 985 → 56 ; carte 47 → 54 img/s (minicarte sans lecture GPU) ; ville : identifiants à demi-résolution, nuanceurs préchauffés (1re ville 994 → 600 ms). Visible : grille discrète, troupe cachée en transparence, bâtiment construit en fondu et poussière, menu en icônes, Recruter lisible, sauvegarde « sur ce Mac ». Web v177 publiée. Reste : ville ≈ 0,5 s et entrée en combat ≈ 0,4 s (rendu unique), rochers volcaniques (art-bannieres-9).

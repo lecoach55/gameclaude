@@ -48,7 +48,7 @@ HOOK.anim=async(type,h,a,b)=>{if(type==='ramasse'){if(humain(h.j))SON.piece();re
 function suivre(x,y){if(en3D()){R3.suivre(x,y);return;}const T=tailleT(),z=zoneVue();const sx=(x+.5)*T-V.cam.x,sy=(y+.5)*T-V.cam.y;if(sx<z.w*.25||sx>z.w*.75||sy<z.y+z.h*.25||sy>z.y+z.h*.75){V.cam.x+=(sx-z.w/2)*.25;V.cam.y+=(sy-z.y-z.h/2)*.25;borner();}}
 HOOK.combat=async(A,D,opts)=>{const ha=humain(A.joueur),hd=humain(D.joueur);if(!ha&&!hd)return combatAuto(A,D,opts);
  if(ha&&!hd&&D.monstre&&A.heros){const r=iaRisque(A.heros,D.armee);if(r<.1){let auto=false;try{auto=localStorage.getItem('bs-rapide')==='1';}catch(e){}
-   const k=auto?0:await fenetre(`<h2>${qteTxt(D.monstre.n)} ${CRE[D.monstre.cre].pl.toLowerCase()}</h2><p>Une proie facile pour votre armée. Résoudre le combat automatiquement ?</p>`,[{t:'⚡ Combat rapide',or:true},{t:'⚔ Mener la bataille'},{t:'Toujours rapide pour les proies faciles',petit:1}]);
+   const k=auto?0:await fenetre(`<h2>${qteTxt(D.monstre.n)} ${CRE[D.monstre.cre].pl.toLowerCase()}</h2><p>Une proie facile pour votre armée. Résoudre le combat automatiquement ?</p>`,[{t:'<svg class="ico pi"><use href="#i-zap"/></svg> Combat rapide',or:true},{t:'<svg class="ico pi"><use href="#i-swords"/></svg> Mener la bataille'},{t:'Toujours rapide pour les proies faciles',petit:1}]);
    if(k===2)try{localStorage.setItem('bs-rapide','1');}catch(e){}
    if(k!==1){const C=combatAuto(A,D,opts);const p=C.pertes(0);SON.coup();toast(C.fin.gagnant===0?`Victoire${p.length?' — pertes : '+p.map(x=>x.n+' '+(x.n>1?CRE[x.c].pl:CRE[x.c].nom).toLowerCase()).join(', '):' sans pertes'}.`:'Défaite !',3200);return C;}}}
  return combatInteractif(A,D,opts);};

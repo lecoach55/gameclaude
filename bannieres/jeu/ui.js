@@ -91,7 +91,12 @@ function demarrer(opts){ecran('generation');roseVents();$('genMsg').textContent=
  setTimeout(()=>{try{const t0=performance.now();opts.joueurs=opts.joueurs.map(p=>Object.assign({},p,{fac:p.fac==='hasard'?FACS[Math.floor(Math.random()*FACS.length)]:p.fac}));
   nouvellePartie(opts);$('genMsg').textContent='Les peintres colorent le monde…';
   setTimeout(()=>{initRendu();entrerAventure();V.tGen=Math.round(performance.now()-t0);debutTour(true);},30);}catch(e){console.error(e);alerte('Erreur',String(e));ecran('accueil');}},60);}
-function entrerAventure(){ecran('aventure');redim();majUI();SON.musique('carte');prechauffer3D();}
+function entrerAventure(){ecran('aventure');redim();majUI();SON.musique('carte');prechauffer3D();urgent3D();}
+/* 03/12 : créatures d'un combat probable chargées tout de suite (armées des héros du joueur, et cible du chemin tracé) ; les autres attendent que la carte soit au repos */
+function urgent3D(dest){try{if(!window.CRE3D||!CRE3D.urgent||!G||V.banc)return;const ids=[];const p=G.joueurs[G.courant];if(!p||!p.humain)return;
+ for(const h of herosDe(p.id))for(const s of h.armee||[])if(s&&s.c)ids.push(s.c);
+ if(dest!=null){const o=G.occ[dest]&&G.oi[G.occ[dest]];if(o&&o.t==='monstre')ids.push(o.cre);const hid=G.hpos[dest];if(hid){const h=heroPar(hid);if(h)for(const s of h.armee||[])if(s&&s.c)ids.push(s.c);}const z=G.zoc&&G.zoc[dest]&&G.oi[G.zoc[dest]];if(z&&z.t==='monstre')ids.push(z.cre);}
+ CRE3D.urgent(ids);}catch(e){}}
 // 03/12 : nuanceurs du combat et de la ville compilés d'avance, une fois la carte chargée et au repos (le premier combat et la
 // première ville figeaient l'écran ≈ 0,4 s de plus le temps de compiler, mesuré sur le Mac de Victor)
 // 03/12 : les modèles 3D des gardes se chargent quand la carte est au repos (pas pendant un déplacement ou un défilement)
@@ -105,7 +110,7 @@ function continuer(){let s=null;try{s=localStorage.getItem(CLE_SAUVE);}catch(e){
 function sauver(){if(TEST||!G||G.fini)return;try{const s=serialiser();localStorage.setItem(CLE_SAUVE,s);localStorage.setItem(CLE_SAUVE+'-t',String(Date.now()));if(window.NUAGE)NUAGE.push();}catch(e){console.warn('sauvegarde',e);}}
 
 // ---------- tours ----------
-async function debutTour(premier){if(!G)return;/* 01/12 (singe) : partie quittée vers l'accueil pendant le tour de l'ordinateur */const p=G.joueurs[G.courant];V.chemin=null;bandeau(null);
+async function debutTour(premier){if(!G)return;/* 01/12 (singe) : partie quittée vers l'accueil pendant le tour de l'ordinateur */const p=G.joueurs[G.courant];V.chemin=null;bandeau(null);urgent3D();
  if(G.fini)return finPartie();
  if(p.humain){V.occupe=false;V.rapide=false;
   const humains=G.joueurs.filter(q=>q.humain&&!q.elim).length;V.fogDirty=true;V.miniDirty=true;
@@ -177,7 +182,7 @@ async function toucher(i){if(i<0||!G||V.occupe)return;const p=G.joueurs[G.couran
  const dest=ville&&!(x===ville.x&&y===ville.y)?idx(ville.x,ville.y):i;
  if(V.chemin&&V.chemin.dest===dest&&V.chemin.h===hs.id)return avancer();
  const ch=chemin(hs,dest);if(!ch){const [ex,ey]=posEcran(x,y);bulle(G.joueurs[p.id].vu[i]?'Inaccessible':'Terres inexplorées',ex,ey,1200);V.chemin=null;majUI();return;}
- V.chemin=Object.assign(ch,{h:hs.id,dest});SON.clic();majUI();
+ V.chemin=Object.assign(ch,{h:hs.id,dest});SON.clic();majUI();urgent3D(dest);
  if(o||hid){const [ex,ey]=posEcran(x,y);bulle(descCase(dest)+'<br><small>Touchez encore pour y aller</small>',ex,ey,2000);}}
 async function avancer(){const c=V.chemin;if(!c||V.occupe)return;const h=heroPar(c.h);if(!h)return;if(h.mp<=0){toast('Ce héros n’a plus de mouvement aujourd’hui.');return;}
  V.occupe=true;majUI();bulle(null);try{await deplacer(h,c.ch);}catch(e){console.error(e);TK&&TK.erreurs.push(String(e));}

@@ -68,9 +68,10 @@ const source = id => {const el = document.getElementById('c3r-' + id); if (el) r
   const C = window.C3R; return C && C[id] ? {lire: () => C[id], vider: () => {delete C[id];}} : null;};
 // file d'attente à priorités : le combat en cours et le héros passent avant les gardes de la carte
 const OUTERS = [], TOILES = new Map();   // TOILES : toiles 2D de copie, une par taille (remises à blanc par transferToImageBitmap)   // toutes les créatures de la scène (y compris celles en préparation)
-let COMBAT = new Set();   // créatures du combat en cours : chargées avant tout le reste, gardes en pause
+let COMBAT = new Set();
+const URG = new Set();   // 03/12 : créatures d'un combat probable (armées du joueur, cible du chemin) : chargées sans attendre que la carte soit au repos   // créatures du combat en cours : chargées avant tout le reste, gardes en pause
 function charger(id, prio) {
-  if (!ren || perdu) return; if (ETAT[id] === 'attente' && prio) {ATT.splice(ATT.indexOf(id), 1); ATT.unshift(id); return;}
+  if (!ren || perdu) return; if (prio === 'urgent') URG.add(id); if (ETAT[id] === 'attente' && prio) {ATT.splice(ATT.indexOf(id), 1); ATT.unshift(id); return;}
   if (ETAT[id]) return; if (!source(id)) {ETAT[id] = 'absent'; return;}
   ETAT[id] = 'attente'; if (prio) ATT.unshift(id); else ATT.push(id); ouvrier();
 }
@@ -85,8 +86,9 @@ async function ouvrier() {
   await new Promise(r => requestAnimationFrame(r));   // jamais dans l'image qui a demandé le chargement (entrée en combat)
   while (ATT.length && !perdu) {
     // 03/12 (mesure sur le Mac : carte à 22-42 img/s pendant les 13 premières secondes, le temps de charger 17 modèles) :
-    // hors combat, on attend que le joueur laisse la carte au repos (window.CRE3D_PAUSE, fourni par le jeu) avant chaque modèle
-    if (!COMBAT.size && window.CRE3D_PAUSE) {let n = 0; while (window.CRE3D_PAUSE() && !COMBAT.size && n++ < 600) await new Promise(r => setTimeout(r, 250));}
+    // hors combat, on attend que le joueur laisse la carte au repos (window.CRE3D_PAUSE, fourni par le jeu) avant chaque modèle,
+    // 40 s au plus par modèle (sinon, carte toujours active, les créatures se chargeaient en plein combat : images de 1,3-1,5 s)
+    if (!COMBAT.size && window.CRE3D_PAUSE) {let n = 0; while (window.CRE3D_PAUSE() && !COMBAT.size && !URG.has(ATT[0]) && n++ < 160) await new Promise(r => setTimeout(r, 250));}
     const id = suivant(); if (!id) break; const el = source(id); ETAT[id] = 'encours';
     try {const m0 = performance.now(); const g = await new GLTFLoader().parseAsync(await b64(el.lire()), ''); el.vider(); const m1 = performance.now();
       await new Promise(r => requestAnimationFrame(r));   // une image entre décodage et calage : pas de longue tâche d'un bloc
@@ -115,6 +117,8 @@ function chauffer() {
 const charge = id0 => {const id = base(id0); if (!ren || perdu || MODELES[id] === undefined) return Promise.resolve(false); charger(id);
   if (OBJ[id] || ETAT[id] === 'erreur' || ETAT[id] === 'absent') return Promise.resolve(!!OBJ[id]);
   return new Promise(r => (ATTENTES[id] = ATTENTES[id] || []).push(() => r(!!OBJ[id])));};
+// créatures d'un combat probable : en tête de file, sans attendre le repos de la carte (le reste attend toujours)
+const urgent = ids => {if (!ren || perdu) return; for (const id0 of ids) {const id = base(id0); if (MODELES[id] !== undefined && !OBJ[id]) charger(id, 'urgent');} ouvrier();};
 const preparerCombat = ids => {if (!ren || perdu) return; COMBAT = new Set(ids.map(base).filter(id => MODELES[id] !== undefined)); for (const id of COMBAT) charger(id); ouvrier();};
 // base64 → octets hors du fil principal (fetch d'une adresse data:) ; repli sur atob
 const b64 = async s => {try {return await (await fetch('data:application/octet-stream;base64,' + s)).arrayBuffer();}
@@ -334,4 +338,4 @@ function image(id0, an, t, ech, fond, forcer) {
 }
 // armées des héros du joueur : chargées avant les gardes (elles seront de tous les combats)
 const avancer = ids => {if (!ren || perdu) return; for (const id of new Set(ids.map(base))) if (MODELES[id] !== undefined && !OBJ[id]) charger(id, true);};
-window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, avancer, etat: () => Object.assign({}, ETAT), stats: () => Object.assign({}, STATS, {cache: CACHE.size, cachePx, programmes: ren ? ren.info.programs.length : 0}), cales: () => Object.fromEntries(Object.entries(OBJ).map(([id, O]) => [id, +O.k.toFixed(4)]))};
+window.CRE3D = {pret, peut, image, preparer: preparerCombat, charge, urgent, avancer, etat: () => Object.assign({}, ETAT), stats: () => Object.assign({}, STATS, {cache: CACHE.size, cachePx, programmes: ren ? ren.info.programs.length : 0}), cales: () => Object.fromEntries(Object.entries(OBJ).map(([id, O]) => [id, +O.k.toFixed(4)]))};

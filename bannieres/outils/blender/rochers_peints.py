@@ -22,6 +22,7 @@ def bloc(seed, sx, sy, sz, pos=(0, 0, 0), rot=0):
         p = p * (1 + f)
         p.x *= sx; p.y *= sy; p.z *= sz
         if p.z < -.15 * sz: p.z = -.15 * sz + (p.z + .15 * sz) * .15  # base aplatie, posée dans le sol
+        if VAR == 's' and p.z > .5 * sz: p.z = .5 * sz + (p.z - .5 * sz) * .45  # 03/12 : grès à sommet tabulaire
         v.co = p
     me = bpy.data.meshes.new('r'); bm.to_mesh(me); o = bpy.data.objects.new('roc', me)
     o.location = pos; o.rotation_euler = (0, 0, rot); bpy.context.scene.collection.objects.link(o)
@@ -33,18 +34,29 @@ def materiau():
     geo = N.new('ShaderNodeNewGeometry'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs[0])
     wv = N.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value = 2.2; wv.inputs['Detail'].default_value = 6; L.new(geo.outputs['Position'], wv.inputs['Vector'])
     cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].position = .32; e[1].position = .7
-    C0, C1, C2 = {'s': ((.09, .05, .02, 1), (.42, .26, .12, 1), (.22, .13, .06, 1)), 'l': ((.012, .01, .01, 1), (.07, .06, .055, 1), (.035, .03, .028, 1))}.get(VAR, ((.07, .06, .045, 1), (.3, .25, .18, 1), (.17, .145, .11, 1)))
+    C0, C1, C2 = {'s': ((.09, .05, .02, 1), (.66, .42, .21, 1), (.38, .23, .11, 1)), 'l': ((.012, .01, .01, 1), (.07, .06, .055, 1), (.035, .03, .028, 1))}.get(VAR, ((.07, .06, .045, 1), (.3, .25, .18, 1), (.17, .145, .11, 1)))
     if ROC2 and not VAR: C0, C1, C2 = (.03, .028, .026, 1), (.22, .2, .175, 1), (.1, .093, .085, 1)
     e[0].color = C0; e[1].color = C1; e.new(.5).color = C2
+    if VAR == 's': e[0].position = 0; e[1].position = 1; e[0].color = (.26, .155, .075, 1)
     L.new(wv.outputs['Fac'], cr.inputs['Fac'])
+    if VAR == 's':  # 03/12 : grès stratifié (couches horizontales ondulées) au lieu du réseau de fissures
+        sz = N.new('ShaderNodeVectorMath'); sz.operation = 'MULTIPLY_ADD'; sz.inputs[1].default_value = (.11, .11, .11); L.new(wv.outputs['Color'], sz.inputs[0]); L.new(geo.outputs['Position'], sz.inputs[2])
+        sx = N.new('ShaderNodeSeparateXYZ'); L.new(sz.outputs[0], sx.inputs[0])
+        st = N.new('ShaderNodeMath'); st.operation = 'MULTIPLY'; st.inputs[1].default_value = 34.0; L.new(sx.outputs['Z'], st.inputs[0])
+        sn = N.new('ShaderNodeMath'); sn.operation = 'SINE'; L.new(st.outputs[0], sn.inputs[0])
+        sb = N.new('ShaderNodeMapRange'); L.new(sn.outputs[0], sb.inputs[0]); sb.inputs[1].default_value = -1; sb.inputs[2].default_value = 1; sb.inputs[3].default_value = .55; sb.inputs[4].default_value = 1.2
+        sm = N.new('ShaderNodeMixRGB'); sm.blend_type = 'MULTIPLY'; sm.inputs[0].default_value = 1; L.new(cr.outputs[0], sm.inputs[1]); L.new(sb.outputs[0], sm.inputs[2])
+        CRS = sm
     vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.4; L.new(geo.outputs['Position'], vo.inputs['Vector'])
     no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 9; no.inputs['Detail'].default_value = 8; L.new(geo.outputs['Position'], no.inputs['Vector'])
     hb = N.new('ShaderNodeMath'); hb.operation = 'MULTIPLY_ADD'; hb.inputs[1].default_value = .35; L.new(no.outputs['Fac'], hb.inputs[0]); L.new(vo.outputs['Distance'], hb.inputs[2])
+    if VAR == 's':
+        L.new(sb.outputs[0], hb.inputs[2]); hb.inputs[1].default_value = .25
     bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .7; bu.inputs['Distance'].default_value = .08; L.new(hb.outputs[0], bu.inputs['Height']); L.new(bu.outputs['Normal'], b.inputs['Normal'])
     # fissures sombres (bords des cellules)
     fi = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], fi.inputs[0]); fi.inputs[1].default_value = .0; fi.inputs[2].default_value = .025
-    mf = N.new('ShaderNodeMixRGB'); mf.blend_type = 'MULTIPLY'; L.new(cr.outputs[0], mf.inputs[1]); mf.inputs[0].default_value = 1
-    cf = N.new('ShaderNodeMixRGB'); L.new(fi.outputs[0], cf.inputs[0]) if not ROC2 else None; cf.inputs[0].default_value = 1; cf.inputs[1].default_value = (.55, .5, .48, 1); cf.inputs[2].default_value = (1, 1, 1, 1); L.new(cf.outputs[0], mf.inputs[2])
+    mf = N.new('ShaderNodeMixRGB'); mf.blend_type = 'MULTIPLY'; L.new((CRS if VAR == 's' else cr).outputs[0], mf.inputs[1]); mf.inputs[0].default_value = 1
+    cf = N.new('ShaderNodeMixRGB'); L.new(fi.outputs[0], cf.inputs[0]) if not ROC2 and VAR != 's' else None; cf.inputs[0].default_value = 1; cf.inputs[1].default_value = (.55, .5, .48, 1); cf.inputs[2].default_value = (1, 1, 1, 1); L.new(cf.outputs[0], mf.inputs[2])
     # mousse sur le dessus
     pe = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], pe.inputs[0]); pe.inputs[1].default_value = .88 if ROC2 else .72; pe.inputs[2].default_value = .97 if ROC2 else .9
     mn = N.new('ShaderNodeTexNoise'); mn.inputs['Scale'].default_value = 4; L.new(geo.outputs['Position'], mn.inputs['Vector'])

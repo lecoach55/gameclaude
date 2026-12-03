@@ -103,5 +103,6 @@ def broussaille(g):
         a = k / 6 * 6.28; bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=.012, depth=.42, location=(math.cos(a) * .18, math.sin(a) * .18, .3), rotation=(math.sin(a) * .7, -math.cos(a) * .7, 0)); bpy.context.object.data.materials.append(E)
     return sc
 QUOI = os.environ.get('QUOI', 'desert')
-for nom, f, g in ([('arbre_mort', arbre_mort, 9), ('acacia', acacia, 11)] if QUOI == 'autres' else [('desert_a', palmier, 3), ('desert_b', cactus, 5), ('desert_c', broussaille, 7)]):
+# 03/12 : QUOI=morts → deux autres arbres morts (graines 17, 23) pour varier la lisière des combats volcaniques et la neige
+for nom, f, g in ([('arbre_mort2', arbre_mort, 17), ('arbre_mort3', arbre_mort, 23)] if QUOI == 'morts' else [('arbre_mort', arbre_mort, 9), ('acacia', acacia, 11)] if QUOI == 'autres' else [('desert_a', palmier, 3), ('desert_b', cactus, 5), ('desert_c', broussaille, 7)]):
     rendre(f(g), nom)

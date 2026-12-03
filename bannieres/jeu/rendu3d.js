@@ -273,14 +273,16 @@ const SEC={herbe:1,terre:2,rude:1,neige:3,sable:2,marais:7,lave:2};const IDT={he
 /* 23/11 : rochers peints selon le terrain (grès au désert, neige, basalte à fissures de lave) */
 function rocT(ter,l){const v={sable:'s',neige:'n',lave:'l'}[ter];return'roc_'+l+(v&&RES.imp&&RES.imp['roc_'+l+v+'_h']?v:'');}
 function arbresPour(ter,r){const p=r.f();switch(ter){
- case 'neige':return p<.8?['sapin_a','sapin_b','sapin_c'][r.i(0,2)]+(RES.imp&&RES.imp.sapin_aN_h?'N':''):'arbre_mort';/* 24/11 : sapins enneigés (outils/ressources/sapins_neige.py) */
+ case 'neige':return p<.8?['sapin_a','sapin_b','sapin_c'][r.i(0,2)]+(RES.imp&&RES.imp.sapin_aN_h?'N':''):mortV(r);/* 24/11 : sapins enneigés (outils/ressources/sapins_neige.py) */
  case 'sable':return p<.5?'desert_a':p<.75?'desert_b':'desert_c';
- case 'lave':return 'arbre_mort';
+ case 'lave':return mortV(r);
  case 'marais':return p<.4?['arbuste_a','arbuste_b'][r.i(0,1)]:p<.75?'jeune_b':'feuillu_b';
  case 'terre':return p<.55?['feuillu_a','feuillu_b'][r.i(0,1)]:p<.85?['arbuste_a','arbuste_c'][r.i(0,1)]:'jeune_b';
  case 'rude':return p<.55?['sapin_a','sapin_b','sapin_c'][r.i(0,2)]:p<.8?['jeune_a','jeune_b'][r.i(0,1)]:'arbuste_b';
  default:return p<.55?['feuillu_a','feuillu_b'][r.i(0,1)]:p<.8?['sapin_a','sapin_b','sapin_c'][r.i(0,2)]:['arbuste_a','arbuste_b','arbuste_c'][r.i(0,2)];}}
-function hauteurArbre(nom,r){return nom.startsWith('sapin')?1.25+r.f()*.5:nom.startsWith('feuillu')?1.05+r.f()*.4:nom.startsWith('jeune')?.7+r.f()*.3:nom.startsWith('desert_a')?.95+r.f()*.25:nom==='arbre_mort'?.9+r.f()*.35:nom==='acacia'?.75+r.f()*.2:nom==='desert_b'?.55+r.f()*.2:nom.startsWith('roc')?.32+r.f()*.25:nom==='mort_a'?.12:.5+r.f()*.25;}
+/* 03/12 : trois arbres morts (desert_peints.py QUOI=morts) au lieu d'un seul répété (revue graphiste, lisière volcanique) */
+function mortV(r){const v=r.i(0,2);return v&&RES.imp&&RES.imp['arbre_mort'+(v+1)+'_h']?'arbre_mort'+(v+1):'arbre_mort';}
+function hauteurArbre(nom,r){return nom.startsWith('sapin')?1.25+r.f()*.5:nom.startsWith('feuillu')?1.05+r.f()*.4:nom.startsWith('jeune')?.7+r.f()*.3:nom.startsWith('desert_a')?.95+r.f()*.25:nom.startsWith('arbre_mort')?.9+r.f()*.35:nom==='acacia'?.75+r.f()*.2:nom==='desert_b'?.55+r.f()*.2:nom.startsWith('roc')?.32+r.f()*.25:nom==='mort_a'?.12:.5+r.f()*.25;}
 // ---------- géométries de décor ----------
 function bruiter(g,k,seed){const p=g.attributes.position;const nz=bruit(seed);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=nz.fbm(x*1.7+5,z*1.7+y*1.3,3)-.5;const s=1+n*k;p.setXYZ(i,x*s,y*(1+n*k*.6),z*s);}g.computeVertexNormals();return g;}
 function colorer(g,f){const p=g.attributes.position;const col=new Float32Array(p.count*3);const c=new T.Color();for(let i=0;i<p.count;i++){f(p.getX(i),p.getY(i),p.getZ(i),c);c.convertSRGBToLinear();col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}g.setAttribute('color',new T.BufferAttribute(col,3));return g;}
@@ -324,7 +326,7 @@ function construireDecor(){decor=new T.Group();scene.add(decor);const c=G.carte;
    else{const n=1+r.i(0,1);for(let k=0;k<n;k++){const v=r.i(0,4);const px=x+.25+r.f()*.5,pz=y+.25+r.f()*.5;ajout('r'+v+ter,geoRocher(v,ter),mk(px,h(px,pz),pz,r.f()*6,1+r.f()*.8,.9+r.f()*.6),1);}}}
   else if(!o&&c.ter[i]!==EAU&&!c.route[i]&&!occ.has(i)&&ter!=='neige'&&r.f()<(reel?.55:.10)){// petits buissons et pierres
    const px=x+.2+r.f()*.6,pz=y+.2+r.f()*.6;if(reel&&RES.imp['touffe_a_h']&&(ter==='herbe'||ter==='terre'||ter==='marais'||ter==='rude')&&r.f()<.65){const TF=ter==='marais'?['roseaux_a','touffe_c','roseaux_a','touffe_a','roseaux_a','touffe_b']:['touffe_a','touffe_b','touffe_c','touffe_a','touffe_b','touffe_c'];const n=2+r.i(0,2);for(let k=0;k<n;k++){const nm=TF[r.i(0,5)];imp(nm,x+.05+r.f()*.9,y+.1+r.f()*.85,nm==='tronc_a'?.2:nm==='roseaux_a'?.28+r.f()*.1:.15+r.f()*.08,r,0);}/* 23/11 : roseaux et flaques dans les marais */}
-   else if(reel){const p0=r.f();imp(p0<.5?(ter==='sable'?'desert_b':ter==='lave'?'arbre_mort':'buisson_a'):p0<.8?rocT(ter,'abcd'[r.i(0,3)]):arbresPour(ter,r),px,pz,p0<.5?.28+r.f()*.15:p0<.8?.14+r.f()*.1:.55+r.f()*.2,r,0);}
+   else if(reel){const p0=r.f();imp(p0<.5?(ter==='sable'?'desert_b':ter==='lave'?mortV(r):'buisson_a'):p0<.8?rocT(ter,'abcd'[r.i(0,3)]):arbresPour(ter,r),px,pz,p0<.5?.28+r.f()*.15:p0<.8?.14+r.f()*.1:.55+r.f()*.2,r,0);}
    else if(ter==='herbe'||ter==='terre'||ter==='marais'||ter==='rude'){if(r.f()<.6){const v=r.i(0,3);ajout('a'+(ter==='marais'?'mort':'feuillu')+v,geoArbre(ter==='marais'?'mort':'feuillu',v),mk(px,h(px,pz),pz,r.f()*6,.45+r.f()*.2),0);}else{const v=r.i(0,4);ajout('r'+v+ter,geoRocher(v,ter),mk(px,h(px,pz),pz,r.f()*6,.4+r.f()*.3),0);}}}}
  /* 24/11 : nénuphars sur les eaux calmes près des rives (hors terrains de lave et de neige) */
  if(reel){const cv=mkC(256,256),q=cv.getContext('2d');const pad=(x,y,r,a)=>{q.save();q.translate(x,y);q.rotate(a);const gr=q.createRadialGradient(-r*.2,-r*.2,1,0,0,r);gr.addColorStop(0,'#6f9a3a');gr.addColorStop(1,'#2f5a22');q.fillStyle=gr;q.beginPath();q.moveTo(0,0);q.arc(0,0,r,.35,Math.PI*2-.05);q.closePath();q.fill();q.strokeStyle='rgba(20,40,10,.6)';q.lineWidth=2;q.stroke();q.restore();};
@@ -728,7 +730,7 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const FT=[
  for(let k=0;k<150;k++){let x,z;const zone=r.f();if(zone<.55){x=(r.f()-.5)*36;z=-1.6-r.f()*6.5;}else{const sd=r.f()<.5?-1:1;x=sd*(9.3+r.f()*6);z=-2+r.f()*13;}
   if(C.ville&&x>5&&z<6)continue;
   if(reel&&lave&&r.f()<.32){/* 03/12 (graphiste) : rochers volcaniques variés — basalte sans fissures une fois sur deux, taille et largeur au hasard, pied enfoui dans le sol */
-   const fis=r.f()<.5,l='abcd'[r.i(0,3)],nm=fis?rocT(ter,l):(RES.imp&&RES.imp['roc_'+l+'s_h']?'roc_'+l+'s':'roc_'+l),ht=.3+r.f()*r.f()*1.4;const o=imp(nm,x,hS(x,z)-ht*.2,z,ht);if(o){o.scale.x*=.75+r.f()*.6;if(!fis){o.material=o.material.clone();const k=.34+r.f()*.1;o.material.color.setRGB(k*1.08,k,k*.98);}}continue;}
+   const fis=r.f()<.5,l='abcd'[r.i(0,3)],nm=fis?rocT(ter,l):(RES.imp&&RES.imp['roc_'+l+'s_h']?'roc_'+l+'s':'roc_'+l),ht=.3+r.f()*r.f()*1.4;const o=imp(nm,x,hS(x,z)-ht*.2,z,ht);if(o){o.scale.x*=.75+r.f()*.6;if(!fis){o.material=o.material.clone();const k=.2+r.f()*.06;o.material.color.setRGB(k,k*1.04,k*1.1);/* 03/12 : grès du désert plus clair depuis ce jour → teinte ramenée au basalte */}}continue;}
   if(reel){const nm=arbresPour(ter,r);/* 03/12 (partie sur le Mac) : lisière volcanique moins encombrée de rochers identiques (60 % → 32 %), tailles plus variées */imp(nm,x,hS(x,z),z,nm.startsWith('roc')?(lave?.4+r.f()*r.f()*1.3:.55+r.f()*.6):hauteurArbre(nm,r)*2.4);continue;}
   if(lave||ter==='sable'&&r.f()<.4){add(geoRocher(k%5,ter),mP,x,hS(x,z),z,2+r.f()*2.5,1.5+r.f()*2,r.f()*6);continue;}
   const ty=arbreType(ter,r);add(geoArbre(ty,k%3),mV,x,hS(x,z),z,2.6+r.f()*1.6,null,r.f()*6);}
@@ -909,7 +911,7 @@ A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;const PVT=[performance
  const vis=z=>2*(camZ-z)*tf*asp;// largeur visible à la profondeur z
  const mV=mat(0xffffff,{vc:1,r:.82}),mP=mat(0xffffff,{vc:1,r:.95});
  const ty=()=>nuit?'mort':syl?(r.f()<.6?'sapin':'feuillu'):hd?(r.f()<.4?'mort':'feuillu'):(r.f()<.3?'sapin':'feuillu');
- const qV=cam.quaternion.clone();const nomV=()=>nuit?'arbre_mort':syl?['sapin_a','sapin_b','sapin_c','feuillu_a'][r.i(0,3)]:hd?['acacia','arbuste_a','feuillu_b','arbuste_a'][r.i(0,3)]:['feuillu_a','feuillu_b','sapin_a','sapin_b','arbuste_b'][r.i(0,4)];
+ const qV=cam.quaternion.clone();const nomV=()=>nuit?mortV(r):syl?['sapin_a','sapin_b','sapin_c','feuillu_a'][r.i(0,3)]:hd?['acacia','arbuste_a','feuillu_b','arbuste_a'][r.i(0,3)]:['feuillu_a','feuillu_b','sapin_a','sapin_b','arbuste_b'][r.i(0,4)];
  const arbre=(x,z,s)=>{if(reel){const nm=nomV();const o=planImp('b',nm,s*(nm.startsWith('arbuste')?.55:nm.startsWith('jeune')?.8:nm==='acacia'?.7:1.1),r.f()<.5,qV);if(o){o.position.set(x,0,z);sc.add(o);}return;}const o=new T.Mesh(geoArbre(ty(),r.i(0,2)),mV);o.position.set(x,0,z);o.scale.setScalar(s);o.rotation.y=r.f()*6;o.castShadow=true;o.receiveShadow=true;sc.add(o);};
  for(let k=0;k<(window.PV_ARB??70);k++){const z=-17-r.f()*22;arbre((r.f()-.5)*vis(z)*1.1,z,4+r.f()*3);}
  for(let k=0;k<16;k++){const z=-12+r.f()*20;const sd=r.f()<.5?-1:1;arbre(sd*vis(z)*(.44+r.f()*.1),z,3.5+r.f()*2);}

@@ -12,6 +12,8 @@ function redimVille(){if(!VI)return;const cv=$('cvVille');const d=Math.min(2,dev
 function dessinerVille(){if(!VI)return;const cv=$('cvVille');const g=cv.getContext('2d');
  /* 30/11 : ville ouverte avant la fin du chargement des maisons rendues dans Blender → panorama provisoire (bâtiments de repli), refait dès que tout est chargé, et jamais gardé en mémoire */
  if(VI.provisoire&&R3.pret&&R3.pret()){VI.provisoire=false;VI.dirty=true;}
+ /* 03/12 : première image sombre, le panorama (≈ 0,5 s sur le Mac) se calcule à l'image suivante : réaction immédiate au clic */
+ if(VI.dirty&&!VI.pano&&!VI.attPano){VI.attPano=1;g.setTransform(1,0,0,1,0,0);g.fillStyle='#1a1610';g.fillRect(0,0,cv.width,cv.height);return;}
  if(VI.dirty){let p=null;const pret=!(R3.pret)||R3.pret();if(V.m3&&R3.ok){try{/* 23/11 : panorama gardé en mémoire tant que la ville ne change pas (réouverture instantanée) */
   const cle=[VI.v.id,VI.v.fac,JSON.stringify(VI.v.bat),VI.W*VI.dpr,VI.H*VI.dpr,R3.niveau&&R3.niveau()].join('|');const M=window.PANO_CACHE=window.PANO_CACHE||new Map();p=M.get(cle)||null;
   if(!p){p=R3.panoVille(VI.v,VI.W*VI.dpr,VI.H*VI.dpr);if(p){if(pret){M.set(cle,p);while(M.size>4)M.delete(M.keys().next().value);}else VI.provisoire=true;}}}catch(e){console.error(e);}}VI.pano=p||panoramaVille(VI.v,VI.W*VI.dpr,VI.H*VI.dpr);VI.dirty=false;}

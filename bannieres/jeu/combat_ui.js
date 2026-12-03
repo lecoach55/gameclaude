@@ -20,6 +20,18 @@ function hexSous(px,py){const P=CB.geo.port;let best=-1,bd=1e9;for(let h=0;h<CW*
 function cheminHex(g,c){const G2=CB.geo;const P=G2.port;const k=c.s||1;const rx=(P?G2.h/2:G2.w/2)*k,ry=(P?G2.w/2*SQP*1.1547:G2.h/2*SQ)*k;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+(P?0:Math.PI/6);const x=c.x+rx*Math.cos(a),y=c.y+ry*Math.sin(a);k?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();}
 function couleurCote(k){const j=CB.C.cotes[k].joueur;return j>=0?COULEURS[G.joueurs[j].coul].c:'#8a7a9a';}
 
+// 03/12 : zone atteignable (remplissage, cases, liseré lumineux) tracée une fois par troupe active dans une toile gardée, recopiée à chaque image
+// (le liseré avec flou d'ombre retracé à chaque image coûtait cher au processeur graphique de l'Iris Plus)
+function porteeCuite(g0,por,p){const G2=CB.geo,d=CB.dpr,cle=p.id+'|'+p.h+'|'+por.size+'|'+G2.W+'x'+G2.H;
+ if(!CB.porC||CB.porC.cle!==cle){const c=CB.porC&&CB.porC.c&&CB.porC.c.width===Math.ceil(G2.W*d)&&CB.porC.c.height===Math.ceil((G2.H+60)*d)?CB.porC.c:mkC(G2.W*d,(G2.H+60)*d);const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(d,0,0,d,0,0);
+  if(por){g.fillStyle='rgba(225,232,150,.09)';/* 01/12 (Olden Era) : zone atteignable éclaircie, cases cernées de jaune-vert */for(const h of por.keys()){cheminHex(g,centreHex(h));g.fill();}}
+ {const gp={moveTo:(x,y)=>g.moveTo(x,y),lineTo:(x,y)=>g.lineTo(x,y),closePath:()=>g.closePath(),beginPath:()=>{}};g.lineWidth=1;if(por){g.beginPath();for(const h of por.keys())cheminHex(gp,centreHex(h));g.strokeStyle='rgba(212,222,120,.42)';g.stroke();}}
+ if(por){/* 24/11 : portée de déplacement — zone assombrie (comme Heroes III) cernée d’un liseré doré */g.save();g.strokeStyle='rgba(222,232,120,.88)';g.lineWidth=2;g.shadowColor='rgba(200,225,90,.6)';g.shadowBlur=6;g.beginPath();for(const h of por.keys()){const c=centreHex(h),vs=hexVois(h);const pts=[];cheminHex({moveTo:(x,y)=>pts.push([x,y]),lineTo:(x,y)=>pts.push([x,y]),closePath:()=>{},beginPath:()=>{}},c);for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const ox=c.x+(mx-c.x)*2,oy=c.y+(my-c.y)*2;let ext=true;for(const n of vs){const cn=centreHex(n);if(Math.hypot(cn.x-ox,cn.y-oy)<CB.geo.w*.3){ext=!por.has(n)&&n!==p.h;break;}}if(ext){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}}}g.stroke();g.restore();}
+ CB.porC={c,cle};}
+ g0.save();g0.setTransform(1,0,0,1,0,0);g0.drawImage(CB.porC.c,0,0);g0.restore();}
+// grille gravée façon Heroes (trait sombre + reflet clair décalé d'un pixel), tracée en un seul chemin (30/11) ; 03/12 : plus discrète sur sable et neige, cuite dans le fond
+function grilleCombat(g,C){const gp={moveTo:(x,y)=>g.moveTo(x,y),lineTo:(x,y)=>g.lineTo(x,y),closePath:()=>g.closePath(),beginPath:()=>{}};g.beginPath();for(let h=0;h<CW*CH;h++)cheminHex(gp,centreHex(h));
+ const mar=C.terrain==='marais',clair=C.terrain==='sable'||C.terrain==='neige';g.lineWidth=1;g.save();g.translate(0,1);g.strokeStyle=mar?'rgba(0,0,0,.5)':'rgba(255,236,190,'+(clair?.07:.1)+')';g.stroke();g.restore();g.strokeStyle=mar?'rgba(225,232,190,.34)':clair?'rgba(60,44,20,.2)':'rgba(14,20,6,.3)';g.stroke();}
 async function combatInteractif(A,D,opts){/* 03/12 : messages de la carte (toast, notifications) effacés à l'entrée du combat : ils restaient par-dessus le champ */try{const t=document.getElementById('toast');if(t){t.style.display='none';clearTimeout(t._t);}const z=document.getElementById('notifs');if(z)z.innerHTML='';}catch(e){}const C=creerCombat(A,D,Object.assign({graine:R.i(1,1e9)},opts));if(window.CRE3D&&CRE3D.preparer&&VIV_ON)try{CRE3D.preparer(C.piles.map(q=>q.c));}catch(e){}
  CB={C,humain:[humain(A.joueur),humain(D.joueur)],auto:!!opts.banc,banc:!!opts.banc,aff:new Map(),fx:[],alpha:new Map(),mode:null,survol:-1,log:[],t0:performance.now(),attente:null,fini:false};
  ecran('combat');redimCombat();SON.musique('combat');majBarreCombat();if(($('combat').querySelector('.barre-combat').offsetHeight||56)!==CB.basH)redimCombat();// la file d'initiative remplie change la hauteur de la barre (téléphone)
@@ -98,15 +110,18 @@ function dessinerAura(g,f,t,G2){const x=f.x,yb=f.y+G2.h*.35,w=G2.w,H=G2.h,e=Math
  g.restore();}
 function dessinerCombat(){if(!CB)return;const C=CB.C;const cv=$('cvCombat');const g=cv.getContext('2d');const G2=CB.geo;g.setTransform(CB.dpr,0,0,CB.dpr,0,0);const now=performance.now();if(CB.secousse){const dt=now-CB.secousse.t0,D=240/AC();if(dt<D){const k=CB.secousse.a*(1-dt/D);g.fillStyle='#120c06';g.fillRect(0,0,G2.W,G2.H+60);g.translate(Math.sin(dt*.11)*k,Math.cos(dt*.13)*k*.6);}else CB.secousse=null;}
  if(!CB.fond&&CB.c3&&R3.pret&&!R3.pret()){g.fillStyle='#1a1610';g.fillRect(0,0,G2.W,G2.H+60);return;}
- if(!CB.fond){let f3=null;if(CB.c3){try{f3=R3.fondCombat(C,G2,CB.c3.cam,G2.H+60,CB.dpr);}catch(e){console.error(e);}}if(f3){CB.fond=f3.fond;CB.obst3=f3.obst;}else{CB.fond=fondCombat(C.terrain,Math.round(G2.W),Math.round(G2.H+60),7,G2.port?.05:.24);CB.obst3=null;}}g.drawImage(CB.fond,0,0,G2.W,G2.H+60);
+ /* 03/12 : une image sombre d'abord, le fond (≈ 0,4 s sur le Mac) se calcule à l'image suivante : la carte ne reste plus figée après le clic */
+ if(!CB.fond&&!CB.attFond){CB.attFond=1;g.fillStyle='#1a1610';g.fillRect(0,0,G2.W,G2.H+60);return;}
+ if(!CB.fond){let f3=null;if(CB.c3){try{f3=R3.fondCombat(C,G2,CB.c3.cam,G2.H+60,CB.dpr);}catch(e){console.error(e);}}if(f3){CB.fond=f3.fond;CB.obst3=f3.obst;}else{CB.fond=fondCombat(C.terrain,Math.round(G2.W),Math.round(G2.H+60),7,G2.port?.05:.24);CB.obst3=null;}CB.grilleCuite=false;}
+ /* 03/12 (mesure sur le Mac : 56 img/s avec le fond seul, 36 avec la grille et le reste) : la grille, fixe, est tracée une seule fois dans le fond */
+ if(!CB.grilleCuite&&CB.obst3&&CB.fond.width>=G2.W){try{const fg=CB.fond.getContext('2d');fg.save();fg.setTransform(CB.fond.width/G2.W,0,0,CB.fond.height/(G2.H+60),0,0);grilleCombat(fg,C);fg.restore();}catch(e){console.warn(e);}CB.grilleCuite=true;}
+ g.drawImage(CB.fond,0,0,G2.W,G2.H+60);
  if(C.ville&&!CB.obst3){const s=spriteVille(C.ville.fac);const w=G2.W*.32,h=w*s.height/s.width;g.globalAlpha=.9;g.drawImage(s,G2.W-w*.95,G2.oy-h*.92,w,h);g.globalAlpha=1;}
  // grille
  const p=C.actif;const monTour=p&&CB.humain[p.cote]&&!CB.auto&&CB.attente;const por=monTour&&!CB.mode?C.portee(p):null;
- g.lineWidth=1;if(por){g.fillStyle='rgba(225,232,150,.09)';/* 01/12 (Olden Era) : zone atteignable éclaircie, cases cernées de jaune-vert */for(const h of por.keys()){cheminHex(g,centreHex(h));g.fill();}}
- {/* 30/11 : grille gravée façon Heroes (trait sombre + reflet clair décalé d'un pixel), tracée en un seul chemin */const gp={moveTo:(x,y)=>g.moveTo(x,y),lineTo:(x,y)=>g.lineTo(x,y),closePath:()=>g.closePath(),beginPath:()=>{}};g.beginPath();for(let h=0;h<CW*CH;h++)cheminHex(gp,centreHex(h));
-  const mar=C.terrain==='marais';/* 01/12 (testeur) : sur le marais sombre, grille plus claire */g.save();g.translate(0,1);/* 03/12 (partie sur le Mac + vidéo Olden Era) : grille plus discrète, surtout sur le sable et la neige où elle quadrillait tout le champ */const clair=C.terrain==='sable'||C.terrain==='neige';g.strokeStyle=mar?'rgba(0,0,0,.5)':'rgba(255,236,190,'+(clair?.07:.1)+')';g.stroke();g.restore();g.strokeStyle=mar?'rgba(225,232,190,.34)':clair?'rgba(60,44,20,.2)':'rgba(14,20,6,.3)';g.stroke();
-  if(por){g.beginPath();for(const h of por.keys())cheminHex(gp,centreHex(h));g.strokeStyle='rgba(212,222,120,.42)';g.stroke();}}
- if(por){/* 24/11 : portée de déplacement — zone assombrie (comme Heroes III) cernée d’un liseré doré */g.save();g.strokeStyle='rgba(222,232,120,.88)';g.lineWidth=2;g.shadowColor='rgba(200,225,90,.6)';g.shadowBlur=6;g.beginPath();for(const h of por.keys()){const c=centreHex(h),vs=hexVois(h);const pts=[];cheminHex({moveTo:(x,y)=>pts.push([x,y]),lineTo:(x,y)=>pts.push([x,y]),closePath:()=>{},beginPath:()=>{}},c);for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const ox=c.x+(mx-c.x)*2,oy=c.y+(my-c.y)*2;let ext=true;for(const n of vs){const cn=centreHex(n);if(Math.hypot(cn.x-ox,cn.y-oy)<CB.geo.w*.3){ext=!por.has(n)&&n!==p.h;break;}}if(ext){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}}}g.stroke();g.restore();}
+ g.lineWidth=1;if(por)porteeCuite(g,por,p);
+ {const gp={moveTo:(x,y)=>g.moveTo(x,y),lineTo:(x,y)=>g.lineTo(x,y),closePath:()=>g.closePath(),beginPath:()=>{}};if(!CB.grilleCuite)grilleCombat(g,C);/* 01/12 (testeur) : sur le marais sombre, grille plus claire */
+  }
  if(monTour){if(CB.mode){for(const h of C.ciblesSort(p.cote,CB.mode)){cheminHex(g,centreHex(h));g.fillStyle='rgba(150,200,255,.22)';g.fill();}}
   if(CB.survol>=0){cheminHex(g,centreHex(CB.survol));g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.stroke();g.lineWidth=1;}
   if(CB.depuis!=null){cheminHex(g,centreHex(CB.depuis));g.fillStyle='rgba(255,220,120,.35)';g.fill();}}
@@ -119,6 +134,10 @@ function dessinerCombat(){if(!CB)return;const C=CB.C;const cv=$('cvCombat');cons
   let x=c.x+(k?1:-1)*G2.w*.9;x=Math.max(S*.42,Math.min(G2.W-S*.42,x));const y=Math.max(S*.95,c.y-G2.h*.75);
   objets.push({y,f:()=>{g.save();if(k){g.translate(x,0);g.scale(-1,1);g.translate(-x,0);}{const SS=sp.width===192?S*1.45:S;g.drawImage(sp,x-SS*.52,y-SS*.9,SS,SS);}g.restore();}});}
  objets.sort((a,b)=>a.y-b.y);for(const o of objets)o.f();
+ /* 03/12 (partie sur le Mac) : une pile cachée derrière un rocher ou un arbre du champ (seul son compteur se voyait) reparaît en transparence par-dessus */
+ if(CB.obst3)for(const q of C.piles){if(q.n<=0)continue;const pos=CB.aff.get(q.id)||centreHex(q.h);const pw=G2.w*1.1*(pos.s||1),ph=G2.h*1.7*(pos.s||1),px=pos.x-pw/2,py=pos.y-ph;let cache=0;
+  for(const h of C.obst){const o3=CB.obst3.get(h);if(!o3||centreHex(h).y<=pos.y)continue;const ix=Math.max(0,Math.min(px+pw,o3.x+o3.w)-Math.max(px,o3.x)),iy=Math.max(0,Math.min(py+ph,o3.y+o3.h)-Math.max(py,o3.y));cache+=ix*iy;}
+  if(cache>pw*ph*.3){const al=CB.alpha.has(q.id)?CB.alpha.get(q.id):1;g.save();dessinerPile(g,q,pos,al*.42,now);g.restore();}}
  // compteurs après toutes les créatures : jamais cachés par la rangée de devant
  for(const q of C.piles){if(q.n<=0)continue;const al=CB.alpha.has(q.id)?CB.alpha.get(q.id):1;const pos=CB.aff.get(q.id)||centreHex(q.h);g.save();g.globalAlpha=al;badgePile(g,q,pos,G2);g.restore();}
  try{ambianceCombat(g,G2,C.terrain,now/1000);}catch(e){}

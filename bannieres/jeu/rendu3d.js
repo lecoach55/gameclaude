@@ -220,6 +220,7 @@ void main() {`).replace('#include <map_fragment>',`{vec2 p=vBsW;float nz=texture
 #ifndef BS_LEGER
  if(bsLoin<.5){vec2 q=p*.42;vec2 qx=bsDx*.42,qy=bsDy*.42;vec3 n0=texture(bsLayN,vec3(q,t0)).xyz;if(w.x<.999)n0=n0*w.x+textureGrad(bsLayN,vec3(q,t1),qx,qy).xyz*w.y+textureGrad(bsLayN,vec3(q,t2),qx,qy).xyz*w.z+textureGrad(bsLayN,vec3(q,t3),qx,qy).xyz*w.w;bsNt=n0*2.-1.;}
 #endif
+ {float sab=(t0==4.?w.x:0.)+(t1==4.?w.y:0.)+(t2==4.?w.z:0.)+(t3==4.?w.w:0.);if(sab>.01){/* 03/12 : désert — grandes dunes (versants clairs / ombrés) au lieu d'un sable uni */float d1=texture2D(bsBr,p*.045+vec2(.13,.71)).r,d2=texture2D(bsBr,p*.11+vec2(.5,.2)).r;float du=sin(p.x*.55+p.y*.35+d1*7.)*.5+.5;col*=1.+sab*((du-.5)*.22+(d2-.5)*.14);}}
  float lav=(t0==6.?w.x:0.)+(t1==6.?w.y:0.)+(t2==6.?w.z:0.)+(t3==6.?w.w:0.);bsGlow=lav*(1.-smoothstep(.015,.06,dot(col,vec3(.33))))*(.6+.4*sin(bsT*2.+nz*20.))*(.25+1.15*smoothstep(.42,.7,texture2D(bsBr,p*.031+.2).r));/* 02/12 (graphiste) : lave en coulées, grandes plaques de basalte presque éteintes */col=mix(col,dot(col,vec3(.33))*vec3(.4,.3,.27),lav*.9);// 23/11 : croûte de basalte sombre (au lieu d'ocre vif)
  float hum=(t0==7.?w.x:0.)+(t1==7.?w.y:0.)+(t2==7.?w.z:0.)+(t3==7.?w.w:0.);col*=1.-.38*smoothstep(.05,.6,hum);
  float hrb=(t0==0.?w.x:0.)+(t1==0.?w.y:0.)+(t2==0.?w.z:0.)+(t3==0.?w.w:0.);col=mix(col,dot(col,vec3(.299,.587,.114))*vec3(1.06,1.04,.8),hrb*.38)*(1.-.1*hrb);

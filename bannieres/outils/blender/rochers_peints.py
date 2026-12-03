@@ -58,7 +58,7 @@ def materiau():
     # fissures sombres (bords des cellules)
     fi = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], fi.inputs[0]); fi.inputs[1].default_value = .0; fi.inputs[2].default_value = .025
     mf = N.new('ShaderNodeMixRGB'); mf.blend_type = 'MULTIPLY'; L.new((CRS if VAR == 's' else cr).outputs[0], mf.inputs[1]); mf.inputs[0].default_value = 1
-    cf = N.new('ShaderNodeMixRGB'); L.new(fi.outputs[0], cf.inputs[0]) if not ROC2 and VAR not in ('s', 'k', 'm') else None; cf.inputs[0].default_value = 1; cf.inputs[1].default_value = (.55, .5, .48, 1); cf.inputs[2].default_value = (1, 1, 1, 1); L.new(cf.outputs[0], mf.inputs[2])
+    cf = N.new('ShaderNodeMixRGB'); L.new(fi.outputs[0], cf.inputs[0]) if not ROC2 and VAR not in ('s', 'k', 'm', 'n') else None; cf.inputs[0].default_value = 1; cf.inputs[1].default_value = (.55, .5, .48, 1); cf.inputs[2].default_value = (1, 1, 1, 1); L.new(cf.outputs[0], mf.inputs[2])
     # mousse sur le dessus
     pe = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], pe.inputs[0]); pe.inputs[1].default_value = .88 if ROC2 else .72; pe.inputs[2].default_value = .97 if ROC2 else .9
     mn = N.new('ShaderNodeTexNoise'); mn.inputs['Scale'].default_value = 4; L.new(geo.outputs['Position'], mn.inputs['Vector'])

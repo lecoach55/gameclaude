@@ -7,7 +7,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import noise, Vector
 from PIL import Image
 OUT = sys.argv[-1]; os.makedirs(OUT, exist_ok=True); SUF = os.environ.get('SUF', 'h'); EL = float(os.environ.get('ELEV', '52'))
-# VAR (23/11) : '' = roche moussue ; s = grès du désert ; n = enneigée ; l = basalte à fissures de lave
+# VAR (23/11) : '' = roche moussue ; s = grès du désert ; n = enneigée ; l = basalte à fissures de lave ; k (03/12) = basalte sans lueur ni fissures
 VAR = os.environ.get('VAR', '')
 ROC2 = os.environ.get('ROC2') == '1'  # 02/12 : roches cassées à arêtes vives, sans le réseau de fissures « coquille d'œuf »
 
@@ -26,7 +26,7 @@ def bloc(seed, sx, sy, sz, pos=(0, 0, 0), rot=0):
         v.co = p
     me = bpy.data.meshes.new('r'); bm.to_mesh(me); o = bpy.data.objects.new('roc', me)
     o.location = pos; o.rotation_euler = (0, 0, rot); bpy.context.scene.collection.objects.link(o)
-    for pl in me.polygons: pl.use_smooth = not ROC2 and VAR != 's'  # grès : arêtes vives
+    for pl in me.polygons: pl.use_smooth = not ROC2 and VAR not in ('s', 'k')  # grès : arêtes vives
     return o
 
 def materiau():
@@ -34,7 +34,7 @@ def materiau():
     geo = N.new('ShaderNodeNewGeometry'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs[0])
     wv = N.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value = 2.2; wv.inputs['Detail'].default_value = 6; L.new(geo.outputs['Position'], wv.inputs['Vector'])
     cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].position = .32; e[1].position = .7
-    C0, C1, C2 = {'s': ((.09, .05, .02, 1), (.66, .42, .21, 1), (.38, .23, .11, 1)), 'l': ((.012, .01, .01, 1), (.07, .06, .055, 1), (.035, .03, .028, 1))}.get(VAR, ((.07, .06, .045, 1), (.3, .25, .18, 1), (.17, .145, .11, 1)))
+    C0, C1, C2 = {'s': ((.09, .05, .02, 1), (.66, .42, .21, 1), (.38, .23, .11, 1)), 'l': ((.012, .01, .01, 1), (.07, .06, .055, 1), (.035, .03, .028, 1)), 'k': ((.018, .017, .017, 1), (.12, .11, .105, 1), (.055, .051, .049, 1))}.get(VAR, ((.07, .06, .045, 1), (.3, .25, .18, 1), (.17, .145, .11, 1)))
     if ROC2 and not VAR: C0, C1, C2 = (.03, .028, .026, 1), (.22, .2, .175, 1), (.1, .093, .085, 1)
     e[0].color = C0; e[1].color = C1; e.new(.5).color = C2
     if VAR == 's': e[0].position = 0; e[1].position = 1; e[0].color = (.26, .155, .075, 1)
@@ -58,13 +58,13 @@ def materiau():
     # fissures sombres (bords des cellules)
     fi = N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'], fi.inputs[0]); fi.inputs[1].default_value = .0; fi.inputs[2].default_value = .025
     mf = N.new('ShaderNodeMixRGB'); mf.blend_type = 'MULTIPLY'; L.new((CRS if VAR == 's' else cr).outputs[0], mf.inputs[1]); mf.inputs[0].default_value = 1
-    cf = N.new('ShaderNodeMixRGB'); L.new(fi.outputs[0], cf.inputs[0]) if not ROC2 and VAR != 's' else None; cf.inputs[0].default_value = 1; cf.inputs[1].default_value = (.55, .5, .48, 1); cf.inputs[2].default_value = (1, 1, 1, 1); L.new(cf.outputs[0], mf.inputs[2])
+    cf = N.new('ShaderNodeMixRGB'); L.new(fi.outputs[0], cf.inputs[0]) if not ROC2 and VAR not in ('s', 'k') else None; cf.inputs[0].default_value = 1; cf.inputs[1].default_value = (.55, .5, .48, 1); cf.inputs[2].default_value = (1, 1, 1, 1); L.new(cf.outputs[0], mf.inputs[2])
     # mousse sur le dessus
     pe = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], pe.inputs[0]); pe.inputs[1].default_value = .88 if ROC2 else .72; pe.inputs[2].default_value = .97 if ROC2 else .9
     mn = N.new('ShaderNodeTexNoise'); mn.inputs['Scale'].default_value = 4; L.new(geo.outputs['Position'], mn.inputs['Vector'])
     mm = N.new('ShaderNodeMapRange'); L.new(mn.outputs['Fac'], mm.inputs[0]); mm.inputs[1].default_value = .42; mm.inputs[2].default_value = .58
     mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; L.new(pe.outputs[0], mul.inputs[0]); L.new(mm.outputs[0], mul.inputs[1])
-    mo = N.new('ShaderNodeMixRGB'); L.new(mul.outputs[0], mo.inputs[0]); L.new(mf.outputs[0], mo.inputs[1]); mo.inputs[2].default_value = {'n': (.9, .93, 1, 1), 's': (.3, .19, .09, 1), 'l': (.03, .025, .025, 1)}.get(VAR, (.09, .15, .035, 1))
+    mo = N.new('ShaderNodeMixRGB'); L.new(mul.outputs[0], mo.inputs[0]); L.new(mf.outputs[0], mo.inputs[1]); mo.inputs[2].default_value = {'n': (.9, .93, 1, 1), 's': (.3, .19, .09, 1), 'l': (.03, .025, .025, 1), 'k': (.045, .042, .04, 1)}.get(VAR, (.09, .15, .035, 1))
     if VAR == 'n': pe.inputs[1].default_value = .58; pe.inputs[2].default_value = .74; mm.inputs[1].default_value = .3; mm.inputs[2].default_value = .4
     L.new(mo.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .88
     if VAR == 'l':  # fissures incandescentes, rares et irrégulières (cellules larges, coordonnées déformées)
@@ -104,7 +104,7 @@ for nom, parts in FORMES.items():
     png = f'/tmp/roc_{nom}{VAR}_{SUF}.png'; sc.render.filepath = png; bpy.ops.render.render(write_still=True)
     pc = world_to_camera_view(sc, cam, Vector((0, 0, 0)))
     im = Image.open(png).convert('RGBA'); im.putalpha(im.getchannel('A').point(lambda v: 0 if v < 40 else v)); bb = im.getchannel('A').getbbox(); im = im.crop(bb)
-    from PIL import ImageEnhance; a = im.getchannel('A'); im = ImageEnhance.Contrast(ImageEnhance.Brightness(im.convert('RGB')).enhance((.66 if ROC2 else .82) if VAR != 'l' else 1)).enhance(1.18).convert('RGBA'); im.putalpha(a)  # plus sombre et contrasté, comme les montagnes peintes
+    from PIL import ImageEnhance; a = im.getchannel('A'); im = ImageEnhance.Contrast(ImageEnhance.Brightness(im.convert('RGB')).enhance((.66 if ROC2 else .82) if VAR not in ('l', 'k') else 1)).enhance(1.18).convert('RGBA'); im.putalpha(a)  # plus sombre et contrasté, comme les montagnes peintes
     im.save(f'{OUT}/roc_{nom}{VAR}_{SUF}.webp', 'WEBP', quality=86, method=6)
     meta = {'w': im.width, 'h': im.height, 'px': round(pc.x * R - bb[0], 1), 'py': round((1 - pc.y) * R - bb[1], 1), 'ppm': round(R / cd.ortho_scale, 3), 'haut': round(haut, 2), 'larg': round(larg, 2)}
     json.dump(meta, open(f'{OUT}/roc_{nom}{VAR}_{SUF}.webp.json', 'w')); print('FINI', nom, meta, flush=True)

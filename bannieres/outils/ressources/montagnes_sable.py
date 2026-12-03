@@ -1,4 +1,6 @@
-"""Montagnes du désert (03/12) : à partir des montagnes normales (mont_X_h/_b), grès ocre en couches horizontales,
+"""REMPLACÉ le 03/12 au soir par le rendu Blender (DESERT=1 AIGUILLES=1 PEINT=1 RES_M=900 montagnes.py, puis nettoyage/recadrage
+de montagnes_hd.py et couleurs calées par histogramme sur la sortie de ce script) — gardé pour la palette de référence.
+Montagnes du désert (03/12) : à partir des montagnes normales (mont_X_h/_b), grès ocre en couches horizontales,
 ombres chaudes, pied plus clair (sable accumulé). Les montagnes grises détonnaient sur le sable.
 Usage : python3 montagnes_sable.py jeu/imp [--essai dossier]  → mont_X_s_h.webp / mont_X_s_b.webp + entrées imp.json"""
 import sys, glob, os, json, numpy as np

@@ -174,3 +174,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Villes : enduits variés (Bastion), terre battue autour de la place (`matSolSimple(...,piet)`), Sylve en terre moussue.
 - Lave : basalte mat partout (`rocT`), assombri ; rochers d'obstacle teintés par matériau partagé (`planImp(...,teinte)`) au lieu de `clone()` (qui perdait la brume).
 - Fluidité A/B même demi-heure sur le Mac (robot 30 jours) : carte 48,5 → 52,4 img/s, combat 56,8 → 57,4 (bruit).
+- 07/12 (v191, référence Heroes III regardée en vidéo) : ombre de contact au sol sous montagnes, rochers, mines, villes et bâtiments (canal vert de la texture `CHAUD`, dessiné dans `dessinChaud`), et sous les obstacles de combat (plan partagé `TOMBG`/`TOMBM`).

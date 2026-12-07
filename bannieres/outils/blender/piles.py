@@ -80,11 +80,16 @@ sc = scene(); RO = mat('roc', (.42, .4, .4, 1), r=.85, tex='roche.jpg', ech=1.5)
 for k, (x, y, r) in enumerate([(0, 0, .24), (.24, .1, .16), (-.24, .08, .17), (.08, -.22, .14), (-.12, .25, .12), (.2, -.12, .1), (-.2, -.15, .11), (.02, .14, .13)]):
     caillou((x, y, r * .6 + (.08 if k == 7 else 0)), r, FE if k % 3 else RO, k * 3.1)
 rendre(sc, 'pile_minerai')
-# soufre : monticule jaune et cristaux
-sc = scene(); SO = mat('soufre', (.7, .48, 0, 1), r=.55); SP = mat('soufre_p', (.6, .42, .05, 1), r=.95)
-caillou((0, 0, .02), .2, SP, 1.2, .25)
-for k in range(10):
-    a = k / 10 * 6.28; cristal((math.cos(a) * .17, math.sin(a) * .15, .14), random.uniform(.2, .32), .05, SO, (math.cos(a) * .45, math.sin(a) * .45, 0))
+# soufre : 07/12 (« carton ») — croûte de soufre granuleuse sur une roche (au lieu de pics jaunes lisses en plastique) : grumeaux texturés, quelques petits cristaux mats
+sc = scene(); RO6 = mat('roc6', (.38, .35, .31, 1), r=.92, tex='roche.jpg', ech=1.6)
+SO = mat('soufre', (.9, .78, .2, 1), r=.85, tex='roche2.jpg', ech=2.4); SO2 = mat('soufre2', (.8, .66, .14, 1), r=.9, tex='roche.jpg', ech=3)
+caillou((0, 0, -.02), .3, RO6, 2.7, .2).scale = (1.1, .95, .6)
+random.seed(11)
+for k in range(9):
+    a = random.random() * 6.28; d = random.random() ** .6 * .2
+    caillou((math.cos(a) * d, math.sin(a) * d * .9, .1 + (.2 - d) * .4), random.uniform(.06, .11), SO if k % 3 else SO2, random.random() * 9, .45)
+for k in range(5):
+    a = random.random() * 6.28; cristal((math.cos(a) * .09, math.sin(a) * .08, .2), random.uniform(.08, .13), .028, SO2, (math.cos(a) * .5, math.sin(a) * .5, 0))
 rendre(sc, 'pile_soufre')
 # cristal : grappe de prismes rouges irréguliers et facettés sur une pierre (23/11 : plus de polyèdres lisses)
 sc = scene(); CR = mat('cristal', (.55, .02, .05, 1), r=.08, transm=.25, em=(.08, 0, .01, 1)); CR2 = mat('cristal2', (.75, .15, .18, 1), r=.08, transm=.15, em=(.1, .01, .02, 1)); RO3 = mat('roc3', (.35, .33, .32, 1), r=.9, tex='roche.jpg', ech=1.5)
@@ -102,23 +107,22 @@ rendre(sc, 'pile_cristal')
 # gemmes : pierres taillées de couleurs profondes, en tas sur une pierre plate
 sc = scene(); RO4 = mat('roc4', (.4, .37, .34, 1), r=.9, tex='roche.jpg', ech=1.5)
 caillou((0, 0, -.02), .28, RO4, 2.2, .15)
-cols = [(.55, 0, .04, 1), (0, .38, .1, 1), (.02, .08, .55, 1), (.3, .03, .5, 1), (.55, .4, .02, 1)]
-GM = [mat('g%d' % k, c, r=.06, transm=.15, em=tuple(x * .18 for x in c[:3]) + (1,)) for k, c in enumerate(cols)]
-for k in range(22):
-    a = random.random() * 6.28; d = random.random() ** .7 * .22
-    gemme((math.cos(a) * d, math.sin(a) * d * .9, .17 + (.2 - d) * .45 + random.random() * .03), random.uniform(.06, .085), GM[k % 5], (random.random(), random.random(), random.random()))
+cols = [(.3, .02, .04, 1), (.03, .2, .09, 1), (.03, .06, .28, 1), (.16, .04, .24, 1), (.34, .25, .05, 1)]  # 07/12 : couleurs plus profondes (moins « bonbon »)
+GM = [mat('g%d' % k, c, r=.12, transm=.15, em=tuple(x * .08 for x in c[:3]) + (1,)) for k, c in enumerate(cols)]
+for k in range(30):  # 07/12 : gemmes plus petites et plus nombreuses, à moitié prises dans la roche (moins « dés en plastique »)
+    a = random.random() * 6.28; d = random.random() ** .7 * .24
+    gemme((math.cos(a) * d, math.sin(a) * d * .9, .12 + (.2 - d) * .4 + random.random() * .03), random.uniform(.04, .06), GM[k % 5], (random.random(), random.random(), random.random()))
 rendre(sc, 'pile_gemmes')
 # mercure : fioles et bonbonne de verre argenté
-sc = scene(); VE = mat('verre', (.07, .16, .2, 1), r=.06); HG = mat('hg', (.9, .92, .95, 1), m=1, r=.3); BO2 = mat('bouchon', (.45, .3, .18, 1), r=.8)
-# 23/11 : caisse de bois sous les fioles et verre teinté, pour ne plus paraître blanc et plat sur la carte
-CA = mat('caisse', (.85, .62, .42, 1), r=.85, tex='poutre.jpg', ech=2)
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, .02, .04)); bpy.context.object.scale = (.78, .42, .08); bpy.context.object.data.materials.append(CA)
-for x in (-.36, .36):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, .02, .1)); bpy.context.object.scale = (.05, .44, .14); bpy.context.object.data.materials.append(CA)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=.2, location=(0, 0, .2), segments=48, ring_count=24); bpy.context.object.data.materials.append(VE); bpy.ops.object.shade_smooth()
-bpy.ops.mesh.primitive_cylinder_add(radius=.06, depth=.14, location=(0, 0, .44)); bpy.context.object.data.materials.append(VE)
-bpy.ops.mesh.primitive_cylinder_add(radius=.05, depth=.06, location=(0, 0, .53)); bpy.context.object.data.materials.append(BO2)
-for x, y in [(.28, .05), (-.26, .1)]:
-    bpy.ops.mesh.primitive_cylinder_add(radius=.06, depth=.22, location=(x, y, .11)); bpy.context.object.data.materials.append(HG)
-    bpy.ops.mesh.primitive_cylinder_add(radius=.04, depth=.05, location=(x, y, .245)); bpy.context.object.data.materials.append(BO2)
+# 07/12 (« carton ») : plus de caisse rectangulaire — fioles posées sur une pierre plate et dans l'herbe, petite flaque d'argent vif
+sc = scene(); VE = mat('verre', (.07, .16, .2, 1), r=.06); HG = mat('hg', (.9, .92, .95, 1), m=1, r=.25); BO2 = mat('bouchon', (.45, .3, .18, 1), r=.8)
+RO5 = mat('roc5', (.42, .4, .37, 1), r=.9, tex='roche.jpg', ech=1.5)
+random.seed(5); caillou((0.03, 0, -.03), .34, RO5, 3.1, .18).scale = (1.15, .9, .55)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=.19, location=(-.02, 0, .2), segments=48, ring_count=24); bpy.context.object.data.materials.append(VE); bpy.ops.object.shade_smooth()
+bpy.ops.mesh.primitive_cylinder_add(radius=.055, depth=.13, location=(-.02, 0, .42)); bpy.context.object.data.materials.append(VE)
+bpy.ops.mesh.primitive_cylinder_add(radius=.048, depth=.06, location=(-.02, 0, .5)); bpy.context.object.data.materials.append(BO2)
+for x, y, h, inc in [(.27, .06, .2, 0), (-.3, .1, .18, 0), (.18, -.2, .15, 0)]:
+    bpy.ops.mesh.primitive_cylinder_add(radius=.055, depth=h, location=(x, y, .05 + h / 2), rotation=(inc, inc * .6, 0)); bpy.context.object.data.materials.append(HG); bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_cylinder_add(radius=.036, depth=.05, location=(x + inc * .1, y - inc * .06, .07 + h), rotation=(inc, inc * .6, 0)); bpy.context.object.data.materials.append(BO2)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=.045, location=(.33, -.27, .0)); bpy.context.object.scale = (1.5, 1, .25); bpy.context.object.data.materials.append(HG); bpy.ops.object.shade_smooth()
 rendre(sc, 'pile_mercure')

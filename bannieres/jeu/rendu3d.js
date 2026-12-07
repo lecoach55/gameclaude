@@ -34,7 +34,7 @@ let ECH=3;// répétitions des textures par unité (carte 3, combat 1.4, ville .
 const MATS={};function mat(c,o={}){if(o.map===null)delete o.map;if(o.tri&&!RES.tx[o.tri])o=Object.assign({},o,{tri:null});if(o.tri)o=Object.assign({},o,{ech:(o.ech||1)*ECH});const k=c+JSON.stringify(o,(n,v)=>n==='map'?(v&&v.uuid):v);if(MATS[k])return MATS[k];const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:o.r??.85,metalness:o.m||0,flatShading:!!o.plat},o.map?{map:o.map}:{},o.tri?{map:RES.tx[o.tri]}:{}));if(o.em){m.emissive=new T.Color(o.em);m.emissiveIntensity=o.ei||1;}if(o.vc)m.vertexColors=true;if(o.transp){m.transparent=true;m.opacity=o.transp;}return MATS[k]=brume(m,o);}
 // ---------- ressources réalistes : textures Poly Haven (CC0) et arbres/rochers pré-rendus (imposteurs) ----------
 const RES={tx:{},img:{},pret:false,lay:null,atlas:null,imp:null};
-const NOMS_TX=['sol_herbe_n','sol_terre_n','sol_rude_n','sol_neige_n','sol_sable_n','sol_marais_n','sol_lave_n','sol_fond_n','sol_route_n','enduit','poutre','pave','mur3','ardoise2','sol_herbe','sol_terre','sol_rude','sol_neige','sol_sable','sol_marais','sol_lave','sol_fond','sol_route','roche','roche2','neige','mur','mur2','ardoise','tuile','chaume','bois','ecorce','ciel'];
+const NOMS_TX=['sol_herbe_n','sol_terre_n','sol_rude_n','sol_neige_n','sol_sable_n','sol_marais_n','sol_lave_n','sol_fond_n','sol_route_n','enduit','poutre','pave','mur3','ardoise2','sol_herbe','sol_terre','sol_rude','sol_neige','sol_sable','sol_marais','sol_lave','sol_fond','sol_route','roche','roche2','neige','mur','mur2','ardoise','tuile','chaume','bois','ecorce','ciel','horizon'];
 function srcRes(id,f){const el=document.getElementById(id);return el?'data:'+(f.endsWith('.webp')?'image/webp':'image/jpeg')+';base64,'+el.textContent.trim():f;}
 function chargerImg(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;});}
 let RESP=null;function chargerRes(){if(RESP)return RESP;RESP=(async()=>{
@@ -710,6 +710,18 @@ function texSolCombat(ter){const c=mkC(1024,1024),g=c.getContext('2d');const P=P
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(4,4);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
 function arbreType(ter,r){return ter==='neige'?'sapinN':ter==='sable'?(r.f()<.5?'palmier':'cactus'):ter==='lave'?'mort':ter==='marais'?(r.f()<.5?'mort':'feuillu'):ter==='rude'?(r.f()<.5?'sapin':'feuillu'):(r.f()<.3?'sapin':'feuillu');}
 const BLANC=(()=>{const t=new T.DataTexture(new Uint8Array([255]),1,1,T.RedFormat);t.needsUpdate=true;return t;})();
+/* 07/12 : bande d'horizon des combats (Heroes III) — couleurs par terrain : ciel (haut → bas), voile de lointain sur les montagnes, force de la neige */
+const HZC={herbe:{ciel:[[104,152,212],[206,220,232]],voile:[170,192,214],kv:.32,neige:0},terre:{ciel:[[104,140,188],[206,206,204]],voile:[186,190,198],kv:.4,neige:0},rude:{ciel:[[110,136,170],[200,198,194]],voile:[176,178,184],kv:.42,neige:.15},
+ marais:{ciel:[[112,124,130],[176,180,170]],voile:[150,156,148],kv:.5,neige:0},neige:{ciel:[[150,170,196],[222,228,234]],voile:[214,222,232],kv:.45,neige:.75},sable:{ciel:[[120,150,186],[232,210,170]],voile:[214,190,150],kv:.55,neige:0,chaud:[1.25,1.02,.72]},
+ lave:{ciel:[[40,14,12],[120,48,28]],voile:[70,30,24],kv:.55,neige:0,sombre:.32}};
+const HZT={};function horizonTex(ter){ter=ter in HZC?ter:'herbe';if(HZT[ter])return HZT[ter];const im=RES.img.horizon,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;const c=mkC(w,h),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const P=HZC[ter];const d=g.getImageData(0,0,w,h),a=d.data;
+ for(let y=0;y<h;y++){const ty=y/h;const cs=P.ciel[0].map((v,k)=>v+(P.ciel[1][k]-v)*Math.pow(ty,1.4));const fb=Math.min(1,Math.max(0,(ty-.72)/.26));for(let x=0;x<w;x++){const o=(y*w+x)*4;let r=a[o],gg=a[o+1],b=a[o+2];
+  const mg=Math.min(1,Math.max(0,((r+b)/2-gg-120)/80));/* clé magenta = ciel */let l=(r*.3+gg*.59+b*.11);if(P.neige){const sn=P.neige*Math.min(1,Math.max(0,(1-ty*1.6)))*(.5+l/510);r+=(235-r)*sn;gg+=(240-gg)*sn;b+=(248-b)*sn;}
+  if(P.chaud){const l2=(r+gg+b)/3;r=l2*P.chaud[0];gg=l2*P.chaud[1];b=l2*P.chaud[2];}if(P.sombre){r=l*P.sombre*1.25;gg=l*P.sombre*.7;b=l*P.sombre*.6;}const kv=P.kv*(.6+.6*ty);r+=(P.voile[0]-r)*kv;gg+=(P.voile[1]-gg)*kv;b+=(P.voile[2]-b)*kv;
+  a[o]=r+(cs[0]-r)*mg;a[o+1]=gg+(cs[1]-gg)*mg;a[o+2]=b+(cs[2]-b)*mg;a[o+3]=255*(1-fb*fb*(3-2*fb));}}
+ g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearFilter;t.generateMipmaps=false;return HZT[ter]=t;}
+/* 07/12 : allée de ville à bords irréguliers (sommets du bord déplacés par un bruit) au lieu d’un ruban à bords droits */
+function gBord(w,l,gr){const g=new T.PlaneGeometry(w,l,4,Math.round(l*2.5));const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i);const k=Math.abs(x)/(w/2);if(k<.3)continue;const n=Math.sin(y*1.7+gr)*.5+Math.sin(y*4.1+gr*2.3)*.3+Math.sin(y*9.3+gr*.7)*.2;pa.setX(i,x+Math.sign(x)*n*.28*k);}g.rotateX(-Math.PI/2);return g;}
 let CR=null;// rendu des combats (contexte partagé avec la carte quand elle existe)
 function rendu(){if(ren)return ren;if(CR)return CR;try{CR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:false});CR.outputColorSpace=T.SRGBColorSpace;CR.toneMapping=T.ACESFilmicToneMapping;CR.shadowMap.enabled=true;CR.shadowMap.type=T.PCFSoftShadowMap;}catch(e){CR=null;}return CR;}
 A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const FT=[performance.now()];/* 03/12 : temps de chaque étape (A.fcStats), mesuré sur le Mac */const ter=C.terrain==='eau'?'herbe':C.terrain;const W=Math.round(geo.W);Hs=Math.round(Hs);
@@ -759,9 +771,18 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const FT=[
   for(let k=0;k<30;k++){const bord=k<13;const cx0=bord?(rt.f()<.5?-1:1)*(6.6+rt.f()*1.6):(rt.f()-.5)*14.6,cz0=bord?rt.f()*9:-.3+rt.f()*9.2;const nb=2+rt.i(0,1);
    for(let j=0;j<nb;j++){const x=cx0+(rt.f()-.5)*.6,z=cz0+(rt.f()-.5)*.45;if(occ.some(([ox,oz])=>Math.hypot(ox-x,oz-z)<.75))continue;
     let nm=TF[rt.i(0,TF.length-1)];if(!bord&&nm==='touffe_c')nm='touffe_a';if(!RES.imp[nm+'_h'])continue;imp(nm,x,hS(x,z),z,(bord?.26:.18)+rt.f()*.1);}}}
+ // 07/12 (référence Heroes III) : horizon — montagnes au loin et ciel en haut du champ de bataille (photo Poly Haven alps_field, CC0, outils/ressources/horizon.py ; le ciel est une clé magenta remplacée par un ciel peint selon le terrain)
+ if(reel&&RES.img.horizon&&cam.isPerspectiveCamera&&!C.ville){try{const hzT=horizonTex(ter);const f=cam.getWorldDirection(new T.Vector3());
+  const sol=ny=>{const d=new T.Vector3(0,ny,.5).unproject(cam).sub(cam.position).normalize();return d.y<-1e-4?cam.position.clone().addScaledVector(d,-cam.position.y/d.y):null;};
+  const yb=.5,P=sol(yb);if(P){const D=P.clone().sub(cam.position).dot(f)*.995;const at=(nx,ny)=>{const d=new T.Vector3(nx,ny,.5).unproject(cam).sub(cam.position).normalize();return cam.position.clone().addScaledVector(d,D/d.dot(f));};
+   const q=[at(-1.04,yb-.06),at(1.04,yb-.06),at(1.04,1.03),at(-1.04,1.03)];const bw=W*1.04,bh=Hs*(1.09-yb)/2;const vT=Math.min(1,2048*bh/bw/466);
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([...q[0].toArray(),...q[1].toArray(),...q[2].toArray(),...q[3].toArray()],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,vT,0,vT],2));g.setIndex([0,1,2,0,2,3]);
+   const m=new T.MeshBasicMaterial({map:hzT,transparent:true,depthWrite:true,toneMapped:false,fog:false});const o=new T.Mesh(g,m);o.renderOrder=-2;sc.add(o);
+   sc.background=new T.Color().setRGB(...HZC[ter in HZC?ter:'herbe'].ciel[0].map(v=>v/255)).convertSRGBToLinear();
+   sc.userData.jet=[g,m];}}catch(e){console.warn('horizon',e);}}
  // 03/12 : préchauffage (A.prechauffer) : la scène est seulement compilée (compilation des nuanceurs en parallèle, sans rendu ni lecture d'image),
  // pour que le premier vrai combat ne fige plus l'écran le temps de compiler (≈ 0,45 s sur le Mac de Victor)
- if(A._pre){try{R0.compile(sc,cam);}finally{U.fog.value=fog0;U.N.value=n0;U.haze.value.copy(hz0);U.hazeD.value.copy(hd0);sc.traverse(o=>{if(o.geometry&&o.geometry===gs)o.geometry.dispose();});if(ms.map)ms.map.dispose();ms.dispose();if(!envH)envC.dispose();}return null;}
+ if(A._pre){try{R0.compile(sc,cam);}finally{U.fog.value=fog0;U.N.value=n0;U.haze.value.copy(hz0);U.hazeD.value.copy(hd0);sc.traverse(o=>{if(o.geometry&&o.geometry===gs)o.geometry.dispose();});if(ms.map)ms.map.dispose();ms.dispose();(sc.userData.jet||[]).forEach(x=>x.dispose());if(!envH)envC.dispose();}return null;}
  // rendu
  const dpr0=R0.getPixelRatio(),sz=R0.getSize(new T.Vector2());const exp0=R0.toneMappingExposure,cc=R0.getClearColor(new T.Color()),ca=R0.getClearAlpha();
  const SS=window.SS_C||(S.msaa===false?1.6:1);/* 02/12 (relecture) : sans MSAA (puce Intel), le fond de combat rendu une seule fois est suréchantillonné ×1,6 puis réduit (bords lisses, coût unique) */R0.setPixelRatio(dpr*SS);R0.setSize(W,Hs,false);R0.toneMappingExposure=lave?1:ter==='sable'?1.12:ter==='neige'?1.2:1.38;/* 02/12 : désert et neige moins délavés en combat *//* 01/12 : 1,24 → 1,3, compense la lisière assombrie (champ aussi lumineux qu’avant) */R0.shadowMap.enabled=true;R0.shadowMap.autoUpdate=true;R0.shadowMap.needsUpdate=true;A._ombK=1e9;
@@ -780,7 +801,7 @@ A.fondCombat=(C,geo,cam,Hs,dpr)=>{const R0=rendu();if(!R0)return null;const FT=[
  FT.push(performance.now());
  // remise en état du rendu de la carte
  R0.setClearColor(cc,ca);R0.toneMappingExposure=exp0;R0.setPixelRatio(dpr0);R0.setSize(sz.x,sz.y,false);U.fog.value=fog0;U.N.value=n0;U.haze.value.copy(hz0);U.hazeD.value.copy(hd0);
- sc.traverse(o=>{if(o.geometry&&o.geometry===gs)o.geometry.dispose();});if(ms.map)ms.map.dispose();ms.dispose();if(!envH)envC.dispose();if(sun.shadow.map)sun.shadow.map.dispose();
+ sc.traverse(o=>{if(o.geometry&&o.geometry===gs)o.geometry.dispose();});if(ms.map)ms.map.dispose();ms.dispose();(sc.userData.jet||[]).forEach(x=>x.dispose());if(!envH)envC.dispose();if(sun.shadow.map)sun.shadow.map.dispose();
  FT.push(performance.now());A.fcStats={scene:FT[1]-FT[0],rendu:FT[2]-FT[1],etalon:FT[3]-FT[2],lisiere:FT[4]-FT[3],obst:FT[5]-FT[4],nObst:obs.length,fin:FT[6]-FT[5],px:W*dpr*SS+'x'+Hs*dpr*SS};
  return out;};
 
@@ -914,7 +935,7 @@ A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;const PVT=[performance
  sun.castShadow=!window.PV_NOSH;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:25,bottom:-25,near:1,far:80});sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;sun.shadow.camera.updateProjectionMatrix();
  // sol, chemin, arbres
  const terS=nuit||hd?'terre':'herbe';const reel=!!(RES.lay&&RES.atlas);const ts=reel?null:texSolCombat(terS);if(ts)ts.repeat.set(10,10);const gs=new T.PlaneGeometry(300,300,1,1).rotateX(-Math.PI/2);const ms=reel?matSolSimple(IDT[terS],SEC[terS],.22,.7,true):new T.MeshStandardMaterial({map:ts,roughness:.95,color:nuit?0x8a8078:0xffffff});if(reel&&nuit)ms.color.set(0x9a9088);if(reel&&hd)ms.color.set(0xc8b49c);const msol=new T.Mesh(gs,ms);msol.receiveShadow=true;sc.add(msol);
- const ch=new T.Mesh(new T.PlaneGeometry(2.6,40).rotateX(-Math.PI/2),reel?(v.fac==='sylve'?matSolSimple(1,0,.3,.55):matSolSimple(8,2,.3,.4)):new T.MeshStandardMaterial({color:nuit?0x6a5a4a:0xc8a878,roughness:1,transparent:true,opacity:.85}));ch.position.set(0,.02,8);if(reel&&hd)ch.material.color.set(0xd8b48c);if(reel&&nuit)ch.material.color.set(0x7a7484);/* 23/11 : allée de la Nécropole moins blanche la nuit */ch.receiveShadow=true;sc.add(ch);
+ const ch=new T.Mesh(gBord(2.6,40,7),reel?(v.fac==='sylve'?matSolSimple(1,0,.3,.55):matSolSimple(8,2,.3,.4)):new T.MeshStandardMaterial({color:nuit?0x6a5a4a:0xc8a878,roughness:1,transparent:true,opacity:.85}));ch.position.set(0,.02,8);if(reel&&hd)ch.material.color.set(0xd8b48c);if(reel&&nuit)ch.material.color.set(0x7a7484);/* 23/11 : allée de la Nécropole moins blanche la nuit */ch.receiveShadow=true;sc.add(ch);
  const vis=z=>2*(camZ-z)*tf*asp;// largeur visible à la profondeur z
  const mV=mat(0xffffff,{vc:1,r:.82}),mP=mat(0xffffff,{vc:1,r:.95});
  const ty=()=>nuit?'mort':syl?(r.f()<.6?'sapin':'feuillu'):hd?(r.f()<.4?'mort':'feuillu'):(r.f()<.3?'sapin':'feuillu');
@@ -932,7 +953,7 @@ A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;const PVT=[performance
  // place pavée, puits, tonneaux, caisses et lanternes (accessoires photographiés)
  const jetV=[ch.material];/* 07/12 (relecture) : matériaux et formes propres à cette ville, libérés à la fin */
  if(reel&&v.fac!=='horde'){ECH=.55;/* 07/12 (art-bannieres-11) : place en pavés clairs de l'allée de devant (son propre matériau), bord irrégulier au lieu d'un disque sombre */const gPl=new T.CircleGeometry(4.2,64);{const pa=gPl.attributes.position;for(let i=1;i<pa.count;i++){const a=Math.atan2(pa.getY(i),pa.getX(i));const k=1+.035*Math.sin(a*3+v.x)+.025*Math.sin(a*5+v.y*1.7);pa.setXY(i,pa.getX(i)*k,pa.getY(i)*k);}}gPl.rotateX(-Math.PI/2);const mPl=v.fac==='sylve'?matSolSimple(1,0,.3,.55):matSolSimple(8,1,.34,.25);/* 07/12 : à la Sylve, place et allée en terre battue moussue (les pavés de pierre juraient avec les maisons-arbres) */if(nuit)mPl.color.set(0x8a8494);const pl=new T.Mesh(gPl,mPl);jetV.push(gPl,mPl);pl.position.set(0,.025,4.5);pl.scale.set(1.25,1,.8);pl.receiveShadow=true;sc.add(pl);
-  const ch2=new T.Mesh(new T.PlaneGeometry(2.4,22).rotateX(-Math.PI/2),mPl);ch2.position.set(0,.02,-3);ch2.receiveShadow=true;sc.add(ch2);
+  const ch2=new T.Mesh(gBord(2.4,22,3),mPl);jetV.push(ch2.geometry);ch2.position.set(0,.02,-3);ch2.receiveShadow=true;sc.add(ch2);
   const pu=new T.Group();pu.position.set(2.9,0,5.9);pu.scale.setScalar(1.25);/* 07/12 : puits moins massif, ne cache plus l'hôtel de ville */bloc(pu,GCYL,0xb0a898,PM3,[0,.32,0],null,[1,.64,1]);bloc(pu,GCYL,0x1a3a4a,{r:.05},[0,.6,0],null,[.8,.02,.8]);for(const s2 of [-1,1])bloc(pu,GBOX,0x5a4030,PP,[s2*.45,1,0],null,[.08,1.3,.08]);bloc(pu,PRISME,0x7a7a82,PT,[0,1.68,0],null,[1.2,.5,1]);sc.add(fusionner(pu));}
  if(reel){const qA=cam.quaternion.clone();const acc=(nom,ht,x,z)=>{const o=planImp('b',nom,ht,r.f()<.5,qA);if(o){o.position.set(x,0,z);sc.add(o);}};
   // 24/11 : accessoires propres à chaque faction (outils/blender/accessoires_peints.py) ; tonneaux et caisses gardés pour le Bastion

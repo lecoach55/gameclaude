@@ -16,7 +16,7 @@ from scipy.ndimage import binary_opening
 ter=binary_opening(ter,np.ones((5,5)))
 crete=np.array([np.argmax(ter[:,x]) if ter[:,x].any() else h for x in range(w)],np.float32)
 k=9;crete=np.convolve(np.pad(crete,(k,k),mode='edge'),np.ones(2*k+1)/(2*k+1),mode='valid')
-yy=np.arange(h)[:,None];ciel=np.clip((crete[None,:]+2-yy)/3,0,1)  # 1 au-dessus de la crête, fondu sur 3 px
+yy=np.arange(h)[:,None];ciel=(yy<crete[None,:]+1.5).astype(np.float32)  # coupe franche (le fondu laissait un liseré rose)
 out=a*(1-ciel[...,None])+np.array([1,0,1])*ciel[...,None]
 dst=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../jeu/tex3d/horizon.jpg')
 Image.fromarray((out*255).astype(np.uint8)).save(dst,quality=90,optimize=True);print(dst,os.path.getsize(dst))

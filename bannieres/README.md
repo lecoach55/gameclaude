@@ -175,3 +175,11 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Lave : basalte mat partout (`rocT`), assombri ; rochers d'obstacle teintés par matériau partagé (`planImp(...,teinte)`) au lieu de `clone()` (qui perdait la brume).
 - Fluidité A/B même demi-heure sur le Mac (robot 30 jours) : carte 48,5 → 52,4 img/s, combat 56,8 → 57,4 (bruit).
 - 07/12 (v191, référence Heroes III regardée en vidéo) : ombre de contact au sol sous montagnes, rochers, mines, villes et bâtiments (canal vert de la texture `CHAUD`, dessiné dans `dessinChaud`), et sous les obstacles de combat (plan partagé `TOMBG`/`TOMBM`).
+
+### 07/12 après-midi (v192) — d'après des vidéos de Heroes III
+- Combats : horizon de montagnes (tex3d/horizon.jpg, Poly Haven « alps_field » CC0, `outils/ressources/horizon.py` : ciel en clé magenta) posé derrière la lisière (`fondCombat`, distance ×1,03 du point à mi-hauteur d'écran), couleurs, cadrage et sens par terrain (`HZC`, `UH`), neige sur les sommets, ciel rougeoyant sur la lave.
+- Villes : mêmes montagnes au loin (`horizonCv(…,true)`, teintes par faction), ciel photo seulement à la Horde, allées à bords irréguliers (`gBord`), rochers ocre à la Horde, séchoir en cuir.
+- Carte : petites fleurs par taches dans l'herbe (shader du sol, hors routes, coupé en Économie).
+- Blender : piles de mercure (sur pierre, sans caisse), soufre (croûte minérale), gemmes (plus petites, plus sombres) — `piles.py` ; entrées de mine `ROT=25 ROC2=1 VAR=… mine_peinte.py` (roche à arêtes vives).
+- A/B robot 30 jours sur le Mac (même demi-heure) : carte 43-44 → 44,9 img/s, combat 47-53 → 52,5.
+- Connu (déjà en v191) : singe téléphone, « computeBoundingSphere radius NaN » une fois.

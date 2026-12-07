@@ -73,7 +73,7 @@ W.mesurer=async(id)=>{await ready;if(!renderer)init(64,64);const R=fabriquer(id)
  scene.remove(R.root);return [bb.min.x,bb.min.y,bb.min.z,bb.max.x,bb.max.y,bb.max.z].map(x=>+x.toFixed(2));};
 W.studioPret=ready.then(ok=>({ok,err:K.err||null,ids:Object.keys(DEFS).concat(Object.keys(QDEFS)),q:Object.fromEntries(Object.entries(QDEFS).map(([k,v])=>[k,[v.fw,v.fh,v.u]]))}));
 // ---------- portraits des héros (buste en 3/4) ----------
-W.rendrePortrait=async(p)=>{await ready;const S=p.taille||128;if(!renderer)init(S,S);renderer.setSize(S,S);
+W.rendrePortrait=async(p)=>{await ready;const S=p.taille||128;if(!renderer)init(S,S);renderer.setSize(S,S);renderer.toneMappingExposure=p.expo||1.55;/* 07/12 : exposition par portrait (elfes moins « brûlés ») */
  const R=makeChar(p.f,Object.assign({s:1,set:'mx',kind:'hero',gsat:.9,gdk:1.3,gamt:.08},p.o||{}));mxLift(R,p.lift||.16);if(p.cache)R.model.traverse(m=>{if(m.isMesh&&new RegExp(p.cache,'i').test(m.name))m.visible=false;});if(p.yeux)eyeGlow(R,p.yeux,.8);
  scene.add(R.root);R.root.rotation.y=p.rot??.42;pose(R,'idle',p.t??.15);R.root.updateMatrixWorld(true);
  const hb=boneBy(R,/Head$/);const h=new THREE.Vector3();hb.getWorldPosition(h);

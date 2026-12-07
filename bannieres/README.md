@@ -164,7 +164,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Place de ville : pavés clairs de l'allée (`matSolSimple(8,1,.34,.25)`, matériau propre, libéré en fin de panorama), bord légèrement irrégulier ; lanternes sur poteaux avec halo chaud (fort à la Nécropole) ; puits avancé (2,9 ; 5,9), plus petit.
 - Rochers d'obstacle de combat à la taille de leur case.
 - Portraits : plus de chevaliers verts/jaunes (teintes désaturées `gsat`), elfes moins brûlés (`expo` par portrait dans studio.js, 0,62 pour hx_ysolde). Attention : `cache:'Helmet'` ne retire pas le casque d'hx_aldric.
-- Mines sur la lave : entrée en basalte mat (`VAR=k python mine_peinte.py`, sortie `_l`) au lieu de la « carapace » à fissures.
+- Mines sur la lave : entrée en basalte mat (`ROT=25 ROC2=1 VAR=k python mine_peinte.py`, sortie `_l` ; 07/12 après-midi : toutes les variantes refaites en ROC2=1, arêtes vives) au lieu de la « carapace » à fissures.
 
 ### 07/12 midi (v189) — moins « carton »
 - Brouillard de guerre : les objets (instances) prennent la valeur au pied (`vBsA`), tout ou rien : plus de découpe droite ni de silhouette plate.

@@ -165,3 +165,12 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Rochers d'obstacle de combat à la taille de leur case.
 - Portraits : plus de chevaliers verts/jaunes (teintes désaturées `gsat`), elfes moins brûlés (`expo` par portrait dans studio.js, 0,62 pour hx_ysolde). Attention : `cache:'Helmet'` ne retire pas le casque d'hx_aldric.
 - Mines sur la lave : entrée en basalte mat (`VAR=k python mine_peinte.py`, sortie `_l`) au lieu de la « carapace » à fissures.
+
+### 07/12 midi (v189) — moins « carton »
+- Brouillard de guerre : les objets (instances) prennent la valeur au pied (`vBsA`), tout ou rien : plus de découpe droite ni de silhouette plate.
+- Imposteurs : pied effiloché par un bruit + seuil d'alpha bruité sur les bords (carte : `matImp`, combats : matériau `impl2` de `planImp` avec attribut `aSk` = enfoncement dans le sol). Accessoires bas (lanternes, tonneaux…) gardent `impl`.
+- `lieuImp` et imposteurs de carte avancés vers la caméra le long du rayon (même place à l'écran) : le sol ne les coupe plus.
+- `outils/ressources/usure_imp.py` : usure des bâtiments pré-rendus (lv_*, mv_*) à partir des originaux de `lv_propres/` (relancer ne cumule pas).
+- Villes : enduits variés (Bastion), terre battue autour de la place (`matSolSimple(...,piet)`), Sylve en terre moussue.
+- Lave : basalte mat partout (`rocT`), assombri ; rochers d'obstacle teintés par matériau partagé (`planImp(...,teinte)`) au lieu de `clone()` (qui perdait la brume).
+- Fluidité A/B même demi-heure sur le Mac (robot 30 jours) : carte 48,5 → 52,4 img/s, combat 56,8 → 57,4 (bruit).

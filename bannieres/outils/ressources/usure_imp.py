@@ -39,7 +39,7 @@ def user(nom,force=1.):
         b0=a[...,:3];lum0=b0.mean(2);sat=b0.max(2)-b0.min(2);yy2=np.linspace(0,1,h)[:,None]
         m=((lum0>.8)&(sat<.12)&(yy2>.16)&(al>.5)).astype(np.float32)
         m=np.asarray(Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))).astype(np.float32)/255
-        rgb=rgb*(1-m[...,None])+np.array([.62,.42,.2])*m[...,None]
+        rgb=rgb*(1-m[...,None])+np.array([.4,.28,.15])*m[...,None]
     out=np.concatenate([np.clip(rgb,0,1),al[...,None]],2)
     Image.fromarray((out*255).astype(np.uint8),'RGBA').save(os.path.join(DST,nom+'.webp'),quality=88,method=6)
 if __name__=='__main__':

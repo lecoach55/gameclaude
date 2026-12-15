@@ -195,3 +195,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Taverne : une rumeur de Valcendre par semaine et par ville (`rumeur()` dans lore.js, sans tirage du jeu).
 - Désert : rochers de grès à arêtes vives (`ROC2=1 VAR=s ELEV=52 SUF=h rochers_peints.py`, ombres relevées gamma 0,78), même largeur à l’écran (`haut` recalculé), art-bannieres-11 n°1 ; idem neige (`VAR=n`, fini les boules blanches).
 - Annonce de la semaine : ligne de l'univers sur la créature de la semaine.
+- Ville : devise de la faction à côté du nom (masquée au téléphone).

@@ -220,3 +220,5 @@ h1 span{color:#e8b850;font-style:italic}
 
 input[type=range]{accent-color:#b8862e}/* 03/12 (graphiste) : curseur doré au lieu du bleu du navigateur */
 i.lore{display:block;margin-top:4px;font-size:.88em;opacity:.78}
+
+.devise{color:#b09a74;font-style:italic}@media (max-width:760px){.devise{display:none}}

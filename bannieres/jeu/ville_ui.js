@@ -26,7 +26,7 @@ function dessinerVille(){if(!VI)return;const cv=$('cvVille');const g=cv.getConte
  if(VI.survol){const z=VI.survol;const ol=contourBat(z.b);if(ol){g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.75+.25*Math.sin(t*5);g.drawImage(ol.c,ol.x,ol.y);g.restore();}else{g.strokeStyle='rgba(255,224,138,.9)';g.lineWidth=2;g.setLineDash([6,4]);g.strokeRect(z.x/VI.dpr,z.y/VI.dpr,z.w/VI.dpr,z.h/VI.dpr);g.setLineDash([]);}g.font='bold 15px Palatino,Georgia,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#000';const n=batNom(z.b,VI.v.fac);g.strokeText(n,(z.x+z.w/2)/VI.dpr,z.y/VI.dpr-4);g.fillStyle='#ffe8a0';g.fillText(n,(z.x+z.w/2)/VI.dpr,z.y/VI.dpr-4);}
  g.restore();}
 function majVille(){const v=VI.v,p=G.joueurs[v.prop];const h=herosVille();
- $('vNom').innerHTML=`${esc(v.nom)} <small style="color:#c9b38a">— ${FAC[v.fac].ville}${v.construit?' · déjà construit aujourd’hui':''}</small>`;
+ $('vNom').innerHTML=`${esc(v.nom)} <small style="color:#c9b38a">— ${FAC[v.fac].ville}${v.construit?' · déjà construit aujourd’hui':''}</small>${typeof LORE!=='undefined'&&LORE.factions&&LORE.factions[v.fac]?`<small class="devise"> · « ${esc(LORE.factions[v.fac].devise)} »</small>`:''}`;/* 15/12 : devise de la faction (masquée au téléphone) */
  $('vRes').innerHTML=RES.map(r=>`<span>${imgRes(r,16)}${p.res[r]}</span>`).join('');peindreCanvasRes($('vRes'));
  const zone=document.querySelector('.ville-armees');const listes=[{titre:'Garnison',armee:v.garn,ville:v}];if(h)listes.push({titre:h.nom,armee:h.armee,heros:h});
  editeurArmees(zone,listes,()=>{});zone.querySelectorAll('.arm-tit').forEach(e=>e.style.color='#d8c49a');

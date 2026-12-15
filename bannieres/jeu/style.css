@@ -219,3 +219,4 @@ h1 span{color:#e8b850;font-style:italic}
 .fs-vil{width:96px;height:64px;flex:none;border:2px solid #7a5520;border-radius:4px;box-shadow:0 0 0 1px rgba(226,191,106,.45);background:#1a0f06}@media (max-width:860px){.fs-vil{width:54px;height:36px}}
 
 input[type=range]{accent-color:#b8862e}/* 03/12 (graphiste) : curseur doré au lieu du bleu du navigateur */
+i.lore{display:block;margin-top:4px;font-size:.88em;opacity:.78}

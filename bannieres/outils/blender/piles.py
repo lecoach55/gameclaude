@@ -107,11 +107,11 @@ rendre(sc, 'pile_cristal')
 # gemmes : pierres taillées de couleurs profondes, en tas sur une pierre plate
 sc = scene(); RO4 = mat('roc4', (.4, .37, .34, 1), r=.9, tex='roche.jpg', ech=1.5)
 caillou((0, 0, -.02), .28, RO4, 2.2, .15)
-cols = [(.3, .02, .04, 1), (.03, .2, .09, 1), (.03, .06, .28, 1), (.16, .04, .24, 1), (.34, .25, .05, 1)]  # 07/12 : couleurs plus profondes (moins « bonbon »)
-GM = [mat('g%d' % k, c, r=.12, transm=.15, em=tuple(x * .08 for x in c[:3]) + (1,)) for k, c in enumerate(cols)]
+cols = [(.26, .015, .03, 1), (.02, .16, .07, 1), (.025, .05, .22, 1)]  # 15/12 : rubis, émeraudes, saphirs seulement (5 couleurs vives faisaient « bonbons »)
+GM = [mat('g%d' % k, c, r=.05, transm=.25, em=tuple(x * .05 for x in c[:3]) + (1,)) for k, c in enumerate(cols)]
 for k in range(30):  # 07/12 : gemmes plus petites et plus nombreuses, à moitié prises dans la roche (moins « dés en plastique »)
     a = random.random() * 6.28; d = random.random() ** .7 * .24
-    gemme((math.cos(a) * d, math.sin(a) * d * .9, .12 + (.2 - d) * .4 + random.random() * .03), random.uniform(.04, .06), GM[k % 5], (random.random(), random.random(), random.random()))
+    gemme((math.cos(a) * d, math.sin(a) * d * .9, .12 + (.2 - d) * .4 + random.random() * .03), random.uniform(.04, .06), GM[(k * 7) % 3 if k % 4 else 0], (random.random(), random.random(), random.random()))
 rendre(sc, 'pile_gemmes')
 # mercure : fioles et bonbonne de verre argenté
 # 07/12 (« carton ») : plus de caisse rectangulaire — fioles posées sur une pierre plate et dans l'herbe, petite flaque d'argent vif

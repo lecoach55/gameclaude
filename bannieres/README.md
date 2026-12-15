@@ -183,3 +183,11 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Blender : piles de mercure (sur pierre, sans caisse), soufre (croûte minérale), gemmes (plus petites, plus sombres) — `piles.py` ; entrées de mine `ROT=25 ROC2=1 VAR=… mine_peinte.py` (roche à arêtes vives).
 - A/B robot 30 jours sur le Mac (même demi-heure) : carte 43-44 → 44,9 img/s, combat 47-53 → 52,5.
 - Connu (déjà en v191) : singe téléphone, « computeBoundingSphere radius NaN » une fois.
+
+### 15/12 (v193) — références Olden Era, univers et vie sur la carte
+- Carte : bosquets d'automne (feuillus et jeunes arbres par groupes de 3 cases, ≈ 30 %) recolorés roux/doré dans le shader des imposteurs (`patchImp`, bleu négatif de la couleur d'instance = drapeau automne).
+- Renards d'ambiance (`animRenards`, rendu3d.js) : 3 au plus, sur herbe/terre/neige visibles près du point regardé, loin des villes, objets et gardes ; marche/arrêt, demi-tour devant l'obstacle. Pur décor, hasard propre (`creeRng(915)`), coupés en Économie. Feuille `imp/anim_renard.webp` (4 rangées × 8 images) par `outils/blender/renard.py Fox.glb dossier` (modèle « Fox » de glTF-Sample-Assets, Khronos : PixelMannen CC0, tomkranis CC BY 4.0 — crédit à l'accueil).
+- Univers « Valcendre » (`jeu/lore.js`, textes seulement) : Chroniques (accueil et menu ☰), devise et histoire des factions, une ligne par héros, créature et lieu de la carte, messages de chargement.
+- Blender : gemmes en 3 teintes profondes (`piles.py`), rochers des villes à arêtes vives et mousse (`ROC2=1 VAR=m ELEV=8 SUF=b rochers_peints.py`).
+- Outil commun `youtube_cadres.js` : `ici()` (attend la fin des pubs, met en pause, prend l'image), `recadre(x,y,l)`.
+- Correction : « computeBoundingSphere radius NaN » du singe (téléphone et ordinateur) — la ville du décor de l'accueil n'a pas de coordonnées (place irrégulière et touffes calculées avec `v.x`/`v.y` indéfinis). Singe 45 s : 0 erreur sur les deux appareils.

@@ -62,8 +62,8 @@ var LORE={
 /* fenêtre « Chroniques de Valcendre » (accueil et menu) */
 function chroniques(){const M=LORE.monde;
  return fenetre(`<h2>Chroniques de ${M.nom}</h2><p style="font-style:italic;opacity:.85">« ${M.devise} »</p>${M.intro.map(p=>`<p>${p}</p>`).join('')}
- ${FACS.map(f=>{const L=LORE.factions[f];return`<h3 style="margin:14px 0 2px">${FAC[f].nom} <span style="font-weight:normal;font-style:italic;font-size:.85em;opacity:.8">— ${L.devise}</span></h3><p>${L.histoire}</p>`;}).join('')}`,[{t:'Fermer',or:true}]);}
+ ${FACS.map(f=>{const L=LORE.factions[f];return`<h3 style="margin:14px 0 2px">${FAC[f].nom} <span style="font-weight:normal;font-style:italic;font-size:.85em;opacity:.8">— ${L.devise}</span></h3><p>${L.histoire}</p>`;}).join('')}`,[{t:'Fermer',or:true}],{init:f=>{/* 15/12 (graphiste) : fond plus opaque (les crédits de l'accueil transparaissaient), texte qui défile au téléphone */f.parentElement.style.background='rgba(8,5,2,.88)';f.style.maxHeight='88vh';f.style.overflowY='auto';}});}
 function loreHeros(nom){return (LORE.heros&&LORE.heros[nom])||'';}
-function loreCre(c){return (LORE.creatures&&LORE.creatures[c])||'';}
+function loreCre(c){const L=LORE.creatures||{};return L[c]||L[String(c).replace(/2$/,'')]||'';}/* créatures améliorées : ligne de la forme de base */
 function loreLieu(b){return (LORE.lieux&&LORE.lieux[b])||'';}
 if(typeof module!=='undefined')module.exports={LORE};

@@ -191,3 +191,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Blender : gemmes en 3 teintes profondes (`piles.py`), rochers des villes à arêtes vives et mousse (`ROC2=1 VAR=m ELEV=8 SUF=b rochers_peints.py`).
 - Outil commun `youtube_cadres.js` : `ici()` (attend la fin des pubs, met en pause, prend l'image), `recadre(x,y,l)`.
 - Correction : « computeBoundingSphere radius NaN » du singe (téléphone et ordinateur) — la ville du décor de l'accueil n'a pas de coordonnées (place irrégulière et touffes calculées avec `v.x`/`v.y` indéfinis). Singe 45 s : 0 erreur sur les deux appareils.
+- Suite (v194) : bosquets d'automne en 3 teintes (rouille, roux, or) ; rochers de la Horde teintés plus clair (0xd4ae90) ; ciel des combats sur l'herbe plus bleu (haut de la lisière bleuté au lieu de vert-gris, `HZC.herbe`) ; entrées de mine : mousse olive au lieu du vert vif, variante grès ocre `lv_mine_entree_t` sur la terre battue (`outils/ressources/mine_teintes.py`).

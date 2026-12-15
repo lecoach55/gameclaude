@@ -15,4 +15,5 @@ n = (n - n.mean()) / max(n.std(), 1e-3)
 k = np.clip((Mb - .35) * 2.6 + n * .35, 0, 1)
 na = np.where(M > 0, a * k, a)
 rgb = np.where(M[..., None] > 0, np.stack([r * .8 + 10, g * .86 + 8, b * .9], -1), im[..., :3])
+rgb = np.where(M[..., None] > 0, rgb * .7 + rgb.mean(2, keepdims=True) * .3, rgb)  # revue : un peu désaturé
 Image.fromarray(np.dstack([np.clip(rgb, 0, 255), na]).astype(np.uint8), 'RGBA').save(sys.argv[2], 'WEBP', quality=88, method=6)

@@ -37,7 +37,7 @@ var LORE={
   Morgane:'Ancienne guérisseuse qui a refusé de laisser mourir.',Nérée:'Lit l’avenir dans la poussière des ossuaires.'},
  creatures:{
   piquier:'Paysans en armes, tenus par la discipline plus que par le courage.',archer:'Recrutés dans les villages : ils tirent sur tout ce qui menace leurs champs.',
-  griffon:'Nichent dans les tours du Bastion et défendent leur nid comme leur seigneur.',croise:'Chevaliers de l’Ordre de l’Aube, en armure bénie.',
+  griffon:'Nichent dans les tours du Bastion et défendent leur nid comme ils défendraient leur seigneur.',croise:'Chevaliers de l’Ordre de l’Aube, en armure bénie.',
   moine:'Ils prient, puis ils frappent avec la lumière.',cavalier:'La charge des Lices a brisé plus d’une armée.',ange:'Messagers de l’aube : on n’en voit qu’une fois par génération.',
   centaure:'Gardiens des clairières, plus rapides que le vent.',nain:'Venus des montagnes pour forger les lames de la Sylve.',elfe:'Deux flèches pour chaque battement de cœur.',
   pegase:'Montures des messagers de la Sylve.',treant:'Les plus vieux arbres du Bois-Ancien, qui marchent quand on les fâche.',licorne:'Sa corne guérit ; sa colère tue.',

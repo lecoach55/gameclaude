@@ -56,6 +56,10 @@ var LORE={
   sanctuaire:'Un ermite y recopie les sorts depuis cent ans.',ecurie:'Des chevaux frais pour qui paie… ou pour qui sait parler aux palefreniers.',
   feu:'Les cendres sont encore tièdes : quelqu’un est parti en hâte.',habitation:'Des créatures du voisinage s’y abritent chaque semaine.',
   fontaine:'Une pièce, un vœu, et parfois le vœu se réalise.',obelisque:'Gravé d’une partie de la carte du Graal, comme le jurent les pèlerins.'},
+ epilogues:{bastion:'Les cloches d’Ascalon sonnent sur toutes les plaines : la bannière d’acier flotte de nouveau sur Valcendre, et la Concorde porte désormais un seul nom.',
+  sylve:'Les racines ont recouvert les ruines des anciens remparts. Sous les chênes du Bois-Ancien, on chante déjà la saison où la Sylve a repris le monde.',
+  necro:'Le silence s’étend sur Valcendre. Les morts gardent les routes, et plus personne n’ose demander ce qu’est devenue la Concorde.',
+  horde:'Les tambours des Terres rouges résonnent jusqu’à la mer. Les clans n’ont signé aucun traité : ils ont simplement pris tout le reste.'},
  rumeurs:['On dit que les obélisques gardent chacun un morceau de la carte du Graal.','Un berger jure avoir vu une lueur dorée sous les ruines d’Ascalon.','Les marchands se plaignent : les gardes des cols réclament leur part.','Sous les chênes du Bois-Ancien, les dryades chantent plus fort à chaque nouvelle lune.','Dans les Terres rouges, on parie sur le prochain chef de la Horde.','Les fossoyeurs de la Nécropole ne dorment plus la nuit, paraît-il.','Un vieux soldat raconte que la Concorde des Bannières tenait mieux quand le vin était moins cher.','Les forgerons du Bastion n’ont jamais eu autant de commandes.','Quelqu’un a vu des renards rôder autour des mines abandonnées.','On murmure qu’un dragon dort sous les montagnes de l’est.','Les puits enchantés seraient l’œuvre des premiers mages de Valcendre.','Le meunier ne donne qu’une fois par semaine, mais il donne bien.'],
  chargement:['Les peintres colorent le monde…','Les cartographes effacent leurs anciennes cartes…','Les obélisques sortent de terre…','Les clans des Terres rouges se rassemblent…',
   'Les cloches du Bastion sonnent l’alerte…','Les tréants s’étirent après l’hiver…','Les cryptes de la Nécropole s’entrouvrent…','Les pèlerins se mettent en route vers le Graal…']
@@ -64,6 +68,7 @@ var LORE={
 function chroniques(){const M=LORE.monde;
  return fenetre(`<h2>Chroniques de ${M.nom}</h2><p style="font-style:italic;opacity:.85">« ${M.devise} »</p>${M.intro.map(p=>`<p>${p}</p>`).join('')}
  ${FACS.map(f=>{const L=LORE.factions[f];return`<h3 style="margin:14px 0 2px">${FAC[f].nom} <span style="font-weight:normal;font-style:italic;font-size:.85em;opacity:.8">— ${L.devise}</span></h3><p>${L.histoire}</p>`;}).join('')}`,[{t:'Fermer',or:true}],{init:f=>{/* 15/12 (graphiste) : fond plus opaque (les crédits de l'accueil transparaissaient), texte qui défile au téléphone */f.parentElement.style.background='rgba(8,5,2,.88)';f.style.maxHeight='88vh';f.style.overflowY='auto';}});}
+function epilogue(fac){return (LORE.epilogues&&LORE.epilogues[fac])||'';}/* 15/12 : épilogue de la faction gagnante (écran de fin) */
 function rumeur(k){const R=LORE.rumeurs||[];return R.length?R[((k%R.length)+R.length)%R.length]:'';}/* 15/12 : rumeur de taverne, choisie par la semaine et la ville (aucun tirage du jeu) */
 function loreHeros(nom){return (LORE.heros&&LORE.heros[nom])||'';}
 function loreCre(c){const L=LORE.creatures||{};return L[c]||L[String(c).replace(/2$/,'')]||'';}/* créatures améliorées : ligne de la forme de base */

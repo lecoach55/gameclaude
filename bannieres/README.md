@@ -199,3 +199,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Scierie : ruisseau à bord fondu et bruité, eau bleu-vert (`outils/ressources/scierie_eau.py`, art-bannieres-12 n°3).
 - Rochers des villes : faces d'ombre relevées (gamma 0,82).
 - Écran de fin : épilogue de la faction gagnante.
+- Piles d'or et de mercure un peu moins saturées (moins « bonbon »).

@@ -194,3 +194,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Suite (v194) : bosquets d'automne en 3 teintes (rouille, roux, or) ; rochers de la Horde teintés plus clair (0xd4ae90) ; ciel des combats sur l'herbe plus bleu (haut de la lisière bleuté au lieu de vert-gris, `HZC.herbe`) ; entrées de mine : mousse olive au lieu du vert vif, variante grès ocre `lv_mine_entree_t` sur la terre battue (`outils/ressources/mine_teintes.py`).
 - Taverne : une rumeur de Valcendre par semaine et par ville (`rumeur()` dans lore.js, sans tirage du jeu).
 - Désert : rochers de grès à arêtes vives (`ROC2=1 VAR=s ELEV=52 SUF=h rochers_peints.py`, ombres relevées gamma 0,78), même largeur à l’écran (`haut` recalculé), art-bannieres-11 n°1 ; idem neige (`VAR=n`, fini les boules blanches).
+- Annonce de la semaine : ligne de l'univers sur la créature de la semaine.

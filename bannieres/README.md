@@ -197,3 +197,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Annonce de la semaine : ligne de l'univers sur la créature de la semaine.
 - Ville : devise de la faction à côté du nom (masquée au téléphone).
 - Scierie : ruisseau à bord fondu et bruité, eau bleu-vert (`outils/ressources/scierie_eau.py`, art-bannieres-12 n°3).
+- Rochers des villes : faces d'ombre relevées (gamma 0,82).

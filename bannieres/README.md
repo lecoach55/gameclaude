@@ -214,3 +214,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Images pré-rendues retouchées par `outils/ressources/sprites_retouche.py` (depuis sprites3d.js de f543405) : gobelin olive, tréant au feuillage vert olive (au lieu d'orange vif), cheval du rôdeur bai (au lieu d’orange « plastique »), elfe et dragon vert moins « dessin animé ».
 - App Mac (créatures 3D en direct, `outils/cre3d/entry.js`) : mêmes retouches — gobelin olive ; elfe, dragon vert et tréant moins saturés (filtre sur les textures, couleurs unies désaturées).
 - Arbre d'or de la carte : houppier en grappes (feuillu_a_h recoloré en or) au lieu de la boule « chou-fleur ».
+- Combats sur la neige : rochers d'obstacle éclaircis (teinte 0xeef0f4 au lieu de 0xc7c2b8).

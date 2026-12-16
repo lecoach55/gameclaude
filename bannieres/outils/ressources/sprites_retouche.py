@@ -2,6 +2,7 @@
   gobelin   : peau jaune vif → olive, manche orange → bois
   treant    : feuillage orange vif → vert olive sombre (feuilles du Bois-Ancien)
   h_rodeur  : cheval orange « plastique » → bai (saturation ×0,6, plus sombre)
+  elfe, dragonvert : vert pomme et couleurs de dessin animé adoucis (saturation ×0,68-0,7, plus sombres)
 Usage : python3 sprites_retouche.py sprites3d_origine.js sprites3d.js  (origine : git show f543405:bannieres/jeu/sprites3d.js)"""
 import sys, json, base64, io
 import numpy as np
@@ -33,5 +34,8 @@ for k, ks, kl in (('h_rodeur', .6, .8),):
     gris = np.stack([l, l, l], -1)
     nv = (gris + (im[..., :3] - gris) * ks) * kl
     im[..., :3] = im[..., :3] * (1 - m[..., None]) + nv * m[..., None]; ecrire(k, im)
+for k, ks, kl in (('elfe', .68, .9), ('dragonvert', .7, .82)):
+    im = lire(k); r, g, b, S, l = masques(im); gris = np.stack([l, l, l], -1)
+    im[..., :3] = (gris + (im[..., :3] - gris) * ks) * kl; ecrire(k, im)
 open(dst, 'w').write(s[:i] + json.dumps(d, separators=(',', ':'), ensure_ascii=False) + s[i + end:])
 print('fait')

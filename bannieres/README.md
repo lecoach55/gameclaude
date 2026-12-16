@@ -205,3 +205,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Rochers moussus de la prairie (carte et combats) refaits à arêtes vives : `ROC2=1 VAR=m ELEV=52 SUF=h rochers_peints.py`, ombres gamma 0,85, installés sous `roc_?_h` avec `haut` recalculé (même largeur).
 - Combats sur l'herbe : obstacles boisés surtout en feuillus et jeunes arbres, un peu plus grands (deux sapins serrés faisaient un cône plein).
 - Piles de ressources : socle selon le terrain (basalte sur la lave, grès sur le sable, neige) : `outils/ressources/piles_terrains.py`, `pileTer()` dans rendu3d.js (repli sur la pile d'origine).
+- Tour de guet de la carte refaite dans Blender (`outils/blender/tour_guet.py`, ROT=25) : tour ronde élancée, créneaux, toit conique de bardeaux, oriflamme (l'ancienne se lisait comme un cône de pierre).

@@ -206,3 +206,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Combats sur l'herbe : obstacles boisés surtout en feuillus et jeunes arbres, un peu plus grands (deux sapins serrés faisaient un cône plein).
 - Piles de ressources : socle selon le terrain (basalte sur la lave, grès sur le sable, neige) : `outils/ressources/piles_terrains.py`, `pileTer()` dans rendu3d.js (repli sur la pile d'origine).
 - Tour de guet de la carte refaite dans Blender (`outils/blender/tour_guet.py`, ROT=25) : tour ronde élancée, créneaux, toit conique de bardeaux, oriflamme (l'ancienne se lisait comme un cône de pierre).
+- Montagnes de la carte : pied posé sur le point le plus haut du relief devant elles (la base ne s'enfonce plus en ligne droite, art-bannieres-11 n°4).

@@ -188,6 +188,8 @@ async function preparer(id, sc, anims) {
   // robes blanches (pégase, licorne) : albédo baissé vers un blanc cassé, comme sur la planche (revue graphiste)
   const alb = typeof MODELES[id] === 'object' && MODELES[id].albedo;
   if (alb) sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) if (mt.color) mt.color.multiplyScalar(alb);});
+  // 16/12 (graphiste) : peau jaune vif du gobelin → olive (même retouche que son image pré-rendue dans sprites3d.js)
+  if (id === 'gobelin') sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) if (mt.color) mt.color.multiply(new THREE.Color(.84, .92, .62));});
   // textures ramenées à 512 px (l'image finale fait au plus ~340 px) : mémoire graphique ÷ 4 (revue fluidité 02/12).
   // createImageBitmap sans prémultiplication ni conversion de couleurs : les cartes de données (métal, rugosité, relief)
   // et les couleurs à canal alpha restent exactes (un canevas 2D les aurait abîmées)

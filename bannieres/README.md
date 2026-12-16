@@ -208,3 +208,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Tour de guet de la carte refaite dans Blender (`outils/blender/tour_guet.py`, ROT=25) : tour ronde élancée, créneaux, toit conique de bardeaux, oriflamme (l'ancienne se lisait comme un cône de pierre).
 - Montagnes de la carte : pied posé sur le point le plus haut du relief devant elles (la base ne s'enfonce plus en ligne droite, art-bannieres-11 n°4).
 - Coffres de la carte : coffre de planches à ferrures et serrure dorée rendu dans Blender (`outils/blender/coffre_peint.py`), au lieu de la cale rayée de l'atlas ; montagnes de prairie teintées gris-vert.
+- Gobelin : peau jaune vif passée en olive, manche orange en bois (image pré-rendue dans sprites3d.js et modèle 3D de l'app, entry.js) ; fiole de mercure en verre ardoise (moins « jouet »).

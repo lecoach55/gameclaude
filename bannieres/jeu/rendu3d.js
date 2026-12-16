@@ -949,7 +949,7 @@ A.panoVille=(v,W,H)=>{const R0=rendu();if(!R0)return null;const PVT=[performance
    cg.fillStyle=`rgba(${lum},.9)`;for(const [x,y,rr] of bl){cg.beginPath();cg.arc(x-rr*.1,y-rr*.12,rr*.85,0,7);cg.fill();}
    cg.fillStyle=`rgba(${bor},.5)`;for(const [x,y,rr] of bl){cg.beginPath();cg.arc(x-rr*.3,y-rr*.35,rr*.5,0,7);cg.fill();}
    {/* bourgeons : petites boules claires sur le haut de chaque boule, ombrées dessous */const rd=creeRng(k*31+7);for(const [x,y,rr] of bl)for(let b=0;b<3;b++){const a=-Math.PI*(.15+rd.f()*.7),d=rr*(.6+rd.f()*.35),r2=rr*(.18+rd.f()*.22),bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d;cg.fillStyle=`rgba(${omb},.35)`;cg.beginPath();cg.arc(bx+r2*.15,by+r2*.3,r2,0,7);cg.fill();cg.fillStyle=`rgba(${lum},.85)`;cg.beginPath();cg.arc(bx-r2*.1,by-r2*.12,r2*.85,0,7);cg.fill();}}}
-  g.save();g.filter='blur('+Math.max(2,Math.round(H*.0045))+'px)';g.drawImage(cc,0,0,W,H);g.restore();}
+  g.save();g.globalAlpha=.7;/* 16/12 (graphiste) : cumulus plus voilés, moins « coton » */g.filter='blur('+Math.max(2,Math.round(H*.0055))+'px)';g.drawImage(cc,0,0,W,H);g.restore();}
   const hz=g.createLinearGradient(0,H*yh*.55,0,hb);hz.addColorStop(0,'rgba(236,214,186,0)');hz.addColorStop(1,hd?'rgba(240,190,140,.75)':'rgba(236,214,186,.45)');g.fillStyle=hz;g.fillRect(0,0,W,hb);}
  else if(ciel){for(let k=0;k<9*32;k++)r.f();// même tirage que les nuages peints : le premier plan (arbres, rochers) reste placé à l'identique
   // ciel photographié (HDRI Poly Haven) : bande au-dessus de l'horizon, nuages dorés du côté du soleil ; Horde : teinte de poussière, Sylve : plus vert

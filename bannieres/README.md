@@ -213,3 +213,4 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Lisière des combats sur l'herbe : sapins « cônes » remplacés aux 2/3 par des feuillus ; rochers de la lave réchauffés ; mercure en verre argenté. Socles des piles : variantes sans la fiole de mercure ni les gemmes sur neige (retouche qui abîmait ces objets).
 - Images pré-rendues retouchées par `outils/ressources/sprites_retouche.py` (depuis sprites3d.js de f543405) : gobelin olive, tréant au feuillage vert olive (au lieu d'orange vif), cheval du rôdeur bai (au lieu d’orange « plastique »), elfe et dragon vert moins « dessin animé ».
 - App Mac (créatures 3D en direct, `outils/cre3d/entry.js`) : mêmes retouches — gobelin olive ; elfe, dragon vert et tréant moins saturés (filtre sur les textures, couleurs unies désaturées).
+- Arbre d'or de la carte : houppier en grappes (feuillu_a_h recoloré en or) au lieu de la boule « chou-fleur ».

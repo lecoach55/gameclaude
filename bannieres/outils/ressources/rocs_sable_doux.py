@@ -1,4 +1,4 @@
-"""17/12 (graphiste : rochers du désert « chocolat » en combat et sur la carte) : grès des rochers roc_?s_h désaturé (×0,62) et éclairci (×1,08).
+"""17/12 (refaits le même jour en ROC2 : VAR=s ROC2=1 rochers_peints.py, puis ce script) (graphiste : rochers du désert « chocolat » en combat et sur la carte) : grès des rochers roc_?s_h désaturé (×0,62) et éclairci (×1,08).
 À lancer une seule fois sur les images d'origine (git show 61b3bdc:bannieres/jeu/imp/roc_as_h.webp …). Usage : python3 rocs_sable_doux.py jeu/imp"""
 import sys, numpy as np
 from PIL import Image

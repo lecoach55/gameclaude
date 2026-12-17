@@ -216,6 +216,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Forêts enneigées : teinte variée par sapin (`sapin_?N`) et 14 % de trouées (tirage par position, après les tirages du générateur : la suite ne bouge pas).
 - Cadrage (graphiste : jusqu'à 40 % de nuées noires quand le héros est près du bord) : `borner3` garde la visée à `dist×min(0,38 ; 0,2×aspect)` du bord gauche/droit et `dist×0,26` du bord haut (0,18 en portrait) ; le bord de la carte reste visible, le vide n'emplit plus la moitié de l'écran.
 - Tas d'or (`lv_pile_or`) : or chaud et contrasté au lieu du jaune-vert « éponge » (`outils/ressources/or_teinte.py`, une seule fois). Gardes de la carte encore −10 % (1,58 → 1,43). Créatures de la Nécropole un peu plus claires la nuit.
+- Rochers du désert et de la neige (`roc_?s_h`, `roc_?n_h`) refaits en roches cassées (`VAR=s|n ROC2=1 ELEV=52 SUF=h rochers_peints.py`), largeur à l'écran conservée (`haut` recalculé), grès ensuite adouci par `rocs_sable_doux.py`.
 - Outils de la session : vues fixes avant/après (`/tmp` → à reprendre dans `outils/` si utile) : centrer + zoom, comparaison avec un worktree de la révision précédente.
 
 ### 16/12 — graphismes (Victor : « graphismes seulement »)

@@ -8,10 +8,10 @@ import {QDEFS} from './bs_quad.js';
 const W=window;
 let renderer,scene,cam,ENV;
 function init(FW,FH){renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(FW,FH);
- renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.55;renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;/* 17/12 (harmonie) : 1,55 → 1,32 */renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);
  scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(renderer);ENV=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environment=ENV;
- scene.add(new THREE.HemisphereLight(0xfff2dc,0x3a2c20,1.1));const key=new THREE.DirectionalLight(0xffe6c8,3.0);key.position.set(-3,5,4);scene.add(key);
- const rim=new THREE.DirectionalLight(0x9ab8ff,2.2);rim.position.set(3,3,-4);scene.add(rim);const fill=new THREE.DirectionalLight(0xffd8a8,.8);fill.position.set(4,1,3);scene.add(fill);}
+ scene.add(new THREE.HemisphereLight(0xfff2dc,0x3a2c20,1.1));const key=new THREE.DirectionalLight(0xffe2c0,3.0);key.position.set(-4.5,3.7,2.7);/* 17/12 (harmonie) : même soleil que la carte (AMB.dir −0,75 ; 0,62 ; 0,45, couleur ffe2c0) */scene.add(key);
+ const rim=new THREE.DirectionalLight(0xb8c8e8,.6);/* 17/12 : contre-jour bleu 2,2 → 0,6 (aucun autre élément du jeu ne l'avait) */rim.position.set(3,3,-4);scene.add(rim);const fill=new THREE.DirectionalLight(0xffd8a8,.45);fill.position.set(4,1,3);scene.add(fill);}
 function mxLift(R,k=.13){R.mats.forEach(m=>{if(m.map&&!m.emissiveMap){m.emissiveMap=m.map;m.emissive=new THREE.Color(k,k*.94,k*.88);m.emissiveIntensity=1;}});}
 function boneBy(R,re){let b=null;R.model.traverse(x=>{if(!b&&x.isBone&&re.test(x.name))b=x;});return b;}
 function eyeGlow(R,col,i=1){const hb=boneBy(R,/Head$/);if(!hb)return;[-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),new THREE.MeshBasicMaterial({color:col}));e.position.set(s*.032,.07,.1);hb.add(e);const h=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35*i,blending:THREE.AdditiveBlending,depthWrite:false}));h.position.copy(e.position);hb.add(h);});}

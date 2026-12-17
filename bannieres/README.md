@@ -206,6 +206,7 @@ Diagnostic graphiste : trois étalonnages se superposaient — sol (tone mapping
 - `brume()` : `#define BS_TMF` pour les matériaux sans tone mapping, étalonnage `U.gr` (saturation ×0,86, contraste ×0,92 autour d'un pivot sombre 0,04 — en espace linéaire : un pivot à 0,22 donnait un voile laiteux), teinte ×(1,02;1;0,96). Clé de cache + 't'.
 - Sol : luminosité par terrain (neige −45 %, sable −32 %, marais +12 % avant tone mapping ; mesuré : neige 176 → 139, sable 170 → 148 sur 255).
 - Créatures : liseré 0,6 → 0,35 (décalages 0,9 px), liseré doré des améliorées adouci, planches `saturate(.9) contrast(1)` ; sur la carte ×0,88 ; TEINTE3D (sprites.js) et FILTRE (cre3d/entry.js) : troll, squelette, griffon, pégase, licorne, ogre.
+- Passe 2 : feuillages des cabanes de la Sylve et buissons de ville en vert olive (`outils/ressources/feuillages_ville.py`, une seule fois) ; montagnes adoucies (flou 0,6 px prémultiplié, `montagnes_douces.py`, une seule fois) ; dalles des chemins −20 % ; case lue pour la teinte des montagnes corrigée (relecteur).
 - Couleurs « jouet » : automne roux-brun (patchImp), or et gemmes −22 % de saturation (`outils/ressources/harmonie_piles.py`, une seule fois), touffes moins vert pomme, sapins enneigés adoucis (`sapins_neige_doux.py`, une seule fois) et moins cyan, montagnes plus sombres sur marais (×0,7)/terre/rude (×0,9), montagnes entourées de sable (≥ 3 voisins) en grès, lueur des coffres −20 %, fond de combat `saturate(.8)`.
 
 ### 17/12 — éléments « coupés par le sol » (demande de Victor), puis graphismes

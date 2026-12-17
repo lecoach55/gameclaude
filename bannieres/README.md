@@ -214,6 +214,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Routes sur la neige (partie sur le Mac : traînée grise sale) : plus d'accotement de terre brune sur la neige (`neiR`), chemin de neige tassée gris-bleu clair.
 - Montagnes (graphiste : « toutes des aiguilles identiques ») : `mont_e` et `mont_f` (et _n/_s/_l) refaites en massifs dans Blender — `MASSIF=1 AIGUILLES=1 PEINT=1 RES_M=900 SEULS=ef montagnes.py` (+ `neige`, + `DESERT=1`), puis `outils/ressources/montagnes_hd.py /tmp/mh /tmp/mhn jeu/imp` et `montagnes_massifs_sable.py /tmp/mhs jeu/imp` (couleurs calées par histogramme). Sommet principal excentré, 1-2 sommets secondaires à 65-85 %, éboulis, bord irrégulier. Les 4 autres restent des aiguilles.
 - Forêts enneigées : teinte variée par sapin (`sapin_?N`) et 14 % de trouées (tirage par position, après les tirages du générateur : la suite ne bouge pas).
+- Cadrage (graphiste : jusqu'à 40 % de nuées noires quand le héros est près du bord) : `borner3` garde la visée à `dist×min(0,38 ; 0,2×aspect)` du bord gauche/droit et `dist×0,26` du bord haut (0,18 en portrait) ; le bord de la carte reste visible, le vide n'emplit plus la moitié de l'écran.
 - Outils de la session : vues fixes avant/après (`/tmp` → à reprendre dans `outils/` si utile) : centrer + zoom, comparaison avec un worktree de la révision précédente.
 
 ### 16/12 — graphismes (Victor : « graphismes seulement »)

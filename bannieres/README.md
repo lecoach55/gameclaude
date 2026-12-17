@@ -210,6 +210,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Tréant (sprites3d.js, `outils/ressources/sprites_retouche.py`) : feuilles crème pâles du bord du feuillage repeintes en vert-olive.
 - Carte : ombre de contact douce (InstancedMesh, matériau `MOMB`) devant chaque grand massif `mont_*` (hauteur > 1,8) — le pied déchiqueté ne flotte plus sur le sable clair.
 - Combat : rochers du désert teintés plus froids (0xdfe6ff), terre/rude 0xe2ded6 ; sapins de lisière de tailles variées (×1,5 à 2,8, tirage par position). Essai abandonné : sapins supplémentaires en neige (z −2 à −7 : créés mais invisibles dans le fond, cause non trouvée).
+- Rochers de grès `roc_?s_h` désaturés (×0,62) et éclaircis (`outils/ressources/rocs_sable_doux.py`, à lancer une seule fois) ; en combat au désert, matériau des obstacles éclairci au-delà du blanc (1,24 ; 1,2 ; 1,18) car l'étalonnage du désert (contraste et saturation) les rendait « chocolat » : moyenne mesurée 84,58,30 → 119,95,70.
 - Outils de la session : vues fixes avant/après (`/tmp` → à reprendre dans `outils/` si utile) : centrer + zoom, comparaison avec un worktree de la révision précédente.
 
 ### 16/12 — graphismes (Victor : « graphismes seulement »)

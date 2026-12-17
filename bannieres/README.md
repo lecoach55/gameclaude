@@ -208,7 +208,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Villes : tours rondes de l'enceinte variées (hauteur ±20 %, largeur, teinte du toit ; au Bastion une tour sur cinq en tuiles) — tableau fixe `VT`, pas le hasard du jeu.
 - Combat herbe/marais : rochers d'obstacle éclaircis vers un gris froid (0xd8dad6).
 - Tréant (sprites3d.js, `outils/ressources/sprites_retouche.py`) : feuilles crème pâles du bord du feuillage repeintes en vert-olive.
-- Carte : ombre de contact douce (InstancedMesh, matériau `MOMB`) devant chaque grand massif `mont_*` (hauteur > 1,8) — le pied déchiqueté ne flotte plus sur le sable clair.
+- Carte : essai d'ombre de contact en maillage instancié devant chaque massif (v208) RETIRÉ en v217 — mesuré sur le Mac : carte 54,5 img/s sans, 47,3 avec (−13 %, transparence plein écran). Remplacé par l'ombre déjà cuite dans la texture `bsChaud` (canal vert), élargie (1,95 × 1,2) et descendue.
 - Combat : rochers du désert teintés plus froids (0xdfe6ff), terre/rude 0xe2ded6 ; sapins de lisière de tailles variées (×1,5 à 2,8, tirage par position). Essai abandonné : sapins supplémentaires en neige (z −2 à −7 : créés mais invisibles dans le fond, cause non trouvée).
 - Rochers de grès `roc_?s_h` désaturés (×0,62) et éclaircis (`outils/ressources/rocs_sable_doux.py`, à lancer une seule fois) ; en combat au désert, matériau des obstacles éclairci au-delà du blanc (1,24 ; 1,2 ; 1,18) car l'étalonnage du désert (contraste et saturation) les rendait « chocolat » : moyenne mesurée 84,58,30 → 119,95,70.
 - Routes sur la neige (partie sur le Mac : traînée grise sale) : plus d'accotement de terre brune sur la neige (`neiR`), chemin de neige tassée gris-bleu clair.

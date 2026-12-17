@@ -201,6 +201,12 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Écran de fin : épilogue de la faction gagnante.
 - Piles d'or et de mercure un peu moins saturées (moins « bonbon »).
 
+### 17/12 soir — harmonisation des combats et des villes avec la carte
+Mesures graphiste (L luminance, S saturation) : combat lave L .05 S .72 (carte .21/.25), villes S .39-.50 (carte .25), ciels « carte postale ».
+- Combat lave : exposition 1 → 1,35, filtre `contrast(.95) saturate(.45) brightness(1.5)`, chaud .35 → .15, ciel HZC.lave [[42,32,30],[150,92,62]], voile [84,66,58] — basalte gris-brun à fissures orange comme la carte.
+- Combat sable : exposition 1,12 → 1, filtre `contrast(1.08) saturate(1)` ; marais `contrast(1) saturate(.6) brightness(1.25)` ; neige `contrast(1.05) saturate(.8) sepia(.08)` ; ciel HZC.herbe [100,132,170].
+- Villes (panoVille) : étalonnage `contrast(1) saturate(.62)`, chaud .45/.5 → .3/.35, exposition 1,06 → 0,98, soleil 2,8 → 2,4, ciels Bastion #6a8aac→#d8d0bc et Sylve #6a90a8→#d8e0cc, cumulus .7 → .45, ciel photo Horde `brightness(1.35) saturate(.8)` et voile .72 → .5. Nécropole inchangée (ambiance de nuit voulue).
+
 ### 17/12 après-midi — harmonisation (Victor : « tout ne va pas ensemble »)
 Diagnostic graphiste : trois étalonnages se superposaient — sol (tone mapping ACES, saturation 0,74, courbe 0,40), imposteurs/lieux (`toneMapped:false`, réglage du studio), créatures (studio exposition 1,55 + `saturate(1.1) contrast(1.07)` + liseré, puis tone mapping de la carte).
 - `brume()` : `#define BS_TMF` pour les matériaux sans tone mapping, étalonnage `U.gr` (saturation ×0,86, contraste ×0,92 autour d'un pivot sombre 0,04 — en espace linéaire : un pivot à 0,22 donnait un voile laiteux), teinte ×(1,02;1;0,96). Clé de cache + 't'.

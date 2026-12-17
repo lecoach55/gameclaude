@@ -201,6 +201,11 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Écran de fin : épilogue de la faction gagnante.
 - Piles d'or et de mercure un peu moins saturées (moins « bonbon »).
 
+### 17/12 soir — « plus 3D réel »
+- Relief de la carte : collines ×1,45 et petites ondulations en plus (`hauteurs()`), pentes accentuées pour la lumière seulement (normales ×2,4 en x/z dans le matériau du sol `cle:'sol'`). Mac : 56,5 img/s.
+- Essai caméra plus inclinée (C3.tang 0,95 → 0,84, 54° → 48°) : plus de perspective, mais carte 54,5 → 34 img/s sur le Mac → retiré.
+- App Mac : troll `brightness(.72) saturate(.8) sepia(.2)`.
+
 ### 17/12 soir — harmonisation des combats et des villes avec la carte
 Mesures graphiste (L luminance, S saturation) : combat lave L .05 S .72 (carte .21/.25), villes S .39-.50 (carte .25), ciels « carte postale ».
 - Combat lave : exposition 1 → 1,35, filtre `contrast(.95) saturate(.45) brightness(1.5)`, chaud .35 → .15, ciel HZC.lave [[42,32,30],[150,92,62]], voile [84,66,58] — basalte gris-brun à fissures orange comme la carte.

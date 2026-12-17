@@ -133,7 +133,8 @@ const pret = (async () => {
     const hors = typeof OffscreenCanvas !== 'undefined' && !/[?&]horsecran=0/.test(location.search) ? new OffscreenCanvas(168, 168) : null;
     ren = new THREE.WebGLRenderer(Object.assign({antialias: true, alpha: true, preserveDrawingBuffer: !hors, powerPreference: 'high-performance'}, hors ? {canvas: hors} : {}));
     ren.setPixelRatio(1); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping;
-    ren.toneMappingExposure = 1.35;   // revue graphiste 02/12 : −7 %, blancs et ivoires moins délavés que la planche
+    ren.toneMappingExposure = 1.3;   // 17/12 (harmonie) : 1,35 → 1,3
+      // revue graphiste 02/12 : −7 %, blancs et ivoires moins délavés que la planche
     // contexte WebGL perdu (veille, pilote) : plus de rendus vides mis en cache, retour aux planches
     ren.domElement.addEventListener('webglcontextlost', ev => {ev.preventDefault(); perdu = true; for (const e of CACHE.values()) if (e.c && e.c.close) e.c.close(); CACHE.clear(); TOILES.clear(); cachePx = 0;});
     scene = new THREE.Scene(); const pm = new THREE.PMREMGenerator(ren);
@@ -144,9 +145,9 @@ const pret = (async () => {
     scene.environment = pm.fromScene(ciel, .04).texture;
     scene.add(new THREE.HemisphereLight(0xfff2dc, 0x3a2c20, .9));
     // lumières de bpy_outils.lumieres_studio (positions Three.js) : clé chaude, contre-jour froid, appoint chaud
-    const key = new THREE.DirectionalLight(0xffe6c8, 3.0); key.position.set(-3, 5, 4); scene.add(key);
-    const rim = new THREE.DirectionalLight(0xa8c6ff, 2.2); rim.position.set(3, 3, -4); scene.add(rim);
-    const fill = new THREE.DirectionalLight(0xffd8a8, .8); fill.position.set(4, 1, 3); scene.add(fill);
+    const key = new THREE.DirectionalLight(0xffe2c0, 3.0); key.position.set(-4.5, 3.7, 2.7);  // 17/12 : soleil de la carte (AMB.dir, ffe2c0) scene.add(key);
+    const rim = new THREE.DirectionalLight(0xb8c8e8, .6);  // 17/12 : contre-jour bleu 2,2 → 0,6 (effet « autocollant ») rim.position.set(3, 3, -4); scene.add(rim);
+    const fill = new THREE.DirectionalLight(0xffd8a8, .45); fill.position.set(4, 1, 3); scene.add(fill);
     charger('cavalier', true);   // héros de la carte en premier
     return true;   // modèles décodés à la demande (charger) : démarrage rapide, mémoire pour les seules créatures vues
   } catch (e) {console.warn('créatures 3D en direct indisponibles', e); return false;}

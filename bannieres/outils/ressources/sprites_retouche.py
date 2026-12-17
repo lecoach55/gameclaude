@@ -27,7 +27,10 @@ im[..., :3] = out; ecrire('gobelin', im)
 im = lire('treant'); r, g, b, S, l = masques(im)
 yy = np.arange(im.shape[0])[:, None] / d['treant']['h']
 m = np.clip((S - .25) / .2, 0, 1) * (r > g) * (g > b * .9) * (l > 70) * np.clip((.5 - (yy % 1)) / .08, 0, 1)   # feuillage : moitié haute de chaque image
-im[..., :3] = im[..., :3] * (1 - m[..., None]) + np.stack([l * .62, l * .74, l * .4], -1) * m[..., None]; ecrire('treant', im)
+im[..., :3] = im[..., :3] * (1 - m[..., None]) + np.stack([l * .62, l * .74, l * .4], -1) * m[..., None]
+r, g, b, S, l = masques(im)
+m2 = np.clip((140 - S * 255 * 1.2 - (200 - l)) / 60, 0, 1) * np.clip((l - 120) / 40, 0, 1) * np.clip((.5 - (yy % 1)) / .08, 0, 1)   # 17/12 (graphiste) : feuilles crème pâles au bord du feuillage → vert-olive
+im[..., :3] = im[..., :3] * (1 - m2[..., None]) + np.stack([l * .5, l * .62, l * .34], -1) * m2[..., None]; ecrire('treant', im)
 for k, ks, kl in (('h_rodeur', .6, .8),):
     im = lire(k); r, g, b, S, l = masques(im)
     m = np.clip((S - .45) / .2, 0, 1) * (r > g) * (g > b * .9)

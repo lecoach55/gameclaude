@@ -205,6 +205,9 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Diagnostic (vue moulin, graine 21, zoom 2, et terrain masqué) : la « coupe droite » sous les massifs n'était pas le relief mais la base plate de l'image de la montagne. Les imposteurs `mont_*` portent un attribut d'instance `aMt` ; `matImp` leur donne un pied fondu plus haut (jusqu'à 1,15), déchiqueté par un bruit à grande échelle, assombri de 10 % au ras du sol.
 - Héros et monstres (`panneau`, `panneauAnime`, clé `pan`) et renards (`ren`) avancés vers la caméra le long du rayon (0,45 / 0,3) : pieds jamais mangés par une pente ou une mine voisine (un héros devant une mine était entièrement caché).
 - Coffres : lueur dorée additive au sol (`lueurCoffre`), lisibles sur les sols sombres (réserve graphiste du 16/12).
+- Villes : tours rondes de l'enceinte variées (hauteur ±20 %, largeur, teinte du toit ; au Bastion une tour sur cinq en tuiles) — tableau fixe `VT`, pas le hasard du jeu.
+- Combat herbe/marais : rochers d'obstacle éclaircis vers un gris froid (0xd8dad6).
+- Tréant (sprites3d.js, `outils/ressources/sprites_retouche.py`) : feuilles crème pâles du bord du feuillage repeintes en vert-olive.
 - Outils de la session : vues fixes avant/après (`/tmp` → à reprendre dans `outils/` si utile) : centrer + zoom, comparaison avec un worktree de la révision précédente.
 
 ### 16/12 — graphismes (Victor : « graphismes seulement »)

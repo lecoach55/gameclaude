@@ -212,6 +212,8 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Combat : rochers du désert teintés plus froids (0xdfe6ff), terre/rude 0xe2ded6 ; sapins de lisière de tailles variées (×1,5 à 2,8, tirage par position). Essai abandonné : sapins supplémentaires en neige (z −2 à −7 : créés mais invisibles dans le fond, cause non trouvée).
 - Rochers de grès `roc_?s_h` désaturés (×0,62) et éclaircis (`outils/ressources/rocs_sable_doux.py`, à lancer une seule fois) ; en combat au désert, matériau des obstacles éclairci au-delà du blanc (1,24 ; 1,2 ; 1,18) car l'étalonnage du désert (contraste et saturation) les rendait « chocolat » : moyenne mesurée 84,58,30 → 119,95,70.
 - Routes sur la neige (partie sur le Mac : traînée grise sale) : plus d'accotement de terre brune sur la neige (`neiR`), chemin de neige tassée gris-bleu clair.
+- Montagnes (graphiste : « toutes des aiguilles identiques ») : `mont_e` et `mont_f` (et _n/_s/_l) refaites en massifs dans Blender — `MASSIF=1 AIGUILLES=1 PEINT=1 RES_M=900 SEULS=ef montagnes.py` (+ `neige`, + `DESERT=1`), puis `outils/ressources/montagnes_hd.py /tmp/mh /tmp/mhn jeu/imp` et `montagnes_massifs_sable.py /tmp/mhs jeu/imp` (couleurs calées par histogramme). Sommet principal excentré, 1-2 sommets secondaires à 65-85 %, éboulis, bord irrégulier. Les 4 autres restent des aiguilles.
+- Forêts enneigées : teinte variée par sapin (`sapin_?N`) et 14 % de trouées (tirage par position, après les tirages du générateur : la suite ne bouge pas).
 - Outils de la session : vues fixes avant/après (`/tmp` → à reprendre dans `outils/` si utile) : centrer + zoom, comparaison avec un worktree de la révision précédente.
 
 ### 16/12 — graphismes (Victor : « graphismes seulement »)

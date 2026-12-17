@@ -48,6 +48,27 @@ def relief_aiguilles(seed, pics):
     me = bpy.data.meshes.new('m'); bm.to_mesh(me); o = bpy.data.objects.new('mont', me); bpy.context.scene.collection.objects.link(o)
     for p in me.polygons: p.use_smooth = False
     return o
+MASSIF = os.environ.get('MASSIF') == '1'  # 17/12 (graphiste : « toutes des aiguilles identiques ») : massif large — base étalée, 1-2 sommets, croupes arrondies, éboulis au pied
+def relief_massif(seed, pics):
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=180, y_segments=180, size=10)
+    random.seed(seed * 5 + 2); off = Vector((seed * 9.3, seed * 4.1, 0))
+    sg = random.choice((-1, 1)); mx0 = sg * random.uniform(1.3, 2.0)
+    som = [(mx0, random.uniform(-.5, .5), 1.0)] + [(mx0 - sg * random.uniform(2.6, 3.6) * (1 if k == 0 else -.6), random.uniform(-.9, .9), random.uniform(.65, .85)) for k in range(1 + pics % 2)]  # sommet principal excentré, sommets secondaires à 65-85 % séparés par un col
+    for v in bm.verts:
+        x, y = v.co.x, v.co.y; h = 0
+        for cx, cy, a in som:
+            r = math.hypot((x - cx) * .85, (y - cy) * 1.15); h = max(h, a * 9.5 * max(0, 1 - r / (4.2 + .8 * a)) ** 1.25)
+        rid = (1 - abs(noise.noise(Vector((x * .5, y * .38, 0)) + off))) ** 2.2 * .7 + (1 - abs(noise.noise(Vector((x * 1.1, y * .8, 0)) + off * 1.7))) ** 3 * .3   # arêtes qui descendent des sommets
+        det = noise.fractal(Vector((x * 1.3, y * 1.3, 0)) + off, .58, 2.0, 6)
+        fac = abs(noise.noise(Vector((x * 2.6, y * 2.6, 0)) + off))
+        h = h * (.62 + .85 * rid) + det * .6 * min(1, h / 1.2) - fac * .3 * min(1, h / 2.5)
+        ebo = max(0, 1 - math.hypot(x / 5.4, y / 3.9)) ** .6 * (.35 + .35 * noise.fractal(Vector((x * 3, y * 3, 0)) + off, .6, 2.0, 3))  # éboulis bas et bosselés
+        h = max(h, ebo)
+        edge = max(0, 1 - max(0, math.hypot(x, y * 1.25) - 6.2 - 1.6 * noise.noise(Vector((x * .35, y * .35, 1.7)) + off)) / 2.0)  # bord irrégulier (plus d'ellipse)
+        v.co.z = h * edge - (1 - edge) * .6
+    me = bpy.data.meshes.new('m'); bm.to_mesh(me); o = bpy.data.objects.new('mont', me); bpy.context.scene.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth = False
+    return o
 def materiau():
     m = bpy.data.materials.new('roche'); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; b = N['Principled BSDF']
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.12, .12, .12); L.new(tc.outputs['Object'], mp.inputs[0])
@@ -92,7 +113,7 @@ def materiau_peint():
     if DESERT: e[0].color = (.11, .055, .03, 1); e[1].color = (.62, .42, .25, 1); e[2].color = (.34, .2, .11, 1)
     L.new(wv.outputs['Fac'], cr.inputs['Fac'])
     if DESERT:  # bancs de grès : bandes horizontales ondulées (clair / sombre) multipliées à la couleur
-        bw = N.new('ShaderNodeTexWave'); bw.wave_type = 'BANDS'; bw.bands_direction = 'Z'; bw.inputs['Scale'].default_value = 1.1; bw.inputs['Distortion'].default_value = 4; bw.inputs['Detail'].default_value = 3; L.new(geo.outputs['Position'], bw.inputs['Vector'])
+        bw = N.new('ShaderNodeTexWave'); bw.wave_type = 'BANDS'; bw.bands_direction = 'Z'; bw.inputs['Scale'].default_value = 1.1; bw.inputs['Distortion'].default_value = 1.5 if MASSIF else 4; bw.inputs['Detail'].default_value = 3; L.new(geo.outputs['Position'], bw.inputs['Vector'])
         br = N.new('ShaderNodeMapRange'); L.new(bw.outputs['Fac'], br.inputs[0]); br.inputs[3].default_value = .72; br.inputs[4].default_value = 1.12
         bm2 = N.new('ShaderNodeMixRGB'); bm2.blend_type = 'MULTIPLY'; bm2.inputs[0].default_value = 1; L.new(cr.outputs[0], bm2.inputs[1]); L.new(br.outputs[0], bm2.inputs[2]); cr = bm2
     vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.6; L.new(geo.outputs['Position'], vo.inputs['Vector'])
@@ -101,8 +122,10 @@ def materiau_peint():
     bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = 1.0; bu.inputs['Distance'].default_value = .35; L.new(hb.outputs[0], bu.inputs['Height']); L.new(bu.outputs['Normal'], b.inputs['Normal'])
     pe = N.new('ShaderNodeMapRange'); L.new(sep.outputs['Z'], pe.inputs[0]); pe.inputs[1].default_value = .78; pe.inputs[2].default_value = .92
     hz = N.new('ShaderNodeMapRange'); L.new(pos.outputs['Z'], hz.inputs[0]); hz.inputs[1].default_value = 3.6; hz.inputs[2].default_value = .6
+    if MASSIF: pe.inputs[1].default_value, pe.inputs[2].default_value, hz.inputs[1].default_value, hz.inputs[2].default_value = .55, .8, 4.8, 1.2  # 17/12 : pentes basses herbeuses sur les massifs
     mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; L.new(hz.outputs[0], mul.inputs[0]); L.new(pe.outputs[0], mul.inputs[1])
     mx = N.new('ShaderNodeMixRGB'); L.new(mul.outputs[0], mx.inputs[0]); L.new(cr.outputs[0], mx.inputs[1]); mx.inputs[2].default_value = (.12, .24, .04, 1) if not AIGUILLES else ((.7, .74, .82, 1) if NEIGE else (.62, .48, .3, 1) if DESERT else (.1, .15, .05, 1))
+    if MASSIF and not NEIGE and not DESERT: mx.inputs[2].default_value = (.15, .19, .07, 1)
     out = mx
     if NEIGE:
         sn = N.new('ShaderNodeMapRange'); L.new(pos.outputs['Z'], sn.inputs[0]); sn.inputs[1].default_value = 3.4 if not AIGUILLES else 2.2; sn.inputs[2].default_value = 4.4 if not AIGUILLES else 3.6
@@ -118,8 +141,9 @@ def materiau_peint():
     return m
 for k, (seed, pics) in enumerate([(3, 2), (11, 3), (17, 1), (23, 2), (31, 3), (41, 1)]):
     nom = 'mont_' + 'abcdef'[k] + ('_n' if NEIGE else '_s' if DESERT else '')
+    if os.environ.get('SEULS') and 'abcdef'[k] not in os.environ['SEULS']: continue
     bpy.ops.wm.read_homefile(use_empty=True); sc = bpy.context.scene
-    o = relief_aiguilles(seed, pics) if AIGUILLES else relief(seed, pics); o.data.materials.append(materiau_peint() if PEINT else materiau()); bpy.context.view_layer.update()
+    o = relief_massif(seed, pics) if MASSIF else relief_aiguilles(seed, pics) if AIGUILLES else relief(seed, pics); o.data.materials.append(materiau_peint() if PEINT else materiau()); bpy.context.view_layer.update()
     pts = [o.matrix_world @ v.co for v in o.data.vertices if v.co.z > .3]
     larg = max(p.x for p in pts) - min(p.x for p in pts); prof = max(p.y for p in pts) - min(p.y for p in pts); haut = max(p.z for p in pts)
     d = Vector((-.75, -.45, .62)).normalized()

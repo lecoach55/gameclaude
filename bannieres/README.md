@@ -217,6 +217,7 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Cadrage (graphiste : jusqu'à 40 % de nuées noires quand le héros est près du bord) : `borner3` garde la visée à `dist×min(0,38 ; 0,2×aspect)` du bord gauche/droit et `dist×0,26` du bord haut (0,18 en portrait) ; le bord de la carte reste visible, le vide n'emplit plus la moitié de l'écran.
 - Tas d'or (`lv_pile_or`) : or chaud et contrasté au lieu du jaune-vert « éponge » (`outils/ressources/or_teinte.py`, une seule fois). Gardes de la carte encore −10 % (1,58 → 1,43). Créatures de la Nécropole un peu plus claires la nuit.
 - Rochers du désert et de la neige (`roc_?s_h`, `roc_?n_h`) refaits en roches cassées (`VAR=s|n ROC2=1 ELEV=52 SUF=h rochers_peints.py`), largeur à l'écran conservée (`haut` recalculé), grès ensuite adouci par `rocs_sable_doux.py`.
+- ATTENTION atlas : les massifs rendus à 900 px avaient fait passer l'atlas « h » de 2048×4096 à 2048×8192 (v211-v215 ; carte 55,5 → 47,6 img/s sur le Mac). Images réduites ×0,68 (ppm, px, py mis à l'échelle) → atlas 3990 px. Vérifier avec `python3 outils/atlas_hauteur.py <révision>` avant d'ajouter de grandes images.
 - Outils de la session : vues fixes avant/après (`/tmp` → à reprendre dans `outils/` si utile) : centrer + zoom, comparaison avec un worktree de la révision précédente.
 
 ### 16/12 — graphismes (Victor : « graphismes seulement »)

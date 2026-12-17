@@ -201,6 +201,13 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Écran de fin : épilogue de la faction gagnante.
 - Piles d'or et de mercure un peu moins saturées (moins « bonbon »).
 
+### 17/12 après-midi — harmonisation (Victor : « tout ne va pas ensemble »)
+Diagnostic graphiste : trois étalonnages se superposaient — sol (tone mapping ACES, saturation 0,74, courbe 0,40), imposteurs/lieux (`toneMapped:false`, réglage du studio), créatures (studio exposition 1,55 + `saturate(1.1) contrast(1.07)` + liseré, puis tone mapping de la carte).
+- `brume()` : `#define BS_TMF` pour les matériaux sans tone mapping, étalonnage `U.gr` (saturation ×0,86, contraste ×0,92 autour d'un pivot sombre 0,04 — en espace linéaire : un pivot à 0,22 donnait un voile laiteux), teinte ×(1,02;1;0,96). Clé de cache + 't'.
+- Sol : luminosité par terrain (neige −45 %, sable −32 %, marais +12 % avant tone mapping ; mesuré : neige 176 → 139, sable 170 → 148 sur 255).
+- Créatures : liseré 0,6 → 0,35 (décalages 0,9 px), liseré doré des améliorées adouci, planches `saturate(.9) contrast(1)` ; sur la carte ×0,88 ; TEINTE3D (sprites.js) et FILTRE (cre3d/entry.js) : troll, squelette, griffon, pégase, licorne, ogre.
+- Couleurs « jouet » : automne roux-brun (patchImp), or et gemmes −22 % de saturation (`outils/ressources/harmonie_piles.py`, une seule fois), touffes moins vert pomme, sapins enneigés adoucis (`sapins_neige_doux.py`, une seule fois) et moins cyan, montagnes plus sombres sur marais (×0,7)/terre/rude (×0,9), montagnes entourées de sable (≥ 3 voisins) en grès, lueur des coffres −20 %, fond de combat `saturate(.8)`.
+
 ### 17/12 — éléments « coupés par le sol » (demande de Victor), puis graphismes
 - Diagnostic (vue moulin, graine 21, zoom 2, et terrain masqué) : la « coupe droite » sous les massifs n'était pas le relief mais la base plate de l'image de la montagne. Les imposteurs `mont_*` portent un attribut d'instance `aMt` ; `matImp` leur donne un pied fondu plus haut (jusqu'à 1,15), déchiqueté par un bruit à grande échelle, assombri de 10 % au ras du sol.
 - Héros et monstres (`panneau`, `panneauAnime`, clé `pan`) et renards (`ren`) avancés vers la caméra le long du rayon (0,45 / 0,3) : pieds jamais mangés par une pente ou une mine voisine (un héros devant une mine était entièrement caché).

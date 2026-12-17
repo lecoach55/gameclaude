@@ -189,7 +189,7 @@ async function preparer(id, sc, anims) {
   const alb = typeof MODELES[id] === 'object' && MODELES[id].albedo;
   if (alb) sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) if (mt.color) mt.color.multiplyScalar(alb);});
   // 16/12 (graphiste) : couleurs « dessin animé » adoucies sur quelques modèles (même retouche que les images de sprites3d.js)
-  const FILTRE = {elfe: 'saturate(.68) brightness(.92)', dragonvert: 'saturate(.7) brightness(.85)', treant: 'saturate(.75) brightness(.92)'}[id];
+  const FILTRE = {elfe: 'saturate(.68) brightness(.92)', dragonvert: 'saturate(.7) brightness(.85)', treant: 'saturate(.75) brightness(.92)', squelette: 'saturate(.55)', griffon: 'saturate(.75)', pegase: 'brightness(.86)', licorne: 'brightness(.86)', troll: 'brightness(.8)'}[id];  // 17/12 (harmonie) : mêmes retouches que TEINTE3D (sprites.js)
   if (FILTRE) sc.traverse(o => {if (o.isMesh) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) {const map = mt.map; if (mt.color && !mt.userData.filtre) {const h = {}; mt.color.getHSL(h); mt.color.setHSL(h.h, h.s * .65, h.l * .92); mt.userData.filtre = 1;}/* couleurs unies (sans texture) aussi */ if (!map || !map.image || map.userData.filtre) continue;
     try {const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.filter = FILTRE; g.drawImage(im, 0, 0);
       const t = new THREE.CanvasTexture(c); t.flipY = map.flipY; t.colorSpace = map.colorSpace; t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.userData.filtre = 1; mt.map = t; mt.needsUpdate = true;} catch (e) {}}});

@@ -201,6 +201,12 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Écran de fin : épilogue de la faction gagnante.
 - Piles d'or et de mercure un peu moins saturées (moins « bonbon »).
 
+### 17/12 — éléments « coupés par le sol » (demande de Victor), puis graphismes
+- Diagnostic (vue moulin, graine 21, zoom 2, et terrain masqué) : la « coupe droite » sous les massifs n'était pas le relief mais la base plate de l'image de la montagne. Les imposteurs `mont_*` portent un attribut d'instance `aMt` ; `matImp` leur donne un pied fondu plus haut (jusqu'à 1,15), déchiqueté par un bruit à grande échelle, assombri de 10 % au ras du sol.
+- Héros et monstres (`panneau`, `panneauAnime`, clé `pan`) et renards (`ren`) avancés vers la caméra le long du rayon (0,45 / 0,3) : pieds jamais mangés par une pente ou une mine voisine (un héros devant une mine était entièrement caché).
+- Coffres : lueur dorée additive au sol (`lueurCoffre`), lisibles sur les sols sombres (réserve graphiste du 16/12).
+- Outils de la session : vues fixes avant/après (`/tmp` → à reprendre dans `outils/` si utile) : centrer + zoom, comparaison avec un worktree de la révision précédente.
+
 ### 16/12 — graphismes (Victor : « graphismes seulement »)
 - Rochers moussus de la prairie (carte et combats) refaits à arêtes vives : `ROC2=1 VAR=m ELEV=52 SUF=h rochers_peints.py`, ombres gamma 0,85, installés sous `roc_?_h` avec `haut` recalculé (même largeur).
 - Combats sur l'herbe : obstacles boisés surtout en feuillus et jeunes arbres, un peu plus grands (deux sapins serrés faisaient un cône plein).

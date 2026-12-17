@@ -208,6 +208,8 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Villes : tours rondes de l'enceinte variées (hauteur ±20 %, largeur, teinte du toit ; au Bastion une tour sur cinq en tuiles) — tableau fixe `VT`, pas le hasard du jeu.
 - Combat herbe/marais : rochers d'obstacle éclaircis vers un gris froid (0xd8dad6).
 - Tréant (sprites3d.js, `outils/ressources/sprites_retouche.py`) : feuilles crème pâles du bord du feuillage repeintes en vert-olive.
+- Carte : ombre de contact douce (InstancedMesh, matériau `MOMB`) devant chaque grand massif `mont_*` (hauteur > 1,8) — le pied déchiqueté ne flotte plus sur le sable clair.
+- Combat : rochers du désert teintés plus froids (0xdfe6ff), terre/rude 0xe2ded6 ; sapins de lisière de tailles variées (×1,5 à 2,8, tirage par position). Essai abandonné : sapins supplémentaires en neige (z −2 à −7 : créés mais invisibles dans le fond, cause non trouvée).
 - Outils de la session : vues fixes avant/après (`/tmp` → à reprendre dans `outils/` si utile) : centrer + zoom, comparaison avec un worktree de la révision précédente.
 
 ### 16/12 — graphismes (Victor : « graphismes seulement »)

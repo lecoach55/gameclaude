@@ -21,6 +21,7 @@ blobs=''.join(f'<script type="text/plain" id="snd-{os.path.basename(f)[:-4]}">'+
 blobs+=''.join(f'<script type="text/plain" id="t3-{os.path.basename(f)[:-4]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in sorted(glob.glob(os.path.join(d,'tex3d','*.jpg'))))
 blobs+=''.join(f'<script type="text/plain" id="i3-{os.path.basename(f)[:-5]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in sorted(glob.glob(os.path.join(d,'imp','*.webp'))))
 blobs+='<script type="application/json" id="imp-json">'+open(os.path.join(d,'imp','imp.json')).read()+'</script>\n'
+if os.path.exists(os.path.join(d,'mont3d.json')):blobs+='<script type="application/json" id="m3d-json">'+open(os.path.join(d,'mont3d.json')).read()+'</script>\n'# 18/12 : vraies montagnes 3D (outils/blender/montagnes3d.py)
 if os.environ.get('APP')=='1':# 02/12 : page de l'APPLICATION Mac (pas de limite de 16 Mio) : créatures 3D en direct (cre3d.js + modèles Sketchfab allégés dans Blender : outils/cre3d/modeles)
     _mods=sorted(glob.glob(os.path.join(d,'..','outils','cre3d','modeles','*.glb')))
     if os.environ.get('APP_SEPARE')=='1':# modèles dans modeles.js à côté de la page (mise à jour de l'application sans les renvoyer)

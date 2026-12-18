@@ -201,6 +201,11 @@ Accueil → 🧪 Mode test → ☰ → ▶ Banc ; ☰ → 🐞 Signaler. Lire av
 - Écran de fin : épilogue de la faction gagnante.
 - Piles d'or et de mercure un peu moins saturées (moins « bonbon »).
 
+### 18/12 — vraies montagnes 3D sur la carte
+- Les montagnes de la carte d'aventure ne sont plus des images plates (imposteurs) mais de vrais maillages 3D instanciés : `outils/blender/montagnes3d.py` reprend les reliefs de `montagnes.py` (aiguilles a-b, massifs c-f), ajoute un sommet principal excentré, des hauteurs variées et des épaulements lissés, cuit couleur peinte et occlusion dans les sommets, réduit à ~1 800 triangles et écrit `jeu/mont3d.json` (intégré à la page par build.py).
+- Rendu (`geoMont3d`, `matM3` dans rendu3d.js) : texture de falaise triplanaire `tex3d/falaise.jpg` (Poly Haven cliff_side + rock_face, CC0, désaturées), teinte par terrain (prairie, marais, terre, grès du désert, basalte, neige au-dessus de 0,75), vraies ombres portées. Mêmes tirages visuels que les imposteurs : les arbres autour ne bougent pas. `?m3d=0` = anciens imposteurs.
+- Mac (robot 72 jours) : carte 56,5 → 57,1 img/s avant retouches des formes (pas de coût : moins de surdessin que les imposteurs découpés).
+
 ### 17/12 soir — « plus 3D réel »
 - Relief de la carte : collines ×1,45 et petites ondulations en plus (`hauteurs()`), pentes accentuées pour la lumière seulement (normales ×2,4 en x/z dans le matériau du sol `cle:'sol'`). Mac : 56,5 img/s.
 - Essai caméra plus inclinée (C3.tang 0,95 → 0,84, 54° → 48°) : plus de perspective, mais carte 54,5 → 34 img/s sur le Mac → retiré.

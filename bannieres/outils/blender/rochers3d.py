@@ -4,6 +4,8 @@ Usage : /home/claude/bpyenv/bin/python rochers3d.py <sortie.json>"""
 import bpy, bmesh, math, sys, json, os, random
 from mathutils import noise, Vector
 OUT = sys.argv[-1]; MAXT = int(os.environ.get('MAXT', '420'))
+HI = os.environ.get('HI')  # 21/12 : HI=1 ajoute à chaque rocher une version fine 'hi' (≈700 triangles, sommets partagés, normales lisses) pour les mines et les combats, sans toucher aux rochers du décor
+if HI: MAXT = int(os.environ.get('MAXT', '700'))
 res = {}
 for k, seed in enumerate([5, 13, 29, 47]):
     l = 'abcd'[k]
@@ -54,6 +56,20 @@ for k, seed in enumerate([5, 13, 29, 47]):
             nor += [round(nn.x * 127), round(nn.z * 127), round(-nn.y * 127)]
             cr += [200, 200, 200, max(0, min(255, round(c[3] * 255)))]
     xs = [v.co.x for v in me.vertices]
+    if HI:
+        P2, N2, C2, I2 = [], [], [], []
+        for v in me.vertices:
+            c = me.attributes['cr'].data[v.index].color
+            P2 += [round(v.co.x / H * 1000), round(v.co.z / H * 1000), round(-v.co.y / H * 1000)]
+            N2 += [round(v.normal.x * 127), round(v.normal.z * 127), round(-v.normal.y * 127)]
+            C2 += [200, 200, 200, max(0, min(255, round(c[3] * 255)))]
+        for t in me.loop_triangles: I2 += list(t.vertices)
+        res[l] = {'pos': P2, 'nor': N2, 'col': C2, 'idx': I2}
+        print('FINI hi', l, len(I2) // 3, flush=True); continue
     res[l] = {'haut': round(H, 3), 'larg': round((max(xs) - min(xs)) / H, 3), 'pos': pos, 'nor': nor, 'col': cr, 'idx': idx}
     print('FINI', l, len(idx) // 3, 'triangles', 'larg', res[l]['larg'], flush=True)
+if HI:
+    old = json.load(open(OUT))
+    for l in res: old[l]['hi'] = res[l]
+    res = old
 json.dump(res, open(OUT, 'w'), separators=(',', ':'))

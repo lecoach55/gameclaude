@@ -79,20 +79,51 @@ def palmier(g):
         a = random.uniform(0, 6.28); palme(top, a, .7, .1, F, g * 7 + k)
     return sc
 def cactus(g):
+    """20/12 : saguaro plus vrai — vert olive grisé, crêtes des côtes plus claires (pointiness), aréoles en points clairs
+    le long des côtes, pied sec brunâtre, coudes arrondis (avant : vert uniforme « plastique », bras en tube droit)."""
     sc = scene_vide(); random.seed(g)
-    C = bpy.data.materials.new('cactus'); C.use_nodes = True; bC = C.node_tree.nodes['Principled BSDF']; bC.inputs['Base Color'].default_value = (.085, .15, .045, 1); bC.inputs['Roughness'].default_value = .7
-    nzC = C.node_tree.nodes.new('ShaderNodeTexNoise'); nzC.inputs['Scale'].default_value = 40; buC = C.node_tree.nodes.new('ShaderNodeBump'); buC.inputs['Strength'].default_value = .35; C.node_tree.links.new(nzC.outputs['Fac'], buC.inputs['Height']); C.node_tree.links.new(buC.outputs['Normal'], bC.inputs['Normal'])
-    def colonne(base, h, r):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=h, location=(base[0], base[1], base[2] + h / 2)); o = bpy.context.object
+    C = bpy.data.materials.new('cactus'); C.use_nodes = True; nt = C.node_tree; bC = nt.nodes['Principled BSDF']; bC.inputs['Roughness'].default_value = .78
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    cr = nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = .44; cr.color_ramp.elements[0].color = (.055, .075, .04, 1); cr.color_ramp.elements[1].position = .56; cr.color_ramp.elements[1].color = (.15, .175, .095, 1)
+    nt.links.new(geo.outputs['Pointiness'], cr.inputs['Fac'])
+    # pied sec : mélange vers un brun-ocre sous z ≈ 0,35
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Position'], sep.inputs['Vector'])
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .35; mr.inputs['From Max'].default_value = 0.0; nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
+    mx = nt.nodes.new('ShaderNodeMixRGB'); mx.inputs['Color2'].default_value = (.17, .13, .07, 1); nt.links.new(cr.outputs['Color'], mx.inputs['Color1']); nt.links.new(mr.outputs['Result'], mx.inputs['Fac'])
+    # aréoles : petits points clairs (Voronoi fin), surtout sur les crêtes
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 55
+    dr = nt.nodes.new('ShaderNodeMapRange'); dr.inputs['From Min'].default_value = .09; dr.inputs['From Max'].default_value = .03; nt.links.new(vo.outputs['Distance'], dr.inputs['Value'])
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; nt.links.new(dr.outputs['Result'], mul.inputs[0])
+    pr = nt.nodes.new('ShaderNodeMapRange'); pr.inputs['From Min'].default_value = .5; pr.inputs['From Max'].default_value = .56; nt.links.new(geo.outputs['Pointiness'], pr.inputs['Value']); nt.links.new(pr.outputs['Result'], mul.inputs[1])
+    mx2 = nt.nodes.new('ShaderNodeMixRGB'); mx2.inputs['Color2'].default_value = (.42, .38, .26, 1); nt.links.new(mx.outputs['Color'], mx2.inputs['Color1']); nt.links.new(mul.outputs['Value'], mx2.inputs['Fac'])
+    nt.links.new(mx2.outputs['Color'], bC.inputs['Base Color'])
+    nzC = nt.nodes.new('ShaderNodeTexNoise'); nzC.inputs['Scale'].default_value = 40; buC = nt.nodes.new('ShaderNodeBump'); buC.inputs['Strength'].default_value = .25; nt.links.new(nzC.outputs['Fac'], buC.inputs['Height']); nt.links.new(buC.outputs['Normal'], bC.inputs['Normal'])
+    def cotes(o, n=10, k=.16):
         for v in o.data.vertices:
-            a = math.atan2(v.co.y, v.co.x); v.co.x *= 1 + .12 * math.cos(a * 8); v.co.y *= 1 + .12 * math.cos(a * 8)
-        o.data.materials.append(C); bpy.ops.object.shade_smooth()
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(base[0], base[1], base[2] + h)); o2 = bpy.context.object; o2.data.materials.append(C); bpy.ops.object.shade_smooth()
-    colonne((0, 0, 0), 1.8, .2)
-    for sx, z0, h in ((-1, .7, .7), (1, 1.0, .55)):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=.13, depth=.35, location=(sx * .25, 0, z0), rotation=(0, math.pi / 2, 0)); o = bpy.context.object; o.data.materials.append(C); bpy.ops.object.shade_smooth()
-        colonne((sx * .42, 0, z0), h, .13)
+            a = math.atan2(v.co.y, v.co.x); f = 1 + k * math.cos(a * n); v.co.x *= f; v.co.y *= f
+    def colonne(base, h, r, n=10):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r, depth=h, end_fill_type='NOTHING', location=(base[0], base[1], base[2] + h / 2)); o = bpy.context.object
+        for v in o.data.vertices: v.co.x *= 1 - .08 * (v.co.z / h + .5); v.co.y *= 1 - .08 * (v.co.z / h + .5)  # léger fuselage vers le haut
+        cotes(o, n); o.data.materials.append(C); bpy.ops.object.shade_smooth()
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=24, radius=r * .92, location=(base[0], base[1], base[2] + h)); o2 = bpy.context.object; o2.scale.z = .85
+        cotes(o2, n, .12); o2.data.materials.append(C); bpy.ops.object.shade_smooth()
+    colonne((0, 0, 0), 1.85, .2, 11)
+    for sx, z0, h in ((-1, .7, .72), (1, 1.02, .52)):
+        # coude : tore partiel (quart) entre le tronc et le bras
+        bpy.ops.mesh.primitive_torus_add(major_radius=.21, minor_radius=.12, major_segments=24, minor_segments=24, location=(sx * .21, 0, z0 + .21), rotation=(math.pi / 2, 0, 0)); t = bpy.context.object
+        bm_keep = [v for v in t.data.vertices]
+        # ne garder que le quart inférieur côté tronc→bras
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(t.data)
+        cx = 0.0
+        dele = [v for v in bm.verts if not (v.co.y < .02 and (v.co.x * -sx) < .02)]
+        bmesh.ops.delete(bm, geom=dele, context='VERTS'); bm.to_mesh(t.data); bm.free()
+        t.data.materials.append(C); bpy.ops.object.shade_smooth()
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=.125, location=(sx * .05, 0, z0)); s0 = bpy.context.object; s0.data.materials.append(C); bpy.ops.object.shade_smooth()
+        colonne((sx * .42, 0, z0 + .2), h, .12, 8)
     return sc
+
+
 def broussaille(g):
     sc = scene_vide(); random.seed(g); E = mat_ecorce()
     F = mat_feuillage('sec', (.03, .03, .01, 1), (.17, .17, .05, 1), (.4, .34, .12, 1))
@@ -104,5 +135,5 @@ def broussaille(g):
     return sc
 QUOI = os.environ.get('QUOI', 'desert')
 # 03/12 : QUOI=morts → deux autres arbres morts (graines 17, 23) pour varier la lisière des combats volcaniques et la neige
-for nom, f, g in ([('arbre_mort2', arbre_mort, 17), ('arbre_mort3', arbre_mort, 23)] if QUOI == 'morts' else [('arbre_mort', arbre_mort, 9), ('acacia', acacia, 11)] if QUOI == 'autres' else [('desert_a', palmier, 3), ('desert_b', cactus, 5), ('desert_c', broussaille, 7)]):
+for nom, f, g in ([('arbre_mort2', arbre_mort, 17), ('arbre_mort3', arbre_mort, 23)] if QUOI == 'morts' else [('desert_b', cactus, 5)] if QUOI == 'cactus' else [('arbre_mort', arbre_mort, 9), ('acacia', acacia, 11)] if QUOI == 'autres' else [('desert_a', palmier, 3), ('desert_b', cactus, 5), ('desert_c', broussaille, 7)]):
     rendre(f(g), nom)

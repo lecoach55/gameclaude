@@ -14,11 +14,14 @@ sys.argv = sys.argv[:1] + ['x', '/tmp']; os.environ['PEINT'] = '1'
 g = {'__name__': 'muv'}; exec(src, g)
 old = json.load(open(os.path.join(JEU, 'mont3d.json')))
 res = {}; tuiles = []
+SEULS = os.environ.get('SEULS', 'abcdef'); MAB = os.environ.get('MASSIF_AB') == '1'  # 21/12 : SEULS=ab MASSIF_AB=1 → refait a et b en massifs, garde c-f (maillages et cases de l'atlas)
 for k, (seed, pics) in enumerate([(3, 2), (11, 3), (17, 1), (23, 2), (31, 3), (41, 1)]):
     l = 'abcdef'[k]
+    if l not in SEULS: res[l] = old[l]; continue
+    if MAB and k < 2: seed, pics = (53, 2) if k == 0 else (67, 2)
     bpy.ops.wm.read_homefile(use_empty=True); sc = bpy.context.scene
-    g['AIGUILLES'] = k < 2; g['MASSIF'] = k >= 2
-    hi = g['relief_massif'](seed, pics) if k >= 2 else g['relief_aiguilles'](seed, pics)
+    g['AIGUILLES'] = k < 2 and not MAB; g['MASSIF'] = k >= 2 or MAB
+    hi = g['relief_massif'](seed, pics) if (k >= 2 or MAB) else g['relief_aiguilles'](seed, pics)
     me = hi.data
     random.seed(seed * 7 + 5); ax, ay = random.uniform(-1.8, 1.8), random.uniform(-1.2, 1.2); off2 = Vector((seed * 3.3, seed * 5.1, 0))
     for v in me.vertices:
@@ -70,16 +73,31 @@ for k, (seed, pics) in enumerate([(3, 2), (11, 3), (17, 1), (23, 2), (31, 3), (4
             pos += [round(v.co.x / H * 1000), round(v.co.z / H * 1000), round(-v.co.y / H * 1000)]
             nor += [round(n.x * 127), round(n.z * 127), round(-n.y * 127)]
             u, vv = uvl[li].uv; uv += [u, vv]
-    res[l] = {'haut': round(H, 3), 'pos': pos, 'nor': nor, 'uv': uv, 'lo': old[l]['lo'] if l in old and 'lo' in old[l] else None}
+    lof = old[l]['lo'] if l in old and 'lo' in old[l] else None
+    if MAB and k < 2:  # ombre : copie à ~300 triangles du nouveau maillage
+        sh = lo.copy(); sh.data = lo.data.copy(); sc.collection.objects.link(sh); bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = sh; sh.select_set(True)
+        md2 = sh.modifiers.new('d2', 'DECIMATE'); md2.ratio = min(1, 300 / max(1, len(sh.data.polygons))); bpy.ops.object.modifier_apply(modifier='d2')
+        ms = sh.data; ms.calc_loop_triangles(); Hs = max(v.co.z for v in ms.vertices)
+        lof = {'pos': [c for v in ms.vertices for c in (round(v.co.x / Hs * 1000), round(v.co.z / Hs * 1000), round(-v.co.y / Hs * 1000))], 'idx': [i for t in ms.loop_triangles for i in t.vertices], 'haut': round(Hs, 3)}
+    res[l] = {'haut': round(H, 3), 'pos': pos, 'nor': nor, 'uv': uv, 'lo': lof}
     print('FINI', l, len(pos) // 9, 'triangles', flush=True)
 # atlas 3×2 : couleur (× occlusion), relief
 A = Image.new('RGB', (3 * T, 2 * T)); AN = Image.new('RGB', (3 * T, 2 * T), (128, 128, 255))
+if SEULS != 'abcdef': A = Image.open(os.path.join(JEU, 'tex3d', 'mont_c.jpg')).convert('RGB'); AN = Image.open(os.path.join(JEU, 'tex3d', 'mont_n.jpg')).convert('RGB')
+import numpy as _np
 for k, l in enumerate('abcdef'):
     c, r = k % 3, k // 3
+    if l not in SEULS: continue
     col = Image.open(f'/tmp/muv_c{l}.png').convert('RGB'); ao = Image.open(f'/tmp/muv_o{l}.png').convert('L')
     col = ImageEnhance.Color(col).enhance(float(os.environ.get('SATUR', '.35')))  # teinte de terrain donnée en jeu (par instance)
     ao = ao.point(lambda x: int(255 * (.5 + .5 * x / 255)))
     col = Image.composite(col, Image.new('RGB', col.size, (0, 0, 0)), Image.new('L', col.size, 255)); col = Image.fromarray(__import__('numpy').uint8(__import__('numpy').asarray(col) * (__import__('numpy').asarray(ao)[..., None] / 255.)))
+    if SEULS != 'abcdef':  # couleurs calées par histogramme sur l'ancienne case (retouches ×0,5 / ×0,82 du 18/12)
+        ref = _np.asarray(A.crop((c * T, r * T, c * T + T, r * T + T)), _np.float32); src = _np.asarray(col, _np.float32); o = src.copy()
+        for ch in range(3):
+            q = _np.linspace(0, 100, 101); ms_ = src.mean(-1) > 10; mr_ = ref.mean(-1) > 60  # îlots seulement (le fond ne compte pas)
+            o[..., ch] = _np.interp(src[..., ch], _np.percentile(src[..., ch][ms_], q), _np.percentile(ref[..., ch][mr_], q))
+        col = Image.fromarray(o.clip(0, 255).astype(_np.uint8))
     A.paste(col, (c * T, r * T)); AN.paste(Image.open(f'/tmp/muv_n{l}.png').convert('RGB'), (c * T, r * T))
     d = res[l]; u = d['uv']
     d['uv'] = [round(((c + u[i]) / 3 if i % 2 == 0 else (1 - (r + 1) / 2) + u[i] / 2) * 65535) for i in range(len(u))]

@@ -87,17 +87,29 @@ def pl(src, x, y, rz=0, s=1, sz=None):
     if sz: o.scale = (s, s, sz)
     caler(o, x, y); o.location.z += FZ; return o
 def plw(x, y, rz, long): o = place(W, rz, 1); o.scale = (.75, long / 14.6, .75); caler(o, x, y); o.location.z += FZ; return o
-def toit(x, y, ztop, r, h):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=r, depth=h, location=(x, y, ztop + h / 2)); c = bpy.context.object; c.data.materials.append(ARD)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=r * .06, depth=h * .35, location=(x, y, ztop + h + h * .17)); bpy.context.object.data.materials.append(ARD)
-def tour(x, y, s, sz):
+V2 = os.environ.get('FORT_V2') == '1' and STY == 'bastion'  # 20/12 (graphiste : « Playmobil ») : tours plus minces et de hauteurs variées, ardoise sombre, deux toits de tuiles, logis du seigneur
+TUI = matimg('tuile', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../jeu/tex3d/tuile.jpg'), None, .35, (.58, .44, .38, 1)) if V2 else None
+if V2: ARD = matimg('ardoise2', f'{TX}/roof_slates_02_Diffuse.jpg', f'{TX}/roof_slates_02_nor_gl.jpg', .9, (.3, .34, .42, 1))
+def toit(x, y, ztop, r, h, M=None):
+    M = M or ARD
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=r, depth=h, location=(x, y, ztop + h / 2)); c = bpy.context.object; c.data.materials.append(M)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=r * .06, depth=h * .35, location=(x, y, ztop + h + h * .17)); bpy.context.object.data.materials.append(M)
+def tour(x, y, s, sz, M=None, kh=1):
     o = pl(T, x, y, 0, s, sz); bpy.context.view_layer.update(); bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
-    r = (max(v.x for v in bb) - min(v.x for v in bb)) / 2; zt = max(v.z for v in bb); toit(x, y, zt - .2, r * .9, r * ST['ht'])
-for x, y in [(-10, -10), (10, -10), (-10, 10), (10, 10)]: tour(x, y, .52, .52 * 2.1)
+    r = (max(v.x for v in bb) - min(v.x for v in bb)) / 2; zt = max(v.z for v in bb); toit(x, y, zt - .2, r * (1.02 if V2 else .9), r * ST['ht'] * kh, M)
+if V2:
+    for (x, y), k in zip([(-10, -10), (10, -10), (-10, 10), (10, 10)], [2.5, 2.9, 3.2, 2.7]): tour(x, y, .4, .4 * k, None, 1.1)
+else:
+    for x, y in [(-10, -10), (10, -10), (-10, 10), (10, 10)]: tour(x, y, .52, .52 * 2.1)
 plw(-10, 0, 0, 12.5); plw(10, 0, 0, 12.5); plw(0, 10, math.pi / 2, 12.5)
 plw(-6.1, -10, math.pi / 2, 4.2); plw(6.1, -10, math.pi / 2, 4.2); pl(G, 0, -10, math.pi / 2, .75)
 if STY == 'horde': tour(0, 3, .75, .75 * 2.4); tour(-5, 5, .45, .45 * 2.6)
 elif STY == 'necropole': tour(0, 3, .55, .55 * 4.6); tour(-4.5, 6, .28, .28 * 6.2); tour(5, 5.5, .28, .28 * 5.6); tour(0, 8, .22, .22 * 7)
+elif V2:
+    tour(1.5, 4.5, .41, .41 * 4.6, None, 1.15); tour(-5, 6.5, .26, .26 * 5.2, TUI, .9); tour(6, 6, .28, .28 * 4.4, TUI, .9)
+    PIE = T.data.materials[0] if T.data.materials else ROC  # logis : corps de pierre (matériau du fort) et toit de tuiles à deux pans
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(-3.2, 1.2, FZ + 2.6)); lg = bpy.context.object; lg.scale = (7, 4.2, 5.2); lg.data.materials.append(PIE)
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1, depth=1, location=(-3.2, 1.2, FZ + 5.2 + 1.6), rotation=(0, 0, math.pi / 4)); tt = bpy.context.object; tt.scale = (5.6, 3.4, 3.2); tt.data.materials.append(TUI)
 else: tour(0, 3, .62, .62 * 3.4); tour(-4.5, 6, .3, .3 * 4.6); tour(5, 5.5, .32, .32 * 4.0)
 if STY == 'sylve':
     import random; random.seed(3); bf = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{M}/island_tree_02/island_tree_02.gltf')

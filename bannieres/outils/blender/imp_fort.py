@@ -87,9 +87,9 @@ def pl(src, x, y, rz=0, s=1, sz=None):
     if sz: o.scale = (s, s, sz)
     caler(o, x, y); o.location.z += FZ; return o
 def plw(x, y, rz, long): o = place(W, rz, 1); o.scale = (.75, long / 14.6, .75); caler(o, x, y); o.location.z += FZ; return o
-V2 = os.environ.get('FORT_V2') == '1' and STY == 'bastion'  # 20/12 (graphiste : « Playmobil ») : tours plus minces et de hauteurs variées, ardoise sombre, deux toits de tuiles, logis du seigneur
-TUI = matimg('tuile', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../jeu/tex3d/tuile.jpg'), None, .35, (.58, .44, .38, 1)) if V2 else None
-if V2: ARD = matimg('ardoise2', f'{TX}/roof_slates_02_Diffuse.jpg', f'{TX}/roof_slates_02_nor_gl.jpg', .9, (.3, .34, .42, 1))
+V2 = os.environ.get('FORT_V2') == '1' and STY in ('bastion', 'horde', 'sylve')  # 20/12 (graphiste : « Playmobil ») : tours plus minces et de hauteurs variées, ardoise sombre, deux toits de tuiles, logis du seigneur
+TUI = matimg('tuile', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../jeu/tex3d/tuile.jpg'), None, .35, (.58, .44, .38, 1)) if V2 and STY == 'bastion' else None
+if V2: ARD = matimg('ardoise2', f'{TX}/roof_slates_02_Diffuse.jpg', f'{TX}/roof_slates_02_nor_gl.jpg', .9, {'bastion': (.3, .34, .42, 1), 'horde': (.62, .34, .24, 1), 'sylve': (.28, .42, .28, 1)}[STY])
 def toit(x, y, ztop, r, h, M=None):
     M = M or ARD
     bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=r, depth=h, location=(x, y, ztop + h / 2)); c = bpy.context.object; c.data.materials.append(M)
@@ -103,7 +103,9 @@ else:
     for x, y in [(-10, -10), (10, -10), (-10, 10), (10, 10)]: tour(x, y, .52, .52 * 2.1)
 plw(-10, 0, 0, 12.5); plw(10, 0, 0, 12.5); plw(0, 10, math.pi / 2, 12.5)
 plw(-6.1, -10, math.pi / 2, 4.2); plw(6.1, -10, math.pi / 2, 4.2); pl(G, 0, -10, math.pi / 2, .75)
-if STY == 'horde': tour(0, 3, .75, .75 * 2.4); tour(-5, 5, .45, .45 * 2.6)
+if V2 and STY != 'bastion':  # 20/12 : horde et sylve, mêmes proportions que le Bastion v2 (tours minces, hauteurs variées)
+    tour(1.5, 4.5, .44, .44 * (3.2 if STY == 'horde' else 4.2), None, 1.0 if STY == 'horde' else 1.1); tour(-5, 6.5, .26, .26 * 4.6); tour(6, 6, .28, .28 * 3.8)
+elif STY == 'horde': tour(0, 3, .75, .75 * 2.4); tour(-5, 5, .45, .45 * 2.6)
 elif STY == 'necropole': tour(0, 3, .55, .55 * 4.6); tour(-4.5, 6, .28, .28 * 6.2); tour(5, 5.5, .28, .28 * 5.6); tour(0, 8, .22, .22 * 7)
 elif V2:
     tour(1.5, 4.5, .41, .41 * 4.6, None, 1.15); tour(-5, 6.5, .26, .26 * 5.2, TUI, .9); tour(6, 6, .28, .28 * 4.4, TUI, .9)

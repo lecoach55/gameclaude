@@ -1,3 +1,4 @@
 # Journal du 2026-12-20 — bannieres
 
 - 2026-12-20 14:16 · bannieres · arrivée — 20/12 : 8 h de graphismes (Mac allumé)
+- 2026-12-20 20:35 · bannieres · 20/12 14 h-21 h : v243→v270 (28 versions). Rivages sans marches (méandres + garde ondulée + filtre des points isolés, verif_rivages 5/5), montagnes enfoncées, cactus, fenêtres, roseaux, ombres longues, terre battue en combat ; châteaux Bastion/Horde/Sylve de la carte re-rendus (tours minces, logis) ; gemmes, bûches en 3D, or plus fourni, mercure en verre teinté ; siège avec remparts ; obstacles et lisières variés (lande, neige, désert) ; villes : maisons retournées/teintées, hutte basse Horde, tours carrées Bastion, bannières et tour des mages. Mac (robot graine 21) v268 : aventure 43,5 / IA 37,6 / combat 56,1 img/s (bruit ±8 ; baisse 55→47 vers 19 h due au Mac, vérifiée en remettant la v258). Écartés : mercure 3D, rochers du désert gris, badges d'effectif déplacés.

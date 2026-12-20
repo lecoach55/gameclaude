@@ -23,8 +23,10 @@ def chaume_couche(r, h, z, M, graine, frange=.18):
 
 VAR = os.environ.get('VAR', '')  # 20/12 : VAR=b → hutte basse et large à deux jupes, peaux tendues, sans totem (variante pour casser la répétition)
 sc = scene(); B = BOIS(); random.seed(4 if not VAR else 9)
-KR = 1.22 if VAR == 'b' else 1.0; KH = .78 if VAR == 'b' else 1.0
-CH = mat('chaume_h2', (.78, .64, .42, 1) if not VAR else (.66, .56, .4, 1), 'chaume.jpg', 2.2, r=.95)
+# 21/12 : VAR=c → longue maison : construction de la variante b étirée ×1,8 en largeur, chaume plus sombre
+VB = VAR in ('b', 'c')
+KR = 1.22 if VB else 1.0; KH = (.78 if VAR == 'b' else .72) if VB else 1.0
+CH = mat('chaume_h2', (.78, .64, .42, 1) if not VAR else (.66, .56, .4, 1) if VAR == 'b' else (.56, .46, .32, 1), 'chaume.jpg', 2.2, r=.95)
 CH2 = mat('chaume_h3', (.62, .5, .33, 1), 'chaume.jpg', 2.6, r=.95)
 RON = mat('rondins2', (.62, .45, .3, 1), 'ecorce.jpg', 3.0, r=.9)
 # socle de pierres sèches
@@ -38,7 +40,7 @@ for k in range(34):
     bpy.ops.object.shade_smooth(); ob(bpy.context.object, RON)
 cyl(1.05 * KR, 1.5 * KH, (0, 0, .8 * KH), mat('torchis', (.42, .3, .2, 1), r=.95), 24)  # intérieur (bouche les jours entre rondins)
 # toit en trois couches + chapeau
-if VAR == 'b':
+if VB:
     chaume_couche(2.15, 1.0, 1.12, CH, 5.3, .22); chaume_couche(1.45, 1.05, 1.62, CH2, 6.1, .16)
     PE = mat('peaux', (.32, .22, .14, 1), r=.9)
     for k in range(4):  # peaux tendues posées sur le chaume
@@ -63,4 +65,9 @@ if not VAR:
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=.2, location=(1.55, -.35, 2.7)); ob(bpy.context.object, OS)
     for sx in (-1, 1):
         bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=.05, depth=.45, location=(1.55 + sx * .17, -.35, 2.85), rotation=(0, sx * .6, 0)); ob(bpy.context.object, OS)
+if VAR == 'c':
+    for o in list(sc.objects):
+        if o.type == 'MESH':
+            o.location.x *= 1.8
+            if o.location.y > -1.1 * KR: o.scale.x *= 1.8  # porte, montants et défenses gardent leur largeur
 rendre(sc, 'v_hutte' + ('_' + VAR if VAR else ''), 480)

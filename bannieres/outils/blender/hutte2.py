@@ -21,36 +21,46 @@ def chaume_couche(r, h, z, M, graine, frange=.18):
     mod = o.modifiers.new('s', 'SOLIDIFY'); mod.thickness = .06
     bpy.ops.object.shade_smooth(); return ob(o, M)
 
-sc = scene(); B = BOIS(); random.seed(4)
-CH = mat('chaume_h2', (.78, .64, .42, 1), 'chaume.jpg', 2.2, r=.95)
+VAR = os.environ.get('VAR', '')  # 20/12 : VAR=b → hutte basse et large à deux jupes, peaux tendues, sans totem (variante pour casser la répétition)
+sc = scene(); B = BOIS(); random.seed(4 if not VAR else 9)
+KR = 1.22 if VAR == 'b' else 1.0; KH = .78 if VAR == 'b' else 1.0
+CH = mat('chaume_h2', (.78, .64, .42, 1) if not VAR else (.66, .56, .4, 1), 'chaume.jpg', 2.2, r=.95)
 CH2 = mat('chaume_h3', (.62, .5, .33, 1), 'chaume.jpg', 2.6, r=.95)
 RON = mat('rondins2', (.62, .45, .3, 1), 'ecorce.jpg', 3.0, r=.9)
 # socle de pierres sèches
 for k in range(26):
-    a = k / 26 * 6.283; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.17 + random.random() * .06, location=(math.cos(a) * 1.2, math.sin(a) * 1.2, .1))
+    a = k / 26 * 6.283; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.17 + random.random() * .06, location=(math.cos(a) * 1.2 * KR, math.sin(a) * 1.2 * KR, .1))
     o = bpy.context.object; o.scale = (1.2, 1, .7); ob(o, PIERRE())
 # mur de rondins verticaux
 for k in range(34):
-    a = k / 34 * 6.283; hh = 1.55 + random.random() * .12
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=.115, depth=hh, location=(math.cos(a) * 1.12, math.sin(a) * 1.12, hh / 2 + .05))
+    a = k / 34 * 6.283; hh = (1.55 + random.random() * .12) * KH
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=.115, depth=hh, location=(math.cos(a) * 1.12 * KR, math.sin(a) * 1.12 * KR, hh / 2 + .05))
     bpy.ops.object.shade_smooth(); ob(bpy.context.object, RON)
-cyl(1.05, 1.5, (0, 0, .8), mat('torchis', (.42, .3, .2, 1), r=.95), 24)  # intérieur (bouche les jours entre rondins)
+cyl(1.05 * KR, 1.5 * KH, (0, 0, .8 * KH), mat('torchis', (.42, .3, .2, 1), r=.95), 24)  # intérieur (bouche les jours entre rondins)
 # toit en trois couches + chapeau
-chaume_couche(1.75, 1.15, 1.42, CH, 1.3)
-chaume_couche(1.3, 1.0, 1.95, CH2, 2.7, .14)
-chaume_couche(.8, .85, 2.5, CH, 4.1, .1)
+if VAR == 'b':
+    chaume_couche(2.15, 1.0, 1.12, CH, 5.3, .22); chaume_couche(1.45, 1.05, 1.62, CH2, 6.1, .16)
+    PE = mat('peaux', (.32, .22, .14, 1), r=.9)
+    for k in range(4):  # peaux tendues posées sur le chaume
+        a = .5 + k * 1.5 + random.random() * .4; bpy.ops.mesh.primitive_plane_add(size=1, location=(math.cos(a) * 1.25, math.sin(a) * 1.25, 1.62))
+        o = bpy.context.object; o.scale = (.55, .4, 1); o.rotation_euler = (0, .7, a); ob(o, PE)
+else:
+    chaume_couche(1.75, 1.15, 1.42, CH, 1.3)
+    chaume_couche(1.3, 1.0, 1.95, CH2, 2.7, .14)
+    chaume_couche(.8, .85, 2.5, CH, 4.1, .1)
 for k in range(9):  # perches qui dépassent au sommet
-    a = k / 9 * 6.283; bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=.035, depth=.7, location=(math.cos(a) * .08, math.sin(a) * .08, 3.45), rotation=(math.sin(a) * .35, -math.cos(a) * .35, 0))
+    a = k / 9 * 6.283; bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=.035, depth=.7, location=(math.cos(a) * .08, math.sin(a) * .08, 3.45 if not VAR else 2.6), rotation=(math.sin(a) * .35, -math.cos(a) * .35, 0))
     ob(bpy.context.object, B)
 # porte en peau tendue sur cadre
-boite((.7, .06, 1.0), (0, -1.2, .65), mat('peau2', (.1, .06, .03, 1), r=.95))
-for sx in (-1, 1): cyl(.05, 1.2, (sx * .4, -1.24, .65), B, 8)
+boite((.7, .06, 1.0 * KH), (0, -1.2 * KR, .65 * KH), mat('peau2', (.1, .06, .03, 1), r=.95))
+for sx in (-1, 1): cyl(.05, 1.2 * KH, (sx * .4, -1.24 * KR, .65 * KH), B, 8)
 OS = mat('os_h', (.86, .8, .66, 1), r=.6)
 for sx in (-1, 1):
-    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=.09, depth=1.0, location=(sx * .62, -1.3, 1.35), rotation=(.45, -sx * .55, 0)); bpy.ops.object.shade_smooth(); ob(bpy.context.object, OS)
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=.09, depth=1.0, location=(sx * .62, -1.3 * KR, 1.35 * KH - (.25 if VAR else 0)), rotation=(.45, -sx * .55, 0)); bpy.ops.object.shade_smooth(); ob(bpy.context.object, OS)
 # totem
-cyl(.12, 2.6, (1.55, -.35, 1.3), B, 10)
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=.2, location=(1.55, -.35, 2.7)); ob(bpy.context.object, OS)
-for sx in (-1, 1):
-    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=.05, depth=.45, location=(1.55 + sx * .17, -.35, 2.85), rotation=(0, sx * .6, 0)); ob(bpy.context.object, OS)
-rendre(sc, 'v_hutte', 480)
+if not VAR: cyl(.12, 2.6, (1.55, -.35, 1.3), B, 10)
+if not VAR:
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=.2, location=(1.55, -.35, 2.7)); ob(bpy.context.object, OS)
+    for sx in (-1, 1):
+        bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=.05, depth=.45, location=(1.55 + sx * .17, -.35, 2.85), rotation=(0, sx * .6, 0)); ob(bpy.context.object, OS)
+rendre(sc, 'v_hutte' + ('_' + VAR if VAR else ''), 480)

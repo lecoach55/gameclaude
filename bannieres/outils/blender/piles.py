@@ -115,7 +115,7 @@ for k in range(30):  # 07/12 : gemmes plus petites et plus nombreuses, à moiti�
 rendre(sc, 'pile_gemmes')
 # mercure : fioles et bonbonne de verre argenté
 # 07/12 (« carton ») : plus de caisse rectangulaire — fioles posées sur une pierre plate et dans l'herbe, petite flaque d'argent vif
-sc = scene(); VE = mat('verre', (.07, .16, .2, 1), r=.06); HG = mat('hg', (.9, .92, .95, 1), m=1, r=.25); BO2 = mat('bouchon', (.45, .3, .18, 1), r=.8)
+sc = scene(); VE = mat('verre', (.06, .1, .11, 1), r=.08); HG = mat('hg', (.62, .64, .66, 1), m=1, r=.18)  # 20/12 : verre sombre et reflets (la bonbonne bleu pâle faisait « dessin animé »); BO2 = mat('bouchon', (.45, .3, .18, 1), r=.8)
 RO5 = mat('roc5', (.42, .4, .37, 1), r=.9, tex='roche.jpg', ech=1.5)
 random.seed(5); caillou((0.03, 0, -.03), .34, RO5, 3.1, .18).scale = (1.15, .9, .55)
 bpy.ops.mesh.primitive_uv_sphere_add(radius=.19, location=(-.02, 0, .2), segments=48, ring_count=24); bpy.context.object.data.materials.append(VE); bpy.ops.object.shade_smooth()

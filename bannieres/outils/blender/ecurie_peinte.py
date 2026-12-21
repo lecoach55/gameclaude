@@ -20,4 +20,10 @@ for z in (.2, .38): boite((1.9, .04, .05), (0, -1.0, z), B)
 boite((.55, .22, .16), (.55, -.6, .1), BS); boite((.5, .17, .02), (.55, -.6, .17), mat('eau_e', (.05, .2, .3, 1), r=.1))
 bpy.ops.mesh.primitive_uv_sphere_add(radius=.28, location=(1.25, -.25, .2)); o = bpy.context.object; o.scale.z = .75; ob(o, FOIN)
 bpy.ops.mesh.primitive_cube_add(size=1, location=(1.12, .75, .16)); o = bpy.context.object; o.scale = (.4, .3, .3); ob(o, FOIN)
+if os.environ.get('CHEVAL'):  # 21/12 : cheval (gris : cheval_gris.json) dans l'enclos (outils-communs/blender/creature.py recettes/cheval.json → CHEVAL=chemin.glb ; cheval gris : bannieres/outils/blender/cheval_gris.json, CHROT=-1.1)
+    av = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.environ['CHEVAL'])
+    nv = [o for o in bpy.data.objects if o not in av]
+    for o in nv:
+        if o.parent is None: o.rotation_mode = 'XYZ'; o.scale = (.46, .46, .46); o.location = (-.45, -.62, 0); o.rotation_euler = (0, 0, float(os.environ.get('CHROT', '.35')))
+        if o.animation_data: o.animation_data.action = None
 rendre(sc, 'ecurie', 420)

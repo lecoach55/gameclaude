@@ -1,0 +1,3 @@
+# Journal du 2026-12-21 — bannieres
+
+- 2026-12-21 03:02 · bannieres · Nuit du 20-21/12 (23 h 14 → 03 h) : v276→v293 mises à jour (brouillard chaud, montagnes massives, joints de route, cabanes Sylve, minicarte à pictogrammes, rochers fins + neige sur les rochers, longues maisons Horde, mausolées à coupole, flaques au marais, cheval à l'écurie, neige du sol nettoyée, lave/route désert, lune, tas d'or, marché Bastion, oiseaux). 3 revues graphiste, relecteur à chaque version, testeur v290 ORANGE→corrigé v291 (zones de clic Horde au téléphone). Mac : aventure 34-49 img/s selon l'état du Mac (A/B v284 vs v288 identiques), combat ≈49, 0 erreur. Reste : clic arbalétrier→archanges au Bastion (ancien, page construite).

@@ -6170,15 +6170,20 @@ function construireTerrain(){hauteurs();const R=H.R;const g=new T.PlaneGeometry(
  // eau : plan brillant et légèrement transparent
  const ge=new T.PlaneGeometry(N+400,N+400,1,1)/* 02/12 : mer de nuées jusqu’à l’horizon au dézoom maximal (plus de bande noire) */;ge.rotateX(-Math.PI/2);ge.translate(N/2,-.1,N/2);
  const me=brume(new T.MeshStandardMaterial({color:0x1a4558,roughness:.05,metalness:.15,transparent:true,opacity:.9,envMapIntensity:.8,normalMap:(()=>{const tv=texVagues();tv.repeat.set(12*(N+400)/(N+40),12*(N+400)/(N+40));return tv;})(),normalScale:new T.Vector2(.26,.26)}),{cle:'eau',extra:sh=>{
-  Object.assign(sh.uniforms,{bsRive:{value:RIVE},bsRW:{value:RIVE.userData.W},bsRR:{value:RIVE.userData.R},bsBr:{value:texBruitGL()}});
-  sh.fragmentShader=sh.fragmentShader.replace('void main() {',(S.qual<=0?'#define BS_LEGER\n':'')+'uniform sampler2D bsRive;uniform float bsRW;uniform float bsRR;uniform sampler2D bsBr;uniform float bsT;\nvoid main() {')
+  Object.assign(sh.uniforms,{bsRive:{value:RIVE},bsRW:{value:RIVE.userData.W},bsRR:{value:RIVE.userData.R},bsBr:{value:texBruitGL()}});const ET=RES.m3dv!=='et';if(ET){/* 31/12 (graphiste : eau marine « carte postale » au milieu de la lave et du marais) : terrain voisin dominant (R = lave, V = marais) dans un rayon de 3 cases, calculé une fois, lu par l'eau ; ?m3d=et = eau partout pareille */const c=G.carte,L=new Float32Array(N*N),M=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let l=0,m=0,n=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const t=TER[c.ter[Y*N+X]];if(t==='eau')continue;n++;if(t==='lave')l++;else if(t==='marais')m++;}if(n){L[y*N+x]=l/n;M[y*N+x]=m/n;}}const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=Math.round(Math.min(1,L[i]*1.6)*255);d[i*4+1]=Math.round(Math.min(1,M[i]*1.6)*255);d[i*4+3]=255;}const tn=new T.DataTexture(d,N,N,T.RGBAFormat);tn.magFilter=tn.minFilter=T.LinearFilter;tn.needsUpdate=true;JETABLES.push(tn);sh.uniforms.bsTN={value:tn};sh.uniforms.bsTNn={value:N};}
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {',(S.qual<=0?'#define BS_LEGER\n':'')+'uniform sampler2D bsRive;uniform float bsRW;uniform float bsRR;uniform sampler2D bsBr;uniform float bsT;'+(ET?'uniform sampler2D bsTN;uniform float bsTNn;\n#define BS_ET\n':'')+'\nvoid main() {')
    .replace('#include <color_fragment>',`#include <color_fragment>
  {float d=texture2D(bsRive,(vBsW*bsRR+.5)/bsRW).r;// hauts-fonds #3c6e6a → large #12303f
   diffuseColor.rgb=mix(vec3(.05,.24,.33),vec3(.015,.085,.21),smoothstep(.0,.6,d));/* 24/11 : lacs moins pâles (eau peu profonde plus opaque et plus soutenue) */diffuseColor.a=mix(.93,.97,smoothstep(.0,.3,d));
+#ifdef BS_ET
+  vec2 tnv=texture2D(bsTN,vBsW/bsTNn).rg*step(0.,vBsW.x)*step(0.,vBsW.y)*step(vBsW.x,bsTNn)*step(vBsW.y,bsTNn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.035,.03),tnv.r*.85);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.075,.04),tnv.g*.55);
+#else
+  vec2 tnv=vec2(0.);
+#endif
 #ifndef BS_LEGER
   if(d<.12){float nz=texture2D(bsBr,vBsW*.9+vec2(bsT*.03,bsT*.02)).r,nz2=texture2D(bsBr,vBsW*2.3-vec2(bsT*.05,0.)).r;
   float ec=(1.-smoothstep(.0,.09+.06*nz,d))*smoothstep(.35,.7,nz2*.6+nz*.4+.15*sin(bsT*1.3+d*40.));
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.9),ec*.9);diffuseColor.a=max(diffuseColor.a,ec*.85);}
+  ec*=(1.-.6*tnv.r)*(1.-.7*tnv.g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.9),ec*.9);diffuseColor.a=max(diffuseColor.a,ec*.85);}
 #endif
  }`).replace('#include <opaque_fragment>',`#include <opaque_fragment>
 #ifndef BS_LEGER
@@ -6186,7 +6191,13 @@ function construireTerrain(){hauteurs();const R=H.R;const g=new T.PlaneGeometry(
   float d=texture2D(bsRive,(vBsW*bsRR+.5)/bsRW).r,pr=smoothstep(.04,.35,d);
   vec3 Vw=normalize(cameraPosition-vBsP),Nw=normalize((vec4(normal,0.)*viewMatrix).xyz);
   float fr=pow(1.-clamp(dot(Nw,Vw),0.,1.),3.),w=dot(Nw.xz,vec2(-.86,.51))*3.6,m=texture2D(bsBr,vBsW*.071+vec2(bsT*.004,bsT*.003)).r;
-  gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.30,.46,.60),clamp(.03+fr*.3+max(w,0.)*.2,0.,.3)*pr*(.55+.9*m));
+  
+#ifdef BS_ET
+   vec2 tnv2=texture2D(bsTN,vBsW/bsTNn).rg*step(0.,vBsW.x)*step(0.,vBsW.y)*step(vBsW.x,bsTNn)*step(vBsW.y,bsTNn);vec3 ciel=mix(vec3(.30,.46,.60),vec3(.34,.26,.2),tnv2.r);ciel=mix(ciel,vec3(.3,.36,.3),tnv2.g*.6);
+#else
+   vec3 ciel=vec3(.30,.46,.60);
+#endif
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,ciel,clamp(.03+fr*.3+max(w,0.)*.2,0.,.3)*pr*(.55+.9*m));
   gl_FragColor.rgb*=1.-clamp(-w,0.,1.)*.15*pr;
   float s1=texture2D(bsBr,vBsW*.83+vec2(bsT*.021,-bsT*.013)).r,s2=texture2D(bsBr,vBsW*1.91-vec2(bsT*.017,bsT*.026)).r;
   float sc=smoothstep(.73,.82,s1*.5+s2*.5)*smoothstep(.0,.6,w+.3);/* 24/11 : scintillement plus rare et plus doux (l'eau faisait « photo ») */
@@ -6209,8 +6220,8 @@ function ponts(){if(!MASQ_CV)return;const W=MASQ_CV.width,D=MASQ_CV.getContext('
 let BRUIT=null;function texBruitGL(){if(BRUIT)return BRUIT;const [T1]=textures();const d=new Uint8Array(65536);for(let i=0;i<65536;i++)d[i]=Math.max(0,Math.min(255,T1[i]*255));BRUIT=new T.DataTexture(d,256,256,T.RedFormat);BRUIT.wrapS=BRUIT.wrapT=T.RepeatWrapping;BRUIT.magFilter=BRUIT.minFilter=T.LinearFilter;BRUIT.needsUpdate=true;return BRUIT;}
 let MASQ_CV=null;const JETABLES=[];function masquesSol(){const c=G.carte;const cv=mkC(N*PX,N*PX);MASQ_CV=cv;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='lighter';
  const rt=i=>c.route[i]&&c.ter[i]!==EAU;g.lineCap='round';g.lineJoin='round';const segs=[];if(c.routeSeg)for(const [a,b] of c.routeSeg){if(rt(a)&&rt(b))segs.push([a%N,(a/N)|0,b%N,(b/N)|0]);}
- /* 01/12 : accotement — trait large et faible sous la route (rouge ≈ .28) : terre battue de part et d'autre des pavés */g.filter='blur('+(PX*.2)+'px)';g.lineWidth=PX*.62;g.strokeStyle='#480000';g.beginPath();for(const [a,b,c2,d2] of segs){g.moveTo((a+.5)*PX,(b+.5)*PX);g.lineTo((c2+.5)*PX,(d2+.5)*PX);}g.stroke();
- g.filter='blur('+(PX*.07)+'px)';g.lineWidth=PX*.27;/* 01/12 (Olden Era) : chemin étroit de dalles grises, l'herbe entre les pierres */g.strokeStyle='#ff0000';g.beginPath();for(const [a,b,c2,d2] of segs){g.moveTo((a+.5)*PX,(b+.5)*PX);g.lineTo((c2+.5)*PX,(d2+.5)*PX);}g.stroke();
+ /* 01/12 : accotement — trait large et faible sous la route (rouge ≈ .28) : terre battue de part et d'autre des pavés */g.filter='blur('+(PX*.2)+'px)';const chemin=(()=>{/* 31/12 (graphiste : routes en coudes à 90°, tirées de centre à centre de case) : chaque nœud à deux voisins devient une courbe (quadratique par les milieux, rayon ≈ ½ case), sommet décalé de ±0,12 case par hachage de position ; ?m3d=rc = segments droits */if(RES.m3dv==='rc')return()=>{for(const [a,b,c2,d2] of segs){g.moveTo((a+.5)*PX,(b+.5)*PX);g.lineTo((c2+.5)*PX,(d2+.5)*PX);}};const V=new Map(),K=(x,y)=>y*N+x;for(const [a,b,c2,d2] of segs){const u=K(a,b),v=K(c2,d2);if(u===v)continue;(V.get(u)||V.set(u,new Set()).get(u)).add(v);(V.get(v)||V.set(v,new Set()).get(v)).add(u);}const P=k=>{const x=k%N,y=(k/N)|0;if((V.get(k)||new Set()).size!==2)return [(x+.5)*PX,(y+.5)*PX];const hx=Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1,hy=Math.abs(Math.sin(x*39.346+y*11.135)*24634.634)%1;return [(x+.5+(hx-.5)*.24)*PX,(y+.5+(hy-.5)*.24)*PX];};const M=(u,v)=>{const p=P(u),q=P(v);return [(p[0]+q[0])/2,(p[1]+q[1])/2];};return()=>{for(const [u,ns] of V)for(const v of ns){if(v<u)continue;for(const e of [u,v])if(V.get(e).size!==2){const p=P(e),m=M(u,v);g.moveTo(p[0],p[1]);g.lineTo(m[0],m[1]);}}for(const [n,ns] of V){if(ns.size!==2)continue;const [a,b]=[...ns];const m1=M(a,n),m2=M(n,b),p=P(n);g.moveTo(m1[0],m1[1]);g.quadraticCurveTo(p[0],p[1],m2[0],m2[1]);}};})();g.lineWidth=PX*.62;g.strokeStyle='#480000';g.beginPath();chemin();g.stroke();
+ g.filter='blur('+(PX*.07)+'px)';g.lineWidth=PX*.27;/* 01/12 (Olden Era) : chemin étroit de dalles grises, l'herbe entre les pierres */g.strokeStyle='#ff0000';g.beginPath();chemin();g.stroke();
  try{rivieres(g,Object.assign({graine:G.graine},c),G.objs,'#00ff00');}catch(e){console.warn(e);}g.filter='none';
  /* 30/11 : sous-bois — canal bleu = pied des forêts (sol plus sombre et brun sous les arbres, ombre douce qui déborde un peu, comme le sol de forêt de Heroes) */
  g.filter='blur('+(PX*.3)+'px)';g.fillStyle='#0000ff';g.beginPath();for(let i=0;i<N*N;i++){if(c.obs[i]!==OBS.VEG||c.ter[i]===EAU)continue;const x=i%N,y=(i/N)|0;g.moveTo((x+1.22)*PX,(y+.5)*PX);g.arc((x+.5)*PX,(y+.5)*PX,PX*.72,0,6.2832);}g.fill();g.filter='none';

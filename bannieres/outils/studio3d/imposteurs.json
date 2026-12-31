@@ -198,5 +198,17 @@
 "seau": [
 "wooden_bucket_01",
 {}
+],
+"feuillu_c": [
+"tree_small_02",
+{
+"teinte": [
+0.62,
+0.9,
+0.5
+],
+"expo": 0.85,
+"sat": 1.25
+}
 ]
 }

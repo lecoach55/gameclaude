@@ -148,7 +148,14 @@ function spriteVille(fac){const k='v'+fac;if(SPR_CACHE[k])return SPR_CACHE[k];co
   if(fac==='necro'){for(const x of [cx-W*.3,cx+W*.28,cx-W*.15]){peint(g,rrect(x-4,base-TS*.15-12,8,12,4),'#8a8690');}g.save();g.shadowColor='#7cf7a2';g.shadowBlur=14;g.fillStyle='#7cf7a2';g.beginPath();g.arc(cx,base-TS*.4-dh*.55,4,0,7);g.fill();g.restore();}
  }
  SPR_CACHE[k]=c;return c;}
-function drapeau(g,x,y,coul,t,s=1){trait(g,[x,y,x,y-22*s],'#3a2a1a',1.6*s);const o=Math.sin(t*4+x)*2*s;g.beginPath();g.moveTo(x,y-22*s);g.quadraticCurveTo(x+8*s,y-24*s+o,x+15*s,y-20*s+o);g.lineTo(x+15*s,y-13*s+o);g.quadraticCurveTo(x+8*s,y-16*s+o,x,y-13*s);g.closePath();g.fillStyle=coul;g.fill();g.lineWidth=1;g.strokeStyle=TRAIT;g.stroke();}
+/* 01/01 (graphiste : drapeaux des villes en aplat vermillon, sans pli ni ombre) : toile un peu désaturée, plis qui suivent l'onde (crêtes claires, creux sombres), ourlet sombre au bas, pointe de hampe ; ?m3d=dv = ancien */
+function drapTeinte(h,k,gris){const n=parseInt(h.slice(1),16);let r=n>>16&255,gg=n>>8&255,b=n&255;const l=(r+gg+b)/3;r=r+(l-r)*gris;gg=gg+(l-gg)*gris;b=b+(l-b)*gris;const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return 'rgb('+f(r)+','+f(gg)+','+f(b)+')';}
+const DV0=typeof location!=='undefined'&&/[?&]m3d=dv(&|$)/.test(location.search);
+function drapeau(g,x,y,coul,t,s=1){trait(g,[x,y,x,y-22*s],'#3a2a1a',1.6*s);const o=Math.sin(t*4+x)*2*s;g.beginPath();g.moveTo(x,y-22*s);g.quadraticCurveTo(x+8*s,y-24*s+o,x+15*s,y-20*s+o);g.lineTo(x+15*s,y-13*s+o);g.quadraticCurveTo(x+8*s,y-16*s+o,x,y-13*s);g.closePath();
+ if(DV0||!/^#[0-9a-f]{6}$/i.test(coul)){g.fillStyle=coul;g.fill();g.lineWidth=1;g.strokeStyle=TRAIT;g.stroke();return;}
+ const lg=g.createLinearGradient(x,0,x+15*s,0);const ph=t*4+x;for(let i=0;i<=4;i++){const u=i/4,w=Math.sin(ph-u*5.5);lg.addColorStop(u,drapTeinte(coul,(.86+.2*w)*(1-.12*u),.2));}
+ g.fillStyle=lg;g.fill();g.save();g.clip();const hb=g.createLinearGradient(0,y-17*s,0,y-12*s);hb.addColorStop(0,'rgba(0,0,0,0)');hb.addColorStop(1,'rgba(20,8,4,.45)');g.fillStyle=hb;g.fillRect(x,y-26*s,16*s,15*s);g.restore();
+ g.lineWidth=1;g.strokeStyle='rgba(30,16,8,.85)';g.stroke();g.fillStyle='#c9a24a';g.beginPath();g.arc(x,y-22.6*s,1.3*s,0,7);g.fill();}
 
 // ---------- mines et lieux ----------
 function spriteMine(res){const k='mi'+res;if(SPR_CACHE[k])return SPR_CACHE[k];const c=mkC(TS*1.6,TS*2.1);const g=c.getContext('2d');const cx=c.width/2,base=c.height-TS*.12;

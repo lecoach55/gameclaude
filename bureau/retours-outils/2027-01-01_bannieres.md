@@ -1,3 +1,4 @@
 # Retours outils du 2027-01-01 — bannieres
 
 - 2027-01-01 01:00 · parcours.py, scen.py, capt_terrains.py, villes_clics.py : testent les sources jeu/, pas la page construite (option JEU=build souhaitée) ; villes_clics : clics au centre des bâtiments tombent souvent sur une autre zone (hab4 → hab6) ; evaluate(ouvrirVille) bloque plusieurs minutes (lancer dans un setTimeout)
+- 2027-01-01 03:07 · villes_clics (copie du testeur pointée sur build/) : reproduit le clic arbalétrier → « Recruter des archanges » au Bastion 1280×800 sur la page CONSTRUITE (C [468,344] hab2 → archanges KO), pas sur les sources (C [470,342] OK) ; le clic tombe dans la carte d'identifiants de la ville (pano.ids, silhouettes des créatures), piste : silhouette de l'arbalétrier absente ou décalée dans la passe d'identifiants de la page construite

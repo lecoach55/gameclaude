@@ -1,0 +1,3 @@
+# Journal du 2027-01-01 — bannieres
+
+- 2027-01-01 05:01 · bannieres · Séance cloud 31/12-01/01 (8 h, sans Mac) : v311→v329, 19 versions mises à jour. Bug tache grise des combats neige/marais corrigé (v311), bug clic arbalétrier→archanges corrigé (v321). Combats : lumière dorée + plaques de lumière, ciel éclairci, fissures de lave, grille lave/neige, rochers posés et enneigés, feuillus européens en lisière, crête moins régulière. Carte : lumière plus chaude, sapins, aiguilles et flancs d'ombre, routes, touffes en grappes, tas d'or, drapeaux. Villes : lanternes par faction, braseros, chaume doré, ciel Horde, orbe des mages, lumière Sylve/Nécropole. Accueil : Nouvelle partie sur fond flouté, crédits sur une ligne. Tests : 19 batteries vertes, testeur VERT (v324), 0 erreur.

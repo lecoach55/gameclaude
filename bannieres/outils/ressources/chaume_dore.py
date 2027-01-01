@@ -21,8 +21,8 @@ for n in ('mv_v_hutte', 'mv_v_hutte_b', 'mv_v_hutte_c'):
     nz = rng.random((H // 6 + 2, W + 2)).astype(np.float32)
     nz = np.array(Image.fromarray((nz * 255).astype('uint8')).resize((W, H), Image.BILINEAR)).astype(np.float32) / 255
     st = .9 + .2 * nz
-    paille = np.stack([r * 1.1, g * 1.02, b * .8], -1) * st[..., None]
-    gr = paille.mean(-1, keepdims=True); paille = gr + (paille - gr) * 1.08
+    paille = np.stack([r * 1.14, g * 1.04, b * .74], -1) * st[..., None]
+    gr = paille.mean(-1, keepdims=True); paille = gr + (paille - gr) * 1.16
     c2 = c * (1 - k[..., None]) + paille * k[..., None]
     im[..., :3] = c2
     Image.fromarray(np.clip(im, 0, 255).astype('uint8')).save(D + n + '.webp', quality=90)

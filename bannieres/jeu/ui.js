@@ -79,13 +79,13 @@ function majAccueil(){let s=null;try{s=localStorage.getItem(CLE_SAUVE);}catch(e)
 // ---------- configuration ----------
 var CFG={taille:54,eau:1,monstres:1,difficulte:1,victoire:0,joueurs:[{fac:'bastion',humain:true},{fac:'necro',humain:false}]};
 function choixGroupe(id,cle){const el=$(id);el.querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',+b.dataset.v===CFG[cle]);b.onclick=()=>{SON.clic();CFG[cle]=+b.dataset.v;el.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};});}
-function majJoueursCfg(){const el=$('cJoueurs');el.innerHTML=CFG.joueurs.map((p,i)=>`<div class="joueur"><div class="pastille" style="background:${COULEURS[i].c}"></div>
+function majJoueursCfg(){const el=$('cJoueurs');el.innerHTML=CFG.joueurs.map((p,i)=>`<div class="joueur"><div class="pastille" style="background:${/[?&]m3d=nf(&|$)/.test(location.search)?COULEURS[i].c:`radial-gradient(circle at 34% 30%,rgba(255,236,210,.5),rgba(255,236,210,0) 36%),radial-gradient(circle,${COULEURS[i].c} 35%,${COULEURS[i].f})`}"></div>
  <select data-i="${i}" data-k="fac">${FACS.map(f=>`<option value="${f}" ${p.fac===f?'selected':''}>${FAC[f].nom}</option>`).join('')}<option value="hasard" ${p.fac==='hasard'?'selected':''}>Au hasard</option></select>
  <select data-i="${i}" data-k="humain"><option value="1" ${p.humain?'selected':''}>Joueur humain</option><option value="0" ${!p.humain?'selected':''}>Ordinateur</option></select>
  ${i>=2?`<button class="x" data-x="${i}">✕</button>`:'<span></span>'}</div>`).join('')+`<div style="font-size:13px;color:#c9b38a;text-align:center">${FAC[CFG.joueurs[0].fac]?FAC[CFG.joueurs[0].fac].desc:''}</div>`;
  el.querySelectorAll('select').forEach(s=>s.onchange=()=>{const p=CFG.joueurs[+s.dataset.i];if(s.dataset.k==='fac')p.fac=s.value;else p.humain=s.value==='1';majJoueursCfg();});
  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{CFG.joueurs.splice(+b.dataset.x,1);majJoueursCfg();});$('cAjout').style.display=CFG.joueurs.length>=4?'none':'';}
-function ouvrirConfig(){choixGroupe('cTaille','taille');choixGroupe('cEau','eau');choixGroupe('cMonstres','monstres');choixGroupe('cDif','difficulte');choixGroupe('cVict','victoire');majJoueursCfg();ecran('config');}
+function ouvrirConfig(){choixGroupe('cTaille','taille');choixGroupe('cEau','eau');choixGroupe('cMonstres','monstres');choixGroupe('cDif','difficulte');choixGroupe('cVict','victoire');majJoueursCfg();try{/* 01/01 (graphiste : écran « Nouvelle partie » en brun uni, panneau collé en haut) : l'image de l'accueil floutée et voilée en fond, panneau centré ; ?m3d=nf = ancien */const cf=$('config');if(!/[?&]m3d=nf(&|$)/.test(location.search)&&!cf.dataset.fond){const el=document.getElementById('t3-accueil');cf.style.setProperty('--accbg','url('+(el?'data:image/jpeg;base64,'+el.textContent.trim():'tex3d/accueil.jpg')+')');cf.classList.add('avecfond');cf.dataset.fond=1;}}catch(e){}ecran('config');}
 
 // ---------- démarrage ----------
 function demarrer(opts){ecran('generation');roseVents();$('genMsg').textContent='Le cartographe trace des terres inconnues…';

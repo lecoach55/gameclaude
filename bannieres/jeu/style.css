@@ -32,12 +32,12 @@ h1 span{color:#e8b850;font-style:italic}
 .config h2,.config h3{margin:.2em 0 .6em;color:#f6d77a;text-align:center;font-variant:small-caps}
 .grille-cfg{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
 .lbl{color:#d8c49a;font-size:15px}
-.choix{display:flex;flex-wrap:wrap;gap:4px}.choix button{flex:1;min-width:70px;background:#2a1a0c;color:#d8c49a;border:1px solid #7a5a24;border-radius:4px;padding:7px 4px;font-size:14px;cursor:pointer}
+.choix{display:flex;flex-wrap:wrap;gap:4px}.choix button{flex:1;min-width:70px;background:linear-gradient(180deg,#3a2816,#22160c);color:#e1cda5;border:1px solid rgba(190,150,80,.55);box-shadow:inset 0 1px 0 rgba(255,220,150,.08);/* 02/01 (graphiste : choix non retenus en aplats noirs « cases vides ») */border-radius:4px;padding:7px 4px;font-size:14px;cursor:pointer}
 .choix button.sel{background:linear-gradient(180deg,#c89a38,#7a5414);color:#1a0e04;border-color:#ffe08a;font-weight:bold}
 .ligne-graine{display:flex;gap:6px}.ligne-graine input{flex:1;background:#1a0f06;border:1px solid #7a5a24;color:#f0e2c0;padding:7px;border-radius:4px;font-size:15px;font-family:inherit;user-select:text;-webkit-user-select:text}
 .joueur{display:grid;grid-template-columns:28px 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px;background:rgba(0,0,0,.25);padding:6px;border-radius:5px;border:1px solid #5a4020}
 .joueur .pastille{width:24px;height:24px;border-radius:50%;border:2px solid #f0d890}
-.joueur select{background:#1a0f06;color:#f0e2c0;border:1px solid #7a5a24;border-radius:4px;padding:6px;font-family:inherit;font-size:14px}
+.joueur select{background:#1a0f06;color:#f0e2c0;border:1px solid #7a5a24;border-radius:4px;padding:6px;font-family:inherit;font-size:14px}.joueur select{-webkit-appearance:none;appearance:none;padding-right:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23d8b054' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 10px center/12px 8px no-repeat,linear-gradient(180deg,#3a2816,#22160c);box-shadow:inset 0 0 0 1px rgba(255,220,150,.08),inset 0 1px 0 rgba(255,220,150,.1)}.joueur select:focus-visible{outline:2px solid #f2d48a;outline-offset:1px}.joueur select option{background:#22160c;color:#f0e2c0}/* 02/01 (graphiste : listes déroulantes du navigateur sur l'écran Nouvelle partie) : listes au style du jeu, chevron doré */
 .joueur .x{background:none;border:none;color:#c88;font-size:18px;cursor:pointer}
 .ligne-btn{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 /* génération */
@@ -54,7 +54,7 @@ h1 span{color:#e8b850;font-style:italic}
 #carte3d[style*="block"]+#vig3d{display:block}
 .barre-res{position:absolute;left:0;bottom:0;right:236px;height:30px;display:flex;align-items:center;gap:12px;padding:0 10px;background:linear-gradient(180deg,rgba(40,24,10,.78),rgba(22,13,6,.86)),url(tex/bois.jpg);background-size:auto,180px;border-top:2px solid #b8903e;font-size:14px;white-space:nowrap;overflow:hidden;z-index:3}
 .barre-res .r{display:inline-flex;align-items:center;gap:3px}.barre-res canvas{width:20px;height:20px}
-.barre-res .date{margin-left:auto;color:#f6d77a;font-style:italic}
+.barre-res .date{margin-left:auto;color:#f6d77a;font-style:italic;flex-shrink:0}@media (min-width:961px){.barre-res{font-size:15px;color:#f0e1be}.barre-res canvas{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}.barre-res .r+.r{padding-left:11px;border-left:1px solid rgba(214,176,84,.3)}.barre-res .date{font-size:15px}}/* 02/01 (graphiste : barre des ressources trop petite et terne sur la dalle Retina) */
 .barre-res .date .dc{display:none}
 /* 30/11 : la file d'initiative s'efface en fondu au bord au lieu de trancher la dernière vignette (bug-bannieres-3) */
 .cb-file.deborde{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}

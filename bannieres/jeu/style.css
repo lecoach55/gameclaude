@@ -9,7 +9,7 @@ button{font-family:inherit}
 .btn:hover{filter:brightness(1.15)}.btn:active{transform:translateY(1px)}
 .btn.or{background:linear-gradient(180deg,#d8a838,#8a5e14);color:#24150a;text-shadow:0 1px 0 rgba(255,240,180,.6);border-color:#ffe08a}
 .btn.petit{font-size:14px;padding:.4em .8em}
-.btn:disabled{opacity:.45;filter:grayscale(.6);cursor:default}
+.btn:disabled{opacity:.45;filter:grayscale(.6);cursor:default}.fen .btn:disabled{opacity:1;filter:none;background:rgba(60,40,20,.08);color:#78644b;border:1px solid rgba(150,125,90,.5);box-shadow:none;text-shadow:none}.fen .btn:disabled .ico{stroke:#8a7456}/* 02/01 (graphiste : boutons inactifs des fenêtres en pavés gris « web » sur le parchemin) : gravés dans le parchemin */
 .ib{width:42px;height:42px;border-radius:6px;border:2px solid #b8903e;background:linear-gradient(180deg,rgba(110,74,36,.85),rgba(46,29,14,.92)),url(tex/bois.jpg);background-size:auto,90px;color:#fff;font-size:20px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,230,160,.3);display:inline-flex;align-items:center;justify-content:center;padding:0}
 .ib:hover{filter:brightness(1.2)}.ib:disabled{opacity:.4}
 .ib.fin{background:linear-gradient(180deg,#b88a2a,#6a4a12)}

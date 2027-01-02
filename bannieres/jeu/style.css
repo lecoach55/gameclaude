@@ -151,7 +151,7 @@ h1 span{color:#e8b850;font-style:italic}
 }
 @media (min-width:861px){#bCarte{display:none}}
 .fen:has(.grille){width:min(96vw,820px)}
-.slot.vide,.mini-armee .s.vide{background:radial-gradient(#3a2814,#1a0f06)}
+.slot.vide,.mini-armee .s.vide{background:radial-gradient(#3a2814,#1a0f06)}.mini-armee .s.vide{opacity:.72}/* 02/01 (graphiste) : cases d'armée vides en retrait */
 
 /* icônes au trait (Lucide, ISC) à la place des emoji — 19/11 */
 .ico{width:24px;height:24px;stroke:#f2d48a;fill:rgba(214,168,72,.32);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1.5px 0 #2a1806) drop-shadow(0 -1px 0 rgba(255,236,190,.28));pointer-events:none}/* 24/11 : icônes dorées en relief (remplissage léger, ombre et reflet) */
@@ -212,7 +212,7 @@ h1 span{color:#e8b850;font-style:italic}
 @media (min-width:701px){
  .panneau{border-left:none;box-shadow:-1px 0 0 #2a1808,-3px 0 0 #8a6224,-4px 0 0 #f0d488,-6px 0 0 #b8903e,-7px 0 0 #3a2410,-12px 0 16px rgba(0,0,0,.55),inset 8px 0 16px rgba(0,0,0,.4)}
  .liste .it{border-color:#7a5520;box-shadow:0 0 0 1px rgba(226,191,106,.55),0 2px 4px rgba(0,0,0,.6),inset 0 2px 8px rgba(0,0,0,.45)}
- .liste .it.vide{border-color:#4a3418;box-shadow:0 0 0 1px rgba(226,191,106,.18),inset 0 3px 10px rgba(0,0,0,.85);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24a' stroke-opacity='.16' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 4.5 5.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z'/%3E%3C/svg%3E") center/26px no-repeat,radial-gradient(ellipse at 50% 40%,rgba(60,40,20,.35),rgba(8,5,2,.85))}
+ .liste .it.vide{border-color:#3e2c16;box-shadow:0 0 0 1px rgba(226,191,106,.11),inset 0 3px 10px rgba(0,0,0,.6);/* 02/01 (graphiste : emplacements vides trop présents) : écu et sertissage plus discrets */background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24a' stroke-opacity='.08' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 4.5 5.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z'/%3E%3C/svg%3E") center/26px no-repeat,radial-gradient(ellipse at 50% 40%,rgba(60,40,20,.35),rgba(8,5,2,.85))}
  #minicarte{box-shadow:0 0 0 1px #e2bf6a,0 0 0 3px #3a2208,0 3px 6px rgba(0,0,0,.6)}
 }
 .fonduCombat{position:fixed;inset:0;background:#0d0a07;opacity:1;z-index:60;pointer-events:none}/* 02/12 : fondu d’entrée en combat */

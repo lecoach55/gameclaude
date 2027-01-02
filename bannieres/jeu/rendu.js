@@ -7,7 +7,7 @@ function estMobile(){return innerWidth<=860;}
 function tailleT(){return Math.round((estMobile()?42:50)*V.zoom);}
 function vueJoueur(){// joueur dont on montre le brouillard : le joueur humain courant (ou le premier humain)
  const c=G.joueurs[G.courant];if(c&&c.humain)return G.courant;const h=G.joueurs.find(p=>p.humain&&!p.elim);return h?h.id:G.courant;}
-function initRendu(){V.sol=peindreSol(Object.assign({graine:G.graine},G.carte),G.objs);V.fog=mkC(G.carte.N,G.carte.N);V.mini=document.getElementById('minicarte');V.fogDirty=true;V.miniDirty=true;V.sel=null;V.chemin=null;redim();if(R3.actif)R3.fermer();if(V.m3&&R3.ok){const g0=G;R3.init().then(ok=>{if(G!==g0)return;if(ok){R3.ouvrir();if(V.ctr)R3.centrer(V.ctr[0],V.ctr[1]);}else V.m3=false;}).catch(e=>{console.error(e);V.m3=false;R3.fermer();});}}
+function initRendu(){V.jourVu=null;V.jourT=0;/* pas d'éclat de la date en changeant de partie */V.sol=peindreSol(Object.assign({graine:G.graine},G.carte),G.objs);V.fog=mkC(G.carte.N,G.carte.N);V.mini=document.getElementById('minicarte');V.fogDirty=true;V.miniDirty=true;V.sel=null;V.chemin=null;redim();if(R3.actif)R3.fermer();if(V.m3&&R3.ok){const g0=G;R3.init().then(ok=>{if(G!==g0)return;if(ok){R3.ouvrir();if(V.ctr)R3.centrer(V.ctr[0],V.ctr[1]);}else V.m3=false;}).catch(e=>{console.error(e);V.m3=false;R3.fermer();});}}
 function en3D(){return V.m3&&R3.actif;}
 function posEcran(x,y){if(en3D())return R3.ecran(x,y);const T=tailleT();return[(x+.5)*T-V.cam.x,y*T-V.cam.y];}
 function redim(){const cv=document.getElementById('carte');V.vide=false;V.dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*V.dpr;cv.height=innerHeight*V.dpr;V.mini.width=V.mini.height=Math.min(440,G?G.carte.N*4:220);V.miniDirty=true;if(en3D())R3.redim();}
